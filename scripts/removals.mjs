@@ -1517,4 +1517,32 @@ export const REMOVALS = [
     "ruled": "2026-12-01 (qmbl-verify 2026-11-30 of the 2026-11-30 convention rows)",
     "reason": "Added a second time: undefined"
   },
+  // qmbl-verify 2026-12-02 (journal versions): held rows.
+  {
+    "match": {
+      "instance": "Molecule/C2H4-g6e50ff_q0_s0_none",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the 9 torsion geometries, 2 singlet states with overlap penalty, dynamic state ordering, shared electron-nucleus transformer parameters]",
+      "energy": -78.46759
+    },
+    "ruled": "2026-12-02: held, the singlet is not established as the lowest state of its spin sector (RULES.md 13.1; qmbl-verify 2026-12-02)",
+    "reason": "Schätzle et al., Nat. Comput. Sci. 6, 1199 (2026), Supplementary Table 1 prints the A1g singlet at torsion 90° as -78.46759; the paper targets the two lowest singlets with a spin penalty and prints no triplet. Near the perpendicular geometry the lowest triplet of ethylene is nearly degenerate with this singlet or below it, so the row may be an excited state of its N_up = N_dn instance. Held as the C2 singlet at 1.3062 Å is held."
+  },
+  {
+    "match": {
+      "instance": "Molecule/C2H4-ge7f1ad_q0_s0_none",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the 9 torsion geometries, 2 singlet states with overlap penalty, dynamic state ordering, shared electron-nucleus transformer parameters]",
+      "energy": -78.47065
+    },
+    "ruled": "2026-12-02: held, the singlet is not established as the lowest state of its spin sector (RULES.md 13.1; qmbl-verify 2026-12-02)",
+    "reason": "Schätzle et al., Nat. Comput. Sci. 6, 1199 (2026), Supplementary Table 1 prints the A1g singlet at torsion 85° as -78.47065; the paper targets the two lowest singlets with a spin penalty and prints no triplet. Near the perpendicular geometry the lowest triplet of ethylene is nearly degenerate with this singlet or below it, so the row may be an excited state of its N_up = N_dn instance. Held as the C2 singlet at 1.3062 Å is held."
+  },
+  {
+    "match": {
+      "instance": "Molecule/C12H12-s22n20_q0_s0_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -464.4681
+    },
+    "ruled": "2026-12-02: held, the geometry of the calculation is not established (qmbl-verify 2026-12-02)",
+    "reason": "Li et al., Nat. Mach. Intell. 6, 209 (2024), Supplementary Information prints -464.4681(1) twice: Supplementary Table 9, 'Benzene dimer T-shape', Equilibrium (the S22 geometry, this instance), and Supplementary Table 6, 'benzene dimer' (the Psiformer T-shaped dimer at 4.95 Å centroid separation built from rigid monomers; this instance has 4.909 Å). The released code holds both geometries; one calculation cannot sit on both."
+  },
 ];

@@ -56941,4 +56941,43 @@ export const CORRECTIONS = [
     "reason": "The sentence the note cited is about the projected 8 x 8 wave functions of Fig. 4. For the 12 x 12 rows the Lanczos step is not stated in their sentence; Appendix A and the values settle it. Text only; no number changes.",
     "source_entry": "full read 2026-12-02 (qmbl-worklist/2026-12-02-quoted/NOTES.md)"
   },
+  // qmbl-verify 2026-12-02 (journal versions): determinant count the journal does not print for C.
+  {
+    "match": {
+      "instance": "Atom/C_q0_s2_none",
+      "method": "PauliNet [VMC, multideterminant, Jastrow factor and backflow, 6 determinants (MD-SJBF)]",
+      "energy": -37.83674621582031
+    },
+    "field": "method",
+    "edit": [
+      ", 6 determinants (MD-SJBF)",
+      " (MD-SJBF)"
+    ],
+    "reported_as": "Source Data Fig. 3 (41557_2020_544_MOESM1_ESM.csv): the C rows print system, ansatz, energy, err only",
+    "location": "Nat. Chem. 12, 891 (2020): Source Data Fig. 3; Extended Data Fig. 1 marks '6 D' for H2, Be, B, LiH and Li2 only",
+    "version_read": "Nat. Chem. 12, 891-897 (2020), Source Data CSVs and publisher PDF",
+    "conversion": "none",
+    "checked_on": "2026-12-02",
+    "reason": "The journal prints the carbon atom only in the Source Data CSV, with no determinant count; the 6 determinants of the other systems were carried over to it. Text only; no number changes (ruled 2026-12-02).",
+    "source_entry": "qmbl-verify 2026-12-02 JP1 (ambiguous, ruled 2026-12-02)"
+  },
+  {
+    "match": {
+      "instance": "Atom/C_q0_s2_none",
+      "method": "PauliNet [VMC, multideterminant, Jastrow factor, no backflow, 6 determinants (MD-SJ)]",
+      "energy": -37.830204010009766
+    },
+    "field": "method",
+    "edit": [
+      ", 6 determinants (MD-SJ)",
+      " (MD-SJ)"
+    ],
+    "reported_as": "Source Data Fig. 3 (41557_2020_544_MOESM1_ESM.csv): the C rows print system, ansatz, energy, err only",
+    "location": "Nat. Chem. 12, 891 (2020): Source Data Fig. 3; Extended Data Fig. 1 marks '6 D' for H2, Be, B, LiH and Li2 only",
+    "version_read": "Nat. Chem. 12, 891-897 (2020), Source Data CSVs and publisher PDF",
+    "conversion": "none",
+    "checked_on": "2026-12-02",
+    "reason": "The journal prints the carbon atom only in the Source Data CSV, with no determinant count; the 6 determinants of the other systems were carried over to it. Text only; no number changes (ruled 2026-12-02).",
+    "source_entry": "qmbl-verify 2026-12-02 JP1 (ambiguous, ruled 2026-12-02)"
+  },
 ];

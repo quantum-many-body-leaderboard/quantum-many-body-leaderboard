@@ -49061,4 +49061,3430 @@ export const VERIFICATIONS = [
     "note": "Eq. (1) is written with Pauli sigma.sigma but Table I is on the S.S per-site scale (its ED -0.515564 and DMRG -0.51557 rows are S.S values), so the stored S.S x 4N conversion is right; 6x6 PBC torus; peer_reviewed false is right; reference could carry the fuller string used on the J2 = 0 G-CNN row (Roth & MacDonald, Group Convolutional Neural Networks Improve Quantum State Accuracy, arXiv:2104.05085 (2021))",
     "source_entry": "RP5-heisenberg-j1j2-tfising-heg3d-hubbard#53"
   },
+  // qmbl-verify 2026-12-02, journal-version pass: rows of nine published sources whose reading named only
+  // the arXiv version, read in the published version (journal: true attaches it as verified.journal_read).
+  {
+    "match": {
+      "instance": "Atom/B_q0_s1_none",
+      "method": "PauliNet [VMC, multideterminant, Jastrow factor and backflow, 6 determinants (MD-SJBF)]",
+      "energy": -24.650724411010742
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 3 (41557_2020_544_MOESM1_ESM.csv) line 3: \"B,MD-SJBF,-24.650724411010742,0.00031253145157354966\"",
+    "reported_as": "B,MD-SJBF,-24.650724411010742,0.00031253145157354966 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.00031253145157354966 -> 0.000312531 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; MD = 6 determinants per Extended Data Fig. 1 ('6 D') and Fig. 3 caption; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#0 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Atom/B_q0_s1_none",
+      "method": "PauliNet [VMC, multideterminant, Jastrow factor, no backflow, 6 determinants (MD-SJ)]",
+      "energy": -24.645570755004883
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 3 (41557_2020_544_MOESM1_ESM.csv) line 2: \"B,MD-SJ,-24.645570755004883,0.0003802846682753307\"",
+    "reported_as": "B,MD-SJ,-24.645570755004883,0.0003802846682753307 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.0003802846682753307 -> 0.000380285 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; MD = 6 determinants per Extended Data Fig. 1 ('6 D') and Fig. 3 caption; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#1 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Atom/B_q0_s1_none",
+      "method": "PauliNet [VMC, single determinant, Jastrow factor and backflow (SD-SJBF)]",
+      "energy": -24.64206314086914
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 3 (41557_2020_544_MOESM1_ESM.csv) line 5: \"B,SD-SJBF,-24.64206314086914,0.00046593087295401445\"",
+    "reported_as": "B,SD-SJBF,-24.64206314086914,0.00046593087295401445 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.00046593087295401445 -> 0.000465931 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; single determinant; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#2 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Atom/B_q0_s1_none",
+      "method": "PauliNet [VMC, single determinant, Jastrow factor, no backflow (SD-SJ)]",
+      "energy": -24.63502311706543
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 3 (41557_2020_544_MOESM1_ESM.csv) line 4: \"B,SD-SJ,-24.63502311706543,0.0004121316605669468\"",
+    "reported_as": "B,SD-SJ,-24.63502311706543,0.0004121316605669468 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.0004121316605669468 -> 0.000412132 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; single determinant; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#3 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Atom/Be_q0_s0_none",
+      "method": "PauliNet [VMC, multideterminant, Jastrow factor and backflow, 6 determinants (MD-SJBF)]",
+      "energy": -14.667289733886719
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 3 (41557_2020_544_MOESM1_ESM.csv) line 7: \"Be,MD-SJBF,-14.667289733886719,0.00014315113403712626\"",
+    "reported_as": "Be,MD-SJBF,-14.667289733886719,0.00014315113403712626 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.00014315113403712626 -> 0.000143151 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; MD = 6 determinants per Extended Data Fig. 1 ('6 D') and Fig. 3 caption; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#4 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Atom/Be_q0_s0_none",
+      "method": "PauliNet [VMC, multideterminant, Jastrow factor, no backflow, 6 determinants (MD-SJ)]",
+      "energy": -14.667093276977539
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 3 (41557_2020_544_MOESM1_ESM.csv) line 6: \"Be,MD-SJ,-14.667093276977539,0.00018283932407247818\"",
+    "reported_as": "Be,MD-SJ,-14.667093276977539,0.00018283932407247818 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.00018283932407247818 -> 0.000182839 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; MD = 6 determinants per Extended Data Fig. 1 ('6 D') and Fig. 3 caption; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#5 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Atom/Be_q0_s0_none",
+      "method": "PauliNet [VMC, single determinant, Jastrow factor and backflow (SD-SJBF)]",
+      "energy": -14.660497665405273
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 3 (41557_2020_544_MOESM1_ESM.csv) line 9: \"Be,SD-SJBF,-14.660497665405273,0.00040429035974469087\"",
+    "reported_as": "Be,SD-SJBF,-14.660497665405273,0.00040429035974469087 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.00040429035974469087 -> 0.00040429 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; single determinant; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#6 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Atom/Be_q0_s0_none",
+      "method": "PauliNet [VMC, single determinant, Jastrow factor, no backflow (SD-SJ)]",
+      "energy": -14.656028747558594
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 3 (41557_2020_544_MOESM1_ESM.csv) line 8: \"Be,SD-SJ,-14.656028747558594,0.0002767033017795515\"",
+    "reported_as": "Be,SD-SJ,-14.656028747558594,0.0002767033017795515 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.0002767033017795515 -> 0.000276703 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; single determinant; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#7 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Atom/C_q0_s2_none",
+      "method": "PauliNet [VMC, single determinant, Jastrow factor and backflow (SD-SJBF)]",
+      "energy": -37.83066177368164
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 3 (41557_2020_544_MOESM1_ESM.csv) line 13: \"C,SD-SJBF,-37.83066177368164,0.0005479012092556218\"",
+    "reported_as": "C,SD-SJBF,-37.83066177368164,0.0005479012092556218 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.0005479012092556218 -> 0.000547901 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; single determinant; C appears only in the Source Data Fig. 3 CSV, not in the Fig. 3 panels, Extended Data Fig. 1 or the text; spin 2 (triplet, 3P) from DeepQMC 0.1.1 systems.toml; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#10 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Atom/C_q0_s2_none",
+      "method": "PauliNet [VMC, single determinant, Jastrow factor, no backflow (SD-SJ)]",
+      "energy": -37.82256317138672
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 3 (41557_2020_544_MOESM1_ESM.csv) line 12: \"C,SD-SJ,-37.82256317138672,0.0006226068070739766\"",
+    "reported_as": "C,SD-SJ,-37.82256317138672,0.0006226068070739766 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.0006226068070739766 -> 0.000622607 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; single determinant; C appears only in the Source Data Fig. 3 CSV, not in the Fig. 3 panels, Extended Data Fig. 1 or the text; spin 2 (triplet, 3P) from DeepQMC 0.1.1 systems.toml; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#11 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hchain/chain_10_O_R1.2_none",
+      "method": "PauliNet [VMC, multideterminant, Jastrow factor and backflow, 16 determinants (MD-SJBF)]",
+      "energy": -5.14359807968
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 6 (41557_2020_544_MOESM4_ESM.csv) line 2: \"H10_d1.2,MD-SJBF,-5.1435980796813965,0.0001536053575379701\"",
+    "reported_as": "H10_d1.2,MD-SJBF,-5.1435980796813965,0.0001536053575379701 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy of H10 as printed (Eh); stored rounded to 12 significant digits: -5.1435980796813965 -> -5.14359807968; sigma 0.0001536053575379701 -> 0.000153605 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; H10 linear chain, spacing 1.2 bohr (Fig. 6 abscissa 'H–H distance, r_Bohr'; DeepQMC Hn factory, spin n%2 = 0 -> N_up = N_dn = 5); MD = 16 determinants (text: 'using 16 determinants (Fig. 6)')",
+    "source_entry": "JP1-arxiv-1909-08423#12 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hchain/chain_10_O_R1.2_none",
+      "method": "PauliNet [VMC, single determinant, Jastrow factor and backflow (SD-SJBF)]",
+      "energy": -5.13999128342
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 6 (41557_2020_544_MOESM4_ESM.csv) line 4: \"H10_d1.2,SD-SJBF,-5.139991283416748,0.000236180219908513\"",
+    "reported_as": "H10_d1.2,SD-SJBF,-5.139991283416748,0.000236180219908513 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy of H10 as printed (Eh); stored rounded to 12 significant digits: -5.139991283416748 -> -5.13999128342; sigma 0.000236180219908513 -> 0.00023618 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; H10 linear chain, spacing 1.2 bohr (Fig. 6 abscissa 'H–H distance, r_Bohr'; DeepQMC Hn factory, spin n%2 = 0 -> N_up = N_dn = 5); single determinant",
+    "source_entry": "JP1-arxiv-1909-08423#13 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hchain/chain_10_O_R1.2_none",
+      "method": "PauliNet [VMC, single determinant, Jastrow factor, no backflow (SD-SJ)]",
+      "energy": -5.13556051254
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 6 (41557_2020_544_MOESM4_ESM.csv) line 3: \"H10_d1.2,SD-SJ,-5.135560512542725,0.00032588206368304765\"",
+    "reported_as": "H10_d1.2,SD-SJ,-5.135560512542725,0.00032588206368304765 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy of H10 as printed (Eh); stored rounded to 12 significant digits: -5.135560512542725 -> -5.13556051254; sigma 0.00032588206368304765 -> 0.000325882 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; H10 linear chain, spacing 1.2 bohr (Fig. 6 abscissa 'H–H distance, r_Bohr'; DeepQMC Hn factory, spin n%2 = 0 -> N_up = N_dn = 5); single determinant",
+    "source_entry": "JP1-arxiv-1909-08423#14 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hchain/chain_10_O_R1.4_none",
+      "method": "PauliNet [VMC, multideterminant, Jastrow factor and backflow, 16 determinants (MD-SJBF)]",
+      "energy": -5.48658895493
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 6 (41557_2020_544_MOESM4_ESM.csv) line 5: \"H10_d1.4,MD-SJBF,-5.486588954925537,0.00014470937202433053\"",
+    "reported_as": "H10_d1.4,MD-SJBF,-5.486588954925537,0.00014470937202433053 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy of H10 as printed (Eh); stored rounded to 12 significant digits: -5.486588954925537 -> -5.48658895493; sigma 0.00014470937202433053 -> 0.000144709 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; H10 linear chain, spacing 1.4 bohr (Fig. 6 abscissa 'H–H distance, r_Bohr'; DeepQMC Hn factory, spin n%2 = 0 -> N_up = N_dn = 5); MD = 16 determinants (text: 'using 16 determinants (Fig. 6)')",
+    "source_entry": "JP1-arxiv-1909-08423#15 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hchain/chain_10_O_R1.4_none",
+      "method": "PauliNet [VMC, single determinant, Jastrow factor and backflow (SD-SJBF)]",
+      "energy": -5.48297739029
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 6 (41557_2020_544_MOESM4_ESM.csv) line 7: \"H10_d1.4,SD-SJBF,-5.482977390289307,0.00021400724979967836\"",
+    "reported_as": "H10_d1.4,SD-SJBF,-5.482977390289307,0.00021400724979967836 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy of H10 as printed (Eh); stored rounded to 12 significant digits: -5.482977390289307 -> -5.48297739029; sigma 0.00021400724979967836 -> 0.000214007 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; H10 linear chain, spacing 1.4 bohr (Fig. 6 abscissa 'H–H distance, r_Bohr'; DeepQMC Hn factory, spin n%2 = 0 -> N_up = N_dn = 5); single determinant",
+    "source_entry": "JP1-arxiv-1909-08423#16 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hchain/chain_10_O_R1.4_none",
+      "method": "PauliNet [VMC, single determinant, Jastrow factor, no backflow (SD-SJ)]",
+      "energy": -5.4779715538
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 6 (41557_2020_544_MOESM4_ESM.csv) line 6: \"H10_d1.4,SD-SJ,-5.47797155380249,0.00038904495828010995\"",
+    "reported_as": "H10_d1.4,SD-SJ,-5.47797155380249,0.00038904495828010995 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy of H10 as printed (Eh); stored rounded to 12 significant digits: -5.47797155380249 -> -5.4779715538; sigma 0.00038904495828010995 -> 0.000389045 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; H10 linear chain, spacing 1.4 bohr (Fig. 6 abscissa 'H–H distance, r_Bohr'; DeepQMC Hn factory, spin n%2 = 0 -> N_up = N_dn = 5); single determinant",
+    "source_entry": "JP1-arxiv-1909-08423#17 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hchain/chain_10_O_R1.6_none",
+      "method": "PauliNet [VMC, multideterminant, Jastrow factor and backflow, 16 determinants (MD-SJBF)]",
+      "energy": -5.62810468674
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 6 (41557_2020_544_MOESM4_ESM.csv) line 8: \"H10_d1.6,MD-SJBF,-5.6281046867370605,0.00017189968909533804\"",
+    "reported_as": "H10_d1.6,MD-SJBF,-5.6281046867370605,0.00017189968909533804 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy of H10 as printed (Eh); stored rounded to 12 significant digits: -5.6281046867370605 -> -5.62810468674; sigma 0.00017189968909533804 -> 0.0001719 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; H10 linear chain, spacing 1.6 bohr (Fig. 6 abscissa 'H–H distance, r_Bohr'; DeepQMC Hn factory, spin n%2 = 0 -> N_up = N_dn = 5); MD = 16 determinants (text: 'using 16 determinants (Fig. 6)')",
+    "source_entry": "JP1-arxiv-1909-08423#18 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hchain/chain_10_O_R1.6_none",
+      "method": "PauliNet [VMC, single determinant, Jastrow factor and backflow (SD-SJBF)]",
+      "energy": -5.62637710571
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 6 (41557_2020_544_MOESM4_ESM.csv) line 10: \"H10_d1.6,SD-SJBF,-5.626377105712891,0.00022366289455488979\"",
+    "reported_as": "H10_d1.6,SD-SJBF,-5.626377105712891,0.00022366289455488979 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy of H10 as printed (Eh); stored rounded to 12 significant digits: -5.626377105712891 -> -5.62637710571; sigma 0.00022366289455488979 -> 0.000223663 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; H10 linear chain, spacing 1.6 bohr (Fig. 6 abscissa 'H–H distance, r_Bohr'; DeepQMC Hn factory, spin n%2 = 0 -> N_up = N_dn = 5); single determinant",
+    "source_entry": "JP1-arxiv-1909-08423#19 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hchain/chain_10_O_R1.6_none",
+      "method": "PauliNet [VMC, single determinant, Jastrow factor, no backflow (SD-SJ)]",
+      "energy": -5.61760091782
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 6 (41557_2020_544_MOESM4_ESM.csv) line 9: \"H10_d1.6,SD-SJ,-5.617600917816162,0.00045738369042663357\"",
+    "reported_as": "H10_d1.6,SD-SJ,-5.617600917816162,0.00045738369042663357 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy of H10 as printed (Eh); stored rounded to 12 significant digits: -5.617600917816162 -> -5.61760091782; sigma 0.00045738369042663357 -> 0.000457384 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; H10 linear chain, spacing 1.6 bohr (Fig. 6 abscissa 'H–H distance, r_Bohr'; DeepQMC Hn factory, spin n%2 = 0 -> N_up = N_dn = 5); single determinant",
+    "source_entry": "JP1-arxiv-1909-08423#20 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hchain/chain_10_O_R1.8_none",
+      "method": "PauliNet [VMC, multideterminant, Jastrow factor and backflow, 16 determinants (MD-SJBF)]",
+      "energy": -5.66111469269
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 6 (41557_2020_544_MOESM4_ESM.csv) line 11: \"H10_d1.8,MD-SJBF,-5.661114692687988,0.00021177610050825395\"",
+    "reported_as": "H10_d1.8,MD-SJBF,-5.661114692687988,0.00021177610050825395 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy of H10 as printed (Eh); stored rounded to 12 significant digits: -5.661114692687988 -> -5.66111469269; sigma 0.00021177610050825395 -> 0.000211776 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; H10 linear chain, spacing 1.8 bohr (Fig. 6 abscissa 'H–H distance, r_Bohr'; DeepQMC Hn factory, spin n%2 = 0 -> N_up = N_dn = 5); MD = 16 determinants (text: 'using 16 determinants (Fig. 6)')",
+    "source_entry": "JP1-arxiv-1909-08423#21 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hchain/chain_10_O_R1.8_none",
+      "method": "PauliNet [VMC, single determinant, Jastrow factor and backflow (SD-SJBF)]",
+      "energy": -5.66027021408
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 6 (41557_2020_544_MOESM4_ESM.csv) line 13: \"H10_d1.8,SD-SJBF,-5.6602702140808105,0.0002359364097576503\"",
+    "reported_as": "H10_d1.8,SD-SJBF,-5.6602702140808105,0.0002359364097576503 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy of H10 as printed (Eh); stored rounded to 12 significant digits: -5.6602702140808105 -> -5.66027021408; sigma 0.0002359364097576503 -> 0.000235936 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; H10 linear chain, spacing 1.8 bohr (Fig. 6 abscissa 'H–H distance, r_Bohr'; DeepQMC Hn factory, spin n%2 = 0 -> N_up = N_dn = 5); single determinant",
+    "source_entry": "JP1-arxiv-1909-08423#22 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hchain/chain_10_O_R1.8_none",
+      "method": "PauliNet [VMC, single determinant, Jastrow factor, no backflow (SD-SJ)]",
+      "energy": -5.64836835861
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 6 (41557_2020_544_MOESM4_ESM.csv) line 12: \"H10_d1.8,SD-SJ,-5.6483683586120605,0.0006336175956809391\"",
+    "reported_as": "H10_d1.8,SD-SJ,-5.6483683586120605,0.0006336175956809391 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy of H10 as printed (Eh); stored rounded to 12 significant digits: -5.6483683586120605 -> -5.64836835861; sigma 0.0006336175956809391 -> 0.000633618 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; H10 linear chain, spacing 1.8 bohr (Fig. 6 abscissa 'H–H distance, r_Bohr'; DeepQMC Hn factory, spin n%2 = 0 -> N_up = N_dn = 5); single determinant",
+    "source_entry": "JP1-arxiv-1909-08423#23 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hchain/chain_10_O_R2.4_none",
+      "method": "PauliNet [VMC, multideterminant, Jastrow factor and backflow, 16 determinants (MD-SJBF)]",
+      "energy": -5.51409101486
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 6 (41557_2020_544_MOESM4_ESM.csv) line 17: \"H10_d2.4,MD-SJBF,-5.5140910148620605,0.0003290280201141831\"",
+    "reported_as": "H10_d2.4,MD-SJBF,-5.5140910148620605,0.0003290280201141831 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy of H10 as printed (Eh); stored rounded to 12 significant digits: -5.5140910148620605 -> -5.51409101486; sigma 0.0003290280201141831 -> 0.000329028 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; H10 linear chain, spacing 2.4 bohr (Fig. 6 abscissa 'H–H distance, r_Bohr'; DeepQMC Hn factory, spin n%2 = 0 -> N_up = N_dn = 5); MD = 16 determinants (text: 'using 16 determinants (Fig. 6)')",
+    "source_entry": "JP1-arxiv-1909-08423#24 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hchain/chain_10_O_R2.4_none",
+      "method": "PauliNet [VMC, single determinant, Jastrow factor and backflow (SD-SJBF)]",
+      "energy": -5.51244735718
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 6 (41557_2020_544_MOESM4_ESM.csv) line 19: \"H10_d2.4,SD-SJBF,-5.512447357177734,0.0005476313202391929\"",
+    "reported_as": "H10_d2.4,SD-SJBF,-5.512447357177734,0.0005476313202391929 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy of H10 as printed (Eh); stored rounded to 12 significant digits: -5.512447357177734 -> -5.51244735718; sigma 0.0005476313202391929 -> 0.000547631 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; H10 linear chain, spacing 2.4 bohr (Fig. 6 abscissa 'H–H distance, r_Bohr'; DeepQMC Hn factory, spin n%2 = 0 -> N_up = N_dn = 5); single determinant",
+    "source_entry": "JP1-arxiv-1909-08423#25 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hchain/chain_10_O_R2.4_none",
+      "method": "PauliNet [VMC, single determinant, Jastrow factor, no backflow (SD-SJ)]",
+      "energy": -5.48258018494
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 6 (41557_2020_544_MOESM4_ESM.csv) line 18: \"H10_d2.4,SD-SJ,-5.482580184936523,0.0036059394378759858\"",
+    "reported_as": "H10_d2.4,SD-SJ,-5.482580184936523,0.0036059394378759858 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy of H10 as printed (Eh); stored rounded to 12 significant digits: -5.482580184936523 -> -5.48258018494; sigma 0.0036059394378759858 -> 0.00360594 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; H10 linear chain, spacing 2.4 bohr (Fig. 6 abscissa 'H–H distance, r_Bohr'; DeepQMC Hn factory, spin n%2 = 0 -> N_up = N_dn = 5); single determinant",
+    "source_entry": "JP1-arxiv-1909-08423#26 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hchain/chain_10_O_R2.8_none",
+      "method": "PauliNet [VMC, multideterminant, Jastrow factor and backflow, 16 determinants (MD-SJBF)]",
+      "energy": -5.37056064606
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 6 (41557_2020_544_MOESM4_ESM.csv) line 20: \"H10_d2.8,MD-SJBF,-5.370560646057129,0.0005463850714810959\"",
+    "reported_as": "H10_d2.8,MD-SJBF,-5.370560646057129,0.0005463850714810959 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy of H10 as printed (Eh); stored rounded to 12 significant digits: -5.370560646057129 -> -5.37056064606; sigma 0.0005463850714810959 -> 0.000546385 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; H10 linear chain, spacing 2.8 bohr (Fig. 6 abscissa 'H–H distance, r_Bohr'; DeepQMC Hn factory, spin n%2 = 0 -> N_up = N_dn = 5); MD = 16 determinants (text: 'using 16 determinants (Fig. 6)')",
+    "source_entry": "JP1-arxiv-1909-08423#27 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hchain/chain_10_O_R2.8_none",
+      "method": "PauliNet [VMC, single determinant, Jastrow factor and backflow (SD-SJBF)]",
+      "energy": -5.36634540558
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 6 (41557_2020_544_MOESM4_ESM.csv) line 22: \"H10_d2.8,SD-SJBF,-5.366345405578613,0.0014687949294169952\"",
+    "reported_as": "H10_d2.8,SD-SJBF,-5.366345405578613,0.0014687949294169952 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy of H10 as printed (Eh); stored rounded to 12 significant digits: -5.366345405578613 -> -5.36634540558; sigma 0.0014687949294169952 -> 0.00146879 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; H10 linear chain, spacing 2.8 bohr (Fig. 6 abscissa 'H–H distance, r_Bohr'; DeepQMC Hn factory, spin n%2 = 0 -> N_up = N_dn = 5); single determinant",
+    "source_entry": "JP1-arxiv-1909-08423#28 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hchain/chain_10_O_R2.8_none",
+      "method": "PauliNet [VMC, single determinant, Jastrow factor, no backflow (SD-SJ)]",
+      "energy": -5.33176040649
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 6 (41557_2020_544_MOESM4_ESM.csv) line 21: \"H10_d2.8,SD-SJ,-5.331760406494141,0.0024814302994601574\"",
+    "reported_as": "H10_d2.8,SD-SJ,-5.331760406494141,0.0024814302994601574 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy of H10 as printed (Eh); stored rounded to 12 significant digits: -5.331760406494141 -> -5.33176040649; sigma 0.0024814302994601574 -> 0.00248143 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; H10 linear chain, spacing 2.8 bohr (Fig. 6 abscissa 'H–H distance, r_Bohr'; DeepQMC Hn factory, spin n%2 = 0 -> N_up = N_dn = 5); single determinant",
+    "source_entry": "JP1-arxiv-1909-08423#29 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hchain/chain_10_O_R2_none",
+      "method": "PauliNet [VMC, multideterminant, Jastrow factor and backflow, 16 determinants (MD-SJBF)]",
+      "energy": -5.63651132584
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 6 (41557_2020_544_MOESM4_ESM.csv) line 14: \"H10_d2.0,MD-SJBF,-5.636511325836182,0.0002416184511934471\"",
+    "reported_as": "H10_d2.0,MD-SJBF,-5.636511325836182,0.0002416184511934471 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy of H10 as printed (Eh); stored rounded to 12 significant digits: -5.636511325836182 -> -5.63651132584; sigma 0.0002416184511934471 -> 0.000241618 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; H10 linear chain, spacing 2 bohr (Fig. 6 abscissa 'H–H distance, r_Bohr'; DeepQMC Hn factory, spin n%2 = 0 -> N_up = N_dn = 5); MD = 16 determinants (text: 'using 16 determinants (Fig. 6)')",
+    "source_entry": "JP1-arxiv-1909-08423#30 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hchain/chain_10_O_R2_none",
+      "method": "PauliNet [VMC, single determinant, Jastrow factor and backflow (SD-SJBF)]",
+      "energy": -5.63509368896
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 6 (41557_2020_544_MOESM4_ESM.csv) line 16: \"H10_d2.0,SD-SJBF,-5.635093688964844,0.00032951028033286725\"",
+    "reported_as": "H10_d2.0,SD-SJBF,-5.635093688964844,0.00032951028033286725 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy of H10 as printed (Eh); stored rounded to 12 significant digits: -5.635093688964844 -> -5.63509368896; sigma 0.00032951028033286725 -> 0.00032951 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; H10 linear chain, spacing 2 bohr (Fig. 6 abscissa 'H–H distance, r_Bohr'; DeepQMC Hn factory, spin n%2 = 0 -> N_up = N_dn = 5); single determinant",
+    "source_entry": "JP1-arxiv-1909-08423#31 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hchain/chain_10_O_R2_none",
+      "method": "PauliNet [VMC, single determinant, Jastrow factor, no backflow (SD-SJ)]",
+      "energy": -5.62262916565
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 6 (41557_2020_544_MOESM4_ESM.csv) line 15: \"H10_d2.0,SD-SJ,-5.622629165649414,0.0009679197902526865\"",
+    "reported_as": "H10_d2.0,SD-SJ,-5.622629165649414,0.0009679197902526865 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy of H10 as printed (Eh); stored rounded to 12 significant digits: -5.622629165649414 -> -5.62262916565; sigma 0.0009679197902526865 -> 0.00096792 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; H10 linear chain, spacing 2 bohr (Fig. 6 abscissa 'H–H distance, r_Bohr'; DeepQMC Hn factory, spin n%2 = 0 -> N_up = N_dn = 5); single determinant",
+    "source_entry": "JP1-arxiv-1909-08423#32 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hchain/chain_10_O_R3.2_none",
+      "method": "PauliNet [VMC, multideterminant, Jastrow factor and backflow, 16 determinants (MD-SJBF)]",
+      "energy": -5.24468278885
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 6 (41557_2020_544_MOESM4_ESM.csv) line 23: \"H10_d3.2,MD-SJBF,-5.244682788848877,0.0007314787522375068\"",
+    "reported_as": "H10_d3.2,MD-SJBF,-5.244682788848877,0.0007314787522375068 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy of H10 as printed (Eh); stored rounded to 12 significant digits: -5.244682788848877 -> -5.24468278885; sigma 0.0007314787522375068 -> 0.000731479 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; H10 linear chain, spacing 3.2 bohr (Fig. 6 abscissa 'H–H distance, r_Bohr'; DeepQMC Hn factory, spin n%2 = 0 -> N_up = N_dn = 5); MD = 16 determinants (text: 'using 16 determinants (Fig. 6)')",
+    "source_entry": "JP1-arxiv-1909-08423#33 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hchain/chain_10_O_R3.2_none",
+      "method": "PauliNet [VMC, single determinant, Jastrow factor and backflow (SD-SJBF)]",
+      "energy": -5.23826980591
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 6 (41557_2020_544_MOESM4_ESM.csv) line 25: \"H10_d3.2,SD-SJBF,-5.238269805908203,0.0010368323163436758\"",
+    "reported_as": "H10_d3.2,SD-SJBF,-5.238269805908203,0.0010368323163436758 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy of H10 as printed (Eh); stored rounded to 12 significant digits: -5.238269805908203 -> -5.23826980591; sigma 0.0010368323163436758 -> 0.00103683 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; H10 linear chain, spacing 3.2 bohr (Fig. 6 abscissa 'H–H distance, r_Bohr'; DeepQMC Hn factory, spin n%2 = 0 -> N_up = N_dn = 5); single determinant",
+    "source_entry": "JP1-arxiv-1909-08423#34 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hchain/chain_10_O_R3.2_none",
+      "method": "PauliNet [VMC, single determinant, Jastrow factor, no backflow (SD-SJ)]",
+      "energy": -5.1930513382
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 6 (41557_2020_544_MOESM4_ESM.csv) line 24: \"H10_d3.2,SD-SJ,-5.193051338195801,0.004206405155554821\"",
+    "reported_as": "H10_d3.2,SD-SJ,-5.193051338195801,0.004206405155554821 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy of H10 as printed (Eh); stored rounded to 12 significant digits: -5.193051338195801 -> -5.1930513382; sigma 0.004206405155554821 -> 0.00420641 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; H10 linear chain, spacing 3.2 bohr (Fig. 6 abscissa 'H–H distance, r_Bohr'; DeepQMC Hn factory, spin n%2 = 0 -> N_up = N_dn = 5); single determinant",
+    "source_entry": "JP1-arxiv-1909-08423#35 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hchain/chain_10_O_R3.6_none",
+      "method": "PauliNet [VMC, multideterminant, Jastrow factor and backflow, 16 determinants (MD-SJBF)]",
+      "energy": -5.14816713333
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 6 (41557_2020_544_MOESM4_ESM.csv) line 26: \"H10_d3.6,MD-SJBF,-5.148167133331299,0.0012867013637113886\"",
+    "reported_as": "H10_d3.6,MD-SJBF,-5.148167133331299,0.0012867013637113886 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy of H10 as printed (Eh); stored rounded to 12 significant digits: -5.148167133331299 -> -5.14816713333; sigma 0.0012867013637113886 -> 0.0012867 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; H10 linear chain, spacing 3.6 bohr (Fig. 6 abscissa 'H–H distance, r_Bohr'; DeepQMC Hn factory, spin n%2 = 0 -> N_up = N_dn = 5); MD = 16 determinants (text: 'using 16 determinants (Fig. 6)')",
+    "source_entry": "JP1-arxiv-1909-08423#36 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hchain/chain_10_O_R3.6_none",
+      "method": "PauliNet [VMC, single determinant, Jastrow factor and backflow (SD-SJBF)]",
+      "energy": -5.1444401741
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 6 (41557_2020_544_MOESM4_ESM.csv) line 28: \"H10_d3.6,SD-SJBF,-5.144440174102783,0.0018049853457695498\"",
+    "reported_as": "H10_d3.6,SD-SJBF,-5.144440174102783,0.0018049853457695498 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy of H10 as printed (Eh); stored rounded to 12 significant digits: -5.144440174102783 -> -5.1444401741; sigma 0.0018049853457695498 -> 0.00180499 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; H10 linear chain, spacing 3.6 bohr (Fig. 6 abscissa 'H–H distance, r_Bohr'; DeepQMC Hn factory, spin n%2 = 0 -> N_up = N_dn = 5); single determinant",
+    "source_entry": "JP1-arxiv-1909-08423#37 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hchain/chain_10_O_R3.6_none",
+      "method": "PauliNet [VMC, single determinant, Jastrow factor, no backflow (SD-SJ)]",
+      "energy": -5.07558107376
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 6 (41557_2020_544_MOESM4_ESM.csv) line 27: \"H10_d3.6,SD-SJ,-5.075581073760986,0.007679406758942222\"",
+    "reported_as": "H10_d3.6,SD-SJ,-5.075581073760986,0.007679406758942222 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy of H10 as printed (Eh); stored rounded to 12 significant digits: -5.075581073760986 -> -5.07558107376; sigma 0.007679406758942222 -> 0.00767941 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; H10 linear chain, spacing 3.6 bohr (Fig. 6 abscissa 'H–H distance, r_Bohr'; DeepQMC Hn factory, spin n%2 = 0 -> N_up = N_dn = 5); single determinant",
+    "source_entry": "JP1-arxiv-1909-08423#38 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hchain/chain_2_O_R1.40218_none",
+      "method": "PauliNet [VMC, multideterminant, Jastrow factor and backflow, 6 determinants (MD-SJBF)]",
+      "energy": -1.17446839809
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 3 (41557_2020_544_MOESM1_ESM.csv) line 15: \"H2,MD-SJBF,-1.1744683980941772,1.475735872499222e-05\"",
+    "reported_as": "H2,MD-SJBF,-1.1744683980941772,1.475735872499222e-05 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy of H2 as printed (Eh); stored rounded to 12 significant digits: -1.1744683980941772 -> -1.17446839809; sigma 1.475735872499222e-05 -> 0.0000147574 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; MD = 6 determinants per Extended Data Fig. 1 ('6 D') and Fig. 3 caption; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#39 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hchain/chain_2_O_R1.40218_none",
+      "method": "PauliNet [VMC, multideterminant, Jastrow factor, no backflow, 6 determinants (MD-SJ)]",
+      "energy": -1.17437291145
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 3 (41557_2020_544_MOESM1_ESM.csv) line 14: \"H2,MD-SJ,-1.174372911453247,2.667455633331552e-05\"",
+    "reported_as": "H2,MD-SJ,-1.174372911453247,2.667455633331552e-05 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy of H2 as printed (Eh); stored rounded to 12 significant digits: -1.174372911453247 -> -1.17437291145; sigma 2.667455633331552e-05 -> 0.0000266746 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; MD = 6 determinants per Extended Data Fig. 1 ('6 D') and Fig. 3 caption; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#40 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hchain/chain_2_O_R1.40218_none",
+      "method": "PauliNet [VMC, single determinant, Jastrow factor and backflow (SD-SJBF)]",
+      "energy": -1.17447924614
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 3 (41557_2020_544_MOESM1_ESM.csv) line 17: \"H2,SD-SJBF,-1.1744792461395264,1.2430563611112589e-05\"",
+    "reported_as": "H2,SD-SJBF,-1.1744792461395264,1.2430563611112589e-05 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy of H2 as printed (Eh); stored rounded to 12 significant digits: -1.1744792461395264 -> -1.17447924614; sigma 1.2430563611112589e-05 -> 0.0000124306 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; single determinant; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none; record row: lies below the exact Born-Oppenheimer energy within its error bar; Extended Data Fig. 1 prints 100.02(3)% of the correlation energy for this ansatz, consistent with the CSV (computed 100.02% with the project's references HF -1.133519, exact -1.17447); a statistical fluctuation, not a defect",
+    "source_entry": "JP1-arxiv-1909-08423#41 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hchain/chain_2_O_R1.40218_none",
+      "method": "PauliNet [VMC, single determinant, Jastrow factor, no backflow (SD-SJ)]",
+      "energy": -1.17385995388
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 3 (41557_2020_544_MOESM1_ESM.csv) line 16: \"H2,SD-SJ,-1.17385995388031,4.6906845057402216e-05\"",
+    "reported_as": "H2,SD-SJ,-1.17385995388031,4.6906845057402216e-05 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy of H2 as printed (Eh); stored rounded to 12 significant digits: -1.17385995388031 -> -1.17385995388; sigma 4.6906845057402216e-05 -> 0.0000469068 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; single determinant; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#42 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/B2-R3.00504_q0_s2_none",
+      "method": "PauliNet [VMC, Jastrow factor and backflow, 1 determinant]",
+      "energy": -49.384490966796875
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 5 (41557_2020_544_MOESM3_ESM.csv) line 2: \"B2,1,-49.384490966796875,0.0006918405258333609\"",
+    "reported_as": "B2,1,-49.384490966796875,0.0006918405258333609 (columns system,ndet,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.0006918405258333609 -> 0.000691841 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; determinant count 1 = Fig. 5 abscissa; full PauliNet ansatz (Jastrow + backflow) as for all 'PauliNet' points; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#43 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/B2-R3.00504_q0_s2_none",
+      "method": "PauliNet [VMC, Jastrow factor and backflow, 10 determinants]",
+      "energy": -49.40050506591797
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 5 (41557_2020_544_MOESM3_ESM.csv) line 4: \"B2,10,-49.40050506591797,0.0005872720794298309\"",
+    "reported_as": "B2,10,-49.40050506591797,0.0005872720794298309 (columns system,ndet,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.0005872720794298309 -> 0.000587272 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; determinant count 10 = Fig. 5 abscissa; full PauliNet ansatz (Jastrow + backflow) as for all 'PauliNet' points; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#44 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/B2-R3.00504_q0_s2_none",
+      "method": "PauliNet [VMC, Jastrow factor and backflow, 100 determinants]",
+      "energy": -49.405738830566406
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 5 (41557_2020_544_MOESM3_ESM.csv) line 6: \"B2,100,-49.405738830566406,0.0005251739859446176\"",
+    "reported_as": "B2,100,-49.405738830566406,0.0005251739859446176 (columns system,ndet,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.0005251739859446176 -> 0.000525174 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; determinant count 100 = Fig. 5 abscissa; full PauliNet ansatz (Jastrow + backflow) as for all 'PauliNet' points; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#45 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/B2-R3.00504_q0_s2_none",
+      "method": "PauliNet [VMC, Jastrow factor and backflow, 3 determinants]",
+      "energy": -49.391510009765625
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 5 (41557_2020_544_MOESM3_ESM.csv) line 3: \"B2,3,-49.391510009765625,0.0005854973029230618\"",
+    "reported_as": "B2,3,-49.391510009765625,0.0005854973029230618 (columns system,ndet,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.0005854973029230618 -> 0.000585497 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; determinant count 3 = Fig. 5 abscissa; full PauliNet ansatz (Jastrow + backflow) as for all 'PauliNet' points; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#46 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/B2-R3.00504_q0_s2_none",
+      "method": "PauliNet [VMC, Jastrow factor and backflow, 30 determinants]",
+      "energy": -49.40497589111328
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 5 (41557_2020_544_MOESM3_ESM.csv) line 5: \"B2,30,-49.40497589111328,0.0005367289702352958\"",
+    "reported_as": "B2,30,-49.40497589111328,0.0005367289702352958 (columns system,ndet,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.0005367289702352958 -> 0.000536729 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; determinant count 30 = Fig. 5 abscissa; full PauliNet ansatz (Jastrow + backflow) as for all 'PauliNet' points; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#47 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/Be2-R4.64873_q0_s0_none",
+      "method": "PauliNet [VMC, Jastrow factor and backflow, 1 determinant]",
+      "energy": -29.32085418701172
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 5 (41557_2020_544_MOESM3_ESM.csv) line 7: \"Be2,1,-29.32085418701172,0.0017475285540799585\"",
+    "reported_as": "Be2,1,-29.32085418701172,0.0017475285540799585 (columns system,ndet,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.0017475285540799585 -> 0.00174753 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; determinant count 1 = Fig. 5 abscissa; full PauliNet ansatz (Jastrow + backflow) as for all 'PauliNet' points; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#48 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/Be2-R4.64873_q0_s0_none",
+      "method": "PauliNet [VMC, Jastrow factor and backflow, 10 determinants]",
+      "energy": -29.33042335510254
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 5 (41557_2020_544_MOESM3_ESM.csv) line 9: \"Be2,10,-29.33042335510254,0.0005800681278223869\"",
+    "reported_as": "Be2,10,-29.33042335510254,0.0005800681278223869 (columns system,ndet,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.0005800681278223869 -> 0.000580068 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; determinant count 10 = Fig. 5 abscissa; full PauliNet ansatz (Jastrow + backflow) as for all 'PauliNet' points; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#49 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/Be2-R4.64873_q0_s0_none",
+      "method": "PauliNet [VMC, Jastrow factor and backflow, 100 determinants]",
+      "energy": -29.33523941040039
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 5 (41557_2020_544_MOESM3_ESM.csv) line 11: \"Be2,100,-29.33523941040039,0.00042444262272348175\"",
+    "reported_as": "Be2,100,-29.33523941040039,0.00042444262272348175 (columns system,ndet,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.00042444262272348175 -> 0.000424443 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; determinant count 100 = Fig. 5 abscissa; full PauliNet ansatz (Jastrow + backflow) as for all 'PauliNet' points; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#50 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/Be2-R4.64873_q0_s0_none",
+      "method": "PauliNet [VMC, Jastrow factor and backflow, 3 determinants]",
+      "energy": -29.322460174560547
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 5 (41557_2020_544_MOESM3_ESM.csv) line 8: \"Be2,3,-29.322460174560547,0.0008947142499597338\"",
+    "reported_as": "Be2,3,-29.322460174560547,0.0008947142499597338 (columns system,ndet,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.0008947142499597338 -> 0.000894714 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; determinant count 3 = Fig. 5 abscissa; full PauliNet ansatz (Jastrow + backflow) as for all 'PauliNet' points; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#51 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/Be2-R4.64873_q0_s0_none",
+      "method": "PauliNet [VMC, Jastrow factor and backflow, 30 determinants]",
+      "energy": -29.33091163635254
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 5 (41557_2020_544_MOESM3_ESM.csv) line 10: \"Be2,30,-29.33091163635254,0.0007574114230112031\"",
+    "reported_as": "Be2,30,-29.33091163635254,0.0007574114230112031 (columns system,ndet,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.0007574114230112031 -> 0.000757411 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; determinant count 30 = Fig. 5 abscissa; full PauliNet ansatz (Jastrow + backflow) as for all 'PauliNet' points; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#52 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C2-R2.34804_q0_s0_none",
+      "method": "PauliNet [VMC, Jastrow factor and backflow, 1 determinant]",
+      "energy": -75.86968231201172
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 5 (41557_2020_544_MOESM3_ESM.csv) line 12: \"C2,1,-75.86968231201172,0.0009471990050594542\"",
+    "reported_as": "C2,1,-75.86968231201172,0.0009471990050594542 (columns system,ndet,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.0009471990050594542 -> 0.000947199 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; determinant count 1 = Fig. 5 abscissa; full PauliNet ansatz (Jastrow + backflow) as for all 'PauliNet' points; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#53 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C2-R2.34804_q0_s0_none",
+      "method": "PauliNet [VMC, Jastrow factor and backflow, 10 determinants]",
+      "energy": -75.88954162597656
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 5 (41557_2020_544_MOESM3_ESM.csv) line 14: \"C2,10,-75.88954162597656,0.0008592638387651154\"",
+    "reported_as": "C2,10,-75.88954162597656,0.0008592638387651154 (columns system,ndet,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.0008592638387651154 -> 0.000859264 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; determinant count 10 = Fig. 5 abscissa; full PauliNet ansatz (Jastrow + backflow) as for all 'PauliNet' points; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#54 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C2-R2.34804_q0_s0_none",
+      "method": "PauliNet [VMC, Jastrow factor and backflow, 100 determinants]",
+      "energy": -75.90389251708984
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 5 (41557_2020_544_MOESM3_ESM.csv) line 16: \"C2,100,-75.90389251708984,0.0008132267923479308\"",
+    "reported_as": "C2,100,-75.90389251708984,0.0008132267923479308 (columns system,ndet,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.0008132267923479308 -> 0.000813227 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; determinant count 100 = Fig. 5 abscissa; full PauliNet ansatz (Jastrow + backflow) as for all 'PauliNet' points; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#55 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C2-R2.34804_q0_s0_none",
+      "method": "PauliNet [VMC, Jastrow factor and backflow, 3 determinants]",
+      "energy": -75.88301849365234
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 5 (41557_2020_544_MOESM3_ESM.csv) line 13: \"C2,3,-75.88301849365234,0.0008724856910776004\"",
+    "reported_as": "C2,3,-75.88301849365234,0.0008724856910776004 (columns system,ndet,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.0008724856910776004 -> 0.000872486 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; determinant count 3 = Fig. 5 abscissa; full PauliNet ansatz (Jastrow + backflow) as for all 'PauliNet' points; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#56 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C2-R2.34804_q0_s0_none",
+      "method": "PauliNet [VMC, Jastrow factor and backflow, 30 determinants]",
+      "energy": -75.89463806152344
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 5 (41557_2020_544_MOESM3_ESM.csv) line 15: \"C2,30,-75.89463806152344,0.0008144097214437272\"",
+    "reported_as": "C2,30,-75.89463806152344,0.0008144097214437272 (columns system,ndet,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.0008144097214437272 -> 0.00081441 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; determinant count 30 = Fig. 5 abscissa; full PauliNet ansatz (Jastrow + backflow) as for all 'PauliNet' points; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#57 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/HLi-R3.01411_q0_s0_none",
+      "method": "PauliNet [VMC, multideterminant, Jastrow factor and backflow, 6 determinants (MD-SJBF)]",
+      "energy": -8.070272445678711
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 3 (41557_2020_544_MOESM1_ESM.csv) line 23: \"LiH,MD-SJBF,-8.070272445678711,0.00010363100616592222\"",
+    "reported_as": "LiH,MD-SJBF,-8.070272445678711,0.00010363100616592222 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.00010363100616592222 -> 0.000103631 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; MD = 6 determinants per Extended Data Fig. 1 ('6 D') and Fig. 3 caption; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#58 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/HLi-R3.01411_q0_s0_none",
+      "method": "PauliNet [VMC, multideterminant, Jastrow factor, no backflow, 6 determinants (MD-SJ)]",
+      "energy": -8.070318222045898
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 3 (41557_2020_544_MOESM1_ESM.csv) line 22: \"LiH,MD-SJ,-8.070318222045898,0.00011939926606057396\"",
+    "reported_as": "LiH,MD-SJ,-8.070318222045898,0.00011939926606057396 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.00011939926606057396 -> 0.000119399 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; MD = 6 determinants per Extended Data Fig. 1 ('6 D') and Fig. 3 caption; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#59 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/HLi-R3.01411_q0_s0_none",
+      "method": "PauliNet [VMC, single determinant, Jastrow factor and backflow (SD-SJBF)]",
+      "energy": -8.069974899291992
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 3 (41557_2020_544_MOESM1_ESM.csv) line 25: \"LiH,SD-SJBF,-8.069974899291992,0.00011416441605839882\"",
+    "reported_as": "LiH,SD-SJBF,-8.069974899291992,0.00011416441605839882 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.00011416441605839882 -> 0.000114164 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; single determinant; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#60 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/HLi-R3.01411_q0_s0_none",
+      "method": "PauliNet [VMC, single determinant, Jastrow factor, no backflow (SD-SJ)]",
+      "energy": -8.06904411315918
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 3 (41557_2020_544_MOESM1_ESM.csv) line 24: \"LiH,SD-SJ,-8.06904411315918,0.00015404603293657593\"",
+    "reported_as": "LiH,SD-SJ,-8.06904411315918,0.00015404603293657593 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.00015404603293657593 -> 0.000154046 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; single determinant; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#61 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/Li2-R5.05086_q0_s0_none",
+      "method": "PauliNet [VMC, Jastrow factor and backflow, 1 determinant]",
+      "energy": -14.990767478942871
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 5 (41557_2020_544_MOESM3_ESM.csv) line 17: \"Li2,1,-14.990767478942871,0.0008099226840160727\"",
+    "reported_as": "Li2,1,-14.990767478942871,0.0008099226840160727 (columns system,ndet,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.0008099226840160727 -> 0.000809923 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; determinant count 1 = Fig. 5 abscissa; full PauliNet ansatz (Jastrow + backflow) as for all 'PauliNet' points; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#62 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/Li2-R5.05086_q0_s0_none",
+      "method": "PauliNet [VMC, Jastrow factor and backflow, 10 determinants]",
+      "energy": -14.993356704711914
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 5 (41557_2020_544_MOESM3_ESM.csv) line 19: \"Li2,10,-14.993356704711914,0.0004910148246448381\"",
+    "reported_as": "Li2,10,-14.993356704711914,0.0004910148246448381 (columns system,ndet,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.0004910148246448381 -> 0.000491015 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; determinant count 10 = Fig. 5 abscissa; full PauliNet ansatz (Jastrow + backflow) as for all 'PauliNet' points; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#63 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/Li2-R5.05086_q0_s0_none",
+      "method": "PauliNet [VMC, Jastrow factor and backflow, 100 determinants]",
+      "energy": -14.994258880615234
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 5 (41557_2020_544_MOESM3_ESM.csv) line 21: \"Li2,100,-14.994258880615234,0.0001770932266992378\"",
+    "reported_as": "Li2,100,-14.994258880615234,0.0001770932266992378 (columns system,ndet,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.0001770932266992378 -> 0.000177093 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; determinant count 100 = Fig. 5 abscissa; full PauliNet ansatz (Jastrow + backflow) as for all 'PauliNet' points; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#64 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/Li2-R5.05086_q0_s0_none",
+      "method": "PauliNet [VMC, Jastrow factor and backflow, 3 determinants]",
+      "energy": -14.992685317993164
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 5 (41557_2020_544_MOESM3_ESM.csv) line 18: \"Li2,3,-14.992685317993164,0.000521084301486153\"",
+    "reported_as": "Li2,3,-14.992685317993164,0.000521084301486153 (columns system,ndet,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.000521084301486153 -> 0.000521084 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; determinant count 3 = Fig. 5 abscissa; full PauliNet ansatz (Jastrow + backflow) as for all 'PauliNet' points; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#65 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/Li2-R5.05086_q0_s0_none",
+      "method": "PauliNet [VMC, Jastrow factor and backflow, 30 determinants]",
+      "energy": -14.994331359863281
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 5 (41557_2020_544_MOESM3_ESM.csv) line 20: \"Li2,30,-14.994331359863281,0.00023373063250765468\"",
+    "reported_as": "Li2,30,-14.994331359863281,0.00023373063250765468 (columns system,ndet,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.00023373063250765468 -> 0.000233731 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; determinant count 30 = Fig. 5 abscissa; full PauliNet ansatz (Jastrow + backflow) as for all 'PauliNet' points; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#66 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/Li2-R5.05086_q0_s0_none",
+      "method": "PauliNet [VMC, multideterminant, Jastrow factor and backflow, 6 determinants (MD-SJBF)]",
+      "energy": -14.994043350219727
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 3 (41557_2020_544_MOESM1_ESM.csv) line 19: \"Li2,MD-SJBF,-14.994043350219727,0.00013070515374486257\"",
+    "reported_as": "Li2,MD-SJBF,-14.994043350219727,0.00013070515374486257 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.00013070515374486257 -> 0.000130705 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; MD = 6 determinants per Extended Data Fig. 1 ('6 D') and Fig. 3 caption; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#67 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/Li2-R5.05086_q0_s0_none",
+      "method": "PauliNet [VMC, multideterminant, Jastrow factor, no backflow, 6 determinants (MD-SJ)]",
+      "energy": -14.992362976074219
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 3 (41557_2020_544_MOESM1_ESM.csv) line 18: \"Li2,MD-SJ,-14.992362976074219,0.00020041693595461573\"",
+    "reported_as": "Li2,MD-SJ,-14.992362976074219,0.00020041693595461573 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.00020041693595461573 -> 0.000200417 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; MD = 6 determinants per Extended Data Fig. 1 ('6 D') and Fig. 3 caption; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#68 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/Li2-R5.05086_q0_s0_none",
+      "method": "PauliNet [VMC, single determinant, Jastrow factor and backflow (SD-SJBF)]",
+      "energy": -14.991386413574219
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 3 (41557_2020_544_MOESM1_ESM.csv) line 21: \"Li2,SD-SJBF,-14.991386413574219,0.0006236338814474967\"",
+    "reported_as": "Li2,SD-SJBF,-14.991386413574219,0.0006236338814474967 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.0006236338814474967 -> 0.000623634 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; single determinant; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#69 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/Li2-R5.05086_q0_s0_none",
+      "method": "PauliNet [VMC, single determinant, Jastrow factor, no backflow (SD-SJ)]",
+      "energy": -14.98857593536377
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Chem. 12, 891–897 (2020), doi:10.1038/s41557-020-0544-y: publisher Source Data CSVs (static-content.springer.com, fetched 2026-12-02 from the ETH network; byte-identical to the 2026-11-11 copies) + publisher PDF (Springer, created 2020-09-29, pypdf layout mode) + Extended Data Figs. 1-2 and Figs. 3, 5, 6 images from nature.com; CSV parsed with node; version: journal (Nat. Chem. 12, 891, 2020) Source Data; arXiv:1909.08423v5 checked for comparison",
+    "location": "Source Data Fig. 3 (41557_2020_544_MOESM1_ESM.csv) line 20: \"Li2,SD-SJ,-14.98857593536377,0.00032837950896820293\"",
+    "reported_as": "Li2,SD-SJ,-14.98857593536377,0.00032837950896820293 (columns system,ansatz,energy,err; total energy in Eh; err = standard error of the mean over sampling chains)",
+    "conversion": "total energy (Eh) stored as printed; sigma 0.00032837950896820293 -> 0.00032838 (6 significant digits)",
+    "note": "energy and sigma match the journal CSV; Hartree, total energy incl. nuclear repulsion, all-electron real-space VMC (evaluation of the trained wave function, project script *-process.py: mean over all evaluation samples, err = std of per-chain means / sqrt(n_chains)); bound_type variational agrees (paper: 'trained using variational quantum Monte Carlo'); own computation; peer_reviewed true; single determinant; geometry and spin sector from DeepQMC 0.1.1 data/systems.toml (journal ref. 52), the journal prints none",
+    "source_entry": "JP1-arxiv-1909-08423#70 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C2-R1.88066_q0_s0_none",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the 10 bond lengths, 4 singlet states with overlap penalty, dynamic state ordering, shared electron-nucleus transformer parameters]",
+      "energy": -75.76794
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 3 (carbon dimer singlet evaluation energies), bond length 0.9952 Å, column X1Σg+",
+    "reported_as": "-75.76794(23) Hartree (total energy)",
+    "conversion": "total energy in Hartree, stored as printed; bond length 0.9952 Å / 0.52917721092 = 1.88066 bohr = instance R1.88066",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); lowest singlet of the four (X1Σg+ column); lowest triplet at this bond length in Supplementary Table 4 is -75.74981, 18.13 mEh above, so the singlet is the lowest N_up = N_dn state among the states the source reports; no other row on the instance carries this number (data/Molecule/C2-R1.88066_q0_s0_none.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#0 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C2-R1.88066_q0_s2_none",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the 10 bond lengths, 4 triplet states with overlap penalty, dynamic state ordering, shared electron-nucleus transformer parameters]",
+      "energy": -75.74981
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 4 (carbon dimer triplet evaluation energies), bond length 0.9952 Å, column c3Sigma_u+ (lowest of the four triplet columns)",
+    "reported_as": "-75.74981(26) Hartree (total energy)",
+    "conversion": "total energy in Hartree, stored as printed; bond length 0.9952 Å / 0.52917721092 = 1.88066 bohr = instance R1.88066",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); lowest of the four printed triplets at this bond length; the source reports no quintet; spin penalty targets the triplet sector (main text: 'applying the spin penalty to target the singlet and triplet sectors in two independent simulations'); no other row on the instance carries this number (data/Molecule/C2-R1.88066_q0_s2_none.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#1 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C2-R2.11574_q0_s0_none",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the 10 bond lengths, 4 singlet states with overlap penalty, dynamic state ordering, shared electron-nucleus transformer parameters]",
+      "energy": -75.88988
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 3 (carbon dimer singlet evaluation energies), bond length 1.1196 Å, column X1Σg+",
+    "reported_as": "-75.88988(22) Hartree (total energy)",
+    "conversion": "total energy in Hartree, stored as printed; bond length 1.1196 Å / 0.52917721092 = 2.11574 bohr = instance R2.11574",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); lowest singlet of the four (X1Σg+ column); lowest triplet at this bond length in Supplementary Table 4 is -75.85860, 31.28 mEh above, so the singlet is the lowest N_up = N_dn state among the states the source reports; no other row on the instance carries this number (data/Molecule/C2-R2.11574_q0_s0_none.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#2 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C2-R2.11574_q0_s2_none",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the 10 bond lengths, 4 triplet states with overlap penalty, dynamic state ordering, shared electron-nucleus transformer parameters]",
+      "energy": -75.8586
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 4 (carbon dimer triplet evaluation energies), bond length 1.1196 Å, column c3Sigma_u+ (lowest of the four triplet columns)",
+    "reported_as": "-75.85860(22) Hartree (total energy)",
+    "conversion": "total energy in Hartree, stored as printed; bond length 1.1196 Å / 0.52917721092 = 2.11574 bohr = instance R2.11574",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); lowest of the four printed triplets at this bond length; the source reports no quintet; spin penalty targets the triplet sector (main text: 'applying the spin penalty to target the singlet and triplet sectors in two independent simulations'); no other row on the instance carries this number (data/Molecule/C2-R2.11574_q0_s2_none.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#3 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C2-R2.23328_q0_s0_none",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the 10 bond lengths, 4 singlet states with overlap penalty, dynamic state ordering, shared electron-nucleus transformer parameters]",
+      "energy": -75.91182
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 3 (carbon dimer singlet evaluation energies), bond length 1.1818 Å, column X1Σg+",
+    "reported_as": "-75.91182(22) Hartree (total energy)",
+    "conversion": "total energy in Hartree, stored as printed; bond length 1.1818 Å / 0.52917721092 = 2.23328 bohr = instance R2.23328",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); lowest singlet of the four (X1Σg+ column); lowest triplet at this bond length in Supplementary Table 4 is -75.88871, 23.11 mEh above, so the singlet is the lowest N_up = N_dn state among the states the source reports; no other row on the instance carries this number (data/Molecule/C2-R2.23328_q0_s0_none.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#4 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C2-R2.23328_q0_s2_none",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the 10 bond lengths, 4 triplet states with overlap penalty, dynamic state ordering, shared electron-nucleus transformer parameters]",
+      "energy": -75.88871
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 4 (carbon dimer triplet evaluation energies), bond length 1.1818 Å, column a3Pi_u- (lowest of the four triplet columns)",
+    "reported_as": "-75.88871(22) Hartree (total energy)",
+    "conversion": "total energy in Hartree, stored as printed; bond length 1.1818 Å / 0.52917721092 = 2.23328 bohr = instance R2.23328",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); lowest of the four printed triplets at this bond length; the source reports no quintet; spin penalty targets the triplet sector (main text: 'applying the spin penalty to target the singlet and triplet sectors in two independent simulations'); no other row on the instance carries this number (data/Molecule/C2-R2.23328_q0_s2_none.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#5 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C2-R2.35082_q0_s0_none",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the 10 bond lengths, 4 singlet states with overlap penalty, dynamic state ordering, shared electron-nucleus transformer parameters]",
+      "energy": -75.91711
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 3 (carbon dimer singlet evaluation energies), bond length 1.2440 Å, column X1Σg+",
+    "reported_as": "-75.91711(21) Hartree (total energy)",
+    "conversion": "total energy in Hartree, stored as printed; bond length 1.2440 Å / 0.52917721092 = 2.35082 bohr = instance R2.35082",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); lowest singlet of the four (X1Σg+ column); lowest triplet at this bond length in Supplementary Table 4 is -75.90741, 9.70 mEh above, so the singlet is the lowest N_up = N_dn state among the states the source reports; no other row on the instance carries this number (data/Molecule/C2-R2.35082_q0_s0_none.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#6 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C2-R2.35082_q0_s2_none",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the 10 bond lengths, 4 triplet states with overlap penalty, dynamic state ordering, shared electron-nucleus transformer parameters]",
+      "energy": -75.90741
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 4 (carbon dimer triplet evaluation energies), bond length 1.2440 Å, column a3Pi_u- (lowest of the four triplet columns)",
+    "reported_as": "-75.90741(25) Hartree (total energy)",
+    "conversion": "total energy in Hartree, stored as printed; bond length 1.2440 Å / 0.52917721092 = 2.35082 bohr = instance R2.35082",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); lowest of the four printed triplets at this bond length; the source reports no quintet; spin penalty targets the triplet sector (main text: 'applying the spin penalty to target the singlet and triplet sectors in two independent simulations'); no other row on the instance carries this number (data/Molecule/C2-R2.35082_q0_s2_none.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#7 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C2-R2.46836_q0_s2_none",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the 10 bond lengths, 4 triplet states with overlap penalty, dynamic state ordering, shared electron-nucleus transformer parameters]",
+      "energy": -75.91256
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 4 (carbon dimer triplet evaluation energies), bond length 1.3062 Å, column a3Pi_u- (lowest of the four triplet columns)",
+    "reported_as": "-75.91256(24) Hartree (total energy)",
+    "conversion": "total energy in Hartree, stored as printed; bond length 1.3062 Å / 0.52917721092 = 2.46836 bohr = instance R2.46836",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); lowest of the four printed triplets at this bond length; the source reports no quintet; spin penalty targets the triplet sector (main text: 'applying the spin penalty to target the singlet and triplet sectors in two independent simulations'); no other row on the instance carries this number (data/Molecule/C2-R2.46836_q0_s2_none.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#8 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C2-R2.5859_q0_s2_none",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the 10 bond lengths, 4 triplet states with overlap penalty, dynamic state ordering, shared electron-nucleus transformer parameters]",
+      "energy": -75.91034
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 4 (carbon dimer triplet evaluation energies), bond length 1.3684 Å, column a3Pi_u- (lowest of the four triplet columns)",
+    "reported_as": "-75.91034(23) Hartree (total energy)",
+    "conversion": "total energy in Hartree, stored as printed; bond length 1.3684 Å / 0.52917721092 = 2.58590 bohr = instance R2.5859",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); lowest of the four printed triplets at this bond length; the source reports no quintet; spin penalty targets the triplet sector (main text: 'applying the spin penalty to target the singlet and triplet sectors in two independent simulations'); no other row on the instance carries this number (data/Molecule/C2-R2.5859_q0_s2_none.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#9 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C2-R2.82098_q0_s2_none",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the 10 bond lengths, 4 triplet states with overlap penalty, dynamic state ordering, shared electron-nucleus transformer parameters]",
+      "energy": -75.88824
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 4 (carbon dimer triplet evaluation energies), bond length 1.4928 Å, column a3Pi_u+ (lowest of the four triplet columns)",
+    "reported_as": "-75.88824(22) Hartree (total energy)",
+    "conversion": "total energy in Hartree, stored as printed; bond length 1.4928 Å / 0.52917721092 = 2.82098 bohr = instance R2.82098",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); lowest of the four printed triplets at this bond length; the source reports no quintet; spin penalty targets the triplet sector (main text: 'applying the spin penalty to target the singlet and triplet sectors in two independent simulations'); no other row on the instance carries this number (data/Molecule/C2-R2.82098_q0_s2_none.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#10 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C2-R3.05607_q0_s2_none",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the 10 bond lengths, 4 triplet states with overlap penalty, dynamic state ordering, shared electron-nucleus transformer parameters]",
+      "energy": -75.85593
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 4 (carbon dimer triplet evaluation energies), bond length 1.6172 Å, column a3Pi_u- (lowest of the four triplet columns)",
+    "reported_as": "-75.85593(23) Hartree (total energy)",
+    "conversion": "total energy in Hartree, stored as printed; bond length 1.6172 Å / 0.52917721092 = 3.05607 bohr = instance R3.05607",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); lowest of the four printed triplets at this bond length; the source reports no quintet; spin penalty targets the triplet sector (main text: 'applying the spin penalty to target the singlet and triplet sectors in two independent simulations'); no other row on the instance carries this number (data/Molecule/C2-R3.05607_q0_s2_none.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#11 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C2-R3.29115_q0_s2_none",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the 10 bond lengths, 4 triplet states with overlap penalty, dynamic state ordering, shared electron-nucleus transformer parameters]",
+      "energy": -75.82495
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 4 (carbon dimer triplet evaluation energies), bond length 1.7416 Å, column b3Sigma_g- (lowest of the four triplet columns)",
+    "reported_as": "-75.82495(25) Hartree (total energy)",
+    "conversion": "total energy in Hartree, stored as printed; bond length 1.7416 Å / 0.52917721092 = 3.29115 bohr = instance R3.29115",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); lowest of the four printed triplets at this bond length; the source reports no quintet; spin penalty targets the triplet sector (main text: 'applying the spin penalty to target the singlet and triplet sectors in two independent simulations'); no other row on the instance carries this number (data/Molecule/C2-R3.29115_q0_s2_none.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#12 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C2-R3.52623_q0_s2_none",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the 10 bond lengths, 4 triplet states with overlap penalty, dynamic state ordering, shared electron-nucleus transformer parameters]",
+      "energy": -75.79604
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 4 (carbon dimer triplet evaluation energies), bond length 1.8660 Å, column b3Sigma_g- (lowest of the four triplet columns)",
+    "reported_as": "-75.79604(27) Hartree (total energy)",
+    "conversion": "total energy in Hartree, stored as printed; bond length 1.8660 Å / 0.52917721092 = 3.52623 bohr = instance R3.52623",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); lowest of the four printed triplets at this bond length; the source reports no quintet; spin penalty targets the triplet sector (main text: 'applying the spin penalty to target the singlet and triplet sectors in two independent simulations'); no other row on the instance carries this number (data/Molecule/C2-R3.52623_q0_s2_none.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#13 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C2H4-g1e449c_q0_s0_none",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the 9 torsion geometries, 2 singlet states with overlap penalty, dynamic state ordering, shared electron-nucleus transformer parameters]",
+      "energy": -78.49716
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 1 (ethylene torsion/pyramidalization evaluation energies), torsion angle 70°, column A1g (lowest of the two printed singlets; B1u = -78.37132(15))",
+    "reported_as": "-78.49716(13) Hartree (total energy)",
+    "conversion": "total energy in Hartree, stored as printed; geometry = Supplementary Table 2 torsion column at τ = 70°, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash 1e449c reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); the source targets the two lowest singlets with the spin penalty and prints no triplet energy for ethylene; no other row on the instance carries this number (data/Molecule/C2H4-g1e449c_q0_s0_none.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#14 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C2H4-g46673b_q0_s0_none",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the 9 torsion geometries, 2 singlet states with overlap penalty, dynamic state ordering, shared electron-nucleus transformer parameters]",
+      "energy": -78.56641
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 1 (ethylene torsion/pyramidalization evaluation energies), torsion angle 30°, column A1g (lowest of the two printed singlets; B1u = -78.32932(15))",
+    "reported_as": "-78.56641(13) Hartree (total energy)",
+    "conversion": "total energy in Hartree, stored as printed; geometry = Supplementary Table 2 torsion column at τ = 30°, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash 46673b reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); the source targets the two lowest singlets with the spin penalty and prints no triplet energy for ethylene; no other row on the instance carries this number (data/Molecule/C2H4-g46673b_q0_s0_none.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#15 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C2H4-g8ec7c6_q0_s0_none",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the 9 torsion geometries, 2 singlet states with overlap penalty, dynamic state ordering, shared electron-nucleus transformer parameters]",
+      "energy": -78.54586
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 1 (ethylene torsion/pyramidalization evaluation energies), torsion angle 45°, column A1g (lowest of the two printed singlets; B1u = -78.34926(17))",
+    "reported_as": "-78.54586(14) Hartree (total energy)",
+    "conversion": "total energy in Hartree, stored as printed; geometry = Supplementary Table 2 torsion column at τ = 45°, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash 8ec7c6 reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); the source targets the two lowest singlets with the spin penalty and prints no triplet energy for ethylene; no other row on the instance carries this number (data/Molecule/C2H4-g8ec7c6_q0_s0_none.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#17 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C2H4-g9284b5_q0_s0_none",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the 9 torsion geometries, 2 singlet states with overlap penalty, dynamic state ordering, shared electron-nucleus transformer parameters]",
+      "energy": -78.51807
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 1 (ethylene torsion/pyramidalization evaluation energies), torsion angle 60°, column A1g (lowest of the two printed singlets; B1u = -78.36443(17))",
+    "reported_as": "-78.51807(13) Hartree (total energy)",
+    "conversion": "total energy in Hartree, stored as printed; geometry = Supplementary Table 2 torsion column at τ = 60°, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash 9284b5 reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); the source targets the two lowest singlets with the spin penalty and prints no triplet energy for ethylene; no other row on the instance carries this number (data/Molecule/C2H4-g9284b5_q0_s0_none.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#18 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C2H4-gb537ba_q0_s0_none",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the 9 torsion geometries, 2 singlet states with overlap penalty, dynamic state ordering, shared electron-nucleus transformer parameters]",
+      "energy": -78.57895
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 1 (ethylene torsion/pyramidalization evaluation energies), torsion angle 15°, column A1g (lowest of the two printed singlets; B1u = -78.31041(17))",
+    "reported_as": "-78.57895(16) Hartree (total energy)",
+    "conversion": "total energy in Hartree, stored as printed; geometry = Supplementary Table 2 torsion column at τ = 15°, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash b537ba reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); the source targets the two lowest singlets with the spin penalty and prints no triplet energy for ethylene; no other row on the instance carries this number (data/Molecule/C2H4-gb537ba_q0_s0_none.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#19 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C2H4-gc2381d_q0_s0_none",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the 9 torsion geometries, 2 singlet states with overlap penalty, dynamic state ordering, shared electron-nucleus transformer parameters]",
+      "energy": -78.58312
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 1 (ethylene torsion/pyramidalization evaluation energies), torsion angle 0°, column A1g (lowest of the two printed singlets; B1u = -78.31030(19))",
+    "reported_as": "-78.58312(14) Hartree (total energy)",
+    "conversion": "total energy in Hartree, stored as printed; geometry = Supplementary Table 2 torsion column at τ = 0°, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash c2381d reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); the source targets the two lowest singlets with the spin penalty and prints no triplet energy for ethylene; no other row on the instance carries this number (data/Molecule/C2H4-gc2381d_q0_s0_none.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#20 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C2H4-gf241c7_q0_s0_none",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the 9 torsion geometries, 2 singlet states with overlap penalty, dynamic state ordering, shared electron-nucleus transformer parameters]",
+      "energy": -78.47735
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 1 (ethylene torsion/pyramidalization evaluation energies), torsion angle 80°, column A1g (lowest of the two printed singlets; B1u = -78.37566(15))",
+    "reported_as": "-78.47735(14) Hartree (total energy)",
+    "conversion": "total energy in Hartree, stored as printed; geometry = Supplementary Table 2 torsion column at τ = 80°, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash f241c7 reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); the source targets the two lowest singlets with the spin penalty and prints no triplet energy for ethylene; no other row on the instance carries this number (data/Molecule/C2H4-gf241c7_q0_s0_none.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#22 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH4N-g447953_q1_s0_none_ccecp",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the 100-point (bond length × torsion) grid, evaluated at the ten tau = 0 geometries, 3 singlet states, dynamic state ordering, no shared electron-nucleus parameters]",
+      "energy": -17.69613
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 7 (transferable on the 100-point grid, evaluated at the ten τ = 0 geometries), C–N bond length 1.428 Å, column 1A1 (lowest of three singlets)",
+    "reported_as": "-17.69613(20) Hartree (total energy)",
+    "conversion": "total energy in Hartree (ccECP on C and N), stored as printed; geometry = Supplementary Table 8 with d = 1.428 Å, τ = 0, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash 447953 reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); valence-only energy with ccECP; which nuclei carry the ECP is not printed, DeepQMC v1.3.0 (the cited code version) defaults to ECPs on Z > 2 only (hamil.py: 'use ECP only for atoms larger than He'), matching params.variant 'ccecp (C, N; H all-electron)'; no other row on the instance carries this number (data/Molecule/CH4N-g447953_q1_s0_none_ccecp.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#23 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH4N-g447953_q1_s0_none_ccecp",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the ten tau = 0 geometries, 3 singlet states, dynamic state ordering, no shared electron-nucleus parameters]",
+      "energy": -17.69579
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 6 (transferable, ten τ = 0 geometries), C–N bond length 1.428 Å, column 1A1 (lowest of three singlets)",
+    "reported_as": "-17.69579(14) Hartree (total energy)",
+    "conversion": "total energy in Hartree (ccECP on C and N), stored as printed; geometry = Supplementary Table 8 with d = 1.428 Å, τ = 0, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash 447953 reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); valence-only energy with ccECP; which nuclei carry the ECP is not printed, DeepQMC v1.3.0 (the cited code version) defaults to ECPs on Z > 2 only (hamil.py: 'use ECP only for atoms larger than He'), matching params.variant 'ccecp (C, N; H all-electron)'; no other row on the instance carries this number (data/Molecule/CH4N-g447953_q1_s0_none_ccecp.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#24 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH4N-g447953_q1_s0_none_ccecp",
+      "method": "Psiformer [VMC, single-point optimization at each geometry, 3 singlet states with overlap penalty]",
+      "energy": -17.69605
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 5 (single-point Psiformer), C–N bond length 1.428 Å, column 1A1 (lowest of three singlets)",
+    "reported_as": "-17.69605(7) Hartree (total energy)",
+    "conversion": "total energy in Hartree (ccECP on C and N), stored as printed; geometry = Supplementary Table 8 with d = 1.428 Å, τ = 0, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash 447953 reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); valence-only energy with ccECP; which nuclei carry the ECP is not printed, DeepQMC v1.3.0 (the cited code version) defaults to ECPs on Z > 2 only (hamil.py: 'use ECP only for atoms larger than He'), matching params.variant 'ccecp (C, N; H all-electron)'; no other row on the instance carries this number (data/Molecule/CH4N-g447953_q1_s0_none_ccecp.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#25 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH4N-g4af0ad_q1_s0_none_ccecp",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the 100-point (bond length × torsion) grid, evaluated at the ten tau = 0 geometries, 3 singlet states, dynamic state ordering, no shared electron-nucleus parameters]",
+      "energy": -17.6858
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 7 (transferable on the 100-point grid, evaluated at the ten τ = 0 geometries), C–N bond length 1.466 Å, column 1A1 (lowest of three singlets)",
+    "reported_as": "-17.68580(15) Hartree (total energy)",
+    "conversion": "total energy in Hartree (ccECP on C and N), stored as printed; geometry = Supplementary Table 8 with d = 1.466 Å, τ = 0, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash 4af0ad reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); valence-only energy with ccECP; which nuclei carry the ECP is not printed, DeepQMC v1.3.0 (the cited code version) defaults to ECPs on Z > 2 only (hamil.py: 'use ECP only for atoms larger than He'), matching params.variant 'ccecp (C, N; H all-electron)'; no other row on the instance carries this number (data/Molecule/CH4N-g4af0ad_q1_s0_none_ccecp.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#26 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH4N-g4af0ad_q1_s0_none_ccecp",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the ten tau = 0 geometries, 3 singlet states, dynamic state ordering, no shared electron-nucleus parameters]",
+      "energy": -17.68571
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 6 (transferable, ten τ = 0 geometries), C–N bond length 1.466 Å, column 1A1 (lowest of three singlets)",
+    "reported_as": "-17.68571(7) Hartree (total energy)",
+    "conversion": "total energy in Hartree (ccECP on C and N), stored as printed; geometry = Supplementary Table 8 with d = 1.466 Å, τ = 0, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash 4af0ad reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); valence-only energy with ccECP; which nuclei carry the ECP is not printed, DeepQMC v1.3.0 (the cited code version) defaults to ECPs on Z > 2 only (hamil.py: 'use ECP only for atoms larger than He'), matching params.variant 'ccecp (C, N; H all-electron)'; no other row on the instance carries this number (data/Molecule/CH4N-g4af0ad_q1_s0_none_ccecp.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#27 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH4N-g4af0ad_q1_s0_none_ccecp",
+      "method": "Psiformer [VMC, single-point optimization at each geometry, 3 singlet states with overlap penalty]",
+      "energy": -17.68604
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 5 (single-point Psiformer), C–N bond length 1.466 Å, column 1A1 (lowest of three singlets)",
+    "reported_as": "-17.68604(7) Hartree (total energy)",
+    "conversion": "total energy in Hartree (ccECP on C and N), stored as printed; geometry = Supplementary Table 8 with d = 1.466 Å, τ = 0, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash 4af0ad reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); valence-only energy with ccECP; which nuclei carry the ECP is not printed, DeepQMC v1.3.0 (the cited code version) defaults to ECPs on Z > 2 only (hamil.py: 'use ECP only for atoms larger than He'), matching params.variant 'ccecp (C, N; H all-electron)'; no other row on the instance carries this number (data/Molecule/CH4N-g4af0ad_q1_s0_none_ccecp.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#28 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH4N-g543505_q1_s0_none_ccecp",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the 100-point (bond length × torsion) grid, evaluated at the ten tau = 0 geometries, 3 singlet states, dynamic state ordering, no shared electron-nucleus parameters]",
+      "energy": -17.70494
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 7 (transferable on the 100-point grid, evaluated at the ten τ = 0 geometries), C–N bond length 1.390 Å, column 1A1 (lowest of three singlets)",
+    "reported_as": "-17.70494(15) Hartree (total energy)",
+    "conversion": "total energy in Hartree (ccECP on C and N), stored as printed; geometry = Supplementary Table 8 with d = 1.390 Å, τ = 0, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash 543505 reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); valence-only energy with ccECP; which nuclei carry the ECP is not printed, DeepQMC v1.3.0 (the cited code version) defaults to ECPs on Z > 2 only (hamil.py: 'use ECP only for atoms larger than He'), matching params.variant 'ccecp (C, N; H all-electron)'; no other row on the instance carries this number (data/Molecule/CH4N-g543505_q1_s0_none_ccecp.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#29 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH4N-g543505_q1_s0_none_ccecp",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the ten tau = 0 geometries, 3 singlet states, dynamic state ordering, no shared electron-nucleus parameters]",
+      "energy": -17.70478
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 6 (transferable, ten τ = 0 geometries), C–N bond length 1.390 Å, column 1A1 (lowest of three singlets)",
+    "reported_as": "-17.70478(9) Hartree (total energy)",
+    "conversion": "total energy in Hartree (ccECP on C and N), stored as printed; geometry = Supplementary Table 8 with d = 1.390 Å, τ = 0, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash 543505 reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); valence-only energy with ccECP; which nuclei carry the ECP is not printed, DeepQMC v1.3.0 (the cited code version) defaults to ECPs on Z > 2 only (hamil.py: 'use ECP only for atoms larger than He'), matching params.variant 'ccecp (C, N; H all-electron)'; no other row on the instance carries this number (data/Molecule/CH4N-g543505_q1_s0_none_ccecp.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#30 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH4N-g543505_q1_s0_none_ccecp",
+      "method": "Psiformer [VMC, single-point optimization at each geometry, 3 singlet states with overlap penalty]",
+      "energy": -17.70481
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 5 (single-point Psiformer), C–N bond length 1.390 Å, column 1A1 (lowest of three singlets)",
+    "reported_as": "-17.70481(6) Hartree (total energy)",
+    "conversion": "total energy in Hartree (ccECP on C and N), stored as printed; geometry = Supplementary Table 8 with d = 1.390 Å, τ = 0, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash 543505 reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); valence-only energy with ccECP; which nuclei carry the ECP is not printed, DeepQMC v1.3.0 (the cited code version) defaults to ECPs on Z > 2 only (hamil.py: 'use ECP only for atoms larger than He'), matching params.variant 'ccecp (C, N; H all-electron)'; no other row on the instance carries this number (data/Molecule/CH4N-g543505_q1_s0_none_ccecp.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#31 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH4N-g79b31f_q1_s0_none_ccecp",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the 100-point (bond length × torsion) grid, evaluated at the ten tau = 0 geometries, 3 singlet states, dynamic state ordering, no shared electron-nucleus parameters]",
+      "energy": -17.66277
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 7 (transferable on the 100-point grid, evaluated at the ten τ = 0 geometries), C–N bond length 1.542 Å, column 1A1 (lowest of three singlets)",
+    "reported_as": "-17.66277(17) Hartree (total energy)",
+    "conversion": "total energy in Hartree (ccECP on C and N), stored as printed; geometry = Supplementary Table 8 with d = 1.542 Å, τ = 0, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash 79b31f reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); valence-only energy with ccECP; which nuclei carry the ECP is not printed, DeepQMC v1.3.0 (the cited code version) defaults to ECPs on Z > 2 only (hamil.py: 'use ECP only for atoms larger than He'), matching params.variant 'ccecp (C, N; H all-electron)'; no other row on the instance carries this number (data/Molecule/CH4N-g79b31f_q1_s0_none_ccecp.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#32 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH4N-g79b31f_q1_s0_none_ccecp",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the ten tau = 0 geometries, 3 singlet states, dynamic state ordering, no shared electron-nucleus parameters]",
+      "energy": -17.66254
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 6 (transferable, ten τ = 0 geometries), C–N bond length 1.542 Å, column 1A1 (lowest of three singlets)",
+    "reported_as": "-17.66254(7) Hartree (total energy)",
+    "conversion": "total energy in Hartree (ccECP on C and N), stored as printed; geometry = Supplementary Table 8 with d = 1.542 Å, τ = 0, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash 79b31f reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); valence-only energy with ccECP; which nuclei carry the ECP is not printed, DeepQMC v1.3.0 (the cited code version) defaults to ECPs on Z > 2 only (hamil.py: 'use ECP only for atoms larger than He'), matching params.variant 'ccecp (C, N; H all-electron)'; no other row on the instance carries this number (data/Molecule/CH4N-g79b31f_q1_s0_none_ccecp.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#33 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH4N-g79b31f_q1_s0_none_ccecp",
+      "method": "Psiformer [VMC, single-point optimization at each geometry, 3 singlet states with overlap penalty]",
+      "energy": -17.66313
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 5 (single-point Psiformer), C–N bond length 1.542 Å, column 1A1 (lowest of three singlets)",
+    "reported_as": "-17.66313(7) Hartree (total energy)",
+    "conversion": "total energy in Hartree (ccECP on C and N), stored as printed; geometry = Supplementary Table 8 with d = 1.542 Å, τ = 0, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash 79b31f reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); valence-only energy with ccECP; which nuclei carry the ECP is not printed, DeepQMC v1.3.0 (the cited code version) defaults to ECPs on Z > 2 only (hamil.py: 'use ECP only for atoms larger than He'), matching params.variant 'ccecp (C, N; H all-electron)'; no other row on the instance carries this number (data/Molecule/CH4N-g79b31f_q1_s0_none_ccecp.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#34 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH4N-g7c13f9_q1_s0_none_ccecp",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the 100-point (bond length × torsion) grid, evaluated at the ten tau = 0 geometries, 3 singlet states, dynamic state ordering, no shared electron-nucleus parameters]",
+      "energy": -17.71855
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 7 (transferable on the 100-point grid, evaluated at the ten τ = 0 geometries), C–N bond length 1.276 Å, column 1A1 (lowest of three singlets)",
+    "reported_as": "-17.71855(15) Hartree (total energy)",
+    "conversion": "total energy in Hartree (ccECP on C and N), stored as printed; geometry = Supplementary Table 8 with d = 1.276 Å, τ = 0, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash 7c13f9 reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); valence-only energy with ccECP; which nuclei carry the ECP is not printed, DeepQMC v1.3.0 (the cited code version) defaults to ECPs on Z > 2 only (hamil.py: 'use ECP only for atoms larger than He'), matching params.variant 'ccecp (C, N; H all-electron)'; no other row on the instance carries this number (data/Molecule/CH4N-g7c13f9_q1_s0_none_ccecp.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#35 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH4N-g7c13f9_q1_s0_none_ccecp",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the ten tau = 0 geometries, 3 singlet states, dynamic state ordering, no shared electron-nucleus parameters]",
+      "energy": -17.71838
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 6 (transferable, ten τ = 0 geometries), C–N bond length 1.276 Å, column 1A1 (lowest of three singlets)",
+    "reported_as": "-17.71838(7) Hartree (total energy)",
+    "conversion": "total energy in Hartree (ccECP on C and N), stored as printed; geometry = Supplementary Table 8 with d = 1.276 Å, τ = 0, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash 7c13f9 reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); valence-only energy with ccECP; which nuclei carry the ECP is not printed, DeepQMC v1.3.0 (the cited code version) defaults to ECPs on Z > 2 only (hamil.py: 'use ECP only for atoms larger than He'), matching params.variant 'ccecp (C, N; H all-electron)'; no other row on the instance carries this number (data/Molecule/CH4N-g7c13f9_q1_s0_none_ccecp.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#36 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH4N-g7c13f9_q1_s0_none_ccecp",
+      "method": "Psiformer [VMC, single-point optimization at each geometry, 3 singlet states with overlap penalty]",
+      "energy": -17.71901
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 5 (single-point Psiformer), C–N bond length 1.276 Å, column 1A1 (lowest of three singlets)",
+    "reported_as": "-17.71901(6) Hartree (total energy)",
+    "conversion": "total energy in Hartree (ccECP on C and N), stored as printed; geometry = Supplementary Table 8 with d = 1.276 Å, τ = 0, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash 7c13f9 reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); valence-only energy with ccECP; which nuclei carry the ECP is not printed, DeepQMC v1.3.0 (the cited code version) defaults to ECPs on Z > 2 only (hamil.py: 'use ECP only for atoms larger than He'), matching params.variant 'ccecp (C, N; H all-electron)'; no other row on the instance carries this number (data/Molecule/CH4N-g7c13f9_q1_s0_none_ccecp.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#37 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH4N-g7fb971_q1_s0_none_ccecp",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the 100-point (bond length × torsion) grid, evaluated at the ten tau = 0 geometries, 3 singlet states, dynamic state ordering, no shared electron-nucleus parameters]",
+      "energy": -17.71186
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 7 (transferable on the 100-point grid, evaluated at the ten τ = 0 geometries), C–N bond length 1.352 Å, column 1A1 (lowest of three singlets)",
+    "reported_as": "-17.71186(16) Hartree (total energy)",
+    "conversion": "total energy in Hartree (ccECP on C and N), stored as printed; geometry = Supplementary Table 8 with d = 1.352 Å, τ = 0, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash 7fb971 reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); valence-only energy with ccECP; which nuclei carry the ECP is not printed, DeepQMC v1.3.0 (the cited code version) defaults to ECPs on Z > 2 only (hamil.py: 'use ECP only for atoms larger than He'), matching params.variant 'ccecp (C, N; H all-electron)'; no other row on the instance carries this number (data/Molecule/CH4N-g7fb971_q1_s0_none_ccecp.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#38 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH4N-g7fb971_q1_s0_none_ccecp",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the ten tau = 0 geometries, 3 singlet states, dynamic state ordering, no shared electron-nucleus parameters]",
+      "energy": -17.71173
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 6 (transferable, ten τ = 0 geometries), C–N bond length 1.352 Å, column 1A1 (lowest of three singlets)",
+    "reported_as": "-17.71173(7) Hartree (total energy)",
+    "conversion": "total energy in Hartree (ccECP on C and N), stored as printed; geometry = Supplementary Table 8 with d = 1.352 Å, τ = 0, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash 7fb971 reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); valence-only energy with ccECP; which nuclei carry the ECP is not printed, DeepQMC v1.3.0 (the cited code version) defaults to ECPs on Z > 2 only (hamil.py: 'use ECP only for atoms larger than He'), matching params.variant 'ccecp (C, N; H all-electron)'; no other row on the instance carries this number (data/Molecule/CH4N-g7fb971_q1_s0_none_ccecp.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#39 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH4N-g7fb971_q1_s0_none_ccecp",
+      "method": "Psiformer [VMC, single-point optimization at each geometry, 3 singlet states with overlap penalty]",
+      "energy": -17.71198
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 5 (single-point Psiformer), C–N bond length 1.352 Å, column 1A1 (lowest of three singlets)",
+    "reported_as": "-17.71198(6) Hartree (total energy)",
+    "conversion": "total energy in Hartree (ccECP on C and N), stored as printed; geometry = Supplementary Table 8 with d = 1.352 Å, τ = 0, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash 7fb971 reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); valence-only energy with ccECP; which nuclei carry the ECP is not printed, DeepQMC v1.3.0 (the cited code version) defaults to ECPs on Z > 2 only (hamil.py: 'use ECP only for atoms larger than He'), matching params.variant 'ccecp (C, N; H all-electron)'; no other row on the instance carries this number (data/Molecule/CH4N-g7fb971_q1_s0_none_ccecp.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#40 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH4N-g8d5b4d_q1_s0_none_ccecp",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the 100-point (bond length × torsion) grid, evaluated at the ten tau = 0 geometries, 3 singlet states, dynamic state ordering, no shared electron-nucleus parameters]",
+      "energy": -17.71681
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 7 (transferable on the 100-point grid, evaluated at the ten τ = 0 geometries), C–N bond length 1.238 Å, column 1A1 (lowest of three singlets)",
+    "reported_as": "-17.71681(17) Hartree (total energy)",
+    "conversion": "total energy in Hartree (ccECP on C and N), stored as printed; geometry = Supplementary Table 8 with d = 1.238 Å, τ = 0, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash 8d5b4d reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); valence-only energy with ccECP; which nuclei carry the ECP is not printed, DeepQMC v1.3.0 (the cited code version) defaults to ECPs on Z > 2 only (hamil.py: 'use ECP only for atoms larger than He'), matching params.variant 'ccecp (C, N; H all-electron)'; no other row on the instance carries this number (data/Molecule/CH4N-g8d5b4d_q1_s0_none_ccecp.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#41 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH4N-g8d5b4d_q1_s0_none_ccecp",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the ten tau = 0 geometries, 3 singlet states, dynamic state ordering, no shared electron-nucleus parameters]",
+      "energy": -17.71652
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 6 (transferable, ten τ = 0 geometries), C–N bond length 1.238 Å, column 1A1 (lowest of three singlets)",
+    "reported_as": "-17.71652(7) Hartree (total energy)",
+    "conversion": "total energy in Hartree (ccECP on C and N), stored as printed; geometry = Supplementary Table 8 with d = 1.238 Å, τ = 0, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash 8d5b4d reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); valence-only energy with ccECP; which nuclei carry the ECP is not printed, DeepQMC v1.3.0 (the cited code version) defaults to ECPs on Z > 2 only (hamil.py: 'use ECP only for atoms larger than He'), matching params.variant 'ccecp (C, N; H all-electron)'; no other row on the instance carries this number (data/Molecule/CH4N-g8d5b4d_q1_s0_none_ccecp.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#42 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH4N-g8d5b4d_q1_s0_none_ccecp",
+      "method": "Psiformer [VMC, single-point optimization at each geometry, 3 singlet states with overlap penalty]",
+      "energy": -17.71685
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 5 (single-point Psiformer), C–N bond length 1.238 Å, column 1A1 (lowest of three singlets)",
+    "reported_as": "-17.71685(6) Hartree (total energy)",
+    "conversion": "total energy in Hartree (ccECP on C and N), stored as printed; geometry = Supplementary Table 8 with d = 1.238 Å, τ = 0, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash 8d5b4d reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); valence-only energy with ccECP; which nuclei carry the ECP is not printed, DeepQMC v1.3.0 (the cited code version) defaults to ECPs on Z > 2 only (hamil.py: 'use ECP only for atoms larger than He'), matching params.variant 'ccecp (C, N; H all-electron)'; no other row on the instance carries this number (data/Molecule/CH4N-g8d5b4d_q1_s0_none_ccecp.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#43 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH4N-ga38b31_q1_s0_none_ccecp",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the 100-point (bond length × torsion) grid, evaluated at the ten tau = 0 geometries, 3 singlet states, dynamic state ordering, no shared electron-nucleus parameters]",
+      "energy": -17.71021
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 7 (transferable on the 100-point grid, evaluated at the ten τ = 0 geometries), C–N bond length 1.200 Å, column 1A1 (lowest of three singlets)",
+    "reported_as": "-17.71021(15) Hartree (total energy)",
+    "conversion": "total energy in Hartree (ccECP on C and N), stored as printed; geometry = Supplementary Table 8 with d = 1.200 Å, τ = 0, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash a38b31 reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); valence-only energy with ccECP; which nuclei carry the ECP is not printed, DeepQMC v1.3.0 (the cited code version) defaults to ECPs on Z > 2 only (hamil.py: 'use ECP only for atoms larger than He'), matching params.variant 'ccecp (C, N; H all-electron)'; no other row on the instance carries this number (data/Molecule/CH4N-ga38b31_q1_s0_none_ccecp.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#44 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH4N-ga38b31_q1_s0_none_ccecp",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the ten tau = 0 geometries, 3 singlet states, dynamic state ordering, no shared electron-nucleus parameters]",
+      "energy": -17.71007
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 6 (transferable, ten τ = 0 geometries), C–N bond length 1.200 Å, column 1A1 (lowest of three singlets)",
+    "reported_as": "-17.71007(7) Hartree (total energy)",
+    "conversion": "total energy in Hartree (ccECP on C and N), stored as printed; geometry = Supplementary Table 8 with d = 1.200 Å, τ = 0, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash a38b31 reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); valence-only energy with ccECP; which nuclei carry the ECP is not printed, DeepQMC v1.3.0 (the cited code version) defaults to ECPs on Z > 2 only (hamil.py: 'use ECP only for atoms larger than He'), matching params.variant 'ccecp (C, N; H all-electron)'; no other row on the instance carries this number (data/Molecule/CH4N-ga38b31_q1_s0_none_ccecp.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#45 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH4N-ga38b31_q1_s0_none_ccecp",
+      "method": "Psiformer [VMC, single-point optimization at each geometry, 3 singlet states with overlap penalty]",
+      "energy": -17.71035
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 5 (single-point Psiformer), C–N bond length 1.200 Å, column 1A1 (lowest of three singlets)",
+    "reported_as": "-17.71035(6) Hartree (total energy)",
+    "conversion": "total energy in Hartree (ccECP on C and N), stored as printed; geometry = Supplementary Table 8 with d = 1.200 Å, τ = 0, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash a38b31 reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); valence-only energy with ccECP; which nuclei carry the ECP is not printed, DeepQMC v1.3.0 (the cited code version) defaults to ECPs on Z > 2 only (hamil.py: 'use ECP only for atoms larger than He'), matching params.variant 'ccecp (C, N; H all-electron)'; no other row on the instance carries this number (data/Molecule/CH4N-ga38b31_q1_s0_none_ccecp.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#46 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH4N-gaa000b_q1_s0_none_ccecp",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the 100-point (bond length × torsion) grid, evaluated at the ten tau = 0 geometries, 3 singlet states, dynamic state ordering, no shared electron-nucleus parameters]",
+      "energy": -17.67462
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 7 (transferable on the 100-point grid, evaluated at the ten τ = 0 geometries), C–N bond length 1.504 Å, column 1A1 (lowest of three singlets)",
+    "reported_as": "-17.67462(17) Hartree (total energy)",
+    "conversion": "total energy in Hartree (ccECP on C and N), stored as printed; geometry = Supplementary Table 8 with d = 1.504 Å, τ = 0, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash aa000b reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); valence-only energy with ccECP; which nuclei carry the ECP is not printed, DeepQMC v1.3.0 (the cited code version) defaults to ECPs on Z > 2 only (hamil.py: 'use ECP only for atoms larger than He'), matching params.variant 'ccecp (C, N; H all-electron)'; no other row on the instance carries this number (data/Molecule/CH4N-gaa000b_q1_s0_none_ccecp.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#47 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH4N-gaa000b_q1_s0_none_ccecp",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the ten tau = 0 geometries, 3 singlet states, dynamic state ordering, no shared electron-nucleus parameters]",
+      "energy": -17.67443
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 6 (transferable, ten τ = 0 geometries), C–N bond length 1.504 Å, column 1A1 (lowest of three singlets)",
+    "reported_as": "-17.67443(7) Hartree (total energy)",
+    "conversion": "total energy in Hartree (ccECP on C and N), stored as printed; geometry = Supplementary Table 8 with d = 1.504 Å, τ = 0, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash aa000b reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); valence-only energy with ccECP; which nuclei carry the ECP is not printed, DeepQMC v1.3.0 (the cited code version) defaults to ECPs on Z > 2 only (hamil.py: 'use ECP only for atoms larger than He'), matching params.variant 'ccecp (C, N; H all-electron)'; no other row on the instance carries this number (data/Molecule/CH4N-gaa000b_q1_s0_none_ccecp.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#48 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH4N-gaa000b_q1_s0_none_ccecp",
+      "method": "Psiformer [VMC, single-point optimization at each geometry, 3 singlet states with overlap penalty]",
+      "energy": -17.67476
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 5 (single-point Psiformer), C–N bond length 1.504 Å, column 1A1 (lowest of three singlets)",
+    "reported_as": "-17.67476(6) Hartree (total energy)",
+    "conversion": "total energy in Hartree (ccECP on C and N), stored as printed; geometry = Supplementary Table 8 with d = 1.504 Å, τ = 0, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash aa000b reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); valence-only energy with ccECP; which nuclei carry the ECP is not printed, DeepQMC v1.3.0 (the cited code version) defaults to ECPs on Z > 2 only (hamil.py: 'use ECP only for atoms larger than He'), matching params.variant 'ccecp (C, N; H all-electron)'; no other row on the instance carries this number (data/Molecule/CH4N-gaa000b_q1_s0_none_ccecp.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#49 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH4N-gfc01d2_q1_s0_none_ccecp",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the 100-point (bond length × torsion) grid, evaluated at the ten tau = 0 geometries, 3 singlet states, dynamic state ordering, no shared electron-nucleus parameters]",
+      "energy": -17.71668
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 7 (transferable on the 100-point grid, evaluated at the ten τ = 0 geometries), C–N bond length 1.314 Å, column 1A1 (lowest of three singlets)",
+    "reported_as": "-17.71668(18) Hartree (total energy)",
+    "conversion": "total energy in Hartree (ccECP on C and N), stored as printed; geometry = Supplementary Table 8 with d = 1.314 Å, τ = 0, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash fc01d2 reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); valence-only energy with ccECP; which nuclei carry the ECP is not printed, DeepQMC v1.3.0 (the cited code version) defaults to ECPs on Z > 2 only (hamil.py: 'use ECP only for atoms larger than He'), matching params.variant 'ccecp (C, N; H all-electron)'; no other row on the instance carries this number (data/Molecule/CH4N-gfc01d2_q1_s0_none_ccecp.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#50 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH4N-gfc01d2_q1_s0_none_ccecp",
+      "method": "DeepQMC (transferable) [VMC, transferable optimization over the ten tau = 0 geometries, 3 singlet states, dynamic state ordering, no shared electron-nucleus parameters]",
+      "energy": -17.71647
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 6 (transferable, ten τ = 0 geometries), C–N bond length 1.314 Å, column 1A1 (lowest of three singlets)",
+    "reported_as": "-17.71647(7) Hartree (total energy)",
+    "conversion": "total energy in Hartree (ccECP on C and N), stored as printed; geometry = Supplementary Table 8 with d = 1.314 Å, τ = 0, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash fc01d2 reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); valence-only energy with ccECP; which nuclei carry the ECP is not printed, DeepQMC v1.3.0 (the cited code version) defaults to ECPs on Z > 2 only (hamil.py: 'use ECP only for atoms larger than He'), matching params.variant 'ccecp (C, N; H all-electron)'; no other row on the instance carries this number (data/Molecule/CH4N-gfc01d2_q1_s0_none_ccecp.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#51 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH4N-gfc01d2_q1_s0_none_ccecp",
+      "method": "Psiformer [VMC, single-point optimization at each geometry, 3 singlet states with overlap penalty]",
+      "energy": -17.71625
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Comput. Sci. 6, 1199 (2026) Supplementary Information (MOESM1_ESM.pdf, pypdf layout mode); arXiv:2503.19847v2 appendix A same digits",
+    "location": "Supplementary Table 5 (single-point Psiformer), C–N bond length 1.314 Å, column 1A1 (lowest of three singlets)",
+    "reported_as": "-17.71625(7) Hartree (total energy)",
+    "conversion": "total energy in Hartree (ccECP on C and N), stored as printed; geometry = Supplementary Table 8 with d = 1.314 Å, τ = 0, recomputed: all 15 interatomic distances agree to 1e-6 bohr, hash fc01d2 reproduced",
+    "note": "journal SI and arXiv v2 print the same digits; energy, sigma, geometry, charge, spin sector, method string and bound_type (VMC: variational) agree; own computation (table caption); valence-only energy with ccECP; which nuclei carry the ECP is not printed, DeepQMC v1.3.0 (the cited code version) defaults to ECPs on Z > 2 only (hamil.py: 'use ECP only for atoms larger than He'), matching params.variant 'ccecp (C, N; H all-electron)'; no other row on the instance carries this number (data/Molecule/CH4N-gfc01d2_q1_s0_none_ccecp.json read 2026-12-02)",
+    "source_entry": "JP2-arxiv-2503-19847#52 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Atom/Co_q0_s3_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -1382.7192
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 7, row Co, column Atom (Ha)",
+    "reported_as": "-1382.7192(1) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -1382.7192, sigma = 0.0001 (last-digit parenthetical 1 x 10^-4)",
+    "note": "Supplementary Table 7, row Co, column Atom (Ha): '-1382.7192(1)' (my SI extraction line 253); arXiv v1 prints the same digits. Atom: Z=27, charge 0, N_up-N_dn=3; all-electron, no basis (VMC in continuum). SI Note 2: 'The spin configurations of ions are assigned according to Ref.[4]' (Thomas, Booth, Alavi, PRL 114, 033001; its Table I prints the neutral and cation terms V 4F/V+ 5D, Fe 5D/Fe+ 6D, Co 4F/Co+ 3F, Ni 3F/Ni+ 2D, Zn 1S/Zn+ 2S, which give the stored N_up-N_dn). Neutral-atom spin is not printed in the SI; arXiv v1 main text, ionization-potential paragraph: 'The calculated orbital occupations align perfectly with experimental observation'; the authors' released code (github.com/bytedance/LapNet, lapnet/utils/elements.py, fetched 2026-12-02) sets the neutral-atom default spin V 3, Fe 4, Co 3, Ni 2, Zn 0, equal to the stored neutral sectors; the cation sectors follow the SI's Ref. [4] statement (the code's isoelectronic default would differ for V+, Co+, Ni+, so the SI statement is what fixes them). IP check: atom minus ion reproduces the printed IP column. Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#0 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Atom/Co_q1_s2_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -1382.4487
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 7, row Co, column Ion (Ha)",
+    "reported_as": "-1382.4487(1) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -1382.4487, sigma = 0.0001 (last-digit parenthetical 1 x 10^-4)",
+    "note": "Supplementary Table 7, row Co, column Ion (Ha): '-1382.4487(1)' (my SI extraction line 253); arXiv v1 prints the same digits. Atom: Z=27, charge 1, N_up-N_dn=2; all-electron, no basis (VMC in continuum). SI Note 2: 'The spin configurations of ions are assigned according to Ref.[4]' (Thomas, Booth, Alavi, PRL 114, 033001; its Table I prints the neutral and cation terms V 4F/V+ 5D, Fe 5D/Fe+ 6D, Co 4F/Co+ 3F, Ni 3F/Ni+ 2D, Zn 1S/Zn+ 2S, which give the stored N_up-N_dn). Neutral-atom spin is not printed in the SI; arXiv v1 main text, ionization-potential paragraph: 'The calculated orbital occupations align perfectly with experimental observation'; the authors' released code (github.com/bytedance/LapNet, lapnet/utils/elements.py, fetched 2026-12-02) sets the neutral-atom default spin V 3, Fe 4, Co 3, Ni 2, Zn 0, equal to the stored neutral sectors; the cation sectors follow the SI's Ref. [4] statement (the code's isoelectronic default would differ for V+, Co+, Ni+, so the SI statement is what fixes them). IP check: atom minus ion reproduces the printed IP column. Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#1 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Atom/Fe_q0_s4_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -1263.6586
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 7, row Fe, column Atom (Ha)",
+    "reported_as": "-1263.6586(2) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -1263.6586, sigma = 0.0002 (last-digit parenthetical 2 x 10^-4)",
+    "note": "Supplementary Table 7, row Fe, column Atom (Ha): '-1263.6586(2)' (my SI extraction line 252); arXiv v1 prints the same digits. Atom: Z=26, charge 0, N_up-N_dn=4; all-electron, no basis (VMC in continuum). SI Note 2: 'The spin configurations of ions are assigned according to Ref.[4]' (Thomas, Booth, Alavi, PRL 114, 033001; its Table I prints the neutral and cation terms V 4F/V+ 5D, Fe 5D/Fe+ 6D, Co 4F/Co+ 3F, Ni 3F/Ni+ 2D, Zn 1S/Zn+ 2S, which give the stored N_up-N_dn). Neutral-atom spin is not printed in the SI; arXiv v1 main text, ionization-potential paragraph: 'The calculated orbital occupations align perfectly with experimental observation'; the authors' released code (github.com/bytedance/LapNet, lapnet/utils/elements.py, fetched 2026-12-02) sets the neutral-atom default spin V 3, Fe 4, Co 3, Ni 2, Zn 0, equal to the stored neutral sectors; the cation sectors follow the SI's Ref. [4] statement (the code's isoelectronic default would differ for V+, Co+, Ni+, so the SI statement is what fixes them). IP check: atom minus ion reproduces the printed IP column. Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#2 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Atom/Fe_q1_s5_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -1263.3743
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 7, row Fe, column Ion (Ha)",
+    "reported_as": "-1263.3743(2) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -1263.3743, sigma = 0.0002 (last-digit parenthetical 2 x 10^-4)",
+    "note": "Supplementary Table 7, row Fe, column Ion (Ha): '-1263.3743(2)' (my SI extraction line 252); arXiv v1 prints the same digits. Atom: Z=26, charge 1, N_up-N_dn=5; all-electron, no basis (VMC in continuum). SI Note 2: 'The spin configurations of ions are assigned according to Ref.[4]' (Thomas, Booth, Alavi, PRL 114, 033001; its Table I prints the neutral and cation terms V 4F/V+ 5D, Fe 5D/Fe+ 6D, Co 4F/Co+ 3F, Ni 3F/Ni+ 2D, Zn 1S/Zn+ 2S, which give the stored N_up-N_dn). Neutral-atom spin is not printed in the SI; arXiv v1 main text, ionization-potential paragraph: 'The calculated orbital occupations align perfectly with experimental observation'; the authors' released code (github.com/bytedance/LapNet, lapnet/utils/elements.py, fetched 2026-12-02) sets the neutral-atom default spin V 3, Fe 4, Co 3, Ni 2, Zn 0, equal to the stored neutral sectors; the cation sectors follow the SI's Ref. [4] statement (the code's isoelectronic default would differ for V+, Co+, Ni+, so the SI statement is what fixes them). IP check: atom minus ion reproduces the printed IP column. Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#3 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Atom/Ni_q0_s2_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -1508.2694
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 7, row Ni, column Atom (Ha)",
+    "reported_as": "-1508.2694(2) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -1508.2694, sigma = 0.0002 (last-digit parenthetical 2 x 10^-4)",
+    "note": "Supplementary Table 7, row Ni, column Atom (Ha): '-1508.2694(2)' (my SI extraction line 254); arXiv v1 prints the same digits. Atom: Z=28, charge 0, N_up-N_dn=2; all-electron, no basis (VMC in continuum). SI Note 2: 'The spin configurations of ions are assigned according to Ref.[4]' (Thomas, Booth, Alavi, PRL 114, 033001; its Table I prints the neutral and cation terms V 4F/V+ 5D, Fe 5D/Fe+ 6D, Co 4F/Co+ 3F, Ni 3F/Ni+ 2D, Zn 1S/Zn+ 2S, which give the stored N_up-N_dn). Neutral-atom spin is not printed in the SI; arXiv v1 main text, ionization-potential paragraph: 'The calculated orbital occupations align perfectly with experimental observation'; the authors' released code (github.com/bytedance/LapNet, lapnet/utils/elements.py, fetched 2026-12-02) sets the neutral-atom default spin V 3, Fe 4, Co 3, Ni 2, Zn 0, equal to the stored neutral sectors; the cation sectors follow the SI's Ref. [4] statement (the code's isoelectronic default would differ for V+, Co+, Ni+, so the SI statement is what fixes them). IP check: atom minus ion reproduces the printed IP column. Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#4 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Atom/Ni_q1_s1_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -1508.0117
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 7, row Ni, column Ion (Ha)",
+    "reported_as": "-1508.0117(2) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -1508.0117, sigma = 0.0002 (last-digit parenthetical 2 x 10^-4)",
+    "note": "Supplementary Table 7, row Ni, column Ion (Ha): '-1508.0117(2)' (my SI extraction line 254); arXiv v1 prints the same digits. Atom: Z=28, charge 1, N_up-N_dn=1; all-electron, no basis (VMC in continuum). SI Note 2: 'The spin configurations of ions are assigned according to Ref.[4]' (Thomas, Booth, Alavi, PRL 114, 033001; its Table I prints the neutral and cation terms V 4F/V+ 5D, Fe 5D/Fe+ 6D, Co 4F/Co+ 3F, Ni 3F/Ni+ 2D, Zn 1S/Zn+ 2S, which give the stored N_up-N_dn). Neutral-atom spin is not printed in the SI; arXiv v1 main text, ionization-potential paragraph: 'The calculated orbital occupations align perfectly with experimental observation'; the authors' released code (github.com/bytedance/LapNet, lapnet/utils/elements.py, fetched 2026-12-02) sets the neutral-atom default spin V 3, Fe 4, Co 3, Ni 2, Zn 0, equal to the stored neutral sectors; the cation sectors follow the SI's Ref. [4] statement (the code's isoelectronic default would differ for V+, Co+, Ni+, so the SI statement is what fixes them). IP check: atom minus ion reproduces the printed IP column. Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#5 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Atom/V_q0_s3_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -943.8773
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 7, row V, column Atom (Ha)",
+    "reported_as": "-943.8773(1) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -943.8773, sigma = 0.0001 (last-digit parenthetical 1 x 10^-4)",
+    "note": "Supplementary Table 7, row V, column Atom (Ha): '-943.8773(1)' (my SI extraction line 251); arXiv v1 prints the same digits. Atom: Z=23, charge 0, N_up-N_dn=3; all-electron, no basis (VMC in continuum). SI Note 2: 'The spin configurations of ions are assigned according to Ref.[4]' (Thomas, Booth, Alavi, PRL 114, 033001; its Table I prints the neutral and cation terms V 4F/V+ 5D, Fe 5D/Fe+ 6D, Co 4F/Co+ 3F, Ni 3F/Ni+ 2D, Zn 1S/Zn+ 2S, which give the stored N_up-N_dn). Neutral-atom spin is not printed in the SI; arXiv v1 main text, ionization-potential paragraph: 'The calculated orbital occupations align perfectly with experimental observation'; the authors' released code (github.com/bytedance/LapNet, lapnet/utils/elements.py, fetched 2026-12-02) sets the neutral-atom default spin V 3, Fe 4, Co 3, Ni 2, Zn 0, equal to the stored neutral sectors; the cation sectors follow the SI's Ref. [4] statement (the code's isoelectronic default would differ for V+, Co+, Ni+, so the SI statement is what fixes them). IP check: atom minus ion reproduces the printed IP column. Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#6 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Atom/V_q1_s4_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -943.6412
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 7, row V, column Ion (Ha)",
+    "reported_as": "-943.6412(1) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -943.6412, sigma = 0.0001 (last-digit parenthetical 1 x 10^-4)",
+    "note": "Supplementary Table 7, row V, column Ion (Ha): '-943.6412(1)' (my SI extraction line 251); arXiv v1 prints the same digits. Atom: Z=23, charge 1, N_up-N_dn=4; all-electron, no basis (VMC in continuum). SI Note 2: 'The spin configurations of ions are assigned according to Ref.[4]' (Thomas, Booth, Alavi, PRL 114, 033001; its Table I prints the neutral and cation terms V 4F/V+ 5D, Fe 5D/Fe+ 6D, Co 4F/Co+ 3F, Ni 3F/Ni+ 2D, Zn 1S/Zn+ 2S, which give the stored N_up-N_dn). Neutral-atom spin is not printed in the SI; arXiv v1 main text, ionization-potential paragraph: 'The calculated orbital occupations align perfectly with experimental observation'; the authors' released code (github.com/bytedance/LapNet, lapnet/utils/elements.py, fetched 2026-12-02) sets the neutral-atom default spin V 3, Fe 4, Co 3, Ni 2, Zn 0, equal to the stored neutral sectors; the cation sectors follow the SI's Ref. [4] statement (the code's isoelectronic default would differ for V+, Co+, Ni+, so the SI statement is what fixes them). IP check: atom minus ion reproduces the printed IP column. Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#7 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Atom/Zn_q0_s0_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -1779.4364
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 7, row Zn, column Atom (Ha)",
+    "reported_as": "-1779.4364(2) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -1779.4364, sigma = 0.0002 (last-digit parenthetical 2 x 10^-4)",
+    "note": "Supplementary Table 7, row Zn, column Atom (Ha): '-1779.4364(2)' (my SI extraction line 255); arXiv v1 prints the same digits. Atom: Z=30, charge 0, N_up-N_dn=0; all-electron, no basis (VMC in continuum). SI Note 2: 'The spin configurations of ions are assigned according to Ref.[4]' (Thomas, Booth, Alavi, PRL 114, 033001; its Table I prints the neutral and cation terms V 4F/V+ 5D, Fe 5D/Fe+ 6D, Co 4F/Co+ 3F, Ni 3F/Ni+ 2D, Zn 1S/Zn+ 2S, which give the stored N_up-N_dn). Neutral-atom spin is not printed in the SI; arXiv v1 main text, ionization-potential paragraph: 'The calculated orbital occupations align perfectly with experimental observation'; the authors' released code (github.com/bytedance/LapNet, lapnet/utils/elements.py, fetched 2026-12-02) sets the neutral-atom default spin V 3, Fe 4, Co 3, Ni 2, Zn 0, equal to the stored neutral sectors; the cation sectors follow the SI's Ref. [4] statement (the code's isoelectronic default would differ for V+, Co+, Ni+, so the SI statement is what fixes them). IP check: atom minus ion reproduces the printed IP column. Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#8 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Atom/Zn_q1_s1_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -1779.1017
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 7, row Zn, column Ion (Ha)",
+    "reported_as": "-1779.1017(3) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -1779.1017, sigma = 0.0003 (last-digit parenthetical 3 x 10^-4)",
+    "note": "Supplementary Table 7, row Zn, column Ion (Ha): '-1779.1017(3)' (my SI extraction line 255); arXiv v1 prints the same digits. Atom: Z=30, charge 1, N_up-N_dn=1; all-electron, no basis (VMC in continuum). SI Note 2: 'The spin configurations of ions are assigned according to Ref.[4]' (Thomas, Booth, Alavi, PRL 114, 033001; its Table I prints the neutral and cation terms V 4F/V+ 5D, Fe 5D/Fe+ 6D, Co 4F/Co+ 3F, Ni 3F/Ni+ 2D, Zn 1S/Zn+ 2S, which give the stored N_up-N_dn). Neutral-atom spin is not printed in the SI; arXiv v1 main text, ionization-potential paragraph: 'The calculated orbital occupations align perfectly with experimental observation'; the authors' released code (github.com/bytedance/LapNet, lapnet/utils/elements.py, fetched 2026-12-02) sets the neutral-atom default spin V 3, Fe 4, Co 3, Ni 2, Zn 0, equal to the stored neutral sectors; the cation sectors follow the SI's Ref. [4] statement (the code's isoelectronic default would differ for V+, Co+, Ni+, so the SI statement is what fixes them). IP check: atom minus ion reproduces the printed IP column. Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#9 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C10H8-g5c0a57_q0_s0_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -385.8655
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 6, row naphthalene, column LapNet (Ha)",
+    "reported_as": "-385.8655(2) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -385.8655, sigma = 0.0002 (last-digit parenthetical 2 x 10^-4)",
+    "note": "Supplementary Table 6, row naphthalene, column LapNet (Ha): '-385.8655(2)' (my SI extraction line 233); arXiv v1 prints the same digits. SI Note 2: 'The configurations of molecules studied in the main text Fig.3a can be found in Refs.[2,3]' (FermiNet PRR 2, 033429; Psiformer ICLR 2023); the instance carries the geometry of the same source, shared with the FermiNet/Psiformer rows of Table 6. The authors' released configs (lapnet/configs/ferminet_system_configs.py, psiformer_system_configs.py, github.com/bytedance/LapNet, fetched 2026-12-02) have the same geometry (all pair distances equal to 1e-4 bohr). Closed shell. Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#10 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C12H12O2-s22n22_q0_s0_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -614.9097
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 9, system 11 Phenol dimer, column Equilibrium (Ha)",
+    "reported_as": "-614.9097(2) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -614.9097, sigma = 0.0002 (last-digit parenthetical 2 x 10^-4)",
+    "note": "Supplementary Table 9, system 11 Phenol dimer, column Equilibrium (Ha): '-614.9097(2)' (my SI extraction line 305); arXiv v1 prints the same digits. Geometry equals the GMTKN55 S22 coord of the system (project's cached S22.tar); SI Note 2: 'The non-covalent systems ... are listed in Supplementary Table5 and the corresponding configurations can be found in Ref.[6]' (Jurecka et al. 2006, S22). S22 numbering of the 11 systems checked (2,3,4,5,8,9,13,16,17,20,22). The authors' released config lapnet/configs/s22.py (github.com/bytedance/LapNet, fetched 2026-12-02) has the same geometry (all pair distances within 0.001 A). Closed shell. Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#12 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C2H4-g3fefc6_q0_s0_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -78.58721
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 6, row C2H4, column LapNet (Ha)",
+    "reported_as": "-78.58721(4) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -78.58721, sigma = 4e-05 (last-digit parenthetical 4 x 10^-5)",
+    "note": "Supplementary Table 6, row C2H4, column LapNet (Ha): '-78.58721(4)' (my SI extraction line 226); arXiv v1 prints the same digits. SI Note 2: 'The configurations of molecules studied in the main text Fig.3a can be found in Refs.[2,3]' (FermiNet PRR 2, 033429; Psiformer ICLR 2023); the instance carries the geometry of the same source, shared with the FermiNet/Psiformer rows of Table 6. The authors' released configs (lapnet/configs/ferminet_system_configs.py, psiformer_system_configs.py, github.com/bytedance/LapNet, fetched 2026-12-02) have the same geometry (all pair distances equal to 1e-4 bohr). Closed shell. Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#13 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C2H4O4-s22n3_q0_s0_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -379.5638
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 9, system 2 Formic acid dimer, column Equilibrium (Ha)",
+    "reported_as": "-379.5638(1) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -379.5638, sigma = 0.0001 (last-digit parenthetical 1 x 10^-4)",
+    "note": "Supplementary Table 9, system 2 Formic acid dimer, column Equilibrium (Ha): '-379.5638(1)' (my SI extraction line 296); arXiv v1 prints the same digits. Geometry equals the GMTKN55 S22 coord of the system (project's cached S22.tar); SI Note 2: 'The non-covalent systems ... are listed in Supplementary Table5 and the corresponding configurations can be found in Ref.[6]' (Jurecka et al. 2006, S22). S22 numbering of the 11 systems checked (2,3,4,5,8,9,13,16,17,20,22). The authors' released config lapnet/configs/s22.py (github.com/bytedance/LapNet, fetched 2026-12-02) has the same geometry (all pair distances within 0.001 A). Closed shell. Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#14 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C2H5-bh76c2h5_q0_s1_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -79.15115
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 8, reaction 7 (C2H5 -> H+C2H4), column Reactants (Ha)",
+    "reported_as": "-79.15115(2) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -79.15115, sigma = 2e-05 (last-digit parenthetical 2 x 10^-5)",
+    "note": "Supplementary Table 8, reaction 7 (C2H5 -> H+C2H4), column Reactants (Ha): '-79.15115(2)' (my SI extraction line 282); arXiv v1 prints the same digits. Geometry, charge and N_up-N_dn equal the GMTKN55 BH76 coord/.CHRG/.UHF entries of the species (checked against the project's cached BH76.tar, read directly from the tar so that the case-colliding c2h5/C2H5 directories stay apart; the Bonn server timed out on 2026-12-02). SI Note 2: reactions 'listed in Supplementary Table4 and the corresponding configurations can be found in Ref.[5]' (GMTKN55). The W2-F12 barrier column matches the BH76 reference value of the mapped reaction (x 627.5095 kcal/mol/Ha). The authors' released config lapnet/configs/reaction/BH76.py (github.com/bytedance/LapNet, fetched 2026-12-02) has the identical coordinates (max displacement 0.0 bohr) and the same total spin (up to an up/down swap). Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#15 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C2H5-bh76c2h5ts_q0_s1_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -79.08432
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 8, reactions 6 and 7 (H+C2H4 <-> C2H5), column Transition state (Ha)",
+    "reported_as": "-79.08432(2) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -79.08432, sigma = 2e-05 (last-digit parenthetical 2 x 10^-5)",
+    "note": "Supplementary Table 8, reactions 6 and 7 (H+C2H4 <-> C2H5), column Transition state (Ha): '-79.08432(2)' (my SI extraction line 281); arXiv v1 prints the same digits. Geometry, charge and N_up-N_dn equal the GMTKN55 BH76 coord/.CHRG/.UHF entries of the species (checked against the project's cached BH76.tar, read directly from the tar so that the case-colliding c2h5/C2H5 directories stay apart; the Bonn server timed out on 2026-12-02). SI Note 2: reactions 'listed in Supplementary Table4 and the corresponding configurations can be found in Ref.[5]' (GMTKN55). The W2-F12 barrier column matches the BH76 reference value of the mapped reaction (x 627.5095 kcal/mol/Ha). The authors' released config lapnet/configs/reaction/BH76.py (github.com/bytedance/LapNet, fetched 2026-12-02) has the identical coordinates (max displacement 0.0 bohr) and the same total spin (up to an up/down swap). Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#16 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C2H6N2O2-s22n4_q0_s0_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -339.8195
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 9, system 3 Formamide dimer, column Equilibrium (Ha)",
+    "reported_as": "-339.8195(1) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -339.8195, sigma = 0.0001 (last-digit parenthetical 1 x 10^-4)",
+    "note": "Supplementary Table 9, system 3 Formamide dimer, column Equilibrium (Ha): '-339.8195(1)' (my SI extraction line 297); arXiv v1 prints the same digits. Geometry equals the GMTKN55 S22 coord of the system (project's cached S22.tar); SI Note 2: 'The non-covalent systems ... are listed in Supplementary Table5 and the corresponding configurations can be found in Ref.[6]' (Jurecka et al. 2006, S22). S22 numbering of the 11 systems checked (2,3,4,5,8,9,13,16,17,20,22). The authors' released config lapnet/configs/s22.py (github.com/bytedance/LapNet, fetched 2026-12-02) has the same geometry (all pair distances within 0.001 A). Closed shell. Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#17 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C2H7N-bh76rkt19_q0_s2_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -135.01383
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 8, reactions 13 and 14 (NH2+C2H5 <-> NH+C2H6), column Transition state (Ha)",
+    "reported_as": "-135.01383(3) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -135.01383, sigma = 3e-05 (last-digit parenthetical 3 x 10^-5)",
+    "note": "Supplementary Table 8, reactions 13 and 14 (NH2+C2H5 <-> NH+C2H6), column Transition state (Ha): '-135.01383(3)' (my SI extraction line 288); arXiv v1 prints the same digits. Geometry, charge and N_up-N_dn equal the GMTKN55 BH76 coord/.CHRG/.UHF entries of the species (checked against the project's cached BH76.tar, read directly from the tar so that the case-colliding c2h5/C2H5 directories stay apart; the Bonn server timed out on 2026-12-02). SI Note 2: reactions 'listed in Supplementary Table4 and the corresponding configurations can be found in Ref.[5]' (GMTKN55). The W2-F12 barrier column matches the BH76 reference value of the mapped reaction (x 627.5095 kcal/mol/Ha). The authors' released config lapnet/configs/reaction/BH76.py (github.com/bytedance/LapNet, fetched 2026-12-02) has the identical coordinates (max displacement 0.0 bohr) and the same total spin (up to an up/down swap). Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#18 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C2H8-s22n8_q0_s0_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -81.02888
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 9, system 5 Methane dimer, column Equilibrium (Ha)",
+    "reported_as": "-81.02888(8) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -81.02888, sigma = 8e-05 (last-digit parenthetical 8 x 10^-5)",
+    "note": "Supplementary Table 9, system 5 Methane dimer, column Equilibrium (Ha): '-81.02888(8)' (my SI extraction line 299); arXiv v1 prints the same digits. Geometry equals the GMTKN55 S22 coord of the system (project's cached S22.tar); SI Note 2: 'The non-covalent systems ... are listed in Supplementary Table5 and the corresponding configurations can be found in Ref.[6]' (Jurecka et al. 2006, S22). S22 numbering of the 11 systems checked (2,3,4,5,8,9,13,16,17,20,22). The authors' released config lapnet/configs/s22.py (github.com/bytedance/LapNet, fetched 2026-12-02) has the same geometry (all pair distances within 0.001 A). Closed shell. Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#19 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C4H6-g7e886a_q0_s0_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -155.94528
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 6, row bicyclobutane, column LapNet (Ha)",
+    "reported_as": "-155.94528(4) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -155.94528, sigma = 4e-05 (last-digit parenthetical 4 x 10^-5)",
+    "note": "Supplementary Table 6, row bicyclobutane, column LapNet (Ha): '-155.94528(4)' (my SI extraction line 230); arXiv v1 prints the same digits. SI Note 2: 'The configurations of molecules studied in the main text Fig.3a can be found in Refs.[2,3]' (FermiNet PRR 2, 033429; Psiformer ICLR 2023); the instance carries the geometry of the same source, shared with the FermiNet/Psiformer rows of Table 6. The authors' released configs (lapnet/configs/ferminet_system_configs.py, psiformer_system_configs.py, github.com/bytedance/LapNet, fetched 2026-12-02) have the same geometry (all pair distances equal to 1e-4 bohr). Closed shell. Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#20 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C4H6-s22n16_q0_s0_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -155.92198
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 9, system 8 Ethene-ethyne complex, column Equilibrium (Ha)",
+    "reported_as": "-155.92198(6) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -155.92198, sigma = 6e-05 (last-digit parenthetical 6 x 10^-5)",
+    "note": "Supplementary Table 9, system 8 Ethene-ethyne complex, column Equilibrium (Ha): '-155.92198(6)' (my SI extraction line 302); arXiv v1 prints the same digits. Geometry equals the GMTKN55 S22 coord of the system (project's cached S22.tar); SI Note 2: 'The non-covalent systems ... are listed in Supplementary Table5 and the corresponding configurations can be found in Ref.[6]' (Jurecka et al. 2006, S22). S22 numbering of the 11 systems checked (2,3,4,5,8,9,13,16,17,20,22). The authors' released config lapnet/configs/s22.py (github.com/bytedance/LapNet, fetched 2026-12-02) has the same geometry (all pair distances within 0.001 A). Closed shell. Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#21 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C4H8-s22n9_q0_s0_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -157.17415
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 9, system 6 Ethene dimer, column Equilibrium (Ha)",
+    "reported_as": "-157.17415(7) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -157.17415, sigma = 7e-05 (last-digit parenthetical 7 x 10^-5)",
+    "note": "Supplementary Table 9, system 6 Ethene dimer, column Equilibrium (Ha): '-157.17415(7)' (my SI extraction line 300); arXiv v1 prints the same digits. Geometry equals the GMTKN55 S22 coord of the system (project's cached S22.tar); SI Note 2: 'The non-covalent systems ... are listed in Supplementary Table5 and the corresponding configurations can be found in Ref.[6]' (Jurecka et al. 2006, S22). S22 numbering of the 11 systems checked (2,3,4,5,8,9,13,16,17,20,22). The authors' released config lapnet/configs/s22.py (github.com/bytedance/LapNet, fetched 2026-12-02) has the same geometry (all pair distances within 0.001 A). Closed shell. Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#22 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C5H8-bh76c5h8_q0_s0_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -195.30143
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 8, reaction 10 (s-trans cis-C5H8 -> s-trans cis-C5H8), column Reactants (Ha)",
+    "reported_as": "-195.30143(7) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -195.30143, sigma = 7e-05 (last-digit parenthetical 7 x 10^-5)",
+    "note": "Supplementary Table 8, reaction 10 (s-trans cis-C5H8 -> s-trans cis-C5H8), column Reactants (Ha): '-195.30143(7)' (my SI extraction line 285); arXiv v1 prints the same digits. Geometry, charge and N_up-N_dn equal the GMTKN55 BH76 coord/.CHRG/.UHF entries of the species (checked against the project's cached BH76.tar, read directly from the tar so that the case-colliding c2h5/C2H5 directories stay apart; the Bonn server timed out on 2026-12-02). SI Note 2: reactions 'listed in Supplementary Table4 and the corresponding configurations can be found in Ref.[5]' (GMTKN55). The W2-F12 barrier column matches the BH76 reference value of the mapped reaction (x 627.5095 kcal/mol/Ha). The authors' released config lapnet/configs/reaction/BH76.py (github.com/bytedance/LapNet, fetched 2026-12-02) has the identical coordinates (max displacement 0.0 bohr) and the same total spin (up to an up/down swap). Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#23 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C5H8-bh76rkt22_q0_s0_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -195.23616
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 8, reaction 10 (s-trans cis-C5H8 -> s-trans cis-C5H8), column Transition state (Ha)",
+    "reported_as": "-195.23616(7) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -195.23616, sigma = 7e-05 (last-digit parenthetical 7 x 10^-5)",
+    "note": "Supplementary Table 8, reaction 10 (s-trans cis-C5H8 -> s-trans cis-C5H8), column Transition state (Ha): '-195.23616(7)' (my SI extraction line 285); arXiv v1 prints the same digits. Geometry, charge and N_up-N_dn equal the GMTKN55 BH76 coord/.CHRG/.UHF entries of the species (checked against the project's cached BH76.tar, read directly from the tar so that the case-colliding c2h5/C2H5 directories stay apart; the Bonn server timed out on 2026-12-02). SI Note 2: reactions 'listed in Supplementary Table4 and the corresponding configurations can be found in Ref.[5]' (GMTKN55). The W2-F12 barrier column matches the BH76 reference value of the mapped reaction (x 627.5095 kcal/mol/Ha). The authors' released config lapnet/configs/reaction/BH76.py (github.com/bytedance/LapNet, fetched 2026-12-02) has the identical coordinates (max displacement 0.0 bohr) and the same total spin (up to an up/down swap). Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#24 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C6H6-ge81a97_q0_s0_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -232.2389
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 6, row benzene, column LapNet (Ha)",
+    "reported_as": "-232.2389(1) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -232.2389, sigma = 0.0001 (last-digit parenthetical 1 x 10^-4)",
+    "note": "Supplementary Table 6, row benzene, column LapNet (Ha): '-232.2389(1)' (my SI extraction line 231); arXiv v1 prints the same digits. SI Note 2: 'The configurations of molecules studied in the main text Fig.3a can be found in Refs.[2,3]' (FermiNet PRR 2, 033429; Psiformer ICLR 2023); the instance carries the geometry of the same source, shared with the FermiNet/Psiformer rows of Table 6. The authors' released configs (lapnet/configs/ferminet_system_configs.py, psiformer_system_configs.py, github.com/bytedance/LapNet, fetched 2026-12-02) have the same geometry (all pair distances equal to 1e-4 bohr). Closed shell. Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#25 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C6H8O-s22n17_q0_s0_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -308.6756
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 9, system 9 Benzene-water complex, column Equilibrium (Ha)",
+    "reported_as": "-308.6756(1) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -308.6756, sigma = 0.0001 (last-digit parenthetical 1 x 10^-4)",
+    "note": "Supplementary Table 9, system 9 Benzene-water complex, column Equilibrium (Ha): '-308.6756(1)' (my SI extraction line 303); arXiv v1 prints the same digits. Geometry equals the GMTKN55 S22 coord of the system (project's cached S22.tar); SI Note 2: 'The non-covalent systems ... are listed in Supplementary Table5 and the corresponding configurations can be found in Ref.[6]' (Jurecka et al. 2006, S22). S22 numbering of the 11 systems checked (2,3,4,5,8,9,13,16,17,20,22). The authors' released config lapnet/configs/s22.py (github.com/bytedance/LapNet, fetched 2026-12-02) has the same geometry (all pair distances within 0.001 A). Closed shell. Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#26 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C7H8-gd2029b_q0_s0_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -271.5524
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 6, row toluene, column LapNet (Ha)",
+    "reported_as": "-271.5524(1) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -271.5524, sigma = 0.0001 (last-digit parenthetical 1 x 10^-4)",
+    "note": "Supplementary Table 6, row toluene, column LapNet (Ha): '-271.5524(1)' (my SI extraction line 232); arXiv v1 prints the same digits. SI Note 2: 'The configurations of molecules studied in the main text Fig.3a can be found in Refs.[2,3]' (FermiNet PRR 2, 033429; Psiformer ICLR 2023); the instance carries the geometry of the same source, shared with the FermiNet/Psiformer rows of Table 6. The authors' released configs (lapnet/configs/ferminet_system_configs.py, psiformer_system_configs.py, github.com/bytedance/LapNet, fetched 2026-12-02) have the same geometry (all pair distances equal to 1e-4 bohr). Closed shell. Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#27 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C8H8N4O4-s22n13_q0_s0_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -829.5946
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 9, system 7 Uracil dimer stack, column Equilibrium (Ha)",
+    "reported_as": "-829.5946(3) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -829.5946, sigma = 0.0003 (last-digit parenthetical 3 x 10^-4)",
+    "note": "Supplementary Table 9, system 7 Uracil dimer stack, column Equilibrium (Ha): '-829.5946(3)' (my SI extraction line 301); arXiv v1 prints the same digits. Geometry equals the GMTKN55 S22 coord of the system (project's cached S22.tar); SI Note 2: 'The non-covalent systems ... are listed in Supplementary Table5 and the corresponding configurations can be found in Ref.[6]' (Jurecka et al. 2006, S22). S22 numbering of the 11 systems checked (2,3,4,5,8,9,13,16,17,20,22). The authors' released config lapnet/configs/s22.py (github.com/bytedance/LapNet, fetched 2026-12-02) has the same geometry (all pair distances within 0.001 A). Closed shell. Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#28 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/C8H8N4O4-s22n5_q0_s0_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -829.6199
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 9, system 4 Uracil dimer h-bonded, column Equilibrium (Ha)",
+    "reported_as": "-829.6199(3) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -829.6199, sigma = 0.0003 (last-digit parenthetical 3 x 10^-4)",
+    "note": "Supplementary Table 9, system 4 Uracil dimer h-bonded, column Equilibrium (Ha): '-829.6199(3)' (my SI extraction line 298); arXiv v1 prints the same digits. Geometry equals the GMTKN55 S22 coord of the system (project's cached S22.tar); SI Note 2: 'The non-covalent systems ... are listed in Supplementary Table5 and the corresponding configurations can be found in Ref.[6]' (Jurecka et al. 2006, S22). S22 numbering of the 11 systems checked (2,3,4,5,8,9,13,16,17,20,22). The authors' released config lapnet/configs/s22.py (github.com/bytedance/LapNet, fetched 2026-12-02) has the same geometry (all pair distances within 0.001 A). Closed shell. Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#29 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CCl4-g7491a7_q0_s0_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -1878.8551
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 6, row CCl4, column LapNet (Ha)",
+    "reported_as": "-1878.8551(8) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -1878.8551, sigma = 0.0008 (last-digit parenthetical 8 x 10^-4)",
+    "note": "Supplementary Table 6, row CCl4, column LapNet (Ha): '-1878.8551(8)' (my SI extraction line 234); arXiv v1 prints a different number for this cell: LapNet -1878.839(1), Psiformer[2] -1878.804(1) (quoted from von Glehn et al.); the journal SI replaced both after re-running Psiformer with the LapNet pretraining scheme (SI Note 3). The journal value wins; stored = journal. SI Note 2: 'The configurations of molecules studied in the main text Fig.3a can be found in Refs.[2,3]' (FermiNet PRR 2, 033429; Psiformer ICLR 2023); the instance carries the geometry of the same source, shared with the FermiNet/Psiformer rows of Table 6. The authors' released configs (lapnet/configs/ferminet_system_configs.py, psiformer_system_configs.py, github.com/bytedance/LapNet, fetched 2026-12-02) have the same geometry (all pair distances equal to 1e-4 bohr). Closed shell. Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#30 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CCl4-g7491a7_q0_s0_none",
+      "method": "Psiformer [VMC, the authors' run with their pretraining scheme (Supplementary Table 6, footnote a)]",
+      "energy": -1878.8544
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 6, row CCl4, column Psiformer[3] (Ha), footnote a: \"This data is the result of Psiformer with our pretraining scheme.\"",
+    "reported_as": "-1878.8544(7)𝑎 Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -1878.8544, sigma = 0.0007 (last-digit parenthetical 7 x 10^-4)",
+    "note": "Supplementary Table 6, row CCl4, column Psiformer[3] (Ha), footnote a: \"This data is the result of Psiformer with our pretraining scheme.\": '-1878.8544(7)𝑎' (my SI extraction line 234); arXiv v1 prints a different number for this cell: LapNet -1878.839(1), Psiformer[2] -1878.804(1) (quoted from von Glehn et al.); the journal SI replaced both after re-running Psiformer with the LapNet pretraining scheme (SI Note 3). The journal value wins; stored = journal. SI Note 2: 'The configurations of molecules studied in the main text Fig.3a can be found in Refs.[2,3]' (FermiNet PRR 2, 033429; Psiformer ICLR 2023); the instance carries the geometry of the same source, shared with the FermiNet/Psiformer rows of Table 6. The authors' released configs (lapnet/configs/ferminet_system_configs.py, psiformer_system_configs.py, github.com/bytedance/LapNet, fetched 2026-12-02) have the same geometry (all pair distances equal to 1e-4 bohr). Closed shell. Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#31 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH3Cl2-bh76clch3clcomp_q-1_s0_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -960.3632
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 8, reaction 5 (Cl-...CH3Cl -> ClCH3...Cl-), column Reactants (Ha)",
+    "reported_as": "-960.3632(5) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -960.3632, sigma = 0.0005 (last-digit parenthetical 5 x 10^-4)",
+    "note": "Supplementary Table 8, reaction 5 (Cl-...CH3Cl -> ClCH3...Cl-), column Reactants (Ha): '-960.3632(5)' (my SI extraction line 280); arXiv v1 prints the same digits. Geometry, charge and N_up-N_dn equal the GMTKN55 BH76 coord/.CHRG/.UHF entries of the species (checked against the project's cached BH76.tar, read directly from the tar so that the case-colliding c2h5/C2H5 directories stay apart; the Bonn server timed out on 2026-12-02). SI Note 2: reactions 'listed in Supplementary Table4 and the corresponding configurations can be found in Ref.[5]' (GMTKN55). The W2-F12 barrier column matches the BH76 reference value of the mapped reaction (x 627.5095 kcal/mol/Ha). The authors' released config lapnet/configs/reaction/BH76.py (github.com/bytedance/LapNet, fetched 2026-12-02) has the identical coordinates (max displacement 0.0 bohr) and the same total spin (up to an up/down swap). Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#32 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH3Cl2-bh76clch3clts_q-1_s0_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -960.3388
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 8, reaction 5 (Cl-...CH3Cl -> ClCH3...Cl-), column Transition state (Ha)",
+    "reported_as": "-960.3388(5) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -960.3388, sigma = 0.0005 (last-digit parenthetical 5 x 10^-4)",
+    "note": "Supplementary Table 8, reaction 5 (Cl-...CH3Cl -> ClCH3...Cl-), column Transition state (Ha): '-960.3388(5)' (my SI extraction line 280); arXiv v1 prints the same digits. Geometry, charge and N_up-N_dn equal the GMTKN55 BH76 coord/.CHRG/.UHF entries of the species (checked against the project's cached BH76.tar, read directly from the tar so that the case-colliding c2h5/C2H5 directories stay apart; the Bonn server timed out on 2026-12-02). SI Note 2: reactions 'listed in Supplementary Table4 and the corresponding configurations can be found in Ref.[5]' (GMTKN55). The W2-F12 barrier column matches the BH76 reference value of the mapped reaction (x 627.5095 kcal/mol/Ha). The authors' released config lapnet/configs/reaction/BH76.py (github.com/bytedance/LapNet, fetched 2026-12-02) has the identical coordinates (max displacement 0.0 bohr) and the same total spin (up to an up/down swap). Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#33 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH3F2-bh76fch3fcomp_q-1_s0_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -239.62929
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 8, reaction 4 (F-...CH3F -> FCH3...F-), column Reactants (Ha)",
+    "reported_as": "-239.62929(5) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -239.62929, sigma = 5e-05 (last-digit parenthetical 5 x 10^-5)",
+    "note": "Supplementary Table 8, reaction 4 (F-...CH3F -> FCH3...F-), column Reactants (Ha): '-239.62929(5)' (my SI extraction line 279); arXiv v1 prints the same digits. Geometry, charge and N_up-N_dn equal the GMTKN55 BH76 coord/.CHRG/.UHF entries of the species (checked against the project's cached BH76.tar, read directly from the tar so that the case-colliding c2h5/C2H5 directories stay apart; the Bonn server timed out on 2026-12-02). SI Note 2: reactions 'listed in Supplementary Table4 and the corresponding configurations can be found in Ref.[5]' (GMTKN55). The W2-F12 barrier column matches the BH76 reference value of the mapped reaction (x 627.5095 kcal/mol/Ha). The authors' released config lapnet/configs/reaction/BH76.py (github.com/bytedance/LapNet, fetched 2026-12-02) has the identical coordinates (max displacement 0.0 bohr) and the same total spin (up to an up/down swap). Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#34 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH3F2-bh76fch3fts_q-1_s0_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -239.60805
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 8, reaction 4 (F-...CH3F -> FCH3...F-), column Transition state (Ha)",
+    "reported_as": "-239.60805(7) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -239.60805, sigma = 7e-05 (last-digit parenthetical 7 x 10^-5)",
+    "note": "Supplementary Table 8, reaction 4 (F-...CH3F -> FCH3...F-), column Transition state (Ha): '-239.60805(7)' (my SI extraction line 279); arXiv v1 prints the same digits. Geometry, charge and N_up-N_dn equal the GMTKN55 BH76 coord/.CHRG/.UHF entries of the species (checked against the project's cached BH76.tar, read directly from the tar so that the case-colliding c2h5/C2H5 directories stay apart; the Bonn server timed out on 2026-12-02). SI Note 2: reactions 'listed in Supplementary Table4 and the corresponding configurations can be found in Ref.[5]' (GMTKN55). The W2-F12 barrier column matches the BH76 reference value of the mapped reaction (x 627.5095 kcal/mol/Ha). The authors' released config lapnet/configs/reaction/BH76.py (github.com/bytedance/LapNet, fetched 2026-12-02) has the identical coordinates (max displacement 0.0 bohr) and the same total spin (up to an up/down swap). Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#35 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH4-g622e3f_q0_s0_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -40.51445
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 6, row CH4, column LapNet (Ha)",
+    "reported_as": "-40.51445(2) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -40.51445, sigma = 2e-05 (last-digit parenthetical 2 x 10^-5)",
+    "note": "Supplementary Table 6, row CH4, column LapNet (Ha): '-40.51445(2)' (my SI extraction line 223); arXiv v1 prints the same digits. SI Note 2: 'The configurations of molecules studied in the main text Fig.3a can be found in Refs.[2,3]' (FermiNet PRR 2, 033429; Psiformer ICLR 2023); the instance carries the geometry of the same source, shared with the FermiNet/Psiformer rows of Table 6. The authors' released configs (lapnet/configs/ferminet_system_configs.py, psiformer_system_configs.py, github.com/bytedance/LapNet, fetched 2026-12-02) have the same geometry (all pair distances equal to 1e-4 bohr). Closed shell. Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#36 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH5N-bh76rkt18_q0_s2_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -95.70018
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 8, reactions 11 and 12 (NH2+CH3 <-> NH+CH4), column Transition state (Ha)",
+    "reported_as": "-95.70018(3) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -95.70018, sigma = 3e-05 (last-digit parenthetical 3 x 10^-5)",
+    "note": "Supplementary Table 8, reactions 11 and 12 (NH2+CH3 <-> NH+CH4), column Transition state (Ha): '-95.70018(3)' (my SI extraction line 286); arXiv v1 prints the same digits. Geometry, charge and N_up-N_dn equal the GMTKN55 BH76 coord/.CHRG/.UHF entries of the species (checked against the project's cached BH76.tar, read directly from the tar so that the case-colliding c2h5/C2H5 directories stay apart; the Bonn server timed out on 2026-12-02). SI Note 2: reactions 'listed in Supplementary Table4 and the corresponding configurations can be found in Ref.[5]' (GMTKN55). The W2-F12 barrier column matches the BH76 reference value of the mapped reaction (x 627.5095 kcal/mol/Ha). The authors' released config lapnet/configs/reaction/BH76.py (github.com/bytedance/LapNet, fetched 2026-12-02) has the identical coordinates (max displacement 0.0 bohr) and the same total spin (up to an up/down swap). Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#37 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CH5N-gbc120a_q0_s0_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -95.86025
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 6, row methylamine, column LapNet (Ha)",
+    "reported_as": "-95.86025(3) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -95.86025, sigma = 3e-05 (last-digit parenthetical 3 x 10^-5)",
+    "note": "Supplementary Table 6, row methylamine, column LapNet (Ha): '-95.86025(3)' (my SI extraction line 227); arXiv v1 prints the same digits. SI Note 2: 'The configurations of molecules studied in the main text Fig.3a can be found in Refs.[2,3]' (FermiNet PRR 2, 033429; Psiformer ICLR 2023); the instance carries the geometry of the same source, shared with the FermiNet/Psiformer rows of Table 6. The authors' released configs (lapnet/configs/ferminet_system_configs.py, psiformer_system_configs.py, github.com/bytedance/LapNet, fetched 2026-12-02) have the same geometry (all pair distances equal to 1e-4 bohr). Closed shell. Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#38 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CHN-bh76hcn_q0_s0_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -93.43241
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 8, reaction 8 (HCN -> HNC), column Reactants (Ha)",
+    "reported_as": "-93.43241(1) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -93.43241, sigma = 1e-05 (last-digit parenthetical 1 x 10^-5)",
+    "note": "Supplementary Table 8, reaction 8 (HCN -> HNC), column Reactants (Ha): '-93.43241(1)' (my SI extraction line 283); arXiv v1 prints the same digits. Geometry, charge and N_up-N_dn equal the GMTKN55 BH76 coord/.CHRG/.UHF entries of the species (checked against the project's cached BH76.tar, read directly from the tar so that the case-colliding c2h5/C2H5 directories stay apart; the Bonn server timed out on 2026-12-02). SI Note 2: reactions 'listed in Supplementary Table4 and the corresponding configurations can be found in Ref.[5]' (GMTKN55). The W2-F12 barrier column matches the BH76 reference value of the mapped reaction (x 627.5095 kcal/mol/Ha). The authors' released config lapnet/configs/reaction/BH76.py (github.com/bytedance/LapNet, fetched 2026-12-02) has the identical coordinates (max displacement 0.0 bohr) and the same total spin (up to an up/down swap). Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#39 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CHN-bh76hcnts_q0_s0_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -93.35566
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 8, reactions 8 and 9 (HCN <-> HNC), column Transition state (Ha)",
+    "reported_as": "-93.35566(2) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -93.35566, sigma = 2e-05 (last-digit parenthetical 2 x 10^-5)",
+    "note": "Supplementary Table 8, reactions 8 and 9 (HCN <-> HNC), column Transition state (Ha): '-93.35566(2)' (my SI extraction line 283); arXiv v1 prints the same digits. Geometry, charge and N_up-N_dn equal the GMTKN55 BH76 coord/.CHRG/.UHF entries of the species (checked against the project's cached BH76.tar, read directly from the tar so that the case-colliding c2h5/C2H5 directories stay apart; the Bonn server timed out on 2026-12-02). SI Note 2: reactions 'listed in Supplementary Table4 and the corresponding configurations can be found in Ref.[5]' (GMTKN55). The W2-F12 barrier column matches the BH76 reference value of the mapped reaction (x 627.5095 kcal/mol/Ha). The authors' released config lapnet/configs/reaction/BH76.py (github.com/bytedance/LapNet, fetched 2026-12-02) has the identical coordinates (max displacement 0.0 bohr) and the same total spin (up to an up/down swap). Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#40 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CHN-bh76hnc_q0_s0_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -93.40824
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 8, reaction 9 (8 reverse), column Reactants (Ha)",
+    "reported_as": "-93.40824(2) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -93.40824, sigma = 2e-05 (last-digit parenthetical 2 x 10^-5)",
+    "note": "Supplementary Table 8, reaction 9 (8 reverse), column Reactants (Ha): '-93.40824(2)' (my SI extraction line 284); arXiv v1 prints the same digits. Geometry, charge and N_up-N_dn equal the GMTKN55 BH76 coord/.CHRG/.UHF entries of the species (checked against the project's cached BH76.tar, read directly from the tar so that the case-colliding c2h5/C2H5 directories stay apart; the Bonn server timed out on 2026-12-02). SI Note 2: reactions 'listed in Supplementary Table4 and the corresponding configurations can be found in Ref.[5]' (GMTKN55). The W2-F12 barrier column matches the BH76 reference value of the mapped reaction (x 627.5095 kcal/mol/Ha). The authors' released config lapnet/configs/reaction/BH76.py (github.com/bytedance/LapNet, fetched 2026-12-02) has the identical coordinates (max displacement 0.0 bohr) and the same total spin (up to an up/down swap). Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#41 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/CO-R2.173_q0_s0_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -113.32417
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 6, row CO, column LapNet (Ha)",
+    "reported_as": "-113.32417(4) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -113.32417, sigma = 4e-05 (last-digit parenthetical 4 x 10^-5)",
+    "note": "Supplementary Table 6, row CO, column LapNet (Ha): '-113.32417(4)' (my SI extraction line 224); arXiv v1 prints the same digits. SI Note 2: 'The configurations of molecules studied in the main text Fig.3a can be found in Refs.[2,3]' (FermiNet PRR 2, 033429; Psiformer ICLR 2023); the instance carries the geometry of the same source, shared with the FermiNet/Psiformer rows of Table 6. The authors' released configs (lapnet/configs/ferminet_system_configs.py, psiformer_system_configs.py, github.com/bytedance/LapNet, fetched 2026-12-02) have the same geometry (all pair distances equal to 1e-4 bohr). Closed shell. Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#42 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/FH2-bh76hfhts_q0_s1_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -100.89248
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 8, reaction 3 (H+FH -> HF+H), column Transition state (Ha)",
+    "reported_as": "-100.89248(2) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -100.89248, sigma = 2e-05 (last-digit parenthetical 2 x 10^-5)",
+    "note": "Supplementary Table 8, reaction 3 (H+FH -> HF+H), column Transition state (Ha): '-100.89248(2)' (my SI extraction line 278); arXiv v1 prints the same digits. Geometry, charge and N_up-N_dn equal the GMTKN55 BH76 coord/.CHRG/.UHF entries of the species (checked against the project's cached BH76.tar, read directly from the tar so that the case-colliding c2h5/C2H5 directories stay apart; the Bonn server timed out on 2026-12-02). SI Note 2: reactions 'listed in Supplementary Table4 and the corresponding configurations can be found in Ref.[5]' (GMTKN55). The W2-F12 barrier column matches the BH76 reference value of the mapped reaction (x 627.5095 kcal/mol/Ha). The authors' released config lapnet/configs/reaction/BH76.py (github.com/bytedance/LapNet, fetched 2026-12-02) has the identical coordinates (max displacement 0.0 bohr) and the same total spin (up to an up/down swap). Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#43 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/H3N-g4865db_q0_s0_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -56.56359
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 6, row NH3, column LapNet (Ha)",
+    "reported_as": "-56.56359(2) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -56.56359, sigma = 2e-05 (last-digit parenthetical 2 x 10^-5)",
+    "note": "Supplementary Table 6, row NH3, column LapNet (Ha): '-56.56359(2)' (my SI extraction line 222); arXiv v1 prints the same digits. SI Note 2: 'The configurations of molecules studied in the main text Fig.3a can be found in Refs.[2,3]' (FermiNet PRR 2, 033429; Psiformer ICLR 2023); the instance carries the geometry of the same source, shared with the FermiNet/Psiformer rows of Table 6. The authors' released configs (lapnet/configs/ferminet_system_configs.py, psiformer_system_configs.py, github.com/bytedance/LapNet, fetched 2026-12-02) have the same geometry (all pair distances equal to 1e-4 bohr). Closed shell. Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#44 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/H4O2-s22n2_q0_s0_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -152.88309
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 9, system 1 Water dimer, column Equilibrium (Ha)",
+    "reported_as": "-152.88309(6) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -152.88309, sigma = 6e-05 (last-digit parenthetical 6 x 10^-5)",
+    "note": "Supplementary Table 9, system 1 Water dimer, column Equilibrium (Ha): '-152.88309(6)' (my SI extraction line 295); arXiv v1 prints the same digits. Geometry equals the GMTKN55 S22 coord of the system (project's cached S22.tar); SI Note 2: 'The non-covalent systems ... are listed in Supplementary Table5 and the corresponding configurations can be found in Ref.[6]' (Jurecka et al. 2006, S22). S22 numbering of the 11 systems checked (2,3,4,5,8,9,13,16,17,20,22). The authors' released config lapnet/configs/s22.py (github.com/bytedance/LapNet, fetched 2026-12-02) has the same geometry (all pair distances within 0.001 A). Closed shell. Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#45 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/HLi-R3.015_q0_s0_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -8.070523
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 6, row LiH, column LapNet (Ha)",
+    "reported_as": "-8.070523(4) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -8.070523, sigma = 4e-06 (last-digit parenthetical 4 x 10^-6)",
+    "note": "Supplementary Table 6, row LiH, column LapNet (Ha): '-8.070523(4)' (my SI extraction line 220); arXiv v1 prints the same digits. SI Note 2: 'The configurations of molecules studied in the main text Fig.3a can be found in Refs.[2,3]' (FermiNet PRR 2, 033429; Psiformer ICLR 2023); the instance carries the geometry of the same source, shared with the FermiNet/Psiformer rows of Table 6. The authors' released configs (lapnet/configs/ferminet_system_configs.py, psiformer_system_configs.py, github.com/bytedance/LapNet, fetched 2026-12-02) have the same geometry (all pair distances equal to 1e-4 bohr). Closed shell. Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#46 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/HN2O-bh76n2ohts_q0_s1_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -185.14391
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 8, reaction 1 (H+N2O -> OH+N2), column Transition state (Ha)",
+    "reported_as": "-185.14391(5) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -185.14391, sigma = 5e-05 (last-digit parenthetical 5 x 10^-5)",
+    "note": "Supplementary Table 8, reaction 1 (H+N2O -> OH+N2), column Transition state (Ha): '-185.14391(5)' (my SI extraction line 276); arXiv v1 prints the same digits. Geometry, charge and N_up-N_dn equal the GMTKN55 BH76 coord/.CHRG/.UHF entries of the species (checked against the project's cached BH76.tar, read directly from the tar so that the case-colliding c2h5/C2H5 directories stay apart; the Bonn server timed out on 2026-12-02). SI Note 2: reactions 'listed in Supplementary Table4 and the corresponding configurations can be found in Ref.[5]' (GMTKN55). The W2-F12 barrier column matches the BH76 reference value of the mapped reaction (x 627.5095 kcal/mol/Ha). The authors' released config lapnet/configs/reaction/BH76.py (github.com/bytedance/LapNet, fetched 2026-12-02) has the identical coordinates (max displacement 0.0 bohr) and the same total spin (up to an up/down swap). Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#47 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/Li2-R5.051_q0_s0_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -14.99485
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 6, row Li2, column LapNet (Ha)",
+    "reported_as": "-14.99485(1) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -14.99485, sigma = 1e-05 (last-digit parenthetical 1 x 10^-5)",
+    "note": "Supplementary Table 6, row Li2, column LapNet (Ha): '-14.99485(1)' (my SI extraction line 221); arXiv v1 prints the same digits. SI Note 2: 'The configurations of molecules studied in the main text Fig.3a can be found in Refs.[2,3]' (FermiNet PRR 2, 033429; Psiformer ICLR 2023); the instance carries the geometry of the same source, shared with the FermiNet/Psiformer rows of Table 6. The authors' released configs (lapnet/configs/ferminet_system_configs.py, psiformer_system_configs.py, github.com/bytedance/LapNet, fetched 2026-12-02) have the same geometry (all pair distances equal to 1e-4 bohr). Closed shell. Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#48 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/N2-R2.068_q0_s0_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -109.54128
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 6, row N2, column LapNet (Ha)",
+    "reported_as": "-109.54128(4) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -109.54128, sigma = 4e-05 (last-digit parenthetical 4 x 10^-5)",
+    "note": "Supplementary Table 6, row N2, column LapNet (Ha): '-109.54128(4)' (my SI extraction line 225); arXiv v1 prints the same digits. SI Note 2: 'The configurations of molecules studied in the main text Fig.3a can be found in Refs.[2,3]' (FermiNet PRR 2, 033429; Psiformer ICLR 2023); the instance carries the geometry of the same source, shared with the FermiNet/Psiformer rows of Table 6. The authors' released configs (lapnet/configs/ferminet_system_configs.py, psiformer_system_configs.py, github.com/bytedance/LapNet, fetched 2026-12-02) have the same geometry (all pair distances equal to 1e-4 bohr). Closed shell. Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#49 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/O3-ga30829_q0_s0_none",
+      "method": "LapNet [VMC, Forward Laplacian, KFAC]",
+      "energy": -225.4293
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "Nat. Mach. Intell. 6, 209-219 (2024), doi:10.1038/s42256-024-00794-x: Supplementary Information, publisher PDF 42256_2024_794_MOESM1_ESM.pdf (static-content.springer.com, sha256 d6a688da4874626b...), pypdf layout mode; compared with arXiv:2307.08214v1 (only version) PDF, pypdf plain mode (layout mode returned empty pages); version: Nat. Mach. Intell. 6, 209 (2024) Supplementary Information + arXiv:2307.08214v1",
+    "location": "Supplementary Table 6, row O3, column LapNet (Ha)",
+    "reported_as": "-225.4293(1) Ha (total energy)",
+    "conversion": "total energy in Hartree as printed; stored = -225.4293, sigma = 0.0001 (last-digit parenthetical 1 x 10^-4)",
+    "note": "Supplementary Table 6, row O3, column LapNet (Ha): '-225.4293(1)' (my SI extraction line 228); arXiv v1 prints the same digits. SI Note 2: 'The configurations of molecules studied in the main text Fig.3a can be found in Refs.[2,3]' (FermiNet PRR 2, 033429; Psiformer ICLR 2023); the instance carries the geometry of the same source, shared with the FermiNet/Psiformer rows of Table 6. The authors' released configs (lapnet/configs/ferminet_system_configs.py, psiformer_system_configs.py, github.com/bytedance/LapNet, fetched 2026-12-02) have the same geometry (all pair distances equal to 1e-4 bohr). Closed shell. Kind: VMC energy of the trained LapNet, evaluated by MCMC without parameter updates, standard error by reblocking (arXiv v1 Sec. 4.1) -> variational, sigma = 1 standard error. Own computation (primary). No duplicate on the instance: no other row carries this number. The journal article body (nature.com HTML/PDF) is behind the subscription wall from this connection on 2026-12-02 (the .pdf URL redirected to the abstract page; the laptop was on an Init7 line, not the ETH network); the energies are only in the Supplementary Information, which the publisher serves openly, so the journal reading of every number is complete. Methods statements (C6, C7) are from arXiv v1 Section 4.1.",
+    "source_entry": "JP3-arxiv-2307-08214#50 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "DMRG chi=3500",
+      "energy": -251.382
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "PRX Quantum 7, 043022 (2026), DOI 10.1103/kq3v-whcq: publisher PDF from journals.aps.org (open access, HTTP 200), sources/JP4/PRXQ-kq3v-whcq.pdf, pypdf layout mode (stream parsing budget raised; pages 9, 18, 19 otherwise fail); cross-read arXiv:2511.21651v3 HTML (repo sources/2511.21651.html), same digits; version: PRX Quantum 7, 043022 (2026) (journal); arXiv:2511.21651v3 identical",
+    "location": "Table I, row 10 x 10 (open boundary conditions), DMRG Energy (chi = 3500)",
+    "reported_as": "-0.628455 (Energy/site, J units)",
+    "conversion": "-0.628455 x 4 x 100 = -251.382",
+    "note": "Eq. 19 H = -2J sum S_i.S_j (antiferromagnetic), Table I caption '10 x 10 has open boundary conditions'; per-site unit S.S scale fixed by the ruling of 2026-12-02 and confirmed by the 1 x 100 PBC DMRG value -0.443230 (the periodic 100-site S.S chain) and by the DMRG chi = 3500 value 2.0e-4 above the exact -0.628656. variational DMRG at chi = 3500, the paper's own ITensors.jl run (Sec. III A last paragraph). Journal and arXiv v3 print the same digits.",
+    "source_entry": "JP4-heisenberg-hubbard-j1j2-molecule#0 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "DMRG chi=3500, extrapolated",
+      "energy": -251.4772
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "PRX Quantum 7, 043022 (2026), DOI 10.1103/kq3v-whcq: publisher PDF from journals.aps.org (open access, HTTP 200), sources/JP4/PRXQ-kq3v-whcq.pdf, pypdf layout mode (stream parsing budget raised; pages 9, 18, 19 otherwise fail); cross-read arXiv:2511.21651v3 HTML (repo sources/2511.21651.html), same digits; version: PRX Quantum 7, 043022 (2026) (journal); arXiv:2511.21651v3 identical",
+    "location": "Table I, row 10 x 10 (open boundary conditions), DMRG 'Extrap E'",
+    "reported_as": "-0.628693 (Energy/site, J units)",
+    "conversion": "-0.628693 x 4 x 100 = -251.4772",
+    "note": "Eq. 19 H = -2J sum S_i.S_j (antiferromagnetic), Table I caption '10 x 10 has open boundary conditions'; per-site unit S.S scale fixed by the ruling of 2026-12-02 and confirmed by the 1 x 100 PBC DMRG value -0.443230 (the periodic 100-site S.S chain) and by the DMRG chi = 3500 value 2.0e-4 above the exact -0.628656. the paper's own DMRG extrapolation; Sec. III B 2: 'bond dimension of 3500, which led to a very small extrapolation correction of around 0.0002J/site'. The kind of extrapolation is not printed for the Heisenberg lattice (Sec. III C 2 calls the 8x8 Hubbard one a bond-dimension extrapolation); method_detail 'chi -> infinity' is an inference. RECORD NOTE: -251.4772 lies 0.01475 total (3.69e-5 per site) below the exact SSE row -251.462448(72) (arXiv:2601.20189) and 0.01472 below the exact loop-QMC row -251.46248(80), i.e. ~205 and ~18 sigma of the exact rows' own bars (the DMRG value has none). Under RULES.md 6.2 an extrapolated row more than 2 sigma below the exact energy cannot be the best of its class; the build should flag it (no defect is written), so is_record = true in the group file looks stale or the 6.2 check did not fire. The transcription itself is correct. Journal and arXiv v3 print the same digits.",
+    "source_entry": "JP4-heisenberg-hubbard-j1j2-molecule#1 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "vDBF eps=1e-3, max_iter=100, n_rots=100",
+      "energy": -248.6728
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "PRX Quantum 7, 043022 (2026), DOI 10.1103/kq3v-whcq: publisher PDF from journals.aps.org (open access, HTTP 200), sources/JP4/PRXQ-kq3v-whcq.pdf, pypdf layout mode (stream parsing budget raised; pages 9, 18, 19 otherwise fail); cross-read arXiv:2511.21651v3 HTML (repo sources/2511.21651.html), same digits; version: PRX Quantum 7, 043022 (2026) (journal); arXiv:2511.21651v3 identical",
+    "location": "Table I, row 10 x 10 (open boundary conditions), vDBF Energy, eps = 1e-3",
+    "reported_as": "-0.621682 (Energy/site, J units)",
+    "conversion": "-0.621682 x 4 x 100 = -248.6728",
+    "note": "Eq. 19 H = -2J sum S_i.S_j (antiferromagnetic), Table I caption '10 x 10 has open boundary conditions'; per-site unit S.S scale fixed by the ruling of 2026-12-02 and confirmed by the 1 x 100 PBC DMRG value -0.443230 (the periodic 100-site S.S chain) and by the DMRG chi = 3500 value 2.0e-4 above the exact -0.628656. raw vDBF energy; caption: 'while vDBF is variational in principle, coefficient truncation removes the strict-upper bound in practice', so approximate holds. Journal and arXiv v3 print the same digits.",
+    "source_entry": "JP4-heisenberg-hubbard-j1j2-molecule#2 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "vDBF eps=1e-3, max_iter=100, n_rots=100, zero-variance extrapolation",
+      "energy": -251.08
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "PRX Quantum 7, 043022 (2026), DOI 10.1103/kq3v-whcq: publisher PDF from journals.aps.org (open access, HTTP 200), sources/JP4/PRXQ-kq3v-whcq.pdf, pypdf layout mode (stream parsing budget raised; pages 9, 18, 19 otherwise fail); cross-read arXiv:2511.21651v3 HTML (repo sources/2511.21651.html), same digits; version: PRX Quantum 7, 043022 (2026) (journal); arXiv:2511.21651v3 identical",
+    "location": "Table I, row 10 x 10 (open boundary conditions), vDBF Extrap. E, eps = 1e-3",
+    "reported_as": "-0.6277(2) (Energy/site, J units)",
+    "conversion": "-0.6277 x 4 x 100 = -251.08; sigma 0.0002 x 400 = 0.08",
+    "note": "Eq. 19 H = -2J sum S_i.S_j (antiferromagnetic), Table I caption '10 x 10 has open boundary conditions'; per-site unit S.S scale fixed by the ruling of 2026-12-02 and confirmed by the 1 x 100 PBC DMRG value -0.443230 (the periodic 100-site S.S chain) and by the DMRG chi = 3500 value 2.0e-4 above the exact -0.628656. zero-variance extrapolation; (2) is half the difference between linear and quadratic fits (Sec. III A), not a statistical error. Journal and arXiv v3 print the same digits.",
+    "source_entry": "JP4-heisenberg-hubbard-j1j2-molecule#3 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "vDBF eps=1e-4, max_iter=100, n_rots=100",
+      "energy": -248.514
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "PRX Quantum 7, 043022 (2026), DOI 10.1103/kq3v-whcq: publisher PDF from journals.aps.org (open access, HTTP 200), sources/JP4/PRXQ-kq3v-whcq.pdf, pypdf layout mode (stream parsing budget raised; pages 9, 18, 19 otherwise fail); cross-read arXiv:2511.21651v3 HTML (repo sources/2511.21651.html), same digits; version: PRX Quantum 7, 043022 (2026) (journal); arXiv:2511.21651v3 identical",
+    "location": "Table I, row 10 x 10 (open boundary conditions), vDBF Energy, eps = 1e-4",
+    "reported_as": "-0.621285 (Energy/site, J units)",
+    "conversion": "-0.621285 x 4 x 100 = -248.514",
+    "note": "Eq. 19 H = -2J sum S_i.S_j (antiferromagnetic), Table I caption '10 x 10 has open boundary conditions'; per-site unit S.S scale fixed by the ruling of 2026-12-02 and confirmed by the 1 x 100 PBC DMRG value -0.443230 (the periodic 100-site S.S chain) and by the DMRG chi = 3500 value 2.0e-4 above the exact -0.628656. raw vDBF energy, approximate (truncation removes the bound). Journal and arXiv v3 print the same digits.",
+    "source_entry": "JP4-heisenberg-hubbard-j1j2-molecule#4 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "vDBF eps=1e-4, max_iter=100, n_rots=100, zero-variance extrapolation",
+      "energy": -251.0024
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "PRX Quantum 7, 043022 (2026), DOI 10.1103/kq3v-whcq: publisher PDF from journals.aps.org (open access, HTTP 200), sources/JP4/PRXQ-kq3v-whcq.pdf, pypdf layout mode (stream parsing budget raised; pages 9, 18, 19 otherwise fail); cross-read arXiv:2511.21651v3 HTML (repo sources/2511.21651.html), same digits; version: PRX Quantum 7, 043022 (2026) (journal); arXiv:2511.21651v3 identical",
+    "location": "Table I, row 10 x 10 (open boundary conditions), vDBF Extrap. E, eps = 1e-4",
+    "reported_as": "-0.627506(6) (Energy/site, J units)",
+    "conversion": "-0.627506 x 4 x 100 = -251.0024; sigma 0.000006 x 400 = 0.0024",
+    "note": "Eq. 19 H = -2J sum S_i.S_j (antiferromagnetic), Table I caption '10 x 10 has open boundary conditions'; per-site unit S.S scale fixed by the ruling of 2026-12-02 and confirmed by the 1 x 100 PBC DMRG value -0.443230 (the periodic 100-site S.S chain) and by the DMRG chi = 3500 value 2.0e-4 above the exact -0.628656. zero-variance extrapolation; bar = half linear-quadratic difference. Journal and arXiv v3 print the same digits.",
+    "source_entry": "JP4-heisenberg-hubbard-j1j2-molecule#5 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "vDBF eps=5e-5, max_iter=100, n_rots=100",
+      "energy": -248.5352
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "PRX Quantum 7, 043022 (2026), DOI 10.1103/kq3v-whcq: publisher PDF from journals.aps.org (open access, HTTP 200), sources/JP4/PRXQ-kq3v-whcq.pdf, pypdf layout mode (stream parsing budget raised; pages 9, 18, 19 otherwise fail); cross-read arXiv:2511.21651v3 HTML (repo sources/2511.21651.html), same digits; version: PRX Quantum 7, 043022 (2026) (journal); arXiv:2511.21651v3 identical",
+    "location": "Table I, row 10 x 10 (open boundary conditions), vDBF Energy, eps = 5e-5",
+    "reported_as": "-0.621338 (Energy/site, J units)",
+    "conversion": "-0.621338 x 4 x 100 = -248.5352",
+    "note": "Eq. 19 H = -2J sum S_i.S_j (antiferromagnetic), Table I caption '10 x 10 has open boundary conditions'; per-site unit S.S scale fixed by the ruling of 2026-12-02 and confirmed by the 1 x 100 PBC DMRG value -0.443230 (the periodic 100-site S.S chain) and by the DMRG chi = 3500 value 2.0e-4 above the exact -0.628656. raw vDBF energy, approximate. Journal and arXiv v3 print the same digits.",
+    "source_entry": "JP4-heisenberg-hubbard-j1j2-molecule#6 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "vDBF eps=5e-5, max_iter=100, n_rots=100, zero-variance extrapolation",
+      "energy": -251.12
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "PRX Quantum 7, 043022 (2026), DOI 10.1103/kq3v-whcq: publisher PDF from journals.aps.org (open access, HTTP 200), sources/JP4/PRXQ-kq3v-whcq.pdf, pypdf layout mode (stream parsing budget raised; pages 9, 18, 19 otherwise fail); cross-read arXiv:2511.21651v3 HTML (repo sources/2511.21651.html), same digits; version: PRX Quantum 7, 043022 (2026) (journal); arXiv:2511.21651v3 identical",
+    "location": "Table I, row 10 x 10 (open boundary conditions), vDBF Extrap. E, eps = 5e-5",
+    "reported_as": "-0.62780(3) (Energy/site, J units)",
+    "conversion": "-0.6278 x 4 x 100 = -251.12; sigma 0.00003 x 400 = 0.012",
+    "note": "Eq. 19 H = -2J sum S_i.S_j (antiferromagnetic), Table I caption '10 x 10 has open boundary conditions'; per-site unit S.S scale fixed by the ruling of 2026-12-02 and confirmed by the 1 x 100 PBC DMRG value -0.443230 (the periodic 100-site S.S chain) and by the DMRG chi = 3500 value 2.0e-4 above the exact -0.628656. zero-variance extrapolation; bar = half linear-quadratic difference. Journal and arXiv v3 print the same digits.",
+    "source_entry": "JP4-heisenberg-hubbard-j1j2-molecule#7 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "vDBF eps=1e-5, max_iter=100, n_rots=100",
+      "energy": -248.5468
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "PRX Quantum 7, 043022 (2026), DOI 10.1103/kq3v-whcq: publisher PDF from journals.aps.org (open access, HTTP 200), sources/JP4/PRXQ-kq3v-whcq.pdf, pypdf layout mode (stream parsing budget raised; pages 9, 18, 19 otherwise fail); cross-read arXiv:2511.21651v3 HTML (repo sources/2511.21651.html), same digits; version: PRX Quantum 7, 043022 (2026) (journal); arXiv:2511.21651v3 identical",
+    "location": "Table I, row 10 x 10 (open boundary conditions), vDBF Energy, eps = 1e-5",
+    "reported_as": "-0.621367 (Energy/site, J units)",
+    "conversion": "-0.621367 x 4 x 100 = -248.5468",
+    "note": "Eq. 19 H = -2J sum S_i.S_j (antiferromagnetic), Table I caption '10 x 10 has open boundary conditions'; per-site unit S.S scale fixed by the ruling of 2026-12-02 and confirmed by the 1 x 100 PBC DMRG value -0.443230 (the periodic 100-site S.S chain) and by the DMRG chi = 3500 value 2.0e-4 above the exact -0.628656. raw vDBF energy, approximate. Journal and arXiv v3 print the same digits.",
+    "source_entry": "JP4-heisenberg-hubbard-j1j2-molecule#8 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_O",
+      "method": "vDBF eps=1e-5, max_iter=100, n_rots=100, zero-variance extrapolation",
+      "energy": -251.36
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "PRX Quantum 7, 043022 (2026), DOI 10.1103/kq3v-whcq: publisher PDF from journals.aps.org (open access, HTTP 200), sources/JP4/PRXQ-kq3v-whcq.pdf, pypdf layout mode (stream parsing budget raised; pages 9, 18, 19 otherwise fail); cross-read arXiv:2511.21651v3 HTML (repo sources/2511.21651.html), same digits; version: PRX Quantum 7, 043022 (2026) (journal); arXiv:2511.21651v3 identical",
+    "location": "Table I, row 10 x 10 (open boundary conditions), vDBF Extrap. E, eps = 1e-5",
+    "reported_as": "-0.6284(2) (Energy/site, J units)",
+    "conversion": "-0.6284 x 4 x 100 = -251.36; sigma 0.0002 x 400 = 0.08",
+    "note": "Eq. 19 H = -2J sum S_i.S_j (antiferromagnetic), Table I caption '10 x 10 has open boundary conditions'; per-site unit S.S scale fixed by the ruling of 2026-12-02 and confirmed by the 1 x 100 PBC DMRG value -0.443230 (the periodic 100-site S.S chain) and by the DMRG chi = 3500 value 2.0e-4 above the exact -0.628656. zero-variance extrapolation; bar = half linear-quadratic difference. Journal and arXiv v3 print the same digits.",
+    "source_entry": "JP4-heisenberg-hubbard-j1j2-molecule#9 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_64_P_28_4",
+      "method": "vDBF eps=1e-3, n_rots=50",
+      "energy": -63.0048
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "PRX Quantum 7, 043022 (2026), DOI 10.1103/kq3v-whcq: publisher PDF from journals.aps.org (open access, HTTP 200), sources/JP4/PRXQ-kq3v-whcq.pdf, pypdf layout mode (stream parsing budget raised; pages 9, 18, 19 otherwise fail); cross-read arXiv:2511.21651v3 HTML (repo sources/2511.21651.html), same digits; version: PRX Quantum 7, 043022 (2026) (journal); arXiv:2511.21651v3 identical",
+    "location": "Table V (doped 8 x 8, U/t = 4, Ne = 56, PBC), vDBF Energy, eps = 1e-3",
+    "reported_as": "-0.984450 (energy per site, t units)",
+    "conversion": "-0.98445 x 64 = -63.0048",
+    "note": "Sec. III C 3: 'periodic 8 x 8 lattice with 56 electrons, equally divided between the two spin sectors' (28 up, 28 down); Eq. 24 carries -mu sum n, mu printed only for the half-filled clusters (mu = U/2); the doped energies are compared in the same table with VAFQMC -1.013910, VMC -1.00579, FN -1.01153, AFQMC -1.01923 (standard U n_up n_dn form) and the printed Error column reproduces from them ((1.013910 - 1.007577)/1.013910 = 0.625%), so no mu N term is in the printed energies. All four runs 1000 iterations, n_rots = 50. raw vDBF energy, approximate. Variance row (0.1344 ... 0.1517) is the variance of the truncated transformed Hamiltonian on the reference state, labelled Variance/site in Table III; left unstored. Journal and arXiv v3 print the same digits.",
+    "source_entry": "JP4-heisenberg-hubbard-j1j2-molecule#10 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_64_P_28_4",
+      "method": "vDBF eps=1e-3, zero-variance extrapolation",
+      "energy": -64.484928
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "PRX Quantum 7, 043022 (2026), DOI 10.1103/kq3v-whcq: publisher PDF from journals.aps.org (open access, HTTP 200), sources/JP4/PRXQ-kq3v-whcq.pdf, pypdf layout mode (stream parsing budget raised; pages 9, 18, 19 otherwise fail); cross-read arXiv:2511.21651v3 HTML (repo sources/2511.21651.html), same digits; version: PRX Quantum 7, 043022 (2026) (journal); arXiv:2511.21651v3 identical",
+    "location": "Table V (doped 8 x 8, U/t = 4, Ne = 56, PBC), vDBF Extrap. E, eps = 1e-3",
+    "reported_as": "-1.007577(6) (energy per site, t units)",
+    "conversion": "-1.007577 x 64 = -64.484928; sigma 0.000006 x 64 = 0.000384",
+    "note": "Sec. III C 3: 'periodic 8 x 8 lattice with 56 electrons, equally divided between the two spin sectors' (28 up, 28 down); Eq. 24 carries -mu sum n, mu printed only for the half-filled clusters (mu = U/2); the doped energies are compared in the same table with VAFQMC -1.013910, VMC -1.00579, FN -1.01153, AFQMC -1.01923 (standard U n_up n_dn form) and the printed Error column reproduces from them ((1.013910 - 1.007577)/1.013910 = 0.625%), so no mu N term is in the printed energies. All four runs 1000 iterations, n_rots = 50. zero-variance extrapolation; bar = half linear-quadratic difference. Variance row (0.1344 ... 0.1517) is the variance of the truncated transformed Hamiltonian on the reference state, labelled Variance/site in Table III; left unstored. Journal and arXiv v3 print the same digits.",
+    "source_entry": "JP4-heisenberg-hubbard-j1j2-molecule#11 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_64_P_28_4",
+      "method": "vDBF eps=8e-4, n_rots=50",
+      "energy": -63.001536
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "PRX Quantum 7, 043022 (2026), DOI 10.1103/kq3v-whcq: publisher PDF from journals.aps.org (open access, HTTP 200), sources/JP4/PRXQ-kq3v-whcq.pdf, pypdf layout mode (stream parsing budget raised; pages 9, 18, 19 otherwise fail); cross-read arXiv:2511.21651v3 HTML (repo sources/2511.21651.html), same digits; version: PRX Quantum 7, 043022 (2026) (journal); arXiv:2511.21651v3 identical",
+    "location": "Table V (doped 8 x 8, U/t = 4, Ne = 56, PBC), vDBF Energy, eps = 8e-4",
+    "reported_as": "-0.984399 (energy per site, t units)",
+    "conversion": "-0.984399 x 64 = -63.001536",
+    "note": "Sec. III C 3: 'periodic 8 x 8 lattice with 56 electrons, equally divided between the two spin sectors' (28 up, 28 down); Eq. 24 carries -mu sum n, mu printed only for the half-filled clusters (mu = U/2); the doped energies are compared in the same table with VAFQMC -1.013910, VMC -1.00579, FN -1.01153, AFQMC -1.01923 (standard U n_up n_dn form) and the printed Error column reproduces from them ((1.013910 - 1.007577)/1.013910 = 0.625%), so no mu N term is in the printed energies. All four runs 1000 iterations, n_rots = 50. raw vDBF energy, approximate. Variance row (0.1344 ... 0.1517) is the variance of the truncated transformed Hamiltonian on the reference state, labelled Variance/site in Table III; left unstored. Journal and arXiv v3 print the same digits.",
+    "source_entry": "JP4-heisenberg-hubbard-j1j2-molecule#12 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_64_P_28_4",
+      "method": "vDBF eps=8e-4, zero-variance extrapolation",
+      "energy": -64.737216
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "PRX Quantum 7, 043022 (2026), DOI 10.1103/kq3v-whcq: publisher PDF from journals.aps.org (open access, HTTP 200), sources/JP4/PRXQ-kq3v-whcq.pdf, pypdf layout mode (stream parsing budget raised; pages 9, 18, 19 otherwise fail); cross-read arXiv:2511.21651v3 HTML (repo sources/2511.21651.html), same digits; version: PRX Quantum 7, 043022 (2026) (journal); arXiv:2511.21651v3 identical",
+    "location": "Table V (doped 8 x 8, U/t = 4, Ne = 56, PBC), vDBF Extrap. E, eps = 8e-4",
+    "reported_as": "-1.011519(2) (energy per site, t units)",
+    "conversion": "-1.011519 x 64 = -64.737216; sigma 0.000002 x 64 = 0.000128",
+    "note": "Sec. III C 3: 'periodic 8 x 8 lattice with 56 electrons, equally divided between the two spin sectors' (28 up, 28 down); Eq. 24 carries -mu sum n, mu printed only for the half-filled clusters (mu = U/2); the doped energies are compared in the same table with VAFQMC -1.013910, VMC -1.00579, FN -1.01153, AFQMC -1.01923 (standard U n_up n_dn form) and the printed Error column reproduces from them ((1.013910 - 1.007577)/1.013910 = 0.625%), so no mu N term is in the printed energies. All four runs 1000 iterations, n_rots = 50. zero-variance extrapolation. Variance row (0.1344 ... 0.1517) is the variance of the truncated transformed Hamiltonian on the reference state, labelled Variance/site in Table III; left unstored. Journal and arXiv v3 print the same digits.",
+    "source_entry": "JP4-heisenberg-hubbard-j1j2-molecule#13 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_64_P_28_4",
+      "method": "vDBF eps=6e-4, n_rots=50",
+      "energy": -62.94432
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "PRX Quantum 7, 043022 (2026), DOI 10.1103/kq3v-whcq: publisher PDF from journals.aps.org (open access, HTTP 200), sources/JP4/PRXQ-kq3v-whcq.pdf, pypdf layout mode (stream parsing budget raised; pages 9, 18, 19 otherwise fail); cross-read arXiv:2511.21651v3 HTML (repo sources/2511.21651.html), same digits; version: PRX Quantum 7, 043022 (2026) (journal); arXiv:2511.21651v3 identical",
+    "location": "Table V (doped 8 x 8, U/t = 4, Ne = 56, PBC), vDBF Energy, eps = 6e-4",
+    "reported_as": "-0.983505 (energy per site, t units)",
+    "conversion": "-0.983505 x 64 = -62.94432",
+    "note": "Sec. III C 3: 'periodic 8 x 8 lattice with 56 electrons, equally divided between the two spin sectors' (28 up, 28 down); Eq. 24 carries -mu sum n, mu printed only for the half-filled clusters (mu = U/2); the doped energies are compared in the same table with VAFQMC -1.013910, VMC -1.00579, FN -1.01153, AFQMC -1.01923 (standard U n_up n_dn form) and the printed Error column reproduces from them ((1.013910 - 1.007577)/1.013910 = 0.625%), so no mu N term is in the printed energies. All four runs 1000 iterations, n_rots = 50. raw vDBF energy, approximate. Variance row (0.1344 ... 0.1517) is the variance of the truncated transformed Hamiltonian on the reference state, labelled Variance/site in Table III; left unstored. Journal and arXiv v3 print the same digits.",
+    "source_entry": "JP4-heisenberg-hubbard-j1j2-molecule#14 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_64_P_28_4",
+      "method": "vDBF eps=6e-4, zero-variance extrapolation",
+      "energy": -64.776832
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "PRX Quantum 7, 043022 (2026), DOI 10.1103/kq3v-whcq: publisher PDF from journals.aps.org (open access, HTTP 200), sources/JP4/PRXQ-kq3v-whcq.pdf, pypdf layout mode (stream parsing budget raised; pages 9, 18, 19 otherwise fail); cross-read arXiv:2511.21651v3 HTML (repo sources/2511.21651.html), same digits; version: PRX Quantum 7, 043022 (2026) (journal); arXiv:2511.21651v3 identical",
+    "location": "Table V (doped 8 x 8, U/t = 4, Ne = 56, PBC), vDBF Extrap. E, eps = 6e-4",
+    "reported_as": "-1.012138(4) (energy per site, t units)",
+    "conversion": "-1.012138 x 64 = -64.776832; sigma 0.000004 x 64 = 0.000256",
+    "note": "Sec. III C 3: 'periodic 8 x 8 lattice with 56 electrons, equally divided between the two spin sectors' (28 up, 28 down); Eq. 24 carries -mu sum n, mu printed only for the half-filled clusters (mu = U/2); the doped energies are compared in the same table with VAFQMC -1.013910, VMC -1.00579, FN -1.01153, AFQMC -1.01923 (standard U n_up n_dn form) and the printed Error column reproduces from them ((1.013910 - 1.007577)/1.013910 = 0.625%), so no mu N term is in the printed energies. All four runs 1000 iterations, n_rots = 50. zero-variance extrapolation. Variance row (0.1344 ... 0.1517) is the variance of the truncated transformed Hamiltonian on the reference state, labelled Variance/site in Table III; left unstored. Journal and arXiv v3 print the same digits.",
+    "source_entry": "JP4-heisenberg-hubbard-j1j2-molecule#15 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_64_P_28_4",
+      "method": "vDBF eps=4e-4, n_rots=50",
+      "energy": -62.881408
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "PRX Quantum 7, 043022 (2026), DOI 10.1103/kq3v-whcq: publisher PDF from journals.aps.org (open access, HTTP 200), sources/JP4/PRXQ-kq3v-whcq.pdf, pypdf layout mode (stream parsing budget raised; pages 9, 18, 19 otherwise fail); cross-read arXiv:2511.21651v3 HTML (repo sources/2511.21651.html), same digits; version: PRX Quantum 7, 043022 (2026) (journal); arXiv:2511.21651v3 identical",
+    "location": "Table V (doped 8 x 8, U/t = 4, Ne = 56, PBC), vDBF Energy, eps = 4e-4",
+    "reported_as": "-0.982522 (energy per site, t units)",
+    "conversion": "-0.982522 x 64 = -62.881408",
+    "note": "Sec. III C 3: 'periodic 8 x 8 lattice with 56 electrons, equally divided between the two spin sectors' (28 up, 28 down); Eq. 24 carries -mu sum n, mu printed only for the half-filled clusters (mu = U/2); the doped energies are compared in the same table with VAFQMC -1.013910, VMC -1.00579, FN -1.01153, AFQMC -1.01923 (standard U n_up n_dn form) and the printed Error column reproduces from them ((1.013910 - 1.007577)/1.013910 = 0.625%), so no mu N term is in the printed energies. All four runs 1000 iterations, n_rots = 50. raw vDBF energy, approximate. Variance row (0.1344 ... 0.1517) is the variance of the truncated transformed Hamiltonian on the reference state, labelled Variance/site in Table III; left unstored. Journal and arXiv v3 print the same digits.",
+    "source_entry": "JP4-heisenberg-hubbard-j1j2-molecule#16 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_64_P_28_4",
+      "method": "vDBF eps=4e-4, zero-variance extrapolation",
+      "energy": -64.833728
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "PRX Quantum 7, 043022 (2026), DOI 10.1103/kq3v-whcq: publisher PDF from journals.aps.org (open access, HTTP 200), sources/JP4/PRXQ-kq3v-whcq.pdf, pypdf layout mode (stream parsing budget raised; pages 9, 18, 19 otherwise fail); cross-read arXiv:2511.21651v3 HTML (repo sources/2511.21651.html), same digits; version: PRX Quantum 7, 043022 (2026) (journal); arXiv:2511.21651v3 identical",
+    "location": "Table V (doped 8 x 8, U/t = 4, Ne = 56, PBC), vDBF Extrap. E, eps = 4e-4",
+    "reported_as": "-1.013027(3) (energy per site, t units)",
+    "conversion": "-1.013027 x 64 = -64.833728; sigma 0.000003 x 64 = 0.000192",
+    "note": "Sec. III C 3: 'periodic 8 x 8 lattice with 56 electrons, equally divided between the two spin sectors' (28 up, 28 down); Eq. 24 carries -mu sum n, mu printed only for the half-filled clusters (mu = U/2); the doped energies are compared in the same table with VAFQMC -1.013910, VMC -1.00579, FN -1.01153, AFQMC -1.01923 (standard U n_up n_dn form) and the printed Error column reproduces from them ((1.013910 - 1.007577)/1.013910 = 0.625%), so no mu N term is in the printed energies. All four runs 1000 iterations, n_rots = 50. zero-variance extrapolation. Variance row (0.1344 ... 0.1517) is the variance of the truncated transformed Hamiltonian on the reference state, labelled Variance/site in Table III; left unstored. Journal and arXiv v3 print the same digits.",
+    "source_entry": "JP4-heisenberg-hubbard-j1j2-molecule#17 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_64_P_0.5",
+      "method": "vDBF eps=8e-4, n_rots=50",
+      "energy": -124.857344
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "PRX Quantum 7, 043022 (2026), DOI 10.1103/kq3v-whcq: publisher PDF from journals.aps.org (open access, HTTP 200), sources/JP4/PRXQ-kq3v-whcq.pdf, pypdf layout mode (stream parsing budget raised; pages 9, 18, 19 otherwise fail); cross-read arXiv:2511.21651v3 HTML (repo sources/2511.21651.html), same digits; version: PRX Quantum 7, 043022 (2026) (journal); arXiv:2511.21651v3 identical",
+    "location": "Table II (8 x 8 J1-J2, J2/J1 = 0.5, PBC), vDBF Energy, eps = 8e-4 (7278 iterations)",
+    "reported_as": "-0.487724 (Energy/site, J1 units)",
+    "conversion": "-0.487724 x 4 x 64 = -124.857344",
+    "note": "Eq. 22 H = J1 sum S_i.S_j + J2 sum S_i.S_j; Table II caption 'frustrated 8 x 8 J1-J2 model at J2/J1 = 0.5 (periodic boundary conditions)', n_rots = 50; reference RBM+PP -0.498964 compared directly, so S.S units per site. raw vDBF energy, approximate. Journal and arXiv v3 print the same digits.",
+    "source_entry": "JP4-heisenberg-hubbard-j1j2-molecule#18 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_64_P_0.5",
+      "method": "vDBF eps=8e-4, zero-variance extrapolation",
+      "energy": -126.533632
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "PRX Quantum 7, 043022 (2026), DOI 10.1103/kq3v-whcq: publisher PDF from journals.aps.org (open access, HTTP 200), sources/JP4/PRXQ-kq3v-whcq.pdf, pypdf layout mode (stream parsing budget raised; pages 9, 18, 19 otherwise fail); cross-read arXiv:2511.21651v3 HTML (repo sources/2511.21651.html), same digits; version: PRX Quantum 7, 043022 (2026) (journal); arXiv:2511.21651v3 identical",
+    "location": "Table II (8 x 8 J1-J2, J2/J1 = 0.5, PBC), vDBF Extrap. E, eps = 8e-4",
+    "reported_as": "-0.494272(1) (Energy/site, J1 units)",
+    "conversion": "-0.494272 x 4 x 64 = -126.533632; sigma 0.000001 x 256 = 0.000256",
+    "note": "Eq. 22 H = J1 sum S_i.S_j + J2 sum S_i.S_j; Table II caption 'frustrated 8 x 8 J1-J2 model at J2/J1 = 0.5 (periodic boundary conditions)', n_rots = 50; reference RBM+PP -0.498964 compared directly, so S.S units per site. zero-variance extrapolation. Journal and arXiv v3 print the same digits.",
+    "source_entry": "JP4-heisenberg-hubbard-j1j2-molecule#19 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_64_P_0.5",
+      "method": "vDBF eps=4e-4, n_rots=50",
+      "energy": -124.9024
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "PRX Quantum 7, 043022 (2026), DOI 10.1103/kq3v-whcq: publisher PDF from journals.aps.org (open access, HTTP 200), sources/JP4/PRXQ-kq3v-whcq.pdf, pypdf layout mode (stream parsing budget raised; pages 9, 18, 19 otherwise fail); cross-read arXiv:2511.21651v3 HTML (repo sources/2511.21651.html), same digits; version: PRX Quantum 7, 043022 (2026) (journal); arXiv:2511.21651v3 identical",
+    "location": "Table II (8 x 8 J1-J2, J2/J1 = 0.5, PBC), vDBF Energy, eps = 4e-4 (5238 iterations)",
+    "reported_as": "-0.487900 (Energy/site, J1 units)",
+    "conversion": "-0.4879 x 4 x 64 = -124.9024",
+    "note": "Eq. 22 H = J1 sum S_i.S_j + J2 sum S_i.S_j; Table II caption 'frustrated 8 x 8 J1-J2 model at J2/J1 = 0.5 (periodic boundary conditions)', n_rots = 50; reference RBM+PP -0.498964 compared directly, so S.S units per site. raw vDBF energy, approximate. Journal and arXiv v3 print the same digits.",
+    "source_entry": "JP4-heisenberg-hubbard-j1j2-molecule#20 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_64_P_0.5",
+      "method": "vDBF eps=4e-4, zero-variance extrapolation",
+      "energy": -126.439168
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "PRX Quantum 7, 043022 (2026), DOI 10.1103/kq3v-whcq: publisher PDF from journals.aps.org (open access, HTTP 200), sources/JP4/PRXQ-kq3v-whcq.pdf, pypdf layout mode (stream parsing budget raised; pages 9, 18, 19 otherwise fail); cross-read arXiv:2511.21651v3 HTML (repo sources/2511.21651.html), same digits; version: PRX Quantum 7, 043022 (2026) (journal); arXiv:2511.21651v3 identical",
+    "location": "Table II (8 x 8 J1-J2, J2/J1 = 0.5, PBC), vDBF Extrap. E, eps = 4e-4",
+    "reported_as": "-0.493903(2) (Energy/site, J1 units)",
+    "conversion": "-0.493903 x 4 x 64 = -126.439168; sigma 0.000002 x 256 = 0.000512",
+    "note": "Eq. 22 H = J1 sum S_i.S_j + J2 sum S_i.S_j; Table II caption 'frustrated 8 x 8 J1-J2 model at J2/J1 = 0.5 (periodic boundary conditions)', n_rots = 50; reference RBM+PP -0.498964 compared directly, so S.S units per site. zero-variance extrapolation. Journal and arXiv v3 print the same digits.",
+    "source_entry": "JP4-heisenberg-hubbard-j1j2-molecule#21 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_64_P_0.5",
+      "method": "vDBF eps=2e-4, n_rots=50",
+      "energy": -124.867328
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "PRX Quantum 7, 043022 (2026), DOI 10.1103/kq3v-whcq: publisher PDF from journals.aps.org (open access, HTTP 200), sources/JP4/PRXQ-kq3v-whcq.pdf, pypdf layout mode (stream parsing budget raised; pages 9, 18, 19 otherwise fail); cross-read arXiv:2511.21651v3 HTML (repo sources/2511.21651.html), same digits; version: PRX Quantum 7, 043022 (2026) (journal); arXiv:2511.21651v3 identical",
+    "location": "Table II (8 x 8 J1-J2, J2/J1 = 0.5, PBC), vDBF Energy, eps = 2e-4 (1632 iterations)",
+    "reported_as": "-0.487763 (Energy/site, J1 units)",
+    "conversion": "-0.487763 x 4 x 64 = -124.867328",
+    "note": "Eq. 22 H = J1 sum S_i.S_j + J2 sum S_i.S_j; Table II caption 'frustrated 8 x 8 J1-J2 model at J2/J1 = 0.5 (periodic boundary conditions)', n_rots = 50; reference RBM+PP -0.498964 compared directly, so S.S units per site. raw vDBF energy, approximate. Journal and arXiv v3 print the same digits.",
+    "source_entry": "JP4-heisenberg-hubbard-j1j2-molecule#22 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_64_P_0.5",
+      "method": "vDBF eps=2e-4, zero-variance extrapolation",
+      "energy": -126.961152
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "PRX Quantum 7, 043022 (2026), DOI 10.1103/kq3v-whcq: publisher PDF from journals.aps.org (open access, HTTP 200), sources/JP4/PRXQ-kq3v-whcq.pdf, pypdf layout mode (stream parsing budget raised; pages 9, 18, 19 otherwise fail); cross-read arXiv:2511.21651v3 HTML (repo sources/2511.21651.html), same digits; version: PRX Quantum 7, 043022 (2026) (journal); arXiv:2511.21651v3 identical",
+    "location": "Table II (8 x 8 J1-J2, J2/J1 = 0.5, PBC), vDBF Extrap. E, eps = 2e-4",
+    "reported_as": "-0.495942(7) (Energy/site, J1 units)",
+    "conversion": "-0.495942 x 4 x 64 = -126.961152; sigma 0.000007 x 256 = 0.001792",
+    "note": "Eq. 22 H = J1 sum S_i.S_j + J2 sum S_i.S_j; Table II caption 'frustrated 8 x 8 J1-J2 model at J2/J1 = 0.5 (periodic boundary conditions)', n_rots = 50; reference RBM+PP -0.498964 compared directly, so S.S units per site. zero-variance extrapolation. Journal and arXiv v3 print the same digits.",
+    "source_entry": "JP4-heisenberg-hubbard-j1j2-molecule#23 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_64_P_0.5",
+      "method": "vDBF eps=1e-4, n_rots=50",
+      "energy": -124.843776
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "PRX Quantum 7, 043022 (2026), DOI 10.1103/kq3v-whcq: publisher PDF from journals.aps.org (open access, HTTP 200), sources/JP4/PRXQ-kq3v-whcq.pdf, pypdf layout mode (stream parsing budget raised; pages 9, 18, 19 otherwise fail); cross-read arXiv:2511.21651v3 HTML (repo sources/2511.21651.html), same digits; version: PRX Quantum 7, 043022 (2026) (journal); arXiv:2511.21651v3 identical",
+    "location": "Table II (8 x 8 J1-J2, J2/J1 = 0.5, PBC), vDBF Energy, eps = 1e-4 (798 iterations)",
+    "reported_as": "-0.487671 (Energy/site, J1 units)",
+    "conversion": "-0.487671 x 4 x 64 = -124.843776",
+    "note": "Eq. 22 H = J1 sum S_i.S_j + J2 sum S_i.S_j; Table II caption 'frustrated 8 x 8 J1-J2 model at J2/J1 = 0.5 (periodic boundary conditions)', n_rots = 50; reference RBM+PP -0.498964 compared directly, so S.S units per site. raw vDBF energy, approximate. Journal and arXiv v3 print the same digits.",
+    "source_entry": "JP4-heisenberg-hubbard-j1j2-molecule#24 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_64_P_0.5",
+      "method": "vDBF eps=1e-4, zero-variance extrapolation",
+      "energy": -127.395328
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "PRX Quantum 7, 043022 (2026), DOI 10.1103/kq3v-whcq: publisher PDF from journals.aps.org (open access, HTTP 200), sources/JP4/PRXQ-kq3v-whcq.pdf, pypdf layout mode (stream parsing budget raised; pages 9, 18, 19 otherwise fail); cross-read arXiv:2511.21651v3 HTML (repo sources/2511.21651.html), same digits; version: PRX Quantum 7, 043022 (2026) (journal); arXiv:2511.21651v3 identical",
+    "location": "Table II (8 x 8 J1-J2, J2/J1 = 0.5, PBC), vDBF Extrap. E, eps = 1e-4",
+    "reported_as": "-0.497638(3) (Energy/site, J1 units)",
+    "conversion": "-0.497638 x 4 x 64 = -127.395328; sigma 0.000003 x 256 = 0.000768",
+    "note": "Eq. 22 H = J1 sum S_i.S_j + J2 sum S_i.S_j; Table II caption 'frustrated 8 x 8 J1-J2 model at J2/J1 = 0.5 (periodic boundary conditions)', n_rots = 50; reference RBM+PP -0.498964 compared directly, so S.S units per site. zero-variance extrapolation; text p. 10: 'our tightest (1 x 10-4) calculation providing an energy and site of -0.4976'. Journal and arXiv v3 print the same digits.",
+    "source_entry": "JP4-heisenberg-hubbard-j1j2-molecule#25 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_100_P_0.5",
+      "method": "GCNN (4 layers, 4 features, SR)",
+      "energy": -198.250124386
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "SciPost Phys. Codebases 7 (2022), publisher-typeset PDF (header 'SciPost Phys. Codebases 7 (2022)') from the Oxford University Research Archive copy listed by OpenAlex as publishedVersion (ora.ox.ac.uk uuid:feada7cd-..., sources/JP4/SciPostPhysCodeb.7-ORA.pdf; scipost.org served an Anubis proof-of-work page to node fetch), pypdf layout mode; cross-read arXiv text (repo sources/2112.10526.txt, 'SciPost Physics Codebases Submission'), same digits; version: SciPost Phys. Codebases 7 (2022) (journal); arXiv:2112.10526 identical",
+    "location": "Sec. 7.2, code listing lines 26-30: print(np.mean(data[\"Energy\"][\"Mean\"][\"real\"][-20:])/400)  # Output: -0.49562531096409457",
+    "reported_as": "-0.49562531096409457 (mean of the last 20 iteration energies divided by 400)",
+    "conversion": "-0.49562531096409457 x 400 = -198.250124386 (the listing itself divides the Pauli total by 400 = 4 x 100)",
+    "note": "Eq. 50 H = J1 sum sigma_i.sigma_j + J2 sum sigma_i.sigma_j (Pauli), J1 = 1, J2 = 0.5; listing: nk.graph.Square(L=10, max_neighbor_order=2) (NetKet default pbc=True), Spin(s=1/2, total_sz=0), nk.operator.Heisenberg(J=[1.0, 0.5]); GCNN 4 layers x 4 features, parity = 1 (singlet sector of the symmetric irrep), 1024 samples, SR, 200 iterations. The printed std 0.0002492304032505182 is the spread of the last 20 trace values, not a sigma; sigma stays null. Variational (mean over the end of the optimisation trace, own computation). Not a duplicate of aCNN(C4v) -198.2508.",
+    "source_entry": "JP4-heisenberg-hubbard-j1j2-molecule#41 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Molecule/Li2-R5.051_q0_s0_none",
+      "method": "Psiformer [VMC, large network (Table V), no LayerNorm (Table VI)]",
+      "energy": -14.99485
+    },
+    "checked_on": "2026-12-02",
+    "scope": "value",
+    "method": "ICLR 2023 camera-ready ('Published as a conference paper at ICLR 2023'), OpenReview forum xveTeHVlF7j, https://openreview.net/pdf?id=xveTeHVlF7j: node fetch got the OpenReview challenge page, so the PDF was opened in Safari (the Cloudflare check passed on its own) and its accessibility text dumped to sources/JP4/ICLR2023-xveTeHVlF7j.safari-dump.txt (line 1039); cross-read arXiv:2211.13672v2 Table VII (repo sources/2211.13672.txt line 826), same digits; version: ICLR 2023 OpenReview camera-ready (published version); arXiv:2211.13672v2 identical",
+    "location": "Table 7 (ICLR numbering; arXiv v2 Table VII), row Li2 Energy, column Psiformer Large",
+    "reported_as": "-14.99485(2) (Hartree, total)",
+    "conversion": "none (total energy in Hartree); sigma 0.00002",
+    "note": "Row Li2 in the published Table 7 reads -14.99475(1) [FermiNet, Pfau et al. 2020] -14.99480(2) [FermiNet Small] -14.99484(2) [FermiNet Large] -14.99486(1) [Psiformer Small] -14.99485(2) [Psiformer Large]; the four own-model values are all on the instance already as separate rows, each once. ICLR Table 5 ('Small molecules (Fig. 2) ... LayerNorm No') and Table 6 (network parameters) are the arXiv Tables VI and V cited in method_as_published; the published version numbers them 5 and 6 (cosmetic). Geometry 'given in Table 8 or in Pfau et al. (2020)', matching the instance's FermiNet-paper bond length. The identical value -14.99485 of the LapNet row (doi:10.1038/s42256-024-00794-x) is a different method in a different paper; that row's own source decides whether it is a quote (not read here).",
+    "source_entry": "JP4-heisenberg-hubbard-j1j2-molecule#43 (qmbl-verify 2026-12-02, journal versions)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_16_P",
+      "method": "periodic PEPS (PTMRG), D=3, Z2-symmetric",
+      "energy": -44.7552
+    },
+    "checked_on": "2026-12-03",
+    "scope": "value",
+    "method": "Phys. Rev. B 111, 165124 (2025), publisher PDF (journals.aps.org, ETH network), pypdf layout mode",
+    "location": "Table II, AF Heisenberg model, L = 4, column D = 3",
+    "reported_as": "−0.6993 (energy per site)",
+    "conversion": "-0.6993 x 4 x 16 = -44.7552",
+    "note": "The journal table prints the digits the row stores; same as the arXiv version.",
+    "source_entry": "qmbl-verify 2026-12-02, journal versions (read 2026-12-03)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_16_P",
+      "method": "periodic PEPS (PTMRG), D=4, Z2-symmetric",
+      "energy": -44.832
+    },
+    "checked_on": "2026-12-03",
+    "scope": "value",
+    "method": "Phys. Rev. B 111, 165124 (2025), publisher PDF (journals.aps.org, ETH network), pypdf layout mode",
+    "location": "Table II, AF Heisenberg model, L = 4, column D = 4",
+    "reported_as": "−0.7005 (energy per site)",
+    "conversion": "-0.7005 x 4 x 16 = -44.832",
+    "note": "The journal table prints the digits the row stores; same as the arXiv version.",
+    "source_entry": "qmbl-verify 2026-12-02, journal versions (read 2026-12-03)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_36_P",
+      "method": "periodic PEPS (PTMRG), D=3, Z2-symmetric",
+      "energy": -96.8976
+    },
+    "checked_on": "2026-12-03",
+    "scope": "value",
+    "method": "Phys. Rev. B 111, 165124 (2025), publisher PDF (journals.aps.org, ETH network), pypdf layout mode",
+    "location": "Table II, AF Heisenberg model, L = 6, column D = 3",
+    "reported_as": "−0.6729 (energy per site)",
+    "conversion": "-0.6729 x 4 x 36 = -96.8976",
+    "note": "The journal table prints the digits the row stores; same as the arXiv version.",
+    "source_entry": "qmbl-verify 2026-12-02, journal versions (read 2026-12-03)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_36_P",
+      "method": "periodic PEPS (PTMRG), D=4, Z2-symmetric",
+      "energy": -97.5888
+    },
+    "checked_on": "2026-12-03",
+    "scope": "value",
+    "method": "Phys. Rev. B 111, 165124 (2025), publisher PDF (journals.aps.org, ETH network), pypdf layout mode",
+    "location": "Table II, AF Heisenberg model, L = 6, column D = 4",
+    "reported_as": "−0.6777 (energy per site)",
+    "conversion": "-0.6777 x 4 x 36 = -97.5888",
+    "note": "The journal table prints the digits the row stores; same as the arXiv version.",
+    "source_entry": "qmbl-verify 2026-12-02, journal versions (read 2026-12-03)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_64_P",
+      "method": "periodic PEPS (PTMRG), D=3, Z2-symmetric",
+      "energy": -170.9824
+    },
+    "checked_on": "2026-12-03",
+    "scope": "value",
+    "method": "Phys. Rev. B 111, 165124 (2025), publisher PDF (journals.aps.org, ETH network), pypdf layout mode",
+    "location": "Table II, AF Heisenberg model, L = 8, column D = 3",
+    "reported_as": "−0.6679 (energy per site)",
+    "conversion": "-0.6679 x 4 x 64 = -170.9824",
+    "note": "The journal table prints the digits the row stores; same as the arXiv version.",
+    "source_entry": "qmbl-verify 2026-12-02, journal versions (read 2026-12-03)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_64_P",
+      "method": "periodic PEPS (PTMRG), D=4, Z2-symmetric",
+      "energy": -171.776
+    },
+    "checked_on": "2026-12-03",
+    "scope": "value",
+    "method": "Phys. Rev. B 111, 165124 (2025), publisher PDF (journals.aps.org, ETH network), pypdf layout mode",
+    "location": "Table II, AF Heisenberg model, L = 8, column D = 4",
+    "reported_as": "−0.6710 (energy per site)",
+    "conversion": "-0.6710 x 4 x 64 = -171.776",
+    "note": "The journal table prints the digits the row stores; same as the arXiv version.",
+    "source_entry": "qmbl-verify 2026-12-02, journal versions (read 2026-12-03)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "periodic PEPS (PTMRG), D=3, Z2-symmetric",
+      "energy": -266.68
+    },
+    "checked_on": "2026-12-03",
+    "scope": "value",
+    "method": "Phys. Rev. B 111, 165124 (2025), publisher PDF (journals.aps.org, ETH network), pypdf layout mode",
+    "location": "Table II, AF Heisenberg model, L = 10, column D = 3",
+    "reported_as": "−0.6667 (energy per site)",
+    "conversion": "-0.6667 x 4 x 100 = -266.68",
+    "note": "The journal table prints the digits the row stores; same as the arXiv version.",
+    "source_entry": "qmbl-verify 2026-12-02, journal versions (read 2026-12-03)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Heisenberg/square_100_P",
+      "method": "periodic PEPS (PTMRG), D=4, Z2-symmetric",
+      "energy": -267.52
+    },
+    "checked_on": "2026-12-03",
+    "scope": "value",
+    "method": "Phys. Rev. B 111, 165124 (2025), publisher PDF (journals.aps.org, ETH network), pypdf layout mode",
+    "location": "Table II, AF Heisenberg model, L = 10, column D = 4",
+    "reported_as": "−0.6688 (energy per site)",
+    "conversion": "-0.6688 x 4 x 100 = -267.52",
+    "note": "The journal table prints the digits the row stores; same as the arXiv version.",
+    "source_entry": "qmbl-verify 2026-12-02, journal versions (read 2026-12-03)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "Hubbard/square_100_P_50_8",
+      "method": "PEPS simple update, loop cluster expansion with Wynn extrapolation, C_max=10, D_max=16",
+      "energy": -52.45
+    },
+    "checked_on": "2026-12-03",
+    "scope": "value",
+    "method": "Phys. Rev. B 113, 235135 (2026), doi:10.1103/r6mz-6q3g, publisher PDF (journals.aps.org, ETH network), pypdf layout mode",
+    "location": "Table 2, row 'Fermi-Hubbard 2D, U = 8, 10 × 10 PBC'",
+    "reported_as": "−0.5245(23)",
+    "conversion": "-0.5245 x 100 = -52.45",
+    "note": "Same digits as the arXiv version.",
+    "source_entry": "qmbl-verify 2026-12-02, journal versions (read 2026-12-03)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_256_P_0.5",
+      "method": "AF-fRVB wave function (Gutzwiller-projected BCS with Jastrow), L=16",
+      "energy": -503.5008
+    },
+    "checked_on": "2026-12-03",
+    "scope": "value",
+    "method": "Phys. Rev. B 90, 041106(R) (2014), publisher PDF (journals.aps.org, ETH network), pypdf layout mode",
+    "location": "text: 'optimized energy [−0.4917(4)] at J2 = 0.5'",
+    "reported_as": "−0.4917(4)",
+    "conversion": "-0.4917 x 4 x 256 = -503.5008",
+    "note": "Same digits as the arXiv version.",
+    "source_entry": "qmbl-verify 2026-12-02, journal versions (read 2026-12-03)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_36_P_0.3",
+      "method": "pBCS (projected BCS, Delta_AF = 0, no Jastrow factor)",
+      "energy": -80.01936
+    },
+    "checked_on": "2026-12-03",
+    "scope": "value",
+    "method": "Becca, Capriotti, Parola & Sorella, in Introduction to Frustrated Magnetism, Springer Ser. Solid-State Sci. 164, pp. 379-406 (2011), doi:10.1007/978-3-642-10589-0_15, publisher PDF (link.springer.com, ETH network), pypdf layout mode",
+    "location": "Table 15.1 (Table 1.1 in arXiv:0905.4854), row J2/J1 = 0.30, column EpBCS",
+    "reported_as": "−0.55569(2)",
+    "conversion": "-0.55569 x 4 x 36 = -80.01936",
+    "note": "The chapter numbers the table 15.1; values and error bars as in the arXiv version.",
+    "source_entry": "qmbl-verify 2026-12-02, journal versions (read 2026-12-03)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_36_P_0.4",
+      "method": "pBCS (projected BCS, Delta_AF = 0, no Jastrow factor)",
+      "energy": -75.91248
+    },
+    "checked_on": "2026-12-03",
+    "scope": "value",
+    "method": "Becca, Capriotti, Parola & Sorella, in Introduction to Frustrated Magnetism, Springer Ser. Solid-State Sci. 164, pp. 379-406 (2011), doi:10.1007/978-3-642-10589-0_15, publisher PDF (link.springer.com, ETH network), pypdf layout mode",
+    "location": "Table 15.1 (Table 1.1 in arXiv:0905.4854), row J2/J1 = 0.40, column EpBCS",
+    "reported_as": "−0.52717(1)",
+    "conversion": "-0.52717 x 4 x 36 = -75.91248",
+    "note": "The chapter numbers the table 15.1; values and error bars as in the arXiv version.",
+    "source_entry": "qmbl-verify 2026-12-02, journal versions (read 2026-12-03)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_36_P_0.45",
+      "method": "pBCS (projected BCS, Delta_AF = 0, no Jastrow factor)",
+      "energy": -73.9656
+    },
+    "checked_on": "2026-12-03",
+    "scope": "value",
+    "method": "Becca, Capriotti, Parola & Sorella, in Introduction to Frustrated Magnetism, Springer Ser. Solid-State Sci. 164, pp. 379-406 (2011), doi:10.1007/978-3-642-10589-0_15, publisher PDF (link.springer.com, ETH network), pypdf layout mode",
+    "location": "Table 15.1 (Table 1.1 in arXiv:0905.4854), row J2/J1 = 0.45, column EpBCS",
+    "reported_as": "−0.51365(1)",
+    "conversion": "-0.51365 x 4 x 36 = -73.9656",
+    "note": "The chapter numbers the table 15.1; values and error bars as in the arXiv version.",
+    "source_entry": "qmbl-verify 2026-12-02, journal versions (read 2026-12-03)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_36_P_0.5",
+      "method": "pBCS (projected BCS, Delta_AF = 0, no Jastrow factor)",
+      "energy": -72.15408
+    },
+    "checked_on": "2026-12-03",
+    "scope": "value",
+    "method": "Becca, Capriotti, Parola & Sorella, in Introduction to Frustrated Magnetism, Springer Ser. Solid-State Sci. 164, pp. 379-406 (2011), doi:10.1007/978-3-642-10589-0_15, publisher PDF (link.springer.com, ETH network), pypdf layout mode",
+    "location": "Table 15.1 (Table 1.1 in arXiv:0905.4854), row J2/J1 = 0.50, column EpBCS",
+    "reported_as": "−0.50107(1)",
+    "conversion": "-0.50107 x 4 x 36 = -72.15408",
+    "note": "The chapter numbers the table 15.1; values and error bars as in the arXiv version.",
+    "source_entry": "qmbl-verify 2026-12-02, journal versions (read 2026-12-03)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_36_P_0.55",
+      "method": "pBCS (projected BCS, Delta_AF = 0, no Jastrow factor)",
+      "energy": -70.54704
+    },
+    "checked_on": "2026-12-03",
+    "scope": "value",
+    "method": "Becca, Capriotti, Parola & Sorella, in Introduction to Frustrated Magnetism, Springer Ser. Solid-State Sci. 164, pp. 379-406 (2011), doi:10.1007/978-3-642-10589-0_15, publisher PDF (link.springer.com, ETH network), pypdf layout mode",
+    "location": "Table 15.1 (Table 1.1 in arXiv:0905.4854), row J2/J1 = 0.55, column EpBCS",
+    "reported_as": "−0.48991(1)",
+    "conversion": "-0.48991 x 4 x 36 = -70.54704",
+    "note": "The chapter numbers the table 15.1; values and error bars as in the arXiv version.",
+    "source_entry": "qmbl-verify 2026-12-02, journal versions (read 2026-12-03)",
+    "journal": true
+  },
+  {
+    "match": {
+      "instance": "J1J2/square_36_P_0.6",
+      "method": "pBCS (projected BCS, Delta_AF = 0, no Jastrow factor)",
+      "energy": -69.09552
+    },
+    "checked_on": "2026-12-03",
+    "scope": "value",
+    "method": "Becca, Capriotti, Parola & Sorella, in Introduction to Frustrated Magnetism, Springer Ser. Solid-State Sci. 164, pp. 379-406 (2011), doi:10.1007/978-3-642-10589-0_15, publisher PDF (link.springer.com, ETH network), pypdf layout mode",
+    "location": "Table 15.1 (Table 1.1 in arXiv:0905.4854), row J2/J1 = 0.60, column EpBCS",
+    "reported_as": "−0.47983(2)",
+    "conversion": "-0.47983 x 4 x 36 = -69.09552",
+    "note": "The chapter numbers the table 15.1; values and error bars as in the arXiv version.",
+    "source_entry": "qmbl-verify 2026-12-02, journal versions (read 2026-12-03)",
+    "journal": true
+  },
 ];
