@@ -809,6 +809,12 @@ Object.assign(NAMES, {
   "VMC, SJ+3BD+BF": ["Slater-Jastrow-backflow", "RPA Jastrow + three-body correlation"],
   "FN-GFMC, SJ trial function": ["Fixed-node GFMC", "trial state: Slater-Jastrow", { family: "AFQMC / GFMC" }],
   "FN-GFMC, SJ+3BD+BF trial function": ["Fixed-node GFMC", "trial state: Slater-Jastrow-backflow + three-body correlation", { family: "AFQMC / GFMC" }],
+  // Kwon, Ceperley & Martin 1996 (PRB 53, 7376), Table I: Ceperley-Bernu transient-estimate projection, no nodal constraint;
+  // Lambda_0(0) is the basis function's variational energy, Lambda_0(t1) the lowest estimate before the error grows
+  "Transient-estimate MC, Lambda_0(0), Slater-Jastrow basis": ["Slater-Jastrow", "RPA Jastrow, transient-estimate Λ0(0)"],
+  "Transient-estimate MC, Lambda_0(0), backflow basis": ["Slater-Jastrow-backflow", "transient-estimate Λ0(0)"],
+  "Transient-estimate MC, Lambda_0(t1), Slater-Jastrow basis": ["Transient-estimate MC", "trial state: Slater-Jastrow, imaginary time t1 = 0.18 Ry⁻¹", { family: "AFQMC / GFMC" }],
+  "Transient-estimate MC, Lambda_0(t1), backflow basis": ["Transient-estimate MC", "trial state: Slater-Jastrow-backflow, imaginary time t1 = 0.18 Ry⁻¹", { family: "AFQMC / GFMC" }],
   // Tanatar & Ceperley 1989 (PRB 39, 5005): Slater-Jastrow with Gaskell's RPA pseudopotential, and fixed-node GFMC on it
   // Pass 2026-11-10-held: arXiv:2604.25775 Table IV DQMC row at U = -2; projector at T = 0 per Y.-Y. He's mail of 2026-11-10
   "DQMC, ground-state projector (PQMC, T = 0), sign-problem-free (spin-balanced attractive Hubbard model)": ["DQMC", "ground-state projector (PQMC, T = 0), sign-problem-free (spin-balanced attractive U); data of Y.-Y. He and H. Du"],
