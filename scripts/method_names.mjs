@@ -801,6 +801,14 @@ Object.assign(NAMES, {
   "VMC, BF3": ["Slater-Jastrow-backflow", "homogeneous backflow + three-electron Jastrow"],
   "DMC, BF3 nodes": ["Fixed-node DMC", "trial state: Slater-Jastrow-backflow + three-electron Jastrow; extrapolated: Δτ → 0", { family: "DMC" }],
   "VMC SJ": ["Slater-Jastrow", ""],
+  // Kwon, Ceperley & Martin 1993 (PRB 48, 12037), Tables II and III: Gaskell's RPA Jastrow, three-body (3BD) and backflow (BF)
+  // correlations, and fixed-node GFMC on the SJ and SJ+3BD+BF trial functions
+  "VMC, SJ (RPA Jastrow)": ["Slater-Jastrow", "RPA Jastrow"],
+  "VMC, SJ+3BD": ["Slater-Jastrow", "RPA Jastrow + three-body correlation"],
+  "VMC, SJ+BF": ["Slater-Jastrow-backflow", "RPA Jastrow"],
+  "VMC, SJ+3BD+BF": ["Slater-Jastrow-backflow", "RPA Jastrow + three-body correlation"],
+  "FN-GFMC, SJ trial function": ["Fixed-node GFMC", "trial state: Slater-Jastrow", { family: "AFQMC / GFMC" }],
+  "FN-GFMC, SJ+3BD+BF trial function": ["Fixed-node GFMC", "trial state: Slater-Jastrow-backflow + three-body correlation", { family: "AFQMC / GFMC" }],
   // Tanatar & Ceperley 1989 (PRB 39, 5005): Slater-Jastrow with Gaskell's RPA pseudopotential, and fixed-node GFMC on it
   // Pass 2026-11-10-held: arXiv:2604.25775 Table IV DQMC row at U = -2; projector at T = 0 per Y.-Y. He's mail of 2026-11-10
   "DQMC, ground-state projector (PQMC, T = 0), sign-problem-free (spin-balanced attractive Hubbard model)": ["DQMC", "ground-state projector (PQMC, T = 0), sign-problem-free (spin-balanced attractive U); data of Y.-Y. He and H. Du"],
