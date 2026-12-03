@@ -1479,7 +1479,7 @@ export const REMOVALS = [
       "energy": -111.35
     },
     "ruled": "2026-12-01 (qmbl-verify 2026-11-30 of the 2026-11-30 convention rows)",
-    "reason": "Added a second time: undefined"
+    "reason": "Added a second time: the Table II RC/SYM cell -1.1135(2) of arXiv:1307.2147 (Phys. Rev. B 88, 125132), which the table already carries as VarBench's row 'CP AFQMC with Constraint Release; no strict upper bound property' with the same energy and error bar; that row stays."
   },
   {
     "match": {
@@ -1488,7 +1488,7 @@ export const REMOVALS = [
       "energy": -159.6816
     },
     "ruled": "2026-12-01 (qmbl-verify 2026-11-30 of the 2026-11-30 convention rows)",
-    "reason": "Added a second time: undefined"
+    "reason": "Added a second time: the Table II RC/SYM cell -1.1089(2) of arXiv:1307.2147 (Phys. Rev. B 88, 125132), which the table already carries as VarBench's row 'CP AFQMC with Constraint Release; no strict upper bound property' with the same energy and error bar; that row stays."
   },
   {
     "match": {
@@ -1497,7 +1497,7 @@ export const REMOVALS = [
       "energy": -42.669
     },
     "ruled": "2026-12-01 (qmbl-verify 2026-11-30 of the 2026-11-30 convention rows)",
-    "reason": "Added a second time: undefined"
+    "reason": "Added a second time: the Table II RC/SYM cell -1.18525(4) of arXiv:1307.2147 (Phys. Rev. B 88, 125132), which the table already carries as VarBench's row 'CP AFQMC with Constraint Release; no strict upper bound property' with the same energy and error bar; that row stays."
   },
   {
     "match": {
@@ -1506,7 +1506,7 @@ export const REMOVALS = [
       "energy": 5.33124
     },
     "ruled": "2026-12-01 (qmbl-verify 2026-11-30 of the 2026-11-30 convention rows)",
-    "reason": "Added a second time: undefined"
+    "reason": "Added a second time: the Table II RC/SYM cell 0.14809(4) of arXiv:1307.2147 (Phys. Rev. B 88, 125132), which the table already carries as VarBench's row 'CP AFQMC with Constraint Release; no strict upper bound property' with the same energy and error bar; that row stays."
   },
   {
     "match": {
@@ -1515,7 +1515,7 @@ export const REMOVALS = [
       "energy": -68.5952
     },
     "ruled": "2026-12-01 (qmbl-verify 2026-11-30 of the 2026-11-30 convention rows)",
-    "reason": "Added a second time: undefined"
+    "reason": "Added a second time: the Table II RC/SYM cell -1.07180(2) of arXiv:1307.2147 (Phys. Rev. B 88, 125132), which the table already carries as VarBench's row 'CP AFQMC with Constraint Release; no strict upper bound property' with the same energy and error bar; that row stays."
   },
   // qmbl-verify 2026-12-02 (journal versions): held rows.
   {
