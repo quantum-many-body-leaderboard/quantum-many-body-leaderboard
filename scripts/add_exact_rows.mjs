@@ -368,11 +368,11 @@ console.log("batch B3: 9 exact rows computed by QMBL where none was published (J
 // results", Phys. Rev. B 83, 212401 (2011), arXiv:1103.1159, Table I. A kagome cluster is
 // identified by its basis vectors, not its size - the table lists four different 36-site
 // clusters - so each instance names the paper's cluster label and carries the vectors.
-// Only the even-N clusters are taken (the odd ones have S = 1/2 ground states, a different
-// sector); 18b is already VarBench's kagome-2x3_18_P, whose exact row -8.048270773 / 18
-// matches this table to all digits, and 12 = (2,0),(0,2) is written kagome-2x2 in the
-// VarBench naming. The per-site column of the table reproduces E/N for every row, which
-// is the column-alignment check.
+// 18b is already VarBench's kagome-2x3_18_P, whose exact row -8.048270773 / 18 matches this
+// table to all digits, and 12 = (2,0),(0,2) is written kagome-2x2 in the VarBench naming. The
+// per-site column of the table reproduces E/N for every row, which is the column-alignment
+// check. The odd-N clusters and 18a were added on 2026-12-03 (LSS_TABLE_I_ODD below): for odd N
+// the S = 1/2 doublet is the ground state, so their energies are ground-state energies too.
 const RS = { ref: "Richter & Schulenburg, The spin-1/2 J1-J2 Heisenberg antiferromagnet on the square lattice: Exact diagonalization for N = 40 spins, Eur. Phys. J. B 73, 117 (2010), arXiv:0909.3723", pr: true };
 const LSS = { ref: "Lauchli, Sudan & Sorensen, Ground-state energy and spin gap of spin-1/2 kagome Heisenberg antiferromagnetic clusters: large-scale exact diagonalization results, Phys. Rev. B 83, 212401 (2011), arXiv:1103.1159", pr: true };
 const ED = "Exact diagonalization (Lanczos)";
@@ -398,6 +398,17 @@ const LSS_TABLE_I = [
   ["42a", 42, "(-1,3)", "(5,-1)", "-18.395959984"],
   ["42b", 42, "(-2,4)", "(4,-1)", "-18.401988921"],
 ];
+// The same table's odd-N clusters and 18a (2026-12-03). Each E / N reproduces the table's E/N column.
+const LSS_TABLE_I_ODD = [
+  ["15", 15, "(2,-1)", "(-1,3)", "-6.589143829"],
+  ["18a", 18, "(2,-1)", "(0,3)", "-8.064482605"],
+  ["21", 21, "(2,1)", "(-1,3)", "-9.172279619"],
+  ["27a", 27, "(2,1)", "(-3,3)", "-11.793996213"],
+  ["27b", 27, "(3,0)", "(0,3)", "-11.779504985"],
+  ["33", 33, "(1,2)", "(4,-3)", "-14.410195048"],
+  ["39a", 39, "(-1,3)", "(5,-2)", "-17.038187797"],
+  ["39b", 39, "(1,3)", "(-3,4)", "-17.020192866"],
+];
 
 const beforeC = [added, created];
 for (const [J2, printed] of RS_TABLE_1) {
@@ -417,6 +428,15 @@ for (const [label, N, a, b, printed] of LSS_TABLE_I) {
     { energy: +(4 * E).toPrecision(12), sigma: null, src: LSS, method: ED, why: ED_WHY, read: ED_READ,
       reported: `Total E = ${printed} (S.S), cluster ${label}`,
       note: `Table I, "Cluster studied in this work", row N = ${label}: basis vectors a = ${a}, b = ${b} in units of the kagome lattice vectors a1, a2 (each of length 2a), periodic (torus). E/N = ${(E / N).toFixed(6)} as printed in the table's own E/N column; Pauli total = 4 E. ${label === "36d" ? "The 36d cluster (|a| = |b| = d = sqrt 12) is the standard 36-site kagome cluster with the full symmetry of the plane." : label === "12" ? "The (2,0),(0,2) cluster is 2 x 2 unit cells, kagome-2x2 in the VarBench naming." : ""}`.trim() });
+}
+for (const [label, N, a, b, printed] of LSS_TABLE_I_ODD) {
+  const E = +printed;
+  put(`Heisenberg/kagome-${label}_${N}_P`,
+    { model: "Heisenberg", lattice: `kagome-${label}`, n_sites: N, boundary: "P", params: {}, dof: N, einf: 0 },
+    { energy: +(4 * E).toPrecision(12), sigma: null, src: LSS, method: ED, why: ED_WHY, read: ED_READ,
+      source: "exact-2026-12-03", checked: "2026-12-03",
+      reported: `Total E = ${printed} (S.S), cluster ${label}`,
+      note: `Table I, "Cluster studied in this work", row N = ${label}: basis vectors a = ${a}, b = ${b} in units of the kagome lattice vectors a1, a2 (each of length 2a), periodic (torus). E/N = ${(E / N).toFixed(6)} as printed in the table's own E/N column; Pauli total = 4 E. ${N % 2 ? "Odd N: the table's caption gives the gap 'from the S = 1/2 ground-state to the lowest S = 3/2 state for odd samples', so E is the S = 1/2 ground-state energy." : "18a is the table's second 18-site cluster; 18b is kagome-2x3."}` });
 }
 console.log(`batch C: ${added - beforeC[0]} exact rows (${created - beforeC[1]} new instances)`);
 
