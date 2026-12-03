@@ -56980,4 +56980,21 @@ export const CORRECTIONS = [
     "reason": "The journal prints the carbon atom only in the Source Data CSV, with no determinant count; the 6 determinants of the other systems were carried over to it. Text only; no number changes (ruled 2026-12-02).",
     "source_entry": "qmbl-verify 2026-12-02 JP1 (ambiguous, ruled 2026-12-02)"
   },
+  // Flag lifted: the cluster is read in the journal version of the source (2026-12-03).
+  {
+   "match": {
+    "instance": "Heisenberg/shuriken_24_P",
+    "method": "Exact diagonalization (Lanczos)",
+    "energy": -43.03968
+   },
+   "field": "defect",
+   "to": null,
+   "reported_as": "n/a (flag lift)",
+   "location": "Condens. Matter Phys. 12, 507 (2009), Sec. 5 and Sec. 4",
+   "version_read": "Condens. Matter Phys. 12, 507-517 (2009), open access, read 2026-12-03; arXiv:cond-mat/0411673v1",
+   "conversion": "none",
+   "checked_on": "2026-12-03",
+   "reason": "The journal version of the source prints the fact the flag found missing. Sec. 5: 'We focus on those finite lattices having optimal lattice symmetries, i. e. N = 24, 30'; Sec. 4: N = 36 has 'the lower symmetry of this finite lattice'. The square-kagome lattice has 6 sites per square cell, so N = 24 is 4 cells, and the only 4-cell supercell with the full square symmetry is (2,0),(0,2), the D4-symmetric torus that defines this instance. Only that reading fits (RULES.md 8), so the cluster counts as read and the row is ranked.",
+   "source_entry": "qmbl-verify-2026-12-03 RP1 (ruled 2026-12-03)"
+  },
 ];

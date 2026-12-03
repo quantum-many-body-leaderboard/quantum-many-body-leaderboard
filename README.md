@@ -129,7 +129,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | rectangular 6x12, periodic/open | exact (stochastic) | -0.6570101(4) | SSE QMC [Sandvik (2026)](https://doi.org/10.48550/arxiv.2601.20189) |  |
 | rectangular 6x8 | exact | -0.6759867 | ED [Wietek & Läuchli (2018)](https://doi.org/10.1103/physreve.98.033309) |  |
 | rectangular 8x16, periodic/open | exact (stochastic) | -0.6583592(4) | SSE QMC [Sandvik (2026)](https://doi.org/10.48550/arxiv.2601.20189) |  |
-| shuriken, 24 sites | exact | -0.448329 | ED [Astrakhantsev et al. (2021)](https://doi.org/10.1103/physrevb.104.l220408) |  |
+| shuriken, 24 sites | exact | -0.44833 | ED [Richter et al. (2009)](https://doi.org/10.5488/cmp.12.3.507) |  |
 |  | best variational | -0.1429167 &#9675; (+3.1e-1) | SOCP rounding (Algorithm 1) [Huber et al. (2024)](https://doi.org/10.48550/arxiv.2411.04120) |  |
 | shuriken, 96 sites | best variational | -0.43826(1) | VMC (PP) [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | *uses [mVMC](https://github.com/issp-center-dev/mVMC)* |
 | shuriken, 216 sites | best variational | -0.4376(1) | VMC (PP) [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | *uses [mVMC](https://github.com/issp-center-dev/mVMC)* |
@@ -731,7 +731,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 |  | best extrapolated | -0.734 &#9675; (+7.8e-3) | VMC (NNBF) [Luo & Clark (2019)](https://doi.org/10.1103/physrevlett.122.226401) |  |
 | square 4x4, U = 2, n = 1 | exact (stochastic) | -1.1265(4) | AFQMC [Qin et al. (2016)](https://doi.org/10.48550/arxiv.1605.09421) |  |
 |  | best variational | -1.1248 &#9675; (+1.7e-3) | VMC (HB) [Zhou et al. (2026)](https://doi.org/10.48550/arxiv.2606.00924) |  |
-| square 4x4, U = 4, n = 1 | exact | -0.85137 | ED Anderson et al. (2013) |  |
+| square 4x4, U = 4, n = 1 | exact | -0.85137 | ED [Shi & Zhang (2013)](https://doi.org/10.1103/physrevb.88.125132) |  |
 |  | best variational | -0.8511(1) (+2.3e-4) | VMC (TQS) [Yamazaki et al. (2026)](https://doi.org/10.1103/bjxb-8tsk) |  |
 |  | best projected | -0.85140(6) (−3.0e-5) | CP/SYM [Shi & Zhang (2013)](https://doi.org/10.1103/physrevb.88.125132) |  |
 | square 4x4, U = 6, n = 1 | exact (stochastic) | -0.6588(3) | AFQMC [Qin et al. (2016)](https://doi.org/10.48550/arxiv.1605.09421) |  |
