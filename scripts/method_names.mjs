@@ -399,6 +399,7 @@ export const NAMES = {
   "Jastrow-Gutzwiller": ["VMC", "Jastrow-Gutzwiller"], // as arXiv:2602.02665 Table 1 prints it
   "p-BCS (projected BCS + spin Jastrow)": ["VMC", "projected BCS + spin Jastrow"],
   "RVB wave function": ["VMC", "RVB"],
+  "pBCS (projected BCS, Delta_AF = 0, no Jastrow factor)": ["VMC", "projected BCS, Δ_AF = 0, no Jastrow factor"], // arXiv:0905.4854 Table 1.1
   "Entangled-plaquette state (EPS), 16-site plaquettes": ["EPS", "16-site plaquettes", { family: "classic VMC" }],
   "VMC with projected fermions + Jastrow": ["VMC", "projected fermions + Jastrow"],
   "VMC, Gutzwiller-projected U(1) Dirac spin liquid (NN hopping, [0,pi] flux, no Jastrow), periodic-antiperiodic spinon boundary conditions": ["VMC", "U(1) Dirac spin liquid, [0,π] flux, periodic-antiperiodic spinon boundaries"],
