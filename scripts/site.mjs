@@ -21,8 +21,8 @@ import { perSiteDivisor, perSiteLabel, boundLabel, stochasticExact, publishedMet
 import { collectTDL, tdlLabel } from "./tdl.mjs";
 import { collect, classBest, shownBest, bestTagOf, lowestOf, noRecordKey, summarize, rowId, sameExactRows } from "./summary.mjs";
 import { THEMES, W } from "./chart.mjs";
-import { citeRef, noteParts, codeRef, checkRef, libraryRef, paperYear } from "./cite.mjs";
-import { sources } from "./enrich_sources.mjs";
+import { citeRef, noteParts, codeRef, checkRef, libraryRef, paperYear, varbenchPaper } from "./cite.mjs";
+import { sources, sourceOf, identify, quotingText } from "./enrich_sources.mjs";
 import { quote, storedDigits, shorten, MODELS, BOUNDARY, boundaryLabel, instanceLabel, byGeometry, noRecordReason, gapAbove } from "./readme_table.mjs";
 import { logoSvg, faviconSvg, LOGO_CSS } from "./logo.mjs";
 import { hoursOrEdOf, costFigureName, flopsFigureName, paramsFigureName } from "./cost.mjs";
@@ -1236,10 +1236,15 @@ function searchIndex(inst, name) {
   return methodWords(inst, own);
 }
 
+// A row's entry is its method words, "~", and the numbers of its papers in PAPER_WORDS. Rows
+// with the same entry share it; ROW_ENTRY keeps each row's place in the instance's list, so the
+// opened instance can mark the rows a paper search found.
+const ROW_ENTRY = new WeakMap();
 function methodWords(inst, own) {
   const add = text => { for (const [w, parts] of searchWords(text)) for (const x of [w, ...parts]) own.add(x); };
   if (!shownBest(inst).length) add("no best value");
-  const methods = new Set(inst.rows.map(r => {
+  const entries = new Map();
+  for (const r of inst.rows) {
     // The method, ansatz and detail, and the string as published, so a search for a paper's
     // own spelling ("HB K=1", "Exact Diagonalization") still finds the row.
     const text = `${methodLabel(r)} ${methodDetail(r)} ${methodText(publishedMethod(r))}`;
@@ -1248,9 +1253,44 @@ function methodWords(inst, own) {
     const words = new Set();
     for (const [w, parts] of searchWords(`${text} ${aliases.join(" ")}`))
       for (const x of [w, ...parts]) if (/^\p{L}/u.test(x)) words.add(x);
-    return [...words].join(" ");
-  }));
-  return { own: [...own].join(" "), methods: [...methods].join("|") };
+    const key = `${[...words].join(" ")}~${rowPapers(r).join(",")}`;
+    if (!entries.has(key)) entries.set(key, entries.size);
+    ROW_ENTRY.set(r, entries.get(key));
+  }
+  return { own: [...own].join(" "), methods: [...entries.keys()].join("|") };
+}
+
+// The papers behind the rows, listed once on the Table page: each one's authors, title, year,
+// arXiv identifier and DOI, so the text box finds a paper or an author ("sandvik",
+// "entanglement renormalization kagome", "0904.3383"). Title words follow the method rule (a
+// word starting with a letter, and no coupling: a title's "U=8" is not this instance's U);
+// identifiers and the year match whole. A quoted row's papers include the one it was read in.
+// A row with no resolved paper has the names, title and year its reference and source cell
+// print as its paper ("Y. Kwon, D. M. Ceperley & R. M. Martin, Effects of ...", "Poilblanc (unpublished)").
+const PAPER_NO = new Map(), PAPER_WORDS = [];
+function paperNo(key, text, ids) {
+  if (!PAPER_NO.has(key)) {
+    const words = new Set();
+    for (const [w, parts] of searchWords(text))
+      for (const x of [w, ...parts]) if ((/^\p{L}/u.test(x) && !/[=<>]/.test(x)) || /^(1[89]|20)\d\d$/.test(x)) words.add(x);
+    for (const [w] of searchWords(ids)) if (!/[<>]/.test(w)) words.add(w);
+    PAPER_NO.set(key, PAPER_WORDS.length);
+    PAPER_WORDS.push([...words].join(" "));
+  }
+  return PAPER_NO.get(key);
+}
+function rowPapers(r) {
+  const q = identify(quotingText(r) || "");
+  const papers = [sourceOf(r, cache) ?? varbenchPaper(r, cache), q && cache[q.key]].filter(Boolean).map(s => {
+    const arxiv = s.key.startsWith("arxiv:") ? s.key.slice(6)
+      : s.resolved_via?.startsWith("10.48550/arXiv.") ? s.resolved_via.slice(15) : null;
+    // A DOI matches whole, and not when it is the arXiv one (10.48550/arXiv.<id>).
+    const doi = s.doi && !/^10\.48550\//i.test(s.doi) ? s.doi : "";
+    return paperNo(s.key, `${(s.authors ?? []).join(" ")} ${s.title ?? ""}`, `${s.year ?? ""} ${arxiv ? `arxiv ${arxiv}` : ""} ${doi}`);
+  });
+  if (papers.length) return [...new Set(papers)];
+  const c = citeRef(r, cache), text = `${(r.reference || "").replace(/https?:\/\/\S+/g, " ")} ${c.text} ${c.also?.text ?? ""} ${c.note ?? ""}`;
+  return [paperNo(`ref:${text}`, text, "")];
 }
 
 
@@ -1292,7 +1332,7 @@ function allRows(inst) {
   const rows = byClass(inst).map(r => {
     const ref = classRef(inst, r), isBest = r === ref;
     const { sigma } = perSite(r, inst);
-    return `<tr id="${rowId(inst, r)}" class="${rowClass(inst, r)}">
+    return `<tr id="${rowId(inst, r)}" class="${rowClass(inst, r)}"${ROW_ENTRY.has(r) ? ` data-k="${ROW_ENTRY.get(r)}"` : ""}>
       <td class="record">${isBest || !ref ? bareEnergyCell(r, inst) : sameExactRows(inst).includes(r) ? bareEnergyCell(ref, inst) : energyCell(r, inst, quoteRow(ref, inst).decimals)}${bestTag(inst, r)}</td>
       <td class="num">${distanceCell(r, inst)}</td>
       <td class="num">${sigma == null ? '<span class="muted">n/a</span>' : sigma.toExponential(1)}</td>
@@ -1354,7 +1394,7 @@ function instancesPage() {
 
   const body = `
 <h1>Table</h1>
-<p class="search"><input id="filter" type="search" placeholder="Filter by Hamiltonian, lattice, size, coupling or method…" autocomplete="off" spellcheck="false">
+<p class="search"><input id="filter" type="search" placeholder="Filter by Hamiltonian, lattice, size, coupling, method, author or paper…" autocomplete="off" spellcheck="false">
 <span id="filter-count" class="muted"></span></p>
 <div class="quick models"><span class="muted">Hamiltonian</span>${MODELS.filter(([m]) => [...instances, ...tdlInstances].some(i => i.model === m))
     .map(([m, n]) => `<button type="button" data-model="${m}">${esc(n)}</button>`).join("")}</div>
@@ -1377,10 +1417,25 @@ document.documentElement.setAttribute("data-op-live", "");
 const searchWords = ${searchWords};
 const searchMatch = ${searchMatch};
 const STOP = new Set(${JSON.stringify(SEARCH_STOP)});
+const PAPERS = ${JSON.stringify(PAPER_WORDS)}.map(p => p.split(" "));
+// Per row entry (methodWords) two word lists: without its papers' words, and with them.
 const index = new Map([...document.querySelectorAll("tbody.inst")].map(row => {
   const own = row.dataset.search.split(" ");
-  return [row, row.dataset.methods ? row.dataset.methods.split("|").map(m => own.concat(m.split(" "))) : [own]];
+  return [row, (row.dataset.methods || "~").split("|").map(m => {
+    const [words, papers] = m.split("~"), plain = own.concat(words ? words.split(" ") : []);
+    return [plain, papers ? plain.concat(...papers.split(",").map(p => PAPERS[p])) : plain];
+  })];
 }));
+// A paper search (a match that needs a paper's words) opens the instances it finds, up to this
+// many, with the rows of that paper marked; more stay closed, still marked when opened.
+const OPEN_MAX = 40;
+function closeAuto(row) {
+  if (!row.dataset.auto) return;
+  delete row.dataset.auto;
+  row.querySelector("tr.more").hidden = true;
+  row.querySelector("button").setAttribute("aria-expanded", "false");
+  row.classList.remove("open");
+}
 
 // One selection per badge row (the Hamiltonian row on top, lattice and size per section); a badge
 // toggles, and the text box applies on top.
@@ -1389,6 +1444,7 @@ function apply() {
   const words = searchWords(q).filter(([w]) => !STOP.has(w));
   const model = document.querySelector(".models button.on")?.dataset.model;
   let shown = 0;
+  const found = [];
   for (const section of sections) {
     const outside = model && section.dataset.model !== model;
     const lattice = section.querySelector(".quick button[data-lattice].on")?.dataset.lattice;
@@ -1396,17 +1452,35 @@ function apply() {
     const rows = [...section.querySelectorAll("tbody.inst")];
     let n = 0;
     for (const row of rows) {
-      const hit = !outside && (!words.length || searchMatch(index.get(row), words))
+      const entries = index.get(row);
+      const hit = !outside && (!words.length || searchMatch(entries.map(e => e[1]), words))
         && (!lattice || row.dataset.lattice === lattice)
         && (!size || row.dataset.size === size);
       row.hidden = !hit;
       const more = row.querySelector("tr.more");
       if (!hit) { more.hidden = true; row.querySelector("button").setAttribute("aria-expanded", "false"); }
       if (hit) n++;
+      const byPaper = hit && words.length > 0 && !searchMatch(entries.map(e => e[0]), words);
+      if (byPaper || row.dataset.hits) {
+        const ks = new Set(byPaper ? entries.flatMap((e, k) => searchMatch([e[1]], words) ? [String(k)] : []) : []);
+        for (const tr of more.querySelectorAll("tr[data-k]")) tr.classList.toggle("hit", ks.has(tr.dataset.k));
+        if (byPaper) row.dataset.hits = "1"; else delete row.dataset.hits;
+      }
+      if (byPaper) found.push(row); else closeAuto(row);
     }
     shown += n;
     section.hidden = outside || (!n && !lattice && !size);
     section.querySelector(".count").textContent = (n === rows.length ? "" : n + " of ") + rows.length + " instances";
+  }
+  for (const row of found) {
+    const more = row.querySelector("tr.more");
+    if (found.length > OPEN_MAX) closeAuto(row);
+    else if (more.hidden) {
+      more.hidden = false;
+      row.querySelector("button").setAttribute("aria-expanded", "true");
+      row.classList.add("open");
+      row.dataset.auto = "1";
+    }
   }
   count.textContent = q || model ? shown + " of " + total + " instances" : "";
 }
@@ -1467,6 +1541,7 @@ for (const row of document.querySelectorAll("tbody.inst")) row.addEventListener(
   if (e.target.closest("a") || e.target.closest("tr.more")) return;
   const more = row.querySelector("tr.more");
   more.hidden = !more.hidden;
+  delete row.dataset.auto;
   row.querySelector("button").setAttribute("aria-expanded", String(!more.hidden));
   row.classList.toggle("open", !more.hidden);
 });
@@ -2076,6 +2151,9 @@ table.next tr.target > td, .rows tr:target > td {
   background: color-mix(in srgb, var(--accent) 18%, transparent); animation: row-in 1.6s ease-out;
 }
 table.next tr.target > td:first-child, .rows tr:target > td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+/* The rows a paper or author search found in an opened instance. */
+table.next tr.hit > td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+table.next tr.hit > td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 @keyframes row-in { from { background: color-mix(in srgb, var(--accent) 45%, transparent); } }
 
 .best-box {
