@@ -267,6 +267,14 @@ export const NAMES = {
 
   // ---------------------------------------------------------------- RBM
   "RBM (alpha = 1)": ["RBM", "α = 1"],
+  // Lin, He & Lu, Chin. Phys. B 31, 080203 (2022): complex RBM by SR, and fixed-node GFMC guided by its
+  // real part (PCA); alpha = n_f, the hidden-to-visible ratio, is printed for 4 x 4 and 6 x 6 only
+  "RBM (alpha = 2)": ["RBM", "α = 2"],
+  "RBM (alpha = 12)": ["RBM", "α = 12"],
+  "RBM (VMC, stochastic reconfiguration)": ["RBM", ""],
+  "Fixed-node GFMC (RBM guiding function)": ["Fixed-node GFMC", "trial state: RBM", { family: "AFQMC / GFMC" }],
+  "Fixed-node GFMC (RBM guiding function, alpha = 2)": ["Fixed-node GFMC", "trial state: RBM, α = 2", { family: "AFQMC / GFMC" }],
+  "Fixed-node GFMC (RBM guiding function, alpha = 12)": ["Fixed-node GFMC", "trial state: RBM, α = 12", { family: "AFQMC / GFMC" }],
   // Chen, Hendry, Weinberg & Feiguin (arXiv:2206.14307) use psi_KL in every run: an RBM made even
   // under spin flip by dropping its biases (Eq. 3), projected on momentum and C4v (Eqs. 4-6).
   "RBM wave function": ["RBM", "symmetric: spin parity (even); projected: momentum, C4v"],
