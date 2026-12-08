@@ -22,7 +22,7 @@ import { collectTDL, tdlLabel } from "./tdl.mjs";
 import { collect, classBest, shownBest, bestTagOf, lowestOf, noRecordKey, summarize, rowId, sameExactRows } from "./summary.mjs";
 import { THEMES, W } from "./chart.mjs";
 import { citeRef, noteParts, codeRef, checkRef, libraryRef, paperYear, varbenchPaper } from "./cite.mjs";
-import { sources, sourceOf, identify, quotingText } from "./enrich_sources.mjs";
+import { sources, sourceOf } from "./enrich_sources.mjs";
 import { quote, storedDigits, shorten, MODELS, BOUNDARY, boundaryLabel, instanceLabel, byGeometry, noRecordReason, gapAbove } from "./readme_table.mjs";
 import { logoSvg, faviconSvg, LOGO_CSS } from "./logo.mjs";
 import { hoursOrEdOf, costFigureName, flopsFigureName, paramsFigureName } from "./cost.mjs";
@@ -1083,7 +1083,8 @@ function searchWords(text) {
     .replace(/neural[\s-]+quantum[\s-]+states?/g, "nqs").replace(/quantum[\s-]+monte[\s-]+carlo/g, "qmc")
     .replace(/tensor[\s-]+networks?/g, "tensornetwork");
   const out = [];
-  for (const raw of s.split(/[\s,;:()[\]{}"'`+&!?]+/)) {
+  // "|" separates too: the index joins its word lists with it ("|g>", "<ψ|H|ψ>" in a method).
+  for (const raw of s.split(/[\s,;:()[\]{}"'`+&!?|]+/)) {
     const word = raw.replace(/^[^\p{L}\p{N}-]+|[^\p{L}\p{N}]+$/gu, "").replace(/^-(?!\d)/, "");
     if (!word) continue;
     const parts = word.split(/[_\/=]+|(?<=\p{L})-|-(?!\d)|(?<=\d)x(?=\d)/u).filter(p => p && p !== word);
@@ -1264,9 +1265,11 @@ function methodWords(inst, own) {
 // arXiv identifier and DOI, so the text box finds a paper or an author ("sandvik",
 // "entanglement renormalization kagome", "0904.3383"). Title words follow the method rule (a
 // word starting with a letter, and no coupling: a title's "U=8" is not this instance's U);
-// identifiers and the year match whole. A quoted row's papers include the one it was read in.
+// identifiers and the year match whole. Only the paper the source cell names counts: a quoted
+// row is not its quoting paper's ("carrasquilla" does not find Choo et al. read in Moss et al.).
 // A row with no resolved paper has the names, title and year its reference and source cell
-// print as its paper ("Y. Kwon, D. M. Ceperley & R. M. Martin, Effects of ...", "Poilblanc (unpublished)").
+// print as its paper ("Y. Kwon, D. M. Ceperley & R. M. Martin, Effects of ...", "Poilblanc (unpublished)"),
+// without the clause that names where it was read.
 const PAPER_NO = new Map(), PAPER_WORDS = [];
 function paperNo(key, text, ids) {
   if (!PAPER_NO.has(key)) {
@@ -1280,16 +1283,17 @@ function paperNo(key, text, ids) {
   return PAPER_NO.get(key);
 }
 function rowPapers(r) {
-  const q = identify(quotingText(r) || "");
-  const papers = [sourceOf(r, cache) ?? varbenchPaper(r, cache), q && cache[q.key]].filter(Boolean).map(s => {
+  const papers = [sourceOf(r, cache) ?? varbenchPaper(r, cache)].filter(Boolean).map(s => {
     const arxiv = s.key.startsWith("arxiv:") ? s.key.slice(6)
       : s.resolved_via?.startsWith("10.48550/arXiv.") ? s.resolved_via.slice(15) : null;
     // A DOI matches whole, and not when it is the arXiv one (10.48550/arXiv.<id>).
     const doi = s.doi && !/^10\.48550\//i.test(s.doi) ? s.doi : "";
     return paperNo(s.key, `${(s.authors ?? []).join(" ")} ${s.title ?? ""}`, `${s.year ?? ""} ${arxiv ? `arxiv ${arxiv}` : ""} ${doi}`);
   });
-  if (papers.length) return [...new Set(papers)];
-  const c = citeRef(r, cache), text = `${(r.reference || "").replace(/https?:\/\/\S+/g, " ")} ${c.text} ${c.also?.text ?? ""} ${c.note ?? ""}`;
+  if (papers.length) return papers;
+  const ref = (r.reference || "").replace(/https?:\/\/\S+/g, " ")
+    .replace(/\([^()]*\b(?:cited|quoted|printed)\b[^()]*\)/gi, " ").replace(/\b(?:printed|quoted|cited) in\s+.+$/i, " ");
+  const c = citeRef(r, cache), text = `${ref} ${c.text} ${c.also?.text ?? ""}`;
   return [paperNo(`ref:${text}`, text, "")];
 }
 
@@ -1485,6 +1489,9 @@ function apply() {
   count.textContent = q || model ? shown + " of " + total + " instances" : "";
 }
 box.addEventListener("input", apply);
+// A page restored by Back, or a reload, can come with the box emptied or refilled while the
+// marks and open instances stay as they were: filter again so both follow the box.
+addEventListener("pageshow", () => { if (box.value.trim() || document.querySelector("tbody.inst[hidden], tr.hit")) apply(); });
 // The bar under the header, once the badges above have scrolled away: the Hamiltonian in view is marked and kept in sight in the bar,
 // a Hamiltonian that the filters hide leaves it, and where the list runs past an edge it fades
 // out there under an arrow that scrolls it on.
