@@ -49,7 +49,8 @@ for (const file of PASSES) {
       else { instances.set(id, { ...createInstance(r.create), instance_id: id, rows: [] }); created++; }
     }
     const inst = instances.get(id), n = inst.n_sites, mol = MOL_MODELS.has(inst.model);
-    const src = `arXiv:${r.arxiv}`;
+    // A source without an arXiv version is named by its DOI, a thesis with neither by its handle (as in add_allresults_rows.mjs).
+    const src = r.arxiv ? `arXiv:${r.arxiv}` : r.doi ? `doi:${r.doi}` : `hdl:${r.handle}`;
     const method = track3Published(r.method, r.method_detail);
     const corrections = (r.corrections || []).map(c => !mol && PER_ATOM[c.field]
       ? { ...c, field: PER_ATOM[c.field], from: total(c.from, n, PER_ATOM[c.field] === "energy" ? 12 : 6), to: total(c.to, n, PER_ATOM[c.field] === "energy" ? 12 : 6),
@@ -61,6 +62,7 @@ for (const file of PASSES) {
       energy_variance: mol || r.var_per_site == null ? null : +(r.var_per_site * n).toPrecision(8), dof: mol ? inst.n_electrons : n, einf: null, v_score: null,
       method, bound_type: r.bound_type, bound_type_reason: r.bound_type_reason ?? REASON[r.bound_type] ?? null,
       reference: r.reference, peer_reviewed: r.peer_reviewed,
+      ...(r.venue_type != null ? { venue_type: r.venue_type } : {}),
       source: `track3-${date}`, provenance: r.origin === "own" ? "primary" : "secondary",
       verified: {
         checked_on: date,

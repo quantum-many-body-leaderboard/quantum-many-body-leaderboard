@@ -125,6 +125,8 @@ export const NAMES = {
   "Finite PEPS, gradient optimization": ["PEPS", "gradient optimization"],
   "PEPS (bond dimension = 10)": ["PEPS", "", { bond_dimension: 10 }],
   "PEPS, GO method, D=10, Dc=20": ["PEPS", "Dc = 20, gradient optimization", { bond_dimension: 10 }],
+  // Schwarz thesis (Cambridge 2017), ch. 7: PEPS optimised by the projector QMC method for non-linear ansatzes
+  "PEPS (D = 2, general pairing reference, sampled contraction)": ["PEPS", "general pairing reference, sampled contraction", { bond_dimension: 2 }],
   "PEPS, GO method, D=8, Dc=16": ["PEPS", "Dc = 16, gradient optimization", { bond_dimension: 8 }],
   "PEPS, gradient optimization (GO) after SU initialization, D=10, Dc=20 (finite, open-boundary 6x6 cluster)": ["PEPS", "Dc = 20, gradient optimization after simple update", { bond_dimension: 10 }],
   "PEPS, gradient optimization (GO) after SU initialization, D=8, Dc=16 (finite, open-boundary 10x10 cluster)": ["PEPS", "Dc = 16, gradient optimization after simple update", { bond_dimension: 8 }],
@@ -1434,6 +1436,7 @@ const TRACK3 = {
   "LR-DMC": d => ["LR-DMC", `trial state: ${d.replace(/^LDA trial state/, "LDA determinant").replace(/^AGP trial state/, "AGP")}`, { family: "DMC" }],
   "LRDMC with JAGP(cc-pVDZ) nodes": () => ["LR-DMC", "trial state: JAGP, cc-pVDZ trial basis", { family: "DMC" }],
   "LRDMC with CAS(4,4) nodes": () => ["LR-DMC", "trial state: CAS(4,4) multi-determinant", { family: "DMC" }], // arXiv:1905.06971, re-read 2026-11-26
+  "PMC+CPS": d => ["CPS", d], // Schwarz thesis (Cambridge 2017), Table 6.3: correlator product state optimised by projector QMC
   "VMC": d => /^AGP determinant with Jastrow factor/.test(d) ? ["JAGP", d.replace(/^AGP determinant with Jastrow factor, /, ""), { family: "classic VMC" }]
     : ["Slater-Jastrow", d.replace(/ with Jastrow factor/, ""), { family: "classic VMC" }],
   "JSD(cc-pVDZ)": () => ["Slater-Jastrow", "cc-pVDZ trial basis", { family: "classic VMC" }],
@@ -1565,6 +1568,9 @@ function tnAlgorithm(name, detail) {
   // Full-update imaginary-time evolution of a finite PEPS (arXiv:1405.3259 Tables VI and VII).
   if (/full update(?=;|$)/.test(detail)) return ["full update", detail.replace(/,? ?full update(?:; |$)/, "")];
   if (/^trial state of PEPS-GFMC/.test(detail)) return ["AD optimisation", detail];
+  // Schwarz's thesis (Cambridge 2017, ch. 7): stochastic gradient optimisation by the projector QMC
+  // method for non-linear wavefunctions, with the PEPS contraction itself sampled.
+  if (/sampled contraction$/.test(detail)) return ["projector QMC optimisation", detail];
   throw new Error(`tensor network ${name} "${detail}": no algorithm known; read the source`);
 }
 
