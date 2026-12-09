@@ -89,7 +89,7 @@ export async function openPullRequests() {
   }
 }
 
-const STEPS = [["submitted", "pull request opened"], ["in review", "code read before it runs"], ["measuring", "measured twice by QMBL"], ["verified", "listed, a record if more than 2σ below"]];
+const STEPS = [["submitted", "pull request opened"], ["in review", "waiting for QMBL's review"], ["measuring", "measured twice by QMBL"], ["verified", "listed, a record if more than 2σ below"]];
 
 // The panels under the ring. `entries` from score(), `pulls` from openPullRequests(); `shown` the
 // instance ids that may be named (open with a variational energy, or solved); `label` an instance's name.
