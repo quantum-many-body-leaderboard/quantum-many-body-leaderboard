@@ -157,7 +157,9 @@ shows the person and the code at the commit; the code column links the code and 
 
 ### Who submitted a row: `submitted_by`
 
-A row that came through an issue or a pull request names it:
+A row that came through an issue or a pull request names it (for a verified entry of
+[QMBL: Open Problems](https://github.com/quantum-many-body-leaderboard/open-problems), its pull
+request there; `scripts/import_open_problems.mjs` writes those rows, 2026-12-10):
 
 ```json
 "submitted_by": {

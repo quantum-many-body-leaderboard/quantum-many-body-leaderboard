@@ -77,9 +77,11 @@ export async function loadOpenProblems(instances, dir = process.env.OPEN_PROBLEM
 }
 
 // qrec_verify/instance.py best_variational (quantum-many-body-leaderboard/verifier): the lowest unflagged variational row, with
-// or without sigma.
-const bestVariational = inst => [...inst.rows].sort((a, b) => a.energy - b.energy)
-  .find(r => r.bound_type === "variational" && !r.defect) ?? null;
+// or without sigma. `skip` leaves out one entry's own row: a verified entry is also a row of
+// data/ (scripts/import_open_problems.mjs, source "open-problems:<entry>"), and is scored
+// against the others, not against itself.
+const bestVariational = (inst, skip = null) => [...inst.rows].sort((a, b) => a.energy - b.energy)
+  .find(r => r.bound_type === "variational" && !r.defect && r.source !== skip) ?? null;
 
 const median = xs => {
   const s = [...xs].sort((a, b) => a - b), m = s.length >> 1;
@@ -116,9 +118,11 @@ export function score(op, instances) {
     // takes no record mark and does not count in its system's score.
     const flagged = (e.flags ?? []).length > 0;
     const s = { e, x, live, flagged };
-    if (x.energy == null && !x.first && !flagged) return { ...s, first: (x.first = e), gap: null, record: true };
-    if (x.energy == null && !x.first) return { ...s, gap: null, record: false };
-    const te = x.energy ?? x.first.energy_per_site, ts = x.energy != null ? x.sigma : x.first.sigma_per_site ?? 0;
+    const row = bestVariational(x.inst, `open-problems:${e.entry}`), f = perSiteDivisor(x.inst) ?? 1;
+    const energy = row ? row.energy / f : null, sigma = row ? (row.sigma ?? 0) / f : null;
+    if (energy == null && !x.first && !flagged) return { ...s, first: (x.first = e), gap: null, record: true };
+    if (energy == null && !x.first) return { ...s, gap: null, record: false };
+    const te = energy ?? x.first.energy_per_site, ts = energy != null ? sigma : x.first.sigma_per_site ?? 0;
     return { ...s, gap: (e.energy_per_site - te) / Math.abs(te),
       record: !flagged && te - e.energy_per_site > RECORD_SIGMAS * Math.hypot(e.sigma_per_site ?? 0, ts) };
   });

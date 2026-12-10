@@ -228,11 +228,12 @@ for (const m of fs.readdirSync("data")) {
       }
       // `submitted_by` (DATA.md): the account and the issue or pull request a row came
       // through, and, for an AI system, its name and whether a person checked the submission.
+      // A verified QMBL: Open Problems entry came through a pull request there (2026-12-10).
       if (r.submitted_by != null) {
         const s = r.submitted_by;
         if (!s.account || typeof s.account !== "string") issues.push(`SUBMIT ${at}: no account`);
-        if (!/^https:\/\/github\.com\/quantum-many-body-leaderboard\/quantum-many-body-leaderboard\/(issues|pull)\/\d+$/.test(s.issue || ""))
-          issues.push(`SUBMIT ${at}: issue ${s.issue} is not an issue or pull request of the repository`);
+        if (!/^https:\/\/github\.com\/quantum-many-body-leaderboard\/(quantum-many-body-leaderboard\/(issues|pull)|open-problems\/pull)\/\d+$/.test(s.issue || ""))
+          issues.push(`SUBMIT ${at}: issue ${s.issue} is not an issue or pull request of the repository or a pull request of open-problems`);
         if (s.system != null && (typeof s.system !== "string" || !s.system.trim())) issues.push(`SUBMIT ${at}: system ${s.system}`);
         if (s.system == null ? s.human_checked != null : typeof s.human_checked !== "boolean")
           issues.push(`SUBMIT ${at}: human_checked ${s.human_checked} with system ${s.system}`);

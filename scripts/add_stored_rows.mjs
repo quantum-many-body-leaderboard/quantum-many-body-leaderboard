@@ -6,10 +6,13 @@
 // come from the instance's first row (on a new instance, from `create`), and `v_score` is
 // computed where the row has an energy variance. A new instance gets the `create` header
 // without its dof and einf. Pass files of per-site readings are passes/rows/ (add_allresults_rows.mjs).
+//
+//   node scripts/add_stored_rows.mjs [dir]   (default passes/stored-rows; build.sh also runs it on
+//                                             passes/open-problems, once every instance exists)
 import fs from "node:fs";
 
-const DIR = "passes/stored-rows";
-const PASSES = fs.readdirSync(DIR).filter(f => f.endsWith(".json")).sort();
+const DIR = process.argv[2] ?? "passes/stored-rows";
+const PASSES = fs.existsSync(DIR) ? fs.readdirSync(DIR).filter(f => f.endsWith(".json")).sort() : [];
 
 let added = 0, created = 0;
 for (const file of PASSES) {

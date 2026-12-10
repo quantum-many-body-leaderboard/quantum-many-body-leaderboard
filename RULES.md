@@ -607,6 +607,12 @@ checkable if the download disappears. The journal-version and `stale-preprint` r
 do not apply. Once a paper prints the number, the row is cited to the paper and read from it
 like any other row.
 
+An entry to QMBL: Open Problems that its re-measurement verifies (two measurements with new
+seeds, each within four GPU-hours, that qualify and agree within 2.5 combined error bars) is
+such a submission (2026-12-10). Its row carries QMBL's combined re-measured energy and error
+bar; the entrant's own value goes into the verification. The review of §8.4 and the checks of
+§9 apply as above.
+
 A deterministic exact solution (the Bethe ansatz, free fermions) has no trained state and no
 sampling run (2026-11-09). Its submission gives the code at a fixed commit of a public
 repository and the command that produced the energy; it needs no checkpoint, log or `compute`

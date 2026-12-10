@@ -258,6 +258,8 @@ export const NAMES = {
   "GCNN + Lanczos step": ["GCNN", LANCZOS(1)],
   "GCNN, spinon pair-density-wave state (chi0, P_Z2 = -1, q = (pi, pi/sqrt3))": ["GCNN", "spinon pair-density-wave state (χ0, P_Z2 = −1, q = (π, π/√3))"],
   "Group CNN": ["GCNN", ""],
+  // QMBL: Open Problems entries (scripts/import_open_problems.mjs): the published string is the entry's system.
+  "GCNN with Marshall-sign prefactor (Claude Code)": ["GCNN", "Marshall-sign prefactor; symmetric: translations, point group"],
   "Group CNN (deep, symmetry-projected)": ["GCNN", "deep; projected: unspecified"],
   "Lattice Convolutional Network": ["LCN", "", { family: "CNN / ResNet" }],
   "NAQS": ["NAQS", ""],
@@ -791,6 +793,7 @@ Object.assign(NAMES, {
   "Neural canonical transformation (ground state)": ["Neural canonical transformation", "normalizing-flow backflow on a plane-wave determinant", { family: "other NQS" }],
   "FermiNet (16 dense determinants)": ["FermiNet", "16 dense determinants, 4 layers 512/64", { family: "other NQS" }],
   "SJB-VMC (gas)": ["Slater-Jastrow-backflow", "plane-wave determinant"],
+  "Slater-Jastrow-backflow (Claude Code)": ["Slater-Jastrow-backflow", "plane-wave determinant"], // QMBL: Open Problems entries
   "SJB-DMC (gas trial state)": ["Fixed-node DMC", "trial state: Slater-Jastrow-backflow, plane-wave determinant", { family: "DMC" }],
   "SJB-VMC (crystal)": ["Slater-Jastrow-backflow", "Gaussian-orbital (crystal) determinant"],
   "SJB-DMC (crystal trial state)": ["Fixed-node DMC", "trial state: Slater-Jastrow-backflow, Gaussian-orbital (crystal) determinant", { family: "DMC" }],
