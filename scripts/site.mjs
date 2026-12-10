@@ -1003,7 +1003,7 @@ function arena(models) {
   const prompt = agentPrompt(OPEN_PROBLEMS.root);
   if (!prompt) throw new Error("open-problems README.md: no agent prompt (its first text block)");
   return arenaHtml({ prompt, entries, pulls: PULLS, shown, label })
-    + `\n<script type="application/json" id="arena-data">${JSON.stringify(arenaData(targets, models)).replace(/</g, "\\u003c")}</script>`;
+    + `\n<script type="application/json" id="arena-data">${JSON.stringify(arenaData(targets, models, new Date(), inst => label(inst.instance_id), { entries, pulls: PULLS })).replace(/</g, "\\u003c")}</script>`;
 }
 
 function homePage() {

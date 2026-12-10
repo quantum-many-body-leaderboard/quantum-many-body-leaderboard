@@ -136,5 +136,39 @@
   $("ar-model").addEventListener("change", standings);
   $("arena").addEventListener("click", e => { const t = e.target.closest(".ar-more"); if (!t) return; shown[t.dataset.for] = !shown[t.dataset.for]; (t.dataset.for === "rows" ? standings : events)(); });
   standings(); events();
+
+  // --------------------------------------------------------------- a Hamiltonian's standings
+  // Under the Hamiltonian opened from the ring (#h-<slug>, hero.js; its lattice ring or its chart),
+  // its standings,
+  // ranked #1, #2, ... by measured clear leads, with what is ranked picked by the reader; whoever
+  // has only claimed leads follows, grey and unranked, and is always shown.
+  const bySlug = Object.fromEntries(Object.entries(D.names).map(([m, n]) => [n.slug, m]));
+  // An energy with its sigma, to the sigma's first digit (two where that digit is 1); without, as the source gives it.
+  const sig = (e, s) => { const k = s > 0 ? Math.floor(Math.log10(s)) : 0, d = s > 0 ? Math.min(10, Math.max(0, -k + (s / 10 ** k < 2 ? 1 : 0))) : null;
+    return `${e < 0 ? "−" : ""}${d == null ? String(Number(Math.abs(e).toPrecision(10))) : Math.abs(e).toFixed(d)}${d != null ? ` ± ${s.toFixed(d)}` : ""}`; };
+  const KIND = { paper: "paper", team: "Arena team", model: "AI model", harness: "harness" };
+  let by = "team", hamAll = false, hamOf = null;
+  function ham() {
+    const r = location.hash.match(/^#h-([a-z0-9]+)/), m = r && bySlug[r[1]];
+    root.classList.toggle("ar-ham-on", !!m);
+    if (!m) return;
+    if (m !== hamOf) { hamOf = m; hamAll = false; }
+    $("ar-ham-h").textContent = `Standings: ${D.names[m].name}`;
+    const rows = D.boards[by].map(x => [x, x.lead[m] ?? 0, x.claim[m] ?? 0]).filter(r => r[1] || r[2])
+      .sort((a, c) => c[1] - a[1] || c[2] - a[2] || a[0].text.localeCompare(c[0].text));
+    const ranked = rows.filter(r => r[1]), TOP = 10, list = [...(hamAll ? ranked : ranked.slice(0, TOP)), ...rows.filter(r => !r[1])];
+    $("ar-ham-rows").innerHTML = !rows.length ? `<p class="ar-none">${by === "team" ? "No clear lead on this Hamiltonian yet." : `No ${by === "model" ? "AI model" : "harness"} holds or claims a clear lead on this Hamiltonian yet. Papers name neither.`}</p>`
+      : `<table><thead><tr><th class="rk">Rank</th><th>${by === "team" ? "Paper or team" : by === "model" ? "AI model" : "Harness"}</th><th class="rec">Lead on the largest instance</th><th class="n">Clear leads</th><th class="n cl">Claimed</th></tr></thead><tbody>${list.map(([x, v, c]) => {
+        const b = x.best[m], name = by === "team" ? link(x, b?.row ?? x.row[m]) : `<span>${esc(x.text)}</span>`;
+        return `<tr${v ? "" : ` class="ar-claimed"`}><td class="ar-rank">${v ? `#${ranked.filter(r => r[1] > v).length + 1}` : "–"}</td><td>${name}<small>${KIND[x.kind]}</small></td>`
+          + `<td class="rec">${b ? `<span>${sig(b.e, b.s)}</span><small>${esc(b.inst.replace(`${D.names[m].name} `, ""))} · ${esc(b.unit)}</small>` : `<small>no measured lead yet</small>`}</td>`
+          + `<td class="num">${v || "–"}</td><td class="num cl">${c ? `+${c}` : ""}</td></tr>`;
+      }).join("")}</tbody></table>${ranked.length > TOP ? `<button class="ar-more" type="button" id="ar-ham-more">${hamAll ? `Show the top ${TOP}` : `Show all ${ranked.length}`}</button>` : ""}`;
+  }
+  addEventListener("hashchange", ham);
+  $("ar-by").addEventListener("click", e => { const t = e.target.closest("button[data-by]"); if (!t) return; by = t.dataset.by; hamAll = false;
+    $("ar-by").querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", String(x === t))); ham(); });
+  $("ar-ham").addEventListener("click", e => { if (e.target.id === "ar-ham-more") { hamAll = !hamAll; ham(); } });
+  ham();
   $("ar-copy").addEventListener("click", async () => { let ok = true; try { await navigator.clipboard.writeText($("ar-prompt").textContent); } catch { ok = false; const r = document.createRange(); r.selectNodeContents($("ar-prompt")); getSelection().removeAllRanges(); getSelection().addRange(r); } $("ar-copy").textContent = ok ? "Copied" : "Selected, press ⌘C"; setTimeout(() => { $("ar-copy").textContent = "Copy prompt for your agent"; }, 1800); });
 })();
