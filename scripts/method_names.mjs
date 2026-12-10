@@ -31,9 +31,10 @@ const LANCZOS = n => n === 1 ? "1 Lanczos step" : `${n} Lanczos steps`;
 export const SYMMETRY_TERMS = new Set(["SU(2)", "U(1) charge", "U(1) spin", "translations", "K = 0",
   "momentum", "spin parity", "spin parity (even)", "point group", "point group (simplified)", "A1", "C3",
   "C4", "C4v", "C6v", "sublattice", "full symmetry group", "unspecified",
-  "unspecified (symmetry optimization)", "unspecified (symmetrized variants)"]);
+  "unspecified (symmetry optimization)", "unspecified (symmetrized variants)",
+  "time reversal"]); // time reversal: the kagome ViT of arXiv:2611.18840 (2026-12-09)
 const SLOTS = ["symmetric", "projected", "extrapolated"];
-const EXTRAPOLATION = /^(?:(?:variance|truncation error|Δτ|1\/M|1\/τ³|T|θ) → 0|χ → ∞)(?: \([^()]+\))?$/; // 1/M: the one-particle basis size (track 2); 1/τ³: the projection time of nVAFQMC (arXiv:2611.16430); T: the temperature of PIMC (arXiv: none, PRB 96, 205445); θ: the flux inserted through the triangles of the kagome lattice (arXiv:1105.0341)
+const EXTRAPOLATION = /^(?:(?:variance|truncation error|Δτ|1\/M|1\/τ³|T|θ|1\/C) → 0|χ → ∞)(?: \([^()]+\))?$/; // 1/M: the one-particle basis size (track 2); 1/τ³: the projection time of nVAFQMC (arXiv:2611.16430); T: the temperature of PIMC (arXiv: none, PRB 96, 205445); θ: the flux inserted through the triangles of the kagome lattice (arXiv:1105.0341); 1/C: the loop size of a loop cluster expansion (arXiv:2510.05647)
 // Symmetry or extrapolation wording outside a slot. A Gutzwiller projection removes double
 // occupancy; it is part of the state, not a symmetry.
 // An antisymmetric layer is the fermion statistics, not a symmetry (atoms and molecules, 2026-11-12).
@@ -1368,6 +1369,176 @@ Object.assign(NAMES, {
   "Psiformer (1,586,182 parameters), independent training 2 of 2": ["Psiformer", "1,586,182 parameters, training 2 of 2", { family: "transformer / ViT" }],
 });
 
+// Naming pass of 2026-12-09: every published string the validator listed as not named (371 rows,
+// 182 strings), from each row's stored evidence and, where the string leaves the algorithm open, the
+// source text (sources/<arxiv>.txt or .html).
+const MS = { family: "mean field" }, OT = { family: "other" }, CNNF = { family: "CNN / ResNet" };
+const PSB = { family: "classic VMC" }; // projected Schwinger boson states: VMC of a classic projected state
+const PEPS_GO = "gradient optimization"; // arXiv:1908.09359 and 1611.09467: gradient optimisation with Monte Carlo sampling
+Object.assign(NAMES, {
+  // arXiv:1509.01219 (Motta, Galli, Moroni & Vitali), Table I: phaseless AFQMC from the Hartree-Fock determinant
+  // (Sec. II.D, "initialized to the Hartree-Fock ground state"), and FN-DMC with an optimised backflow node.
+  "phaseless AFQMC, plane-wave basis up to M=300": ["ph-AFQMC", "plane-wave basis, M up to 300; trial state: HF", AF],
+  "fixed-node DMC with backflow nodal structure optimized by the Linear Method": ["Fixed-node DMC", "trial state: Slater-Jastrow-backflow, optimised by the linear method", { family: "DMC" }],
+  // arXiv:1605.09421 (Qin, Shi & Zhang) Table I: constrained path, spin decomposition of the interaction.
+  "AFQMC UHF trial, spin HS, constrained path": ["CP-AFQMC", "spin Hubbard-Stratonovich decomposition; trial state: UHF", AF],
+  // arXiv:1307.2147 (Shi & Zhang) Tables I and II: CP with a free-electron, UHF or symmetry-preserving
+  // (S^2 and K of the ground state) trial state, and release of the constraint from the latter (RC).
+  "CP/FE": ["CP-AFQMC", "trial state: free electron", AF],
+  "CP/UHF": ["CP-AFQMC", "trial state: UHF", AF],
+  "CP/SYM": ["CP-AFQMC", "trial state: S² and K of the ground state", AF],
+  "CP/SYM (footnote a: B1 symmetry also used in trial)": ["CP-AFQMC", "trial state: S² and K of the ground state, B1 irrep", AF],
+  "CP/SYM (footnote a: B2 symmetry also used in trial)": ["CP-AFQMC", "trial state: S² and K of the ground state, B2 irrep", AF],
+  "RC/SYM": ["CP-AFQMC", "constraint release; trial state: S² and K of the ground state", AF],
+  // arXiv:2411.07194 Sec. 5.1: constrained-path AFQMC re-anchored on a tensor-train trial state.
+  "cp-AFQMC-re-anchoring (rank-4 tensor-train trial wavefunction, TT-sketching)": ["CP-AFQMC", "re-anchoring; trial state: tensor train, rank 4, TT sketching", AF],
+  // arXiv:2406.12207 appendix: power-law fit of the PEPS-GFMC energies in the trial-state bond dimension D.
+  "large-D power-law extrapolation of GFMC energies": ["Fixed-node GFMC", "trial state: PEPS; extrapolated: χ → ∞ (power law in the trial-state bond dimension D)", AF],
+  // arXiv:2507.02644 Table S2.
+  "Hartree-Fock": ["Hartree-Fock", ""],
+  "NQS (transformer backflow)": ["Transformer backflow", ""],
+  // DMRG, QMC and series expansions.
+  "DMRG (MPS)": ["DMRG", ""], // arXiv:2604.20961 Table 4 (bond dimension not stated)
+  "DMRG (TeNPy), chi=4096": ["DMRG", "TeNPy", { bond_dimension: 4096 }], // arXiv:2609.33193 Appendix C Table 3
+  "DMRG m = 4096": ["DMRG", "", { bond_dimension: 4096 }], // arXiv:0804.1616 Table I
+  "DMRG m -> infinity extrapolation": ["DMRG", "extrapolated: χ → ∞ (large-m fit, Fig. 2a)"],
+  "DMRG (extrapolated in truncation error, at most 8000 SU(2) states)": ["DMRG", "symmetric: SU(2); extrapolated: truncation error → 0 (up to 8000 states)"], // arXiv:1601.06018 Table I
+  "QMC (loop SSE, beta up to 120)": ["SSE QMC", "loop updates, β up to 120"], // arXiv:1908.09359 Table IV
+  "series expansion for the 36-site cluster (E(36)_0 series summed to the smallest term)": ["Series expansion", "36-site cluster series, summed to its smallest term", OT], // arXiv:0801.2735
+  // Cluster and embedding methods: arXiv:2102.10043 (cluster mean field and cluster CCSD on 2 x 2 or 4 x 4 tiles),
+  // arXiv:1702.04285 (block-product DMET, the variational energy λ).
+  "cMF 2x2 tiles": ["cMF", "2 x 2 clusters", MS],
+  "cMF 4x4 tiles": ["cMF", "4 x 4 clusters", MS],
+  "cCCSD 2x2 tiles": ["cCCSD", "2 x 2 clusters, cMF reference", { family: "FCIQMC / CC" }],
+  "BPDMET variational lambda energy (without spin-state optimization)": ["BPDMET", "variational energy λ, spin states not optimised", OT],
+  "BPDMET variational lambda energy (with spin-state optimization)": ["BPDMET", "variational energy λ, spin states optimised", OT],
+  // arXiv:2411.04120 Table 1: the product state rounded from the second-order cone relaxation.
+  "SOCP rounding (Algorithm 1)": ["SOCP rounding", "product state rounded from the second-order cone relaxation (Algorithm 1)", OT],
+  // Pauli-propagation double-bracket flow, arXiv:2511.21651 Tables 2 and 5 (n_rots rotations per iteration).
+  ...Object.fromEntries(["1e-3", "8e-4", "6e-4", "4e-4", "2e-4", "1e-4"].flatMap(e => [
+    [`vDBF eps=${e}, n_rots=50`, ["vDBF", `ε = ${e}, 50 rotations per iteration`]],
+    [`vDBF eps=${e}, zero-variance extrapolation`, ["vDBF", `ε = ${e}, 50 rotations per iteration; extrapolated: variance → 0`]]])),
+  // VQE: arXiv:2604.20961 (Hamiltonian variational ansatz), arXiv:2610.10454 (dual spin-sector VQE, depth p = 16).
+  "VQE, HVA ansatz": ["VQE", "Hamiltonian variational ansatz"],
+  "Dual Spin-Sector VQE, p=16": ["VQE", "dual spin-sector, depth 16"],
+
+  // ------------------------------------------------ tensor networks
+  ...Object.fromEntries([2, 3, 4, 5, 6, 7, 8, 9, 10].flatMap(D => [
+    [`PEPS D=${D}, GO`, ["PEPS", PEPS_GO, { bond_dimension: D }]], // arXiv:1611.09467 Tables I and II
+    [`PEPS D=${D}, simple update (SU)`, ["PEPS", "simple update", { bond_dimension: D }]]])),
+  "PEPS D = 8 with spin inversion symmetry": ["PEPS", `${PEPS_GO}; symmetric: spin parity`, { bond_dimension: 8 }], // arXiv:1908.09359 Table IV
+  "PEPS D = 8 without spin inversion symmetry": ["PEPS", PEPS_GO, { bond_dimension: 8 }],
+  "PEPS D=4": ["PEPS", PEPS_GO, { bond_dimension: 4 }], // arXiv:2502.19576 Fig. 11(c), a VMC optimiser study
+  // arXiv:2407.15333: simple update then gradient optimisation with Monte Carlo sampling; oPEPS has open virtual
+  // boundaries, sPEPS sums its translates with a momentum phase.
+  "oPEPS (D=6)": ["PEPS", "open virtual boundaries, gradient optimization after simple update", { bond_dimension: 6 }],
+  "sPEPS (D=6)": ["PEPS", "superposed PEPS, gradient optimization after simple update; projected: momentum", { bond_dimension: 6 }],
+  "sPEPS (D=8)": ["PEPS", "superposed PEPS, gradient optimization after simple update; projected: momentum", { bond_dimension: 8 }],
+  // arXiv:2411.12731: periodic PEPS contracted by PTMRG and optimised by automatic differentiation, no sampling.
+  "periodic PEPS (PTMRG), D=3, Z2-symmetric": ["PEPS", "PTMRG contraction, automatic differentiation; symmetric: translations, spin parity", { bond_dimension: 3 }],
+  "periodic PEPS (PTMRG), D=4, Z2-symmetric": ["PEPS", "PTMRG contraction, automatic differentiation; symmetric: translations, spin parity", { bond_dimension: 4 }],
+  // arXiv:2510.05647 Table 2: simple-update PEPS, loop cluster expansion summed by Wynn's epsilon algorithm.
+  "PEPS simple update, loop cluster expansion with Wynn extrapolation, C_max=10, D_max=16": ["PEPS", "loop cluster expansion up to C = 10, D up to 16, simple update; extrapolated: 1/C → 0 (Wynn's epsilon algorithm)"],
+  // arXiv:1109.5424 Table 8.1: MERA optimised by energy minimisation, not sampled; χ printed as approximate.
+  ...Object.fromEntries([2, 4, 8, 12, 16, 20].flatMap(c => [
+    [`MERA chi~=${c} (random init)`, ["MERA", `χ ≈ ${c}, random initial state`, { family: "tensor network" }]],
+    [`MERA chi~=${c} (|h-VBC> init)`, ["MERA", `χ ≈ ${c}, initial state |h-VBC⟩`, { family: "tensor network" }]]])),
+  // arXiv:2604.22718 Table 1: replica tensor train, observables by Markov-chain Monte Carlo.
+  "RTT chi=2 (replica space + physical space, operators O_ZZ,HV and O_ZZ,DD')": ["RTT", "replica and physical space, operators O_ZZ,HV and O_ZZ,DD′", { bond_dimension: 2, family: "tensor network" }],
+  "RTT chi=2 (operators O_ZZ,HV and O_X)": ["RTT", "operators O_ZZ,HV and O_X", { bond_dimension: 2, family: "tensor network" }],
+  // arXiv:2201.00810: matrix product backflow state, summed over C4 rotations.
+  "MPBS (matrix product backflow state), chi=7, C4-symmetrised": ["MPBS", "projected: C4", { bond_dimension: 7, family: "tensor network" }],
+  "MPBS (matrix product backflow state), chi=12, C4-symmetrised": ["MPBS", "projected: C4", { bond_dimension: 12, family: "tensor network" }],
+  "MPBS (matrix product backflow state), chi=5 per text / chi=7 per Fig. 3 caption, C4-symmetrised": ["MPBS", "χ = 5 in the text, 7 in the Fig. 3 caption; projected: C4", { family: "tensor network" }],
+  // Correlator and plaquette product states: arXiv:1107.0936 Table III (Monte Carlo minimisation), arXiv:1203.6381 (EPS),
+  // arXiv:2002.09246 Sec. IV (valence-bond basis, minimising Ω).
+  ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((r, i) => [`CPS bond correlators rmax = ${r} (${[16, 48, 96, 160, 240, 336, 504][i]} elements)`, ["CPS", `bond correlators, r_max = ${r}`]])),
+  "CPS 2x2 plaquettes (16 elements)": ["CPS", "2 x 2 plaquettes"],
+  "CPS 3x3 plaquettes (512 elements)": ["CPS", "3 x 3 plaquettes"],
+  "CPS 4x4 plaquettes (65,536 elements)": ["CPS", "4 x 4 plaquettes"],
+  "CPS in valence-bond basis, Omega minimisation (L=6)": ["CPS", "valence-bond basis, Ω minimisation"],
+  "CPS in valence-bond basis, Omega minimisation (L=8)": ["CPS", "valence-bond basis, Ω minimisation"],
+  "EPS 2x2 plaquettes (N=100, l=4)": ["EPS", "2 x 2 plaquettes", { family: "classic VMC" }],
+  "EPS 4x4 plaquettes (N=100, l=16)": ["EPS", "4 x 4 plaquettes", { family: "classic VMC" }],
+  "EPS 2x2 plaquettes (N=256, l=4, J2=0.5)": ["EPS", "2 x 2 plaquettes", { family: "classic VMC" }],
+
+  // ------------------------------------------------ neural networks
+  // arXiv:1807.09422 Table I: CQNS, the convolutional network of the paper (M filters, kernel K).
+  ...Object.fromEntries([128, 192, 256, 512].flatMap(M => [3, 5, 7, 9].map(K => [`CQNS M=${M} K=${K}`, ["CNN", `M = ${M}, K = ${K}, replica-exchange MD`]]))),
+  "Shallow CNN (S. CNN)": ["CNN", "shallow"], // arXiv:2009.14370 Table I
+  "PEPS+D. CNN (before enforcing rotational symmetry)": ["PEPS + CNN", "deep CNN, before C4 rotations are imposed", { family: "tensor network" }],
+  "G-CNN": ["GCNN", ""], // arXiv:2104.05085 Table 1
+  "GCNN (4 layers, 4 features, SR)": ["GCNN", "4 layers, 4 features, SR"], // arXiv:2112.10526 Sec. 7.2 (NetKet 3 example)
+  // arXiv:2206.07370 (Fu et al.): the lattice convolutional network and the GNN of Kochkov et al. as reproduced there.
+  "LCN (Lattice Convolutional Network)": ["LCN", "", CNNF],
+  "LCN, special kernel": ["LCN", "special kernel", CNNF],
+  "LCN, zero padding": ["LCN", "zero padding", CNNF],
+  "GNN with sublattice encoding (reproduced)": ["GNN", "sublattice encoding, reproduced by Fu et al."],
+  "GNN (reproduced by the authors, with sublattice encoding)": ["GNN", "sublattice encoding, reproduced by Fu et al."],
+  "GNN without sublattice encoding (reproduced)": ["GNN", "no sublattice encoding, reproduced by Fu et al."],
+  // arXiv:2507.20510 Table 1: residual CNN sampled by neural importance resampling with a transformer proposal network.
+  ...Object.fromEntries([[16, 4], [32, 2], [32, 3]].map(([d, n]) => [`Residual-CNN NQS with NIR sampler (proposal network d_embd=${d}, ${n} transformer layers)`,
+    ["ResNet", `NIR sampler, proposal network d_embd = ${d}, ${n} transformer layers`, CNNF]])),
+  "RBM": ["RBM", "symmetric: spin parity (even); projected: momentum, C4v"], // arXiv:2206.14307 Table 5, the symmetrized RBM of its other rows
+  // arXiv:2505.22083 Table 4: hidden size 50 (Table 1 names, s50 as printed).
+  "1d-eGRU-50-s50": ["RNN", "eGRU-50-s50: GRU, Euclidean cells, 1D on the unrolled lattice"],
+  "1d-hGRU-50-s50": ["RNN", "hGRU-50-s50: GRU, hyperbolic cells, 1D on the unrolled lattice"],
+  "2d-eRNN-50-s50": ["2D RNN", "eRNN-50-s50: Euclidean cells"],
+  // arXiv:2611.18840 Table 1 and End Matter: ViT, 8 layers, h = 12, d = 72; time-reversal symmetric, then C6v A1 projected
+  // (not for L = 16); the extrapolation runs over 4, 6 and 8 layers.
+  "ViT (transformer) nl=8, h=12, d=72, time-reversal symmetric, C6v A1 projected": ["ViT", "8 layers, h = 12, d = 72; symmetric: time reversal; projected: C6v, A1"],
+  "ViT (transformer) nl=8, h=12, d=72, time-reversal symmetric, no point-group projection": ["ViT", "8 layers, h = 12, d = 72; symmetric: time reversal"],
+  "ViT (transformer) nl=4,6,8 layers, linear zero-variance extrapolation": ["ViT", "4, 6 and 8 layers; extrapolated: variance → 0 (linear)"],
+  // arXiv:2609.23334 Fig. 5(b): one ViT (depth 8, d = 72, 12 heads, identity group only) trained by SR or MS-SR.
+  "SR, ViT (depth 8, d=72, 12 heads, identity symmetry only)": ["ViT", "8 layers, d = 72, 12 heads, SR"],
+  "MS-SR, ViT (depth 8, d=72, 12 heads, identity symmetry only)": ["ViT", "8 layers, d = 72, 12 heads, MS-SR"],
+  // arXiv:2609.26544: multi-determinant neural-network backflow with low-rank updates.
+  "Deep BF (multi-determinant neural network backflow)": ["NNBF", "deep backflow, multi-determinant", BF],
+  "Deep BF (embedding dimension 64)": ["NNBF", "deep backflow, multi-determinant, embedding dimension 64", BF],
+  "Deep BF with one Lanczos step": ["NNBF", `deep backflow, multi-determinant, ${LANCZOS(1)}`, BF],
+  "Deep BF, zero-variance linear extrapolation over Net 1-4": ["NNBF", "Net 1 to 4; extrapolated: variance → 0 (linear)", BF],
+  "Net 1 (simple backflow, independent coefficients, d=32)": ["NNBF", "Net 1: simple backflow, independent coefficients, d = 32", BF],
+  "Net 2 (simple backflow, dependent coefficients, d=32)": ["NNBF", "Net 2: simple backflow, dependent coefficients, d = 32", BF],
+  "Net 3 (deep backflow, dependent coefficients, d=32)": ["NNBF", "Net 3: deep backflow, dependent coefficients, d = 32", BF],
+  // arXiv:2308.11823 Table 3: the tensor backflow states BW1 and BW2 after one Lanczos step (as "BW1 (p=1)").
+  "BW1 (backflow tensor representation, p=1 one Lanczos step)": ["Tensor backflow", `BW1, ${LANCZOS(1)}`],
+  "BW2 (backflow tensor representation, p=1 one Lanczos step)": ["Tensor backflow", `BW2, ${LANCZOS(1)}`],
+
+  // ------------------------------------------------ projected fermionic and bosonic states (VMC)
+  // arXiv:2501.00096: Gutzwiller-projected Z2 states (Table 7, 14 x 14, no Lanczos step), the Z3000 state with
+  // Lanczos steps (Table 9), its zero-variance estimate, and the joint fit with the ViT energies (Table 10).
+  ...Object.fromEntries(["Z2000", "Z2101", "Z2011", "Z2111", "Z3100", "Z3010", "Z3110", "Z3001", "Z3101", "Z3011", "Z3111", "Z5001", "Z5101", "Z5011", "Z5111"]
+    .map(z => [`Gutzwiller-projected Z2 Ansatz ${z} VMC, no Lanczos step`, ["VMC", `Gutzwiller-projected Z2 state ${z}`]])),
+  ...Object.fromEntries([0, 1, 2].map(p => [`Z3000 Gutzwiller-projected state, ${p} Lanczos step${p === 1 ? "" : "s"}`, ["VMC", `Gutzwiller-projected Z2 state Z3000, ${LANCZOS(p)}`]])),
+  "Z3000 + 2 Lanczos steps, zero-variance extrapolation (VMC)": ["VMC", "Gutzwiller-projected Z2 state Z3000, 0 to 2 Lanczos steps; extrapolated: variance → 0"],
+  "VMC + ViT combined zero-variance extrapolation": ["VMC", "Gutzwiller-projected Z2 state Z3000 with Lanczos steps, joint fit with the ViT energies; extrapolated: variance → 0"],
+  // arXiv:1210.1585 (Clark et al.), text near Fig. 2.
+  "Gutzwiller-projected BCS pairing function (general, optimised), Z2 striped spin liquid crystal": ["VMC", "Gutzwiller-projected general BCS pairing, Z2 striped spin liquid crystal"],
+  "Gutzwiller-projected U(1) Dirac spin liquid (twisted boundary conditions)": ["VMC", "U(1) Dirac spin liquid, twisted boundaries"],
+  // arXiv:1403.6879: Gutzwiller-projected BCS state with an antiferromagnetic Jastrow factor.
+  "AF-fRVB wave function (Gutzwiller-projected BCS with Jastrow), L=16": ["VMC", "AF-fRVB: Gutzwiller-projected BCS with Jastrow"],
+  // arXiv:0710.4574 Table I: the projected Dirac spin liquid (FP) state, periodic-antiperiodic boundaries.
+  "projected FP (Gutzwiller-projected Dirac spin liquid), 16x16 unit cells, Delta N = 0": ["VMC", "U(1) Dirac spin liquid (FP state), periodic-antiperiodic boundaries, ΔN = 0"],
+  // arXiv:0801.2138 Table I and text: Gutzwiller-projected uniform and π-hexagon states, bare or with 5% bond modulations.
+  "uniform state": ["VMC", "Gutzwiller-projected uniform state"],
+  "uniform state with dimer order": ["VMC", "Gutzwiller-projected uniform state, dimer order"],
+  "uniform state with plaquette order": ["VMC", "Gutzwiller-projected uniform state, plaquette order"],
+  "pi-hexagon state": ["VMC", "Gutzwiller-projected π-hexagon state"],
+  "pi-hexagon state with dimer order": ["VMC", "Gutzwiller-projected π-hexagon state, dimer order"],
+  "pi-hexagon state with plaquette order": ["VMC", "Gutzwiller-projected π-hexagon state, plaquette order"],
+  "pi-hexagon state with 5% honeycomb modulation": ["VMC", "Gutzwiller-projected π-hexagon state, 5% honeycomb modulation"],
+  // arXiv:2509.13746: RVB states optimised by VMC with a finite-depth BFGS step.
+  "generalized RVB ansatz, unrestricted optimisation, finite-depth BFGS, L=2": ["VMC", "generalized RVB, finite-depth BFGS"],
+  "NN-RVB ansatz with 2x2x2 periodicity, L=4": ["VMC", "nearest-neighbour RVB, 2 x 2 x 2 periodicity"],
+  // Projected Schwinger boson states: arXiv:1110.0254 Table I (two visons inserted), arXiv:1103.4429 (A2 optimised).
+  "projected Schwinger boson q=0 ansatz with two-vison insertion (Fig. 4(b) configuration), mu=-infinity": ["Schwinger boson", "q = 0 state, two visons (Fig. 4(b) configuration), μ = −∞", PSB],
+  "projected Schwinger boson q=0 ansatz with two-vison insertion (Fig. 4(a) configuration), mu=-infinity": ["Schwinger boson", "q = 0 state, two visons (Fig. 4(a) configuration), μ = −∞", PSB],
+  "projected Schwinger boson q=0 ansatz (A2, mu optimised), VMC": ["Schwinger boson", "q = 0 state, A2 and μ optimised", PSB],
+  // arXiv:2611.01899 Table 3: Slater-Jastrow with plane-wave or lattice-Gaussian orbitals.
+  "VMC, plane-wave determinant with Jastrow (PW)": ["Slater-Jastrow", "plane-wave orbitals"],
+  "VMC, lattice-Gaussian orbital determinant with Jastrow (PG)": ["Slater-Jastrow", "lattice-Gaussian orbitals"],
+});
+
 export const PATTERNS = [
   // Waltersson et al. (arXiv:1004.4081) and Rontani et al. (arXiv:cond-mat/0508111), track 5 (2026-11-29).
   [/^CCSD, (harmonic-oscillator basis, R = \d+ major shells|B-spline radial basis, R = \d+) (?:\(R = 2n \+ \|m_l\|\) )?\(full CI for two electrons\)$/, m => ["FCI", `CCSD = full CI for two electrons, ${m[1]}`, { family: "other" }]],
@@ -1527,7 +1698,11 @@ const NO_ANSATZ = new Set(["DMRG", "ED", "SSE QMC", "QMC", "CT-QMC", "DQMC", "Ex
   "FCI", "CASCI", "CCSD(T)", "RCCSD", "RCCSD(T)", "UCCSD", "UCCSD(T)", "MkMRCCSD", "MkMRCCSD(T)", "MRCI", "MRCI+Q",
   "MRCI-F12+Q", "PC-NEVPT2", "SC-NEVPT2", "GF2", "GW", "DMET", "SEET", "LDMRG", "SBDMRG", "QFlow", "DUCC-QFlow",
   // Track 5 (2026-11-29): basis-set many-body methods and path-integral Monte Carlo carry no variational ansatz.
-  "IM-SRG(2)", "Λ-CCSD(T)", "PIMC", "LSDA"]);
+  "IM-SRG(2)", "Λ-CCSD(T)", "PIMC", "LSDA",
+  // Naming pass 2026-12-09: MERA optimised by energy minimisation (arXiv:1109.5424), cluster mean field and cluster
+  // CCSD (arXiv:2102.10043), block-product DMET (arXiv:1702.04285), the rounded SOCP product state (arXiv:2411.04120)
+  // and a series expansion (arXiv:0801.2735): none is sampled from a variational ansatz.
+  "MERA", "cMF", "cCCSD", "BPDMET", "SOCP rounding", "Series expansion"]);
 // Projector algorithms by their short names.
 const PROJECTOR = { "Fixed-node DMC": "FN-DMC", "Fixed-node GFMC": "FN-GFMC", "Fixed-phase DMC": "FP-DMC", "LR-DMC": "LR-DMC" };
 // Short ansatz names; a name not listed is its own short name.
@@ -1561,10 +1736,13 @@ function tnAlgorithm(name, detail) {
   // Gradient optimisation with the energy summed exactly over all configurations, no sampling
   // (arXiv:1908.09359's 12-site kagome torus, Sec. III.B: "we can use exact summation to replace the MC sampling").
   if (/^exact summation over all configurations$/.test(detail)) return ["gradient optimization", detail];
+  // A periodic PEPS contracted by PTMRG and optimised by automatic differentiation, no sampling (arXiv:2411.12731).
+  if (/^PTMRG contraction, automatic differentiation/.test(detail)) return ["AD optimisation", detail];
   // Gradient optimisation first: "gradient optimization after simple update" is VMC from a
   // simple-update start.
   if (/gradient optimi[sz]ation|^finite$/.test(detail)) return ["VMC", detail];
-  if (/simple update(?=;|$)/.test(detail)) return ["simple update", detail.replace(/,? ?simple update(?:; |$)/, "")];
+  // The slot separator after "simple update" stays (arXiv:2510.05647: "…, simple update; extrapolated: …").
+  if (/simple update(?=;|$)/.test(detail)) return ["simple update", detail.replace(/,? ?simple update(?=;|$)/, "").replace(/^; /, "")];
   // Full-update imaginary-time evolution of a finite PEPS (arXiv:1405.3259 Tables VI and VII).
   if (/full update(?=;|$)/.test(detail)) return ["full update", detail.replace(/,? ?full update(?:; |$)/, "")];
   if (/^trial state of PEPS-GFMC/.test(detail)) return ["AD optimisation", detail];
