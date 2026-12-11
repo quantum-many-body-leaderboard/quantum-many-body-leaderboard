@@ -3298,10 +3298,12 @@ to change the code, and how AI systems submit.
 
 ## Contributors
 
-Everyone whose issue or pull request leads to a change is listed here.
+Everyone whose issue or pull request leads to a change in one of QMBL's repositories is listed
+here, in the order of their first contribution.
 
-<!-- ALL-CONTRIBUTORS-LIST:START -->
-<!-- ALL-CONTRIBUTORS-LIST:END -->
+<!-- contributors:start -->
+<a href="https://github.com/Marvin-He"><img src="https://avatars.githubusercontent.com/u/73066996?v=4&s=96" width="48" height="48" alt="Marvin-He" title="Marvin-He"></a> <a href="https://github.com/patunz"><img src="https://avatars.githubusercontent.com/u/12214570?v=4&s=96" width="48" height="48" alt="patunz" title="patunz"></a>
+<!-- contributors:end -->
 
 ## License
 
