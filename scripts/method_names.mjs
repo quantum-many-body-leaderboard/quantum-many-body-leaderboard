@@ -1590,6 +1590,37 @@ export const PATTERNS = [
   [/^DMRG \(MaxLinkDim = (\d+), MaxTruncErr~([\d.]+)E-0?(\d+)\)$/, m => ["DMRG", `truncation error ~${+m[2]}e-${m[3]}`, { bond_dimension: +m[1] }]],
 ];
 
+// Watch instances pass (passes/rows/sweep-rows-2026-12-11-watchinst.json, scripts/watch_instances_2026_12_11.mjs).
+const CV = { family: "classic VMC" }, QC = { family: "VQE / circuit" }; // OT as above
+Object.assign(NAMES, {
+  // arXiv:2611.16115 Sec. II A: 'exact ground-state energy Eg'; the group diagonalizes exactly (App. A).
+  "exact ground-state energy Eg": ["ED", "the source calls it the exact ground-state energy and does not name the method", OT],
+  // arXiv:2610.20791 Tables I and V: quantum imaginary-time evolution, statevector energy of the final state.
+  "QITE (D = 6)": ["QITE", "domain size D = 6, Δτ = 0.05, 100 steps", QC],
+  "Sparse-QITE (D = 6, λ = 0.002)": ["Sparse-QITE", "domain size D = 6, λ = 0.002, Δτ = 0.05, 100 steps", QC],
+  "Sparse-QITE (D = 6, λ = 0.03)": ["Sparse-QITE", "domain size D = 6, λ = 0.03, Δτ = 0.05, 100 steps", QC],
+  // arXiv:2610.26646 Tables I and II, the periodic 24-site chain.
+  "BCCC3 (block size 4)": ["BCCC", "BCCC3 (up to triples), blocks of 4 sites", { ...CV, parameters: 11828 }],
+  "BCCC3 (block size 6)": ["BCCC", "BCCC3 (up to triples), blocks of 6 sites", { ...CV, parameters: 256064 }],
+  "BCCC3, d = 6 lowest-energy block states (block size 4)": ["BCCC", "BCCC3 (up to triples), blocks of 4 sites, block basis cut to the 6 lowest-energy block states", CV],
+  "BCCC3, d = 6 density-matrix block states (block size 4)": ["BCCC", "BCCC3 (up to triples), blocks of 4 sites, block basis cut to the 6 reduced-density-matrix states of largest weight", CV],
+  "BCCC3, d = 8 density-matrix block states (block size 4)": ["BCCC", "BCCC3 (up to triples), blocks of 4 sites, block basis cut to the 8 reduced-density-matrix states of largest weight", CV],
+  "exact result (Table I, EExact)": ["ED", "the source calls it the exact result and does not name the method", OT],
+  // arXiv:2612.08449 Table I and App. I-II: ViT encoder with a string bond state head, trained with translations only,
+  // evaluated with the antiunitary projections R x K and F x K (Eq. S4).
+  "ViT + string bond state head (D = 4), projected with R x K and F x K (Eq. S4)": ["ViT", "string bond state head, D = 4, Huse-Elser phase; symmetric: translations; projected: spin parity, point group (simplified)"],
+  "ViT + string bond state head (F = 72, nh = 12, nl = 8, D = 4), projected with R x K and F x K (Eq. S4)": ["ViT", "8 layers, 12 heads, F = 72, string bond state head, D = 4, Huse-Elser phase; symmetric: translations; projected: spin parity, point group (simplified)"],
+  // arXiv:2611.19801 Sec. V: two-site DMRG without quantum-number symmetries on one GPU.
+  "DMRG, D = 3072 (two-site, dense, GPU, checkpointed environments)": ["DMRG", "two-site, dense tensors without quantum numbers, checkpointed environments", { bond_dimension: 3072 }],
+  "DMRG, D = 3072, two further sweeps with tighter local solves": ["DMRG", "two-site, dense tensors without quantum numbers, two further sweeps with tighter local solves", { bond_dimension: 3072 }],
+  "DMRG, linear extrapolation in the truncation error over the largest bond dimensions": ["DMRG", "two-site, dense tensors without quantum numbers; extrapolated: truncation error → 0 (linear fit over the largest bond dimensions)"],
+  // arXiv:2611.32388 App. D c, the open 3 x 3 transverse-field Ising square.
+  "exact value": ["ED", "the source calls it the exact value and does not name the method", OT],
+  "second-order perturbation theory about the zero-field ferromagnetic limit (Eq. D6)": ["PT2", "about the zero-field ferromagnetic state", OT],
+  // arXiv:2611.35581 Table V test 1: the Bethe-ansatz energy of the finite ring.
+  "Lieb–Wu equations, finite ring (numerical root search)": ["Exact solution", "Bethe ansatz (Lieb–Wu equations), numerical root search", OT],
+});
+
 // "FN on the state above": VarBench prints each fixed-node row directly under the VMC row
 // whose state is its trial state, and emit.mjs keeps that order.
 export const FIXED_NODE_ABOVE = "FN on the state above";
@@ -1720,7 +1751,10 @@ const NO_ANSATZ = new Set(["DMRG", "ED", "SSE QMC", "QMC", "CT-QMC", "DQMC", "Ex
   // Naming pass 2026-12-09: MERA optimised by energy minimisation (arXiv:1109.5424), cluster mean field and cluster
   // CCSD (arXiv:2102.10043), block-product DMET (arXiv:1702.04285), the rounded SOCP product state (arXiv:2411.04120)
   // and a series expansion (arXiv:0801.2735): none is sampled from a variational ansatz.
-  "MERA", "cMF", "cCCSD", "BPDMET", "SOCP rounding", "Series expansion"]);
+  "MERA", "cMF", "cCCSD", "BPDMET", "SOCP rounding", "Series expansion",
+  // Watch instances pass 2026-12-11: quantum imaginary-time evolution (arXiv:2610.20791) and second-order perturbation
+  // theory (arXiv:2611.32388) evaluate no sampled variational ansatz.
+  "QITE", "Sparse-QITE", "PT2"]);
 // Projector algorithms by their short names.
 const PROJECTOR = { "Fixed-node DMC": "FN-DMC", "Fixed-node GFMC": "FN-GFMC", "Fixed-phase DMC": "FP-DMC", "LR-DMC": "LR-DMC" };
 // Short ansatz names; a name not listed is its own short name.
