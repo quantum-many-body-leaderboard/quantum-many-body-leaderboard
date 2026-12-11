@@ -8,7 +8,9 @@
 // quantum-many-body-leaderboard/open-problems beside this one or at OPEN_PROBLEMS_DIR, and asks
 // GitHub (gh) who opened each pull request. An entry becomes a row when its re-measurement
 // verified it and raised no flag, and QMBL holds a copy of its checkpoint (links.checkpoint_copy).
-// The row carries QMBL's combined re-measured energy; the entrant's own value is verified.reported_as.
+// The row carries the entrant's own energy and error bar, as every row carries its authors' (2026-12-11);
+// QMBL's combined re-measurement, which admitted it (the submitted value lies no more than 2.5
+// combined error bars below it), is verified.reevaluated.
 // Its published method string is the entry's system: map a new one in method_names.mjs. The file
 // is rewritten whole, so an entry removed from results/ leaves the table on the next build.
 import fs from "node:fs";
@@ -69,12 +71,12 @@ for (const file of files) {
     },
     verified: {
       checked_on: e.measured,
-      method: "re-measured twice by QMBL with new seeds, the submitted code in a sandbox without network (RULES.md 8.3 and 8.4; QMBL: Open Problems, maintainer/remeasure.sh); the row carries the combined value",
-      reported_as: `${sig(e.claimed_energy_per_site, meta.sigma_per_site)} per site, as submitted (metadata.yaml)`,
-      note: `${e.verifier}; measurements ${ms.map(x => `${sig(x.energy_per_site, x.sigma_per_site)} (seed ${x.seed}, ${x.n_samples} samples)`).join(" and ")} per site, combined ${sig(e.energy_per_site, e.sigma_per_site)}.`,
+      method: "re-measured twice by QMBL with new seeds, the submitted code in a sandbox without network (RULES.md 8.3 and 8.4; QMBL: Open Problems, maintainer/remeasure.sh); the row carries the submitted value",
+      reported_as: `${sig(e.energy_per_site, e.sigma_per_site)} per site, as submitted (metadata.yaml)`,
+      note: `${e.verifier}; measurements ${ms.map(x => `${sig(x.energy_per_site, x.sigma_per_site)} (seed ${x.seed}, ${x.n_samples} samples)`).join(" and ")} per site, combined ${sig(e.remeasured.energy_per_site, e.remeasured.sigma_per_site)}, ${e.remeasured.agreement_sigmas} combined error bars from the submitted value.`,
       secondary_of: null,
       reevaluated: {
-        energy: total(e.energy_per_site), sigma: total(e.sigma_per_site), seed: ms.map(x => x.seed),
+        energy: total(e.remeasured.energy_per_site), sigma: total(e.remeasured.sigma_per_site), seed: ms.map(x => x.seed),
         command, verifier: e.verifier,
         gpu_hours: ms.length ? +(ms.reduce((t, x) => t + (x.wall_s ?? 0), 0) / 3600).toFixed(2) : null,
       },
