@@ -1492,6 +1492,20 @@ Object.assign(NAMES, {
   "ViT (transformer) nl=8, h=12, d=72, time-reversal symmetric, C6v A1 projected": ["ViT", "8 layers, h = 12, d = 72; symmetric: time reversal; projected: C6v, A1"],
   "ViT (transformer) nl=8, h=12, d=72, time-reversal symmetric, no point-group projection": ["ViT", "8 layers, h = 12, d = 72; symmetric: time reversal"],
   "ViT (transformer) nl=4,6,8 layers, linear zero-variance extrapolation": ["ViT", "4, 6 and 8 layers; extrapolated: variance → 0 (linear)"],
+  // New instances of the qmbl-watch review of 2026-12-10 (passes/rows/sweep-rows-2026-12-11-watchinstances.json).
+  "QITE, domain size D = 6": ["QITE", "domain size D = 6", { family: "VQE / circuit" }], // arXiv:2610.20791 Tables I and V
+  "Sparse-QITE, domain size D = 6, λ = 0.03": ["Sparse-QITE", "domain size D = 6, λ = 0.03", { family: "VQE / circuit" }], // arXiv:2610.20791 Table V
+  "Sparse-QITE, domain size D = 6, λ = 0.002": ["Sparse-QITE", "domain size D = 6, λ = 0.002", { family: "VQE / circuit" }], // arXiv:2610.20791 Table I
+  "BCCC3 (block size 4)": ["BCCC", "BCCC3 (up to triples), blocks of 4 sites", { family: "classic VMC", parameters: 11828 }], // arXiv:2610.26646 Table I
+  "BCCC3 (block size 6)": ["BCCC", "BCCC3 (up to triples), blocks of 6 sites", { family: "classic VMC", parameters: 256064 }], // arXiv:2610.26646 Table I
+  "BCCC3 (block size 4), 6 lowest block eigenstates": ["BCCC", "BCCC3 (up to triples), blocks of 4 sites, block basis cut to the 6 lowest-energy block eigenstates", { family: "classic VMC" }], // arXiv:2610.26646 Table II
+  "BCCC3 (block size 4), 6 density-matrix eigenstates": ["BCCC", "BCCC3 (up to triples), blocks of 4 sites, block basis cut to the 6 leading reduced-density-matrix eigenstates", { family: "classic VMC" }], // arXiv:2610.26646 Table II
+  "BCCC3 (block size 4), 8 density-matrix eigenstates": ["BCCC", "BCCC3 (up to triples), blocks of 4 sites, block basis cut to the 8 leading reduced-density-matrix eigenstates", { family: "classic VMC" }], // arXiv:2610.26646 Table II
+  "ViT + backflow string bond state, rotation and spin-flip projected": ["ViT", "backflow string bond state head (D = 4), 8 layers, 12 heads, F = 72, Huse-Elser phase; projected: spin parity, point group (simplified)", { family: "transformer / ViT" }], // arXiv:2612.08449 Table I, Eq. (S4)
+  "DMRG, D = 3072, checkpointed environments": ["DMRG", "checkpointed environments, Davidson-4 solver", { bond_dimension: 3072, family: "tensor network" }], // arXiv:2611.19801 Sec. IV
+  "DMRG, linear extrapolation in the truncation error (four largest D, up to 3072)": ["DMRG", "checkpointed environments; extrapolated: truncation error → 0 (linear, four largest D up to 3072)", { family: "tensor network" }], // arXiv:2611.19801 Fig. 5
+  "exact value (method not named)": ["ED", "the source calls it the exact value and does not name the method", { family: "other" }], // arXiv:2611.32388 App. D
+  "FCI": ["FCI", "", { family: "other" }], // arXiv:2611.29835 Table XI
   // arXiv:2609.23334 Fig. 5(b): one ViT (depth 8, d = 72, 12 heads, identity group only) trained by SR or MS-SR.
   "SR, ViT (depth 8, d=72, 12 heads, identity symmetry only)": ["ViT", "8 layers, d = 72, 12 heads, SR"],
   "MS-SR, ViT (depth 8, d=72, 12 heads, identity symmetry only)": ["ViT", "8 layers, d = 72, 12 heads, MS-SR"],
@@ -1690,6 +1704,8 @@ const NO_ANSATZ = new Set(["DMRG", "ED", "SSE QMC", "QMC", "CT-QMC", "DQMC", "Ex
   "GFMC", "Global-Local variation",
   // Re-read 2026-11-26: quantum Krylov and selected-CI runs of arXiv:1911.05163 carry no variational ansatz.
   "QK", "MRSQK", "sCI", "ADAPT-VQE", "Hartree-Fock", "variational state",
+  // Quantum imaginary-time evolution circuits of arXiv:2610.20791 (2026-12-11): no variational ansatz, not VMC.
+  "QITE", "Sparse-QITE",
   // Hubbard-Holstein (2026-11-25): bootstrap embedding, an embedding method with no variational ansatz.
   "bootstrap embedding",
   // Mambrini & Mila (2026-12-02): diagonalization in the dimer-covering subspace, not sampled.
