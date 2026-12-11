@@ -9,7 +9,8 @@
 // GitHub (gh) who opened each pull request. An entry becomes a row when its re-measurement
 // verified it and raised no flag, and QMBL holds a copy of its checkpoint (links.checkpoint_copy).
 // The row carries the entrant's own energy and error bar, as every row carries its authors' (2026-12-11);
-// QMBL's combined re-measurement, which admitted it, is verified.reevaluated.
+// QMBL's combined re-measurement, which admitted it (the submitted value lies no more than 2.5
+// combined error bars below it), is verified.reevaluated.
 // Its published method string is the entry's system: map a new one in method_names.mjs. The file
 // is rewritten whole, so an entry removed from results/ leaves the table on the next build.
 import fs from "node:fs";

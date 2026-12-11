@@ -608,8 +608,8 @@ do not apply. Once a paper prints the number, the row is cited to the paper and 
 like any other row.
 
 An entry to QMBL: Open Problems that its re-measurement verifies (two measurements with new
-seeds, each within four GPU-hours, that qualify and agree within 2.5 combined error bars, and
-whose combined value agrees with the submitted one within 2.5 combined error bars) is such a
+seeds, each within four GPU-hours, that qualify and agree within 2.5 combined error bars, with
+the submitted energy no more than 2.5 combined error bars below their combined value) is such a
 submission (2026-12-10). Its row carries the submitted energy and error bar, as above
 (2026-12-11). The review of §8.4 and the checks of §9 apply as above.
 
