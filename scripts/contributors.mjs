@@ -15,9 +15,11 @@
 // credited under Citing. Accounts are matched by id, which survives a rename. Bots are left out.
 // Contributors are shown as avatars linked to their GitHub profile, with the GitHub name as hover
 // text, ranked by a score as in OpenClaw's contributor list (scripts/update-clawtributors.ts there):
-//   score = (10 * merged pull requests + 5 * issues + sqrt(lines changed in merged pull requests)) * tenure
+//   score = (10 * (merged pull requests + issues) + sqrt(lines changed in merged pull requests)) * tenure
 //   tenure = 1 + 0.5 * (days since the first contribution / days since the first repository)^2
-// so an early contributor gets up to 1.5 times the weight and a recent one about 1. Ties go by
+// An issue weighs as much as a pull request: a new result sent through the issue form is as much
+// a contribution as one sent as a pull request (2026-12-11). An early contributor gets up to 1.5
+// times the weight and a recent one about 1. Ties go by
 // GitHub name. Without network the script stops and leaves README.md as it was. GITHUB_TOKEN,
 // where set, raises GitHub's rate limit.
 import fs from "node:fs";
@@ -77,7 +79,7 @@ for (const { repo, issue } of config.issues) {
 const epoch = Math.min(...repos.map(r => Date.parse(r.created_at)));
 const now = Date.now();
 const tenure = first => 1 + 0.5 * Math.min(1, (now - Date.parse(first)) / Math.max(1, now - epoch)) ** 2;
-for (const p of people.values()) p.score = (10 * p.prs + 5 * p.issues + Math.sqrt(p.lines)) * tenure(p.first);
+for (const p of people.values()) p.score = (10 * (p.prs + p.issues) + Math.sqrt(p.lines)) * tenure(p.first);
 const list = [...people.values()].sort((a, b) => b.score - a.score || a.login.localeCompare(b.login));
 const tiles = list.map(p => `<a href="https://github.com/${esc(p.login)}"><img src="https://avatars.githubusercontent.com/u/${p.id}?v=4&s=96" width="48" height="48" alt="${esc(p.login)}" title="${esc(p.login)}"></a>`);
 const lines = [];
