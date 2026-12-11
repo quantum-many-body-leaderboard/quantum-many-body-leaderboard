@@ -63,6 +63,21 @@ export function detailIssue(detail) {
 }
 
 export const NAMES = {
+  // qmbl-watch, 2026-12-10: published strings of the rows of passes/rows/sweep-rows-2026-12-10-watch.json
+  "SSE QMC, L=36 torus, betaJ=36": ["SSE QMC", "βJ = 36"], // arXiv:2611.27076 App. C p. 18
+  "SSE QMC, L=36 torus, betaJ=48": ["SSE QMC", "βJ = 48"], // arXiv:2611.27076 App. C p. 18
+  "BCCC3 (2x2 plaquettes)": ["BCCC", "BCCC3 (up to triples), 2 × 2 plaquettes", { family: "classic VMC", parameters: 32415 }], // arXiv:2610.26646 Table I; parameter count as in J. Chem. Phys. 165, 154106 (2026), Table I
+  "BCCC2 (2x2 plaquettes)": ["BCCC", "BCCC2 (singles and doubles), 2 × 2 plaquettes", { family: "classic VMC", parameters: 915 }], // arXiv:2610.26646 Table I
+  "BCCC3(9) (2x2 plaquettes)": ["BCCC", "BCCC3 (up to triples), at most 9 excitors, 2 × 2 plaquettes", { family: "classic VMC", parameters: 119828 }], // arXiv:2610.26646 Table I; parameter count as in J. Chem. Phys. 165, 154106 (2026), Table I
+  "BCCC3(6) (2x2 plaquettes)": ["BCCC", "BCCC3 (up to triples), at most 6 excitors, 2 × 2 plaquettes", { family: "classic VMC", parameters: 119828 }], // arXiv:2610.26646 Table I; parameter count as in J. Chem. Phys. 165, 154106 (2026), Table I
+  "BCCC2(9) (2x2 plaquettes)": ["BCCC", "BCCC2 (singles and doubles), at most 9 excitors, 2 × 2 plaquettes", { family: "classic VMC", parameters: 1703 }], // arXiv:2610.26646 Table I; parameter count as in J. Chem. Phys. 165, 154106 (2026), Table I
+  "NNBF (det backflow)": ["NNBF", "determinant backflow; projected: translations, point group (simplified), spin parity", { family: "backflow / Pfaffian" }], // arXiv:2610.30321 Table S4
+  "PBF, unpaired stripe mean-field, Nc=5, h=32": ["Propagator backflow", "unpaired stripe mean-field state, N_c = 5, h = 32", { family: "backflow / Pfaffian", parameters: 1432 }], // arXiv:2612.11302 Table SIII
+  "PBF, uniform unpaired mean-field, Nc=5, h=16": ["Propagator backflow", "uniform unpaired mean-field state, N_c = 5, h = 16", { family: "backflow / Pfaffian", parameters: 566 }], // arXiv:2612.11302 Table SII
+  "exact diagonalization (ref [8])": ["ED", ""], // arXiv:2612.11302 Table SII
+  "PBF, unpaired stripe mean-field, Nc=2, h=32": ["Propagator backflow", "unpaired stripe mean-field state, N_c = 2, h = 32", { family: "backflow / Pfaffian", parameters: 758 }], // arXiv:2612.11302 Table SIII
+  "PBF, uniform paired mean-field, Nc=8, h=32": ["Propagator backflow", "uniform paired mean-field state, N_c = 8, h = 32", { family: "backflow / Pfaffian" }], // arXiv:2612.11302 Table SI
+  "PBF, uniform paired mean-field, Nc=5, h=32": ["Propagator backflow", "uniform paired mean-field state, N_c = 5, h = 32", { family: "backflow / Pfaffian", parameters: 1706 }], // arXiv:2612.11302 Table SI
   // ---------------------------------------------------------------- exact
   "Exact diagonalization": ["ED", ""],
   "Exact Diagonalization": ["ED", ""],

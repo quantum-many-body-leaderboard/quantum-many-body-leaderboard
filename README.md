@@ -644,7 +644,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | rectangular 4x8, periodic/open, U = 8, n = 0.875 | best variational | -0.7363906 | DMRG [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/programs/dmrg_itensors_hubbard/rectangular-4x8_32_PO_14_8.jl) |
 |  | best extrapolated | -0.736431(9) | DMRG [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/programs/dmrg_itensors_hubbard/rectangular-4x8_32_PO_14_8.jl) |
 | rectangular 6x16, open, U = 8, n = 0.875 | best variational | -0.70307 &#9675; | VMC (transformer BF) [Gu et al. (2026)](https://doi.org/10.1038/s41467-026-74028-6) |  |
-| rectangular 6x16, U = 8, n = 0.875 | best variational | -0.7486 &#9675; | VMC (Jastrow + BF) [Marino et al. (2022)](https://doi.org/10.21468/scipostphys.12.6.180) |  |
+| rectangular 6x16, U = 8, n = 0.875 | best variational | -0.75412(3) | VMC (Propagator backflow) [Liu & Zhang (2026)](https://doi.org/10.48550/arxiv.2612.11302) |  |
 | rectangular 6x32, U = 8, n = 0.875 | best variational | -0.7483 &#9675; | VMC (Jastrow + BF) [Marino et al. (2022)](https://doi.org/10.21468/scipostphys.12.6.180) |  |
 | rectangular 6x40, U = 12, n = 0.875, t12 (t2 = -0.1) | best variational | -0.6206 &#9675; | VMC (Jastrow + BF) [Marino et al. (2022)](https://doi.org/10.21468/scipostphys.12.6.180) |  |
 | rectangular 6x40, U = 12, n = 0.875, t12 (t2 = -0.2) | best variational | -0.6187 &#9675; | VMC (Jastrow + BF) [Marino et al. (2022)](https://doi.org/10.21468/scipostphys.12.6.180) |  |
@@ -754,8 +754,8 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | square 4x4, U = 4, n = 1 | exact | -0.85137 | ED [Shi & Zhang (2013)](https://doi.org/10.1103/physrevb.88.125132) |  |
 |  | best variational | -0.8511(1) (+2.3e-4) | VMC (TQS) [Yamazaki et al. (2026)](https://doi.org/10.1103/bjxb-8tsk) |  |
 |  | best projected | -0.85140(6) (−3.0e-5) | CP-AFQMC (S² and K of the ground state) [Shi & Zhang (2013)](https://doi.org/10.1103/physrevb.88.125132) |  |
-| square 4x4, U = 6, n = 1 | exact (stochastic) | -0.6588(3) | AFQMC [Qin et al. (2016)](https://doi.org/10.48550/arxiv.1605.09421) |  |
-|  | best variational | -0.6577 &#9675; (+1.1e-3) | VMC (HB) [Zhou et al. (2026)](https://doi.org/10.48550/arxiv.2606.00924) |  |
+| square 4x4, U = 6, n = 1 | exact | -0.659513 | ED Anderson et al. (2013) |  |
+|  | best variational | -0.65850(3) (+1.0e-3) | VMC (Propagator backflow) [Liu & Zhang (2026)](https://doi.org/10.48550/arxiv.2612.11302) |  |
 | square 4x4, U = 8, n = 1 | exact | -0.529305 | ED [Anderson et al. (2012)](https://doi.org/10.1016/j.comptc.2012.08.018) |  |
 |  | best variational | -0.5292(3) (+1.1e-4) | VMC (PITQS) [Yamazaki et al. (2026)](https://doi.org/10.1103/bjxb-8tsk) | [Zenodo 18334851](https://doi.org/10.5281/zenodo.18334851) |
 |  | best projected | -0.5293(2) (+5.0e-6) | CP-AFQMC (S² and K of the ground state) [Shi & Zhang (2013)](https://doi.org/10.1103/physrevb.88.125132) |  |
@@ -828,9 +828,9 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 |  | best variational | -0.859156(8) (+1.2e-3) | VMC (PP + RBM) [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/scripts/Hubbard/square_64_P_32_4/mVMC/mVMC.sh) |
 |  | best projected | -0.857653(9) (+2.7e-3) | FN-GFMC (Jastrow + BF) [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/scripts/Hubbard/square_64_P_32_4/FN-uniform/fn_hubbard.sh) |
 | square 8x8, U = 6, n = 1 | exact (stochastic) | -0.6587(3) | AFQMC [Qin et al. (2016)](https://doi.org/10.48550/arxiv.1605.09421) |  |
-|  | best variational | -0.6554 &#9675; (+3.3e-3) | VMC (HB) [Zhou et al. (2026)](https://doi.org/10.48550/arxiv.2606.00924) |  |
+|  | best variational | -0.65713(1) (+1.6e-3) | VMC (Propagator backflow) [Liu & Zhang (2026)](https://doi.org/10.48550/arxiv.2612.11302) |  |
 | square 8x8, U = 8, n = 1 | exact (stochastic) | -0.52566(8) | AFQMC [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) |  |
-|  | best variational | -0.52459(1) (+1.1e-3) | VMC (PP + RBM) [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/scripts/Hubbard/square_64_P_32_8/mVMC/mVMC.sh) |
+|  | best variational | -0.52489(1) (+7.7e-4) | VMC (Propagator backflow) [Liu & Zhang (2026)](https://doi.org/10.48550/arxiv.2612.11302) |  |
 | square 8x8, periodic/antiperiodic, U = 2, n = 1 | exact (stochastic) | -1.19231(5) | AFQMC [Qin et al. (2016)](https://doi.org/10.48550/arxiv.1605.09421) |  |
 |  | best variational | -1.19003(9) (+2.3e-3) | VMC (HFDS) [Moreno et al. (2022)](https://doi.org/10.1073/pnas.2122059119) | *uses [NetKet](https://www.netket.org/)* |
 | square 8x8, periodic/antiperiodic, U = 4, n = 1 | exact (stochastic) | -0.8642(2) | AFQMC [Qin et al. (2016)](https://doi.org/10.48550/arxiv.1605.09421) |  |
