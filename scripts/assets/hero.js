@@ -172,7 +172,7 @@
     view.innerHTML = `
 <div class="pk-crumb"><a href="#pick">← Pick another problem</a>${sub ? `<span>·</span><a href="#h-${m.slug}">Other ${esc(m.name)} lattices</a>` : ""}</div>
 <div class="pk-title">${m.glyph}<div><h2>${esc(m.name)}</h2><div class="pk-math">${m.formulaBlock}</div></div></div>
-<p class="pk-desc">${esc(m.about)} Each dot is one published result for the setting chosen below.</p>
+<p class="pk-desc">${esc(m.about)}<span class="pk-dots"> Each dot is one published result for the setting chosen below.</span></p>
 ${data.tabs.length > 1 ? `<div class="pk-tabs" role="tablist">${data.tabs.map((t, k) => `<button class="pk-tab${t.open ? "" : " pk-done"}" role="tab" type="button" data-k="${k}" aria-selected="${k === state.tab}">${t.glyph}<span>${esc(t.label)}</span><i>${t.count}</i>${t.open ? badge(t.openInst, k) : ""}</button>`).join("")}</div>` : ""}
 ${choosing.length || fixed.length ? `<div class="pk-filters">${choosing.map(chipRow).join("")}${fixed.length ? `<div class="pk-fg"><span class="pk-lab">setting</span><span class="pk-fixed">${fixed.map(([dim, v, , short]) => esc(dim === "boundary" || dim === "shape" || dim === "problem" || dim === "variant" ? v[0] : `${dim} = ${short.get(v[0])}`)).join(", ")}</span></div>` : ""}</div>` : ""}
 <div class="pk-chart" id="pk-chart"></div>
