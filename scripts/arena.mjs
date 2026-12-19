@@ -65,7 +65,7 @@ const beats = (x, o) => !o || o.e - x.e > SIGMAS * Math.hypot(o.s, x.s);
 export function arenaData(targets, models, now = new Date(), label = inst => inst.instance_id, { entries = [], pulls = null } = {}) {
   const names = Object.fromEntries(models.map(m => [m.model, { name: m.name, slug: m.slug }]));
   const boards = { team: new Map(), agent: new Map() }, events = new Map();
-  const board = (by, id, kind, text) => boards[by].get(id) ?? boards[by].set(id, { kind, text, lead: {}, claim: {}, row: {}, url: {}, best: {} }).get(id);
+  const board = (by, id, kind, text) => boards[by].get(id) ?? boards[by].set(id, { kind, text, lead: {}, claim: {}, jump: {}, jumpClaim: {}, row: {}, url: {}, best: {} }).get(id);
   const measured = Map.groupBy(entries.filter(s => s.live && !s.solved && !s.flagged), s => s.e.instance_id);
   const claims = Map.groupBy((pulls ?? []).flatMap(p => p.subs.filter(c => c.energy != null).map(c => ({ ...c, pr: p }))), c => c.instance);
   for (const { row, inst } of targets) {
@@ -78,12 +78,17 @@ export function arenaData(targets, models, now = new Date(), label = inst => ins
       ...[...best].map(([k, r]) => ({ id: `p ${k}`, kind: "paper", text: citeRef(r).text, e: r.energy / f, s: (r.sigma ?? 0) / f, row: rowId(inst, r) })),
       ...(measured.get(id) ?? []).map(({ e }) => ({ id: `t ${e.team}`, kind: "team", text: e.team, e: e.energy_per_site, s: e.sigma_per_site ?? 0, agents: agentsOf(e.ai_model, e.harness), url: `${OP_REPO}/blob/main/results/${e.file}`, date: String(e.measured ?? e.date ?? "").slice(0, 10) || null })),
     ].sort((a, b) => a.e - b.e);
-    const credit = (x, what) => {
+    // A lead's jump: how far below the next result from someone else, relative to that result
+    // ((E_next - E) / |E_next|); summed per Hamiltonian, so the page shows the mean on hover. A lead
+    // with no other result on its instance (a first state) has no jump.
+    const credit = (x, what, next) => {
       const on = [board("team", x.id, x.kind, x.text), ...(x.agents ?? []).map(n => board("agent", n, "agent", n))];
       for (const b of on) {
         // An Arena team's or AI agent's first entry, measured or claimed: its month shows beside its name.
         if (x.date && !(b.since <= x.date)) b.since = x.date;
         b[what][inst.model] = (b[what][inst.model] ?? 0) + 1;
+        const jk = what === "lead" ? "jump" : "jumpClaim";
+        if (next) b[jk][inst.model] = (b[jk][inst.model] ?? 0) + (next.e - x.e) / Math.abs(next.e);
         // Where its name links on this Hamiltonian: a paper's table row, else its first verified
         // entry, else (only claims) its first pull request.
         if (what === "claim") { b.url[inst.model] ??= x.url; continue; }
@@ -94,10 +99,12 @@ export function arenaData(targets, models, now = new Date(), label = inst => ins
       }
     };
     const top = field[0];
-    if (top && beats(top, field.find(o => o.id !== top.id))) credit(top, "lead");
+    const next = top && field.find(o => o.id !== top.id);
+    if (top && beats(top, next)) credit(top, "lead", next);
     for (const c of claims.get(id) ?? []) {
       const x = { id: `t ${c.team}`, kind: "team", text: c.team, e: c.energy, s: c.sigma, agents: agentsOf(c.ai_model, c.harness), url: c.pr.url, date: c.pr.opened };
-      if (beats(x, field.find(o => o.id !== x.id))) credit(x, "claim");
+      const o = field.find(o => o.id !== x.id);
+      if (beats(x, o)) credit(x, "claim", o);
     }
     // Record changes, from the published papers by arXiv month.
     const m = month(row); if (!m) continue;
@@ -143,7 +150,7 @@ export async function openPullRequests() {
   const headers = { accept: "application/vnd.github+json", "user-agent": "qmbl-site" };
   if (process.env.GITHUB_TOKEN) headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   // GitHub took 10.8 s for the list of 65 pull requests on 2026-12-19, so 30 s. Its .diff pages
-  // answer 429 after some 50 in a row (2026-12-19): then wait as told (Retry-After, else 60 s, at
+  // answer 429 after some 50 in a row, and now and then 503 (2026-12-19): then wait as told (Retry-After, else 60 s, at
   // most 2 min) and try again, three times in all; a dropped connection or a timeout after 10 s.
   const fetchOk = async (url, h = headers) => {
     for (let k = 1; ; k++) {
@@ -151,7 +158,7 @@ export async function openPullRequests() {
       try { r = await fetch(url, { headers: h, signal: AbortSignal.timeout(30000) }); }
       catch (e) { if (k === 3) throw e; await new Promise(go => setTimeout(go, 10000)); continue; }
       if (r.ok) return r;
-      if (r.status !== 429 || k === 3) throw new Error(`${url}: ${r.status}`);
+      if ((r.status !== 429 && r.status < 500) || k === 3) throw new Error(`${url}: ${r.status}`);
       await new Promise(go => setTimeout(go, Math.min(120, Number(r.headers.get("retry-after")) || 60) * 1000));
     }
   };
