@@ -51,7 +51,7 @@ const ahead = (o, row) => o && o.energy - row.energy > SIGMAS * Math.hypot(o.sig
 
 // A name from an unreviewed metadata.yaml: short and in plain characters, or nothing.
 const plain = v => typeof v === "string" && /^[\p{L}\p{N} .,+()/_-]{1,60}$/u.test(v.trim()) ? v.trim() : null;
-// An entry's AI agents: each AI model it names with its harness as one name ("Claude Opus 5.5 ·
+// An entry's AI agents: each AI model it names (several split at "," or "+") with its harness as one name ("Claude Opus 5.5 ·
 // Claude Code"), so an entry that lists two models counts for both; the harness alone where the
 // model is not given or is the harness itself. A name open-problems' agents.json lists, in any of
 // its spellings, becomes that listed name (`agentName`, open_problems.mjs), so one agent is one row;
@@ -59,7 +59,7 @@ const plain = v => typeof v === "string" && /^[\p{L}\p{N} .,+()/_-]{1,60}$/u.tes
 // Devin appears as model or as harness. "none", "unknown" and "n/a" count as not given.
 const agentsOf = (model, harness, agentName) => {
   const name = (v, field) => { const p = plain(v); return !p || /^(none|unknown|n\/a)$/i.test(p) ? null : agentName?.(field, p) ?? agentName?.(field === "harness" ? "ai_model" : "harness", p) ?? p; };
-  const h = name(harness, "harness"), ms = (plain(model) ?? "").split(",").map(m => name(m, "ai_model")).filter(Boolean);
+  const h = name(harness, "harness"), ms = (plain(model) ?? "").split(/[,+]/).map(m => name(m, "ai_model")).filter(Boolean);
   return [...new Set(ms.length ? ms.map(m => !h || m === h ? m : `${m} · ${h}`) : h ? [h] : [])];
 };
 // x more than 2 sigma below o (or no o at all); and x's rank in a field of results.
