@@ -1,7 +1,8 @@
 // The arena (2026-11-26): the front page with the Open Problems switch on. The menu's "Arena" switch
-// spins the ring up, the page turns dark, and under the ring come the standings of the published
-// papers on the open problems, the recent record changes, the prompt to bring an agent, and the
-// latest entries. This module gives the data and the panels; scripts/assets/arena.js draws them and
+// spins the ring up, the page turns dark, and under the ring come the standings (papers and teams,
+// or AI agents), one Latest list of the papers' record changes and the Arena entries, and the prompt
+// to bring an agent; a click on a Hamiltonian shows its own standings in place of QMBL's chart
+// (2026-12-19). This module gives the data and the panels; scripts/assets/arena.js draws them and
 // the animation, and site.mjs puts them on the front page.
 //
 // Only instances with a variational energy are read: an open instance without one stays private
@@ -24,7 +25,7 @@
 // ai_model and harness, and names a team, model or harness only in short plain characters (a team
 // that is not falls back to the pull request's GitHub author).
 //
-// Latest entries: the verified entries (results/ in the Open Problems checkout) and the open pull
+// Arena entries in Latest: the verified entries (results/ in the Open Problems checkout) and the open pull
 // requests that add a submission, read from GitHub at build time. A pull request shows its number,
 // its author's GitHub name, the day it was opened and its step, from the maintainers' labels
 // ("in review", "measuring"); never its title or text, which nobody has checked yet. Without
@@ -145,7 +146,7 @@ const diffFiles = text => text.split(/^diff --git /m).slice(1).map(chunk => {
 // public either way); each one's files and new metadata.yaml come from its .diff, which does not
 // count against that limit, and a metadata.yaml the diff only changes from raw.githubusercontent.com
 // at the pull request's head commit. A pull request that cannot be read is listed with one
-// submission and no claim, so it still counts in the latest entries and the pipeline.
+// submission and no claim, so it still shows in Latest.
 export async function openPullRequests() {
   const headers = { accept: "application/vnd.github+json", "user-agent": "qmbl-site" };
   if (process.env.GITHUB_TOKEN) headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
@@ -166,7 +167,7 @@ export async function openPullRequests() {
   try {
     for (let page = 1; ; page++) { const b = await (await fetchOk(`${API}/pulls?state=open&per_page=100&page=${page}`)).json(); pulls.push(...b); if (b.length < 100) break; }
   } catch (e) {
-    console.log(`arena: open pull requests not read (${e.message}); the latest entries show the verified ones only`);
+    console.log(`arena: open pull requests not read (${e.message}); Latest shows the verified entries only`);
     return null;
   }
   const out = [];
