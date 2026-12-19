@@ -177,7 +177,7 @@ export function heroHtml({ models, energies }) {
   </div>
   <div class="pk-stage" id="pk-stage">
     <div class="pk-center"><h1><span class="pk-h1-all">Pick your quantum problem</span><span class="pk-h1-op">QMB Arena</span></h1>
-      <p class="pk-say" id="pk-say" aria-live="polite"><span class="pk-heads"><span class="pk-h-all">${models.length} Hamiltonians, ${energies.toLocaleString("en")} energies.</span><span class="pk-h-op">Bring your agent to open quantum many-body problems.</span></span><br><span class="pk-k">Point at one to read it, click to see its results.</span></p></div>
+      <p class="pk-say" id="pk-say" aria-live="polite"><span class="pk-heads"><span class="pk-h-all">${models.length} Hamiltonians, ${energies.toLocaleString("en")} energies.</span><span class="pk-h-op">Bring your agent to open quantum many-body problems.</span></span><br><span class="pk-k">Point at one to read it, click to see its results.</span></p><a class="pk-down" id="pk-down" href="#arena">all standings ↓</a></div>
 ${nodes}
   </div>
   <noscript><p class="pk-noscript">The picker needs JavaScript. Every energy is in the <a href="/instances/">table</a>.</p></noscript>
@@ -199,6 +199,7 @@ export const HERO_CSS = `
 .pk-about p { margin: 0.55rem 0; }
 .pk-x { position: absolute; top: 0.4rem; right: 0.6rem; border: 0; background: none; cursor: pointer; font-size: 1.3rem; color: var(--muted); }
 .pk-stage { position: relative; height: 660px; }
+.pk-down { display: none; } /* the arena's link to its standings (arena.css) */
 .pk-stage::before { content: ""; position: absolute; left: 11%; right: 11%; top: 12%; bottom: 12%; border: 1px dashed var(--grid); border-radius: 50%; pointer-events: none; }
 .pk-center { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(440px, 48%); text-align: center; z-index: 2; }
 .pk-center h1 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); line-height: 1.12; margin: 0; text-wrap: balance; }

@@ -123,29 +123,35 @@
   $("ar-model").insertAdjacentHTML("beforeend", Object.entries(D.names).filter(([m]) => D.boards.team.some(x => x.lead[m] || x.claim[m])).map(([m, n]) => `<option value="${esc(m)}">${esc(n.name)}</option>`).join(""));
   // Top five, the rest behind a toggle that stays as set while the Hamiltonian changes.
   const TOP = 5, shown = { rows: false, events: false };
+  const mon = s => new Date(`${s}-15`).toLocaleString("en", { month: "short", year: "numeric" });
+  // Both standings: a row with only claimed leads is grey and woven into the list by their number;
+  // a row sorts by its measured leads, or by its claimed ones where it has none, and a rank counts
+  // measured leads only. One Leads column: claimed leads grey, after any measured ones.
+  const weave = rows => rows.filter(r => r[1] || r[2]).sort((a, c) => (c[1] || c[2]) - (a[1] || a[2]) || c[1] - a[1] || a[0].text.localeCompare(c[0].text));
+  const rankOf = (rows, v) => rows.filter(r => r[1] > v).length + 1;
+  const leadsCell = (v, c) => v ? `${v}${c ? ` <span class="cl">+${c}</span>` : ""}` : `<span class="cl">${c}</span>`;
+  // An Arena team or AI agent carries the month of its first entry, as a paper carries its year.
+  const named = x => x.kind === "paper" || !x.since ? x : { ...x, text: `${x.text} (${mon(x.since.slice(0, 7))})` };
   const table = (id, head, rows, n = rows.length, tail = []) => {
     const more = n > TOP ? `<button class="ar-more" type="button" data-for="${id}">${shown[id] ? "Show the top 5" : `Show all ${n}`}</button>` : "";
     return `<table><thead><tr>${head}</tr></thead><tbody>${[...rows.slice(0, shown[id] ? rows.length : TOP), ...tail].join("")}</tbody></table>${more}`;
   };
   // The standings over all Hamiltonians or one, of papers and teams or of AI agents (the reader's
-  // pick, as in a Hamiltonian's own table); whoever has only claimed leads follows, grey.
+  // pick, as in a Hamiltonian's own table).
   let by2 = "team";
   function standings() {
     const m = $("ar-model").value, of = o => m ? o[m] ?? 0 : Object.values(o).reduce((a, x) => a + x, 0);
-    const all = D.boards[by2].map(x => [x, of(x.lead), of(x.claim)]).filter(r => r[1] || r[2]).sort((a, c) => c[1] - a[1] || c[2] - a[2] || a[0].text.localeCompare(c[0].text));
-    const ranked = all.filter(r => r[1]), max = ranked[0]?.[1] ?? 1;
-    const name = x => link(x, m ? x.row[m] : Object.values(x.row)[0], urlOf(x, m));
-    const row = ([x, v, c]) => v
-      ? `<tr><td class="ar-rank">${ranked.filter(r => r[1] > v).length + 1}</td><td>${name(x)}</td><td><div class="ar-bar" style="width:${(100 * v / max).toFixed(1)}%"></div></td><td class="num">${v}</td><td class="num cl">${c ? `+${c}` : ""}</td></tr>`
-      : `<tr class="ar-claimed"><td class="ar-rank">–</td><td>${name(x)}</td><td><small>no measured lead yet</small></td><td class="num">–</td><td class="num cl">+${c}</td></tr>`;
-    $("ar-rows").innerHTML = all.length ? table("rows", `<th class="rk">#</th><th>${by2 === "team" ? "Paper or team" : "AI agent"}</th><th class="bar"></th><th class="n">Leads</th><th class="n cl">Claimed</th>`,
-      ranked.map(row), ranked.length, all.filter(r => !r[1]).map(row)) : `<p class="ar-none">${by2 === "team" ? "None yet." : "No AI agent holds or claims a clear lead here yet."}</p>`;
+    const all = weave(D.boards[by2].map(x => [x, of(x.lead), of(x.claim)])), max = Math.max(1, ...all.map(r => r[1]));
+    const name = x => link(named(x), m ? x.row[m] : Object.values(x.row)[0], urlOf(x, m));
+    const row = ([x, v, c]) => `<tr${v ? "" : ` class="ar-claimed"`}><td class="ar-rank">${v ? rankOf(all, v) : "–"}</td><td>${name(x)}</td>`
+      + `<td>${v ? `<div class="ar-bar" style="width:${(100 * v / max).toFixed(1)}%"></div>` : `<small>no measured lead yet</small>`}</td><td class="num">${leadsCell(v, c)}</td></tr>`;
+    $("ar-rows").innerHTML = all.length ? table("rows", `<th class="rk">#</th><th>${by2 === "team" ? "Paper or team" : "AI agent"}</th><th class="bar"></th><th class="n">Leads</th>`, all.map(row))
+      : `<p class="ar-none">${by2 === "team" ? "None yet." : "No AI agent holds or claims a clear lead here yet."}</p>`;
   }
   $("ar-by2").addEventListener("click", e => { const t = e.target.closest("button[data-by]"); if (!t) return; by2 = t.dataset.by; shown.rows = false;
     $("ar-by2").querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", String(x === t))); standings(); });
   // Latest: the record changes of the papers (by arXiv month) and the Arena entries (by day: pull
   // requests and verified entries, arena.mjs #arena-feed) in one list, newest first, with a filter.
-  const mon = s => new Date(`${s}-15`).toLocaleString("en", { month: "short", year: "numeric" });
   const F = JSON.parse($("arena-feed").textContent);
   let feedK = "";
   const events = () => {
@@ -164,8 +170,7 @@
   // --------------------------------------------------------------- a Hamiltonian's standings
   // Under the Hamiltonian opened from the ring (#h-<slug>, hero.js; its lattice ring or its chart),
   // its standings,
-  // ranked #1, #2, ... by measured clear leads, with what is ranked picked by the reader; whoever
-  // has only claimed leads follows, grey and unranked, and is always shown.
+  // ranked #1, #2, ... by measured clear leads, with what is ranked picked by the reader (weave).
   const bySlug = Object.fromEntries(Object.entries(D.names).map(([m, n]) => [n.slug, m]));
   // An energy with its sigma, to the sigma's first digit (two where that digit is 1); without, as the source gives it.
   const sig = (e, s) => { const k = s > 0 ? Math.floor(Math.log10(s)) : 0, d = s > 0 ? Math.min(10, Math.max(0, -k + (s / 10 ** k < 2 ? 1 : 0))) : null;
@@ -178,16 +183,14 @@
     if (!m) return;
     if (m !== hamOf) { hamOf = m; hamAll = false; }
     $("ar-ham-h").textContent = `Standings: ${D.names[m].name}`;
-    const rows = D.boards[by].map(x => [x, x.lead[m] ?? 0, x.claim[m] ?? 0]).filter(r => r[1] || r[2])
-      .sort((a, c) => c[1] - a[1] || c[2] - a[2] || a[0].text.localeCompare(c[0].text));
-    const ranked = rows.filter(r => r[1]), TOP = 10, list = [...(hamAll ? ranked : ranked.slice(0, TOP)), ...rows.filter(r => !r[1])];
+    const rows = weave(D.boards[by].map(x => [x, x.lead[m] ?? 0, x.claim[m] ?? 0])), TOP = 10, list = hamAll ? rows : rows.slice(0, TOP);
     $("ar-ham-rows").innerHTML = !rows.length ? `<p class="ar-none">${by === "team" ? "No clear lead on this Hamiltonian yet." : "No AI agent holds or claims a clear lead on this Hamiltonian yet."}</p>`
-      : `<table><thead><tr><th class="rk">Rank</th><th>${by === "team" ? "Paper or team" : "AI agent"}</th><th class="rec">Lead on the largest instance</th><th class="n">Clear leads</th><th class="n cl">Claimed</th></tr></thead><tbody>${list.map(([x, v, c]) => {
-        const b = x.best[m], name = link(x, b?.row ?? x.row[m], b?.url ?? x.url[m]);
-        return `<tr${v ? "" : ` class="ar-claimed"`}><td class="ar-rank">${v ? `#${ranked.filter(r => r[1] > v).length + 1}` : "–"}</td><td>${name}<small>${KIND[x.kind]}</small></td>`
+      : `<table><thead><tr><th class="rk">Rank</th><th>${by === "team" ? "Paper or team" : "AI agent"}</th><th class="rec">Lead on the largest instance</th><th class="n">Clear leads</th></tr></thead><tbody>${list.map(([x, v, c]) => {
+        const b = x.best[m], name = link(named(x), b?.row ?? x.row[m], b?.url ?? x.url[m]);
+        return `<tr${v ? "" : ` class="ar-claimed"`}><td class="ar-rank">${v ? `#${rankOf(rows, v)}` : "–"}</td><td>${name}<small>${KIND[x.kind]}</small></td>`
           + `<td class="rec">${b ? `<span>${sig(b.e, b.s)}</span><small>${esc(b.inst.replace(`${D.names[m].name} `, ""))} · ${esc(b.unit)}</small>` : `<small>no measured lead yet</small>`}</td>`
-          + `<td class="num">${v || "–"}</td><td class="num cl">${c ? `+${c}` : ""}</td></tr>`;
-      }).join("")}</tbody></table>${ranked.length > TOP ? `<button class="ar-more" type="button" id="ar-ham-more">${hamAll ? `Show the top ${TOP}` : `Show all ${ranked.length}`}</button>` : ""}`;
+          + `<td class="num">${leadsCell(v, c)}</td></tr>`;
+      }).join("")}</tbody></table>${rows.length > TOP ? `<button class="ar-more" type="button" id="ar-ham-more">${hamAll ? `Show the top ${TOP}` : `Show all ${rows.length}`}</button>` : ""}`;
   }
   addEventListener("hashchange", ham);
   $("ar-by").addEventListener("click", e => { const t = e.target.closest("button[data-by]"); if (!t) return; by = t.dataset.by; hamAll = false;
@@ -199,6 +202,8 @@
   // ring is shorter in the arena (arena.css), so hero.js measures it again when the switch flips;
   // on a phone, where the ring is a long grid, a pill at the bottom points down until they show.
   new MutationObserver(() => dispatchEvent(new Event("resize"))).observe(root, { attributes: true, attributeFilter: ["class"] });
+  // On a window where the ring fills the first screen, a link in its centre points down too (2026-12-19).
+  $("pk-down")?.addEventListener("click", e => { e.preventDefault(); $("arena").scrollIntoView({ behavior: still.matches ? "auto" : "smooth" }); });
   const down = $("ar-down");
   down.addEventListener("click", e => { e.preventDefault(); $("arena").scrollIntoView({ behavior: still.matches ? "auto" : "smooth" }); });
   new IntersectionObserver(([en]) => { down.hidden = en.isIntersecting || en.boundingClientRect.top < 0; }).observe($("arena"));

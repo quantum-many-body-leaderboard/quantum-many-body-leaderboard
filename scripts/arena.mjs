@@ -76,11 +76,13 @@ export function arenaData(targets, models, now = new Date(), label = inst => ins
     for (const r of inst.rows) if (r.bound_type === "variational" && !r.defect && !(best.get(key(r))?.energy <= r.energy)) best.set(key(r), r);
     const field = [
       ...[...best].map(([k, r]) => ({ id: `p ${k}`, kind: "paper", text: citeRef(r).text, e: r.energy / f, s: (r.sigma ?? 0) / f, row: rowId(inst, r) })),
-      ...(measured.get(id) ?? []).map(({ e }) => ({ id: `t ${e.team}`, kind: "team", text: e.team, e: e.energy_per_site, s: e.sigma_per_site ?? 0, agents: agentsOf(e.ai_model, e.harness), url: `${OP_REPO}/blob/main/results/${e.file}` })),
+      ...(measured.get(id) ?? []).map(({ e }) => ({ id: `t ${e.team}`, kind: "team", text: e.team, e: e.energy_per_site, s: e.sigma_per_site ?? 0, agents: agentsOf(e.ai_model, e.harness), url: `${OP_REPO}/blob/main/results/${e.file}`, date: String(e.measured ?? e.date ?? "").slice(0, 10) || null })),
     ].sort((a, b) => a.e - b.e);
     const credit = (x, what) => {
       const on = [board("team", x.id, x.kind, x.text), ...(x.agents ?? []).map(n => board("agent", n, "agent", n))];
       for (const b of on) {
+        // An Arena team's or AI agent's first entry, measured or claimed: its month shows beside its name.
+        if (x.date && !(b.since <= x.date)) b.since = x.date;
         b[what][inst.model] = (b[what][inst.model] ?? 0) + 1;
         // Where its name links on this Hamiltonian: a paper's table row, else its first verified
         // entry, else (only claims) its first pull request.
@@ -94,7 +96,7 @@ export function arenaData(targets, models, now = new Date(), label = inst => ins
     const top = field[0];
     if (top && beats(top, field.find(o => o.id !== top.id))) credit(top, "lead");
     for (const c of claims.get(id) ?? []) {
-      const x = { id: `t ${c.team}`, kind: "team", text: c.team, e: c.energy, s: c.sigma, agents: agentsOf(c.ai_model, c.harness), url: c.pr.url };
+      const x = { id: `t ${c.team}`, kind: "team", text: c.team, e: c.energy, s: c.sigma, agents: agentsOf(c.ai_model, c.harness), url: c.pr.url, date: c.pr.opened };
       if (beats(x, field.find(o => o.id !== x.id))) credit(x, "claim");
     }
     // Record changes, from the published papers by arXiv month.
