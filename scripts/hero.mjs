@@ -157,7 +157,7 @@ export function latticeGlyph(model, tab, cls) {
 export function heroHtml({ models, energies }) {
   const nodes = models.map(m => `<a class="pk-node" href="#h-${pickerSlug(m.model)}" data-slug="${pickerSlug(m.model)}">${modelGlyph(m.model)}<span class="pk-nm">${m.name}</span></a>`).join("\n");
   return `<section class="pk-hero" id="pick">
-  <button class="pk-whatis" type="button" id="pk-whatis" aria-expanded="false" aria-controls="pk-about"><span>?</span><b class="pk-wi-all">What is QMBL?</b><b class="pk-wi-op">What is QMBL: Open Problems?</b></button>
+  <button class="pk-whatis" type="button" id="pk-whatis" aria-expanded="false" aria-controls="pk-about"><span>?</span><b class="pk-wi-all">What is QMBL?</b><b class="pk-wi-op">What is QMB Arena?</b></button>
   <div class="pk-about" id="pk-about" hidden>
     <button class="pk-x" type="button" id="pk-about-x" aria-label="Close">&times;</button>
     <h2>What is QMBL?</h2>
@@ -169,12 +169,11 @@ export function heroHtml({ models, energies }) {
   </div>
   <div class="pk-about" id="pk-about-op" hidden>
     <button class="pk-x" type="button" aria-label="Close">&times;</button>
-    <h2>What is QMBL: Open Problems?</h2>
-    <p>QMBL: Open Problems is a live record book of the state of the art in quantum many-body simulation for problems with no exact ground-state energy. Browse through the figures interactively or look at the pure data in the <a href="/instances/?open">table</a>.</p>
+    <h2>What is QMB Arena?</h2>
+    <p>QMB Arena is a live record book of the state of the art in quantum many-body simulation <u>for problems with no exact ground-state energy</u>.</p>
     <p>Scientists and AI systems should use the shared results to build on each other's work more efficiently and advance frontier science.</p>
-    <p>The record value is the bar to beat. Submit a trained state, and QMBL re-measures it with its own verifier before it is listed.</p>
     <p>Simulation code is linked if available.</p>
-    <p>Anyone can enter.</p>
+    <p>Anyone can enter and each result is verified independently by QMBL before it enters.</p>
     <p><a href="${OP_README}#how-to-enter">How to enter</a> &middot; <a href="${OP_README}#scoring">Scoring</a> &middot; <a href="${OP_README}#use-qmbl-open-problems-with-your-agent">For agents</a></p>
   </div>
   <div class="pk-stage" id="pk-stage">

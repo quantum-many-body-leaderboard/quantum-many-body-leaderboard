@@ -65,7 +65,7 @@ const beats = (x, o) => !o || o.e - x.e > SIGMAS * Math.hypot(o.s, x.s);
 export function arenaData(targets, models, now = new Date(), label = inst => inst.instance_id, { entries = [], pulls = null } = {}) {
   const names = Object.fromEntries(models.map(m => [m.model, { name: m.name, slug: m.slug }]));
   const boards = { team: new Map(), agent: new Map() }, events = new Map();
-  const board = (by, id, kind, text) => boards[by].get(id) ?? boards[by].set(id, { kind, text, lead: {}, claim: {}, row: {}, best: {} }).get(id);
+  const board = (by, id, kind, text) => boards[by].get(id) ?? boards[by].set(id, { kind, text, lead: {}, claim: {}, row: {}, url: {}, best: {} }).get(id);
   const measured = Map.groupBy(entries.filter(s => s.live && !s.solved && !s.flagged), s => s.e.instance_id);
   const claims = Map.groupBy((pulls ?? []).flatMap(p => p.subs.filter(c => c.energy != null).map(c => ({ ...c, pr: p }))), c => c.instance);
   for (const { row, inst } of targets) {
@@ -76,22 +76,25 @@ export function arenaData(targets, models, now = new Date(), label = inst => ins
     for (const r of inst.rows) if (r.bound_type === "variational" && !r.defect && !(best.get(key(r))?.energy <= r.energy)) best.set(key(r), r);
     const field = [
       ...[...best].map(([k, r]) => ({ id: `p ${k}`, kind: "paper", text: citeRef(r).text, e: r.energy / f, s: (r.sigma ?? 0) / f, row: rowId(inst, r) })),
-      ...(measured.get(id) ?? []).map(({ e }) => ({ id: `t ${e.team}`, kind: "team", text: e.team, e: e.energy_per_site, s: e.sigma_per_site ?? 0, agents: agentsOf(e.ai_model, e.harness) })),
+      ...(measured.get(id) ?? []).map(({ e }) => ({ id: `t ${e.team}`, kind: "team", text: e.team, e: e.energy_per_site, s: e.sigma_per_site ?? 0, agents: agentsOf(e.ai_model, e.harness), url: `${OP_REPO}/blob/main/results/${e.file}` })),
     ].sort((a, b) => a.e - b.e);
     const credit = (x, what) => {
       const on = [board("team", x.id, x.kind, x.text), ...(x.agents ?? []).map(n => board("agent", n, "agent", n))];
       for (const b of on) {
         b[what][inst.model] = (b[what][inst.model] ?? 0) + 1;
-        if (what !== "lead") continue;
+        // Where its name links on this Hamiltonian: a paper's table row, else its first verified
+        // entry, else (only claims) its first pull request.
+        if (what === "claim") { b.url[inst.model] ??= x.url; continue; }
         if (x.row) b.row[inst.model] ??= x.row;
+        else if (x.url && !b.best[inst.model]?.url) b.url[inst.model] = x.url;
         // The lead shown for it on this Hamiltonian: the one on the largest instance.
-        if (!(b.best[inst.model]?.n >= inst.n_sites)) b.best[inst.model] = { n: inst.n_sites, e: x.e, s: x.s, inst: label(inst), unit, row: x.row };
+        if (!(b.best[inst.model]?.n >= inst.n_sites)) b.best[inst.model] = { n: inst.n_sites, e: x.e, s: x.s, inst: label(inst), unit, row: x.row, url: x.url };
       }
     };
     const top = field[0];
     if (top && beats(top, field.find(o => o.id !== top.id))) credit(top, "lead");
     for (const c of claims.get(id) ?? []) {
-      const x = { id: `t ${c.team}`, kind: "team", text: c.team, e: c.energy, s: c.sigma, agents: agentsOf(c.ai_model, c.harness) };
+      const x = { id: `t ${c.team}`, kind: "team", text: c.team, e: c.energy, s: c.sigma, agents: agentsOf(c.ai_model, c.harness), url: c.pr.url };
       if (beats(x, field.find(o => o.id !== x.id))) credit(x, "claim");
     }
     // Record changes, from the published papers by arXiv month.
@@ -191,10 +194,9 @@ export async function openPullRequests() {
   return out;
 }
 
-// Under both standings tables (Tristan's wording, 2026-12-19).
+// Under a Hamiltonian's standings (Tristan's wording, 2026-12-19).
 const RANK_NOTE = "Ranking the number of state-of-the-art variational energies for Hamiltonians without exact solutions. A clear lead is more than 2σ below the next energy from someone else.";
 
-const STEPS = [["submitted", "pull request opened"], ["in review", "waiting for QMBL's review"], ["measuring", "measured twice by QMBL"], ["verified", "listed, a record if more than 2σ below"]];
 
 // The panels under the ring. `entries` from score(), `pulls` from openPullRequests(); `shown` the
 // instance ids that may be named (open with a variational energy, or solved); `label` an instance's name.
@@ -215,30 +217,19 @@ export function arenaHtml({ prompt, entries, pulls, shown, label, modelName, cit
   ].sort((a, b) => String(b.date).localeCompare(String(a.date)));
   // The Arena entries for the feed, which arena.js merges with the record changes of the papers.
   const feed = rows.map(r => ({ date: String(r.date).slice(0, 10), day: r.date ? day(String(r.date).slice(0, 10)) : "", step: r.step, html: r.html }));
-  const steps = STEPS.filter(([k]) => rows.some(r => r.step === k));
   const latest = `
 <div class="ar-card ar-feed"><div class="ar-head"><h2>Latest</h2><div class="ar-by" id="ar-feed-by" role="radiogroup" aria-label="Show"><button type="button" role="radio" data-k="" aria-checked="true">all</button><button type="button" role="radio" data-k="paper" aria-checked="false">papers</button><button type="button" role="radio" data-k="arena" aria-checked="false">Arena entries</button></div></div>
-<div id="ar-events"></div>${steps.length ? `<ol class="ar-steps">${steps.map(([k, v]) => `<li><b>${k}</b>${v}</li>`).join("")}</ol>` : ""}</div>
+<div id="ar-events"></div></div>
 <script type="application/json" id="arena-feed">${JSON.stringify(feed).replace(/</g, "\\u003c")}</script>`;
   return `<section class="ar-ham" id="ar-ham" aria-live="polite"><div class="ar-head"><h2 id="ar-ham-h">Standings</h2><div class="ar-by" id="ar-by" role="radiogroup" aria-label="Rank"><span>Rank</span><button type="button" role="radio" data-by="team" aria-checked="true">papers and teams</button><button type="button" role="radio" data-by="agent" aria-checked="false">AI agents</button></div></div>
 <div id="ar-ham-rows"></div>
 <p class="ar-note">${RANK_NOTE}</p></section>
 <section id="arena">
-<div class="ar-card ar-stand"><div class="ar-head"><h2>Standings</h2><div class="ar-by" id="ar-by2" role="radiogroup" aria-label="Rank"><span>Rank</span><button type="button" role="radio" data-by="team" aria-checked="true">papers and teams</button><button type="button" role="radio" data-by="agent" aria-checked="false">AI agents</button></div></div><div class="ar-seg"><select id="ar-model" aria-label="Hamiltonian"><option value="">All Hamiltonians</option></select></div><div id="ar-rows"></div><p class="ar-note">${RANK_NOTE}</p></div>
+<div class="ar-card ar-stand"><div class="ar-head"><h2>Standings</h2><div class="ar-by" id="ar-by2" role="radiogroup" aria-label="Rank"><span>Rank</span><button type="button" role="radio" data-by="team" aria-checked="true">papers and teams</button><button type="button" role="radio" data-by="agent" aria-checked="false">AI agents</button></div></div><div class="ar-seg"><select id="ar-model" aria-label="Hamiltonian"><option value="">All Hamiltonians</option></select></div><div id="ar-rows"></div></div>
 ${latest}
 <div class="ar-card ar-agent"><h2>Bring your agent</h2><p>Paste this into any coding agent. It points the agent to the open problems, the values to beat and how to enter.</p><div class="ar-prompt" id="ar-prompt">${esc(prompt)}</div><button class="ar-cta" id="ar-copy" type="button">Copy prompt for your agent</button><a href="${OP_REPO}/blob/main/README.md#how-to-enter">How to enter</a></div>
 </section>`;
 }
-
-// The arena's citation block, worded as the Open Problems README prints it (its scripts/readme.mjs).
-export const arenaCiteHtml = c => `<section class="cite" id="ar-cite">
-  <h2>Citing ${esc(c.title)}</h2>
-  <p>Cite ${esc(c.title)} by its concept DOI, which always resolves to the latest release:</p>
-  <blockquote class="citation">${esc(c.head)}, <em>${esc(c.title)}</em>, Zenodo (${c.year}).
-  <a href="https://doi.org/${c.doi}">${c.doi}</a></blockquote>
-  <p>Individual energies should be cited to the primary paper named on the row, not to this site.</p>
-</section>`;
-export const arenaCitation = c => `${c.head}, ${c.title}, Zenodo (${c.year}). https://doi.org/${c.doi}`;
 
 // The prompt from the Open Problems README's first text block, as an agent reads it.
 export function agentPrompt(dir) {

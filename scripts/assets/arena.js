@@ -109,7 +109,9 @@
 
   // --------------------------------------------------------------------------------- panels
   const D = JSON.parse($("arena-data").textContent), esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  const link = (p, row) => row ? `<a href="/instances/?open#${esc(row)}">${esc(p.text)}</a>` : `<span>${esc(p.text)}</span>`;
+  // A paper links to its row in the table; an Arena team or AI agent to its verified entry, or to its pull request.
+  const link = (p, row, url) => row ? `<a href="/instances/?open#${esc(row)}">${esc(p.text)}</a>` : url ? `<a href="${esc(url)}">${esc(p.text)}</a>` : `<span>${esc(p.text)}</span>`;
+  const urlOf = (x, m) => m ? x.url[m] : Object.values(x.best).sort((a, c) => c.n - a.n)[0]?.url ?? Object.values(x.url)[0];
   const hotSlugs = new Set(D.hot.map(m => D.names[m].slug));
   // Glow 0..1 from the open problems (the badge's number): the more, the stronger.
   const counts = () => [...stage.querySelectorAll(".pk-node .pk-badge")].map(x => +x.textContent.replace(/\D/g, "")).filter(Boolean);
@@ -132,7 +134,7 @@
     const m = $("ar-model").value, of = o => m ? o[m] ?? 0 : Object.values(o).reduce((a, x) => a + x, 0);
     const all = D.boards[by2].map(x => [x, of(x.lead), of(x.claim)]).filter(r => r[1] || r[2]).sort((a, c) => c[1] - a[1] || c[2] - a[2] || a[0].text.localeCompare(c[0].text));
     const ranked = all.filter(r => r[1]), max = ranked[0]?.[1] ?? 1;
-    const name = x => by2 === "team" ? link(x, m ? x.row[m] : Object.values(x.row)[0]) : `<span>${esc(x.text)}</span>`;
+    const name = x => link(x, m ? x.row[m] : Object.values(x.row)[0], urlOf(x, m));
     const row = ([x, v, c]) => v
       ? `<tr><td class="ar-rank">${ranked.filter(r => r[1] > v).length + 1}</td><td>${name(x)}</td><td><div class="ar-bar" style="width:${(100 * v / max).toFixed(1)}%"></div></td><td class="num">${v}</td><td class="num cl">${c ? `+${c}` : ""}</td></tr>`
       : `<tr class="ar-claimed"><td class="ar-rank">–</td><td>${name(x)}</td><td><small>no measured lead yet</small></td><td class="num">–</td><td class="num cl">+${c}</td></tr>`;
@@ -151,8 +153,6 @@
       ...D.events.map(e => ({ k: "paper", date: e.month, html: `<td><time>${mon(e.month)}</time></td><td>${link(e, e.row)} <span>${esc(D.names[e.model].name)}, ${e.n} problem${e.n === 1 ? "" : "s"}</span><small>record change · before: ${esc(e.prev.slice(0, 2).join(", "))}${e.prev.length > 2 ? ` and ${e.prev.length - 2} more` : ""}</small></td>` })),
       ...F.map(r => ({ k: "arena", date: r.date, html: `<td><time>${esc(r.day)}</time></td><td>${r.html}<small class="ar-st">${esc(r.step)}</small></td>` })),
     ].filter(r => !feedK || r.k === feedK).sort((a, c) => c.date.localeCompare(a.date)).map(r => `<tr>${r.html}</tr>`);
-    // The steps of an Arena entry, explained under the list, only where Arena entries show.
-    const st = $("ar-events").parentElement.querySelector(".ar-steps"); if (st) st.hidden = feedK === "paper";
     $("ar-events").innerHTML = rows.length ? table("events", `<th class="dt">Date</th><th>${feedK === "paper" ? "Paper" : "Entry"}</th>`, rows) : `<p class="ar-none">Nothing yet.</p>`;
   };
   $("ar-feed-by").addEventListener("click", e => { const t = e.target.closest("button[data-k]"); if (!t) return; feedK = t.dataset.k; shown.events = false;
@@ -183,7 +183,7 @@
     const ranked = rows.filter(r => r[1]), TOP = 10, list = [...(hamAll ? ranked : ranked.slice(0, TOP)), ...rows.filter(r => !r[1])];
     $("ar-ham-rows").innerHTML = !rows.length ? `<p class="ar-none">${by === "team" ? "No clear lead on this Hamiltonian yet." : "No AI agent holds or claims a clear lead on this Hamiltonian yet."}</p>`
       : `<table><thead><tr><th class="rk">Rank</th><th>${by === "team" ? "Paper or team" : "AI agent"}</th><th class="rec">Lead on the largest instance</th><th class="n">Clear leads</th><th class="n cl">Claimed</th></tr></thead><tbody>${list.map(([x, v, c]) => {
-        const b = x.best[m], name = by === "team" ? link(x, b?.row ?? x.row[m]) : `<span>${esc(x.text)}</span>`;
+        const b = x.best[m], name = link(x, b?.row ?? x.row[m], b?.url ?? x.url[m]);
         return `<tr${v ? "" : ` class="ar-claimed"`}><td class="ar-rank">${v ? `#${ranked.filter(r => r[1] > v).length + 1}` : "–"}</td><td>${name}<small>${KIND[x.kind]}</small></td>`
           + `<td class="rec">${b ? `<span>${sig(b.e, b.s)}</span><small>${esc(b.inst.replace(`${D.names[m].name} `, ""))} · ${esc(b.unit)}</small>` : `<small>no measured lead yet</small>`}</td>`
           + `<td class="num">${v || "–"}</td><td class="num cl">${c ? `+${c}` : ""}</td></tr>`;

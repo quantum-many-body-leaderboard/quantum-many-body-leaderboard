@@ -31,7 +31,7 @@ import { pickerFacets, drawnRows } from "./ladders.mjs";
 import { ROW_ALIASES } from "./row_aliases.mjs";
 import { SUB_RING, pickerSlug, formula, about, modelGlyph, latticeGlyph, heroHtml, HERO_CSS } from "./hero.mjs";
 import { loadOpenProblems, openProblemsLlms, score as scoreOpenProblems, OPEN_PROBLEMS_NAV_CSS } from "./open_problems.mjs";
-import { arenaData, openPullRequests, arenaHtml, arenaCiteHtml, arenaCitation, agentPrompt, OP_REPO } from "./arena.mjs";
+import { arenaData, openPullRequests, arenaHtml, agentPrompt, OP_REPO } from "./arena.mjs";
 
 const OUT = "_site";
 const REPO = "https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard";
@@ -106,7 +106,8 @@ const opButton = url => (OPEN_PROBLEMS
 // pages of the site carry ?open along. Without JavaScript the button leads to /?open. While on, the
 // menu's Cite button copies the QMBL: Open Problems citation and the GitHub link opens its repository.
 // On the front page the switch is the arena's (arena.mjs): arena.js animates the click and lets it through.
-const OP_LINKS = { cite: OPEN_PROBLEMS?.citation ? arenaCitation(OPEN_PROBLEMS.citation) : null, repo: OP_REPO };
+// The arena cites QMBL itself (Tristan, 2026-12-19): only the GitHub link changes with the switch.
+const OP_LINKS = { cite: null, repo: OP_REPO };
 const OP_EARLY_SCRIPT = `<script>if (/[?&]open(&|=|$)/.test(location.search)) document.documentElement.classList.add("op-on");</script>`;
 const OP_SWITCH_SCRIPT = `<script>
 (() => {
@@ -1031,7 +1032,6 @@ ${panels.map(([id, label]) => `  <button class="pk-more-l" type="button" aria-ex
 ${panels.map(([id, , html]) => `<div class="pk-panel" id="pk-p-${id}" hidden>\n${html}\n</div>`).join("\n")}
 <template id="fig-cards">${cards.join("\n")}</template>
 ${FIG_SCRIPT}
-${OPEN_PROBLEMS?.citation ? arenaCiteHtml(OPEN_PROBLEMS.citation) : ""}
 <section class="cite" id="cite">
   <h2>Citing QMBL</h2>
   <blockquote class="citation">${esc(CITE_HEAD)}, <em>${esc(CITE_TITLE)}</em>,
