@@ -43,18 +43,23 @@ const SIGMAS = 2;
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const key = r => { const c = citeRef(r); return c.url ?? c.text; };
 const month = r => { const a = paperOf(r)?.arxiv; return a && /^\d{4}\./.test(a) ? `20${a.slice(0, 2)}-${a.slice(2, 4)}` : null; };
+// A QMBL row copied from a verified open-problems entry (source "open-problems:...", added as an
+// unpublished row since 2026-12-19, QMBL 4dc34653): the arena counts the entry itself, so the row is
+// left out; counted twice, the two tie and neither holds the lead.
+const fromArena = r => String(r.source ?? "").startsWith("open-problems:");
 const ahead = (o, row) => o && o.energy - row.energy > SIGMAS * Math.hypot(o.sigma ?? 0, row.sigma ?? 0);
 
 // A name from an unreviewed metadata.yaml: short and in plain characters, or nothing.
 const plain = v => typeof v === "string" && /^[\p{L}\p{N} .,+()/_-]{1,60}$/u.test(v.trim()) ? v.trim() : null;
 // An entry's AI agents: each AI model it names with its harness as one name ("Claude Opus 5.5 ·
 // Claude Code"), so an entry that lists two models counts for both; the harness alone where the
-// model is not given or is the harness itself. Free-text spellings of the same agent are merged
-// through AGENT_ALIASES (keys lower case); "none", "unknown" and "n/a" count as not given.
-const AGENT_ALIASES = { "devin (cognition ai)": "Devin", devin: "Devin", "hermes agent": "Hermes Agent", "claude code": "Claude Code", "grok bot": "Grok Bot" };
-const agentsOf = (model, harness) => {
-  const name = v => { const p = plain(v); return !p || /^(none|unknown|n\/a)$/i.test(p) ? null : AGENT_ALIASES[p.toLowerCase()] ?? p; };
-  const h = name(harness), ms = (plain(model) ?? "").split(",").map(name).filter(Boolean);
+// model is not given or is the harness itself. A name open-problems' agents.json lists, in any of
+// its spellings, becomes that listed name (`agentName`, open_problems.mjs), so one agent is one row;
+// another name stays as written. A name is looked up in both lists, since an agent product such as
+// Devin appears as model or as harness. "none", "unknown" and "n/a" count as not given.
+const agentsOf = (model, harness, agentName) => {
+  const name = (v, field) => { const p = plain(v); return !p || /^(none|unknown|n\/a)$/i.test(p) ? null : agentName?.(field, p) ?? agentName?.(field === "harness" ? "ai_model" : "harness", p) ?? p; };
+  const h = name(harness, "harness"), ms = (plain(model) ?? "").split(",").map(m => name(m, "ai_model")).filter(Boolean);
   return [...new Set(ms.length ? ms.map(m => !h || m === h ? m : `${m} · ${h}`) : h ? [h] : [])];
 };
 // x more than 2 sigma below o (or no o at all); and x's rank in a field of results.
@@ -63,7 +68,7 @@ const beats = (x, o) => !o || o.e - x.e > SIGMAS * Math.hypot(o.s, x.s);
 // `targets`, `entries` from open_problems.mjs score(); `models` the picker's (hero.mjs), for names and
 // slugs; `label` an instance's name (only instances with a variational energy reach it); `pulls` from
 // openPullRequests().
-export function arenaData(targets, models, now = new Date(), label = inst => inst.instance_id, { entries = [], pulls = null } = {}) {
+export function arenaData(targets, models, now = new Date(), label = inst => inst.instance_id, { entries = [], pulls = null, agentName = null } = {}) {
   const names = Object.fromEntries(models.map(m => [m.model, { name: m.name, slug: m.slug }]));
   const boards = { team: new Map(), agent: new Map() }, events = new Map();
   const board = (by, id, kind, text) => boards[by].get(id) ?? boards[by].set(id, { kind, text, lead: {}, claim: {}, jump: {}, jumpClaim: {}, row: {}, url: {}, best: {} }).get(id);
@@ -74,10 +79,10 @@ export function arenaData(targets, models, now = new Date(), label = inst => ins
     const f = perSiteDivisor(inst) ?? 1, unit = perSiteLabel(inst), id = inst.instance_id;
     // The field: each paper's best unflagged variational row, each team's live measured entry.
     const best = new Map();
-    for (const r of inst.rows) if (r.bound_type === "variational" && !r.defect && !(best.get(key(r))?.energy <= r.energy)) best.set(key(r), r);
+    for (const r of inst.rows) if (r.bound_type === "variational" && !r.defect && !fromArena(r) && !(best.get(key(r))?.energy <= r.energy)) best.set(key(r), r);
     const field = [
       ...[...best].map(([k, r]) => ({ id: `p ${k}`, kind: "paper", text: citeRef(r).text, e: r.energy / f, s: (r.sigma ?? 0) / f, row: rowId(inst, r) })),
-      ...(measured.get(id) ?? []).map(({ e }) => ({ id: `t ${e.team}`, kind: "team", text: e.team, e: e.energy_per_site, s: e.sigma_per_site ?? 0, agents: agentsOf(e.ai_model, e.harness), url: `${OP_REPO}/blob/main/results/${e.file}`, date: String(e.measured ?? e.date ?? "").slice(0, 10) || null })),
+      ...(measured.get(id) ?? []).map(({ e }) => ({ id: `t ${e.team}`, kind: "team", text: e.team, e: e.energy_per_site, s: e.sigma_per_site ?? 0, agents: agentsOf(e.ai_model, e.harness, agentName), url: `${OP_REPO}/blob/main/results/${e.file}`, date: String(e.measured ?? e.date ?? "").slice(0, 10) || null })),
     ].sort((a, b) => a.e - b.e);
     // A lead's jump: how far below the next result from someone else, relative to that result
     // ((E_next - E) / |E_next|); summed per Hamiltonian, so the page shows the mean on hover. A lead
@@ -103,13 +108,13 @@ export function arenaData(targets, models, now = new Date(), label = inst => ins
     const next = top && field.find(o => o.id !== top.id);
     if (top && beats(top, next)) credit(top, "lead", next);
     for (const c of claims.get(id) ?? []) {
-      const x = { id: `t ${c.team}`, kind: "team", text: c.team, e: c.energy, s: c.sigma, agents: agentsOf(c.ai_model, c.harness), url: c.pr.url, date: c.pr.opened };
+      const x = { id: `t ${c.team}`, kind: "team", text: c.team, e: c.energy, s: c.sigma, agents: agentsOf(c.ai_model, c.harness, agentName), url: c.pr.url, date: c.pr.opened };
       const o = field.find(o => o.id !== x.id);
       if (beats(x, o)) credit(x, "claim", o);
     }
     // Record changes, from the published papers by arXiv month.
     const m = month(row); if (!m) continue;
-    const others = inst.rows.filter(r => r.bound_type === "variational" && !r.defect && key(r) !== key(row)).sort((a, b) => a.energy - b.energy);
+    const others = inst.rows.filter(r => r.bound_type === "variational" && !r.defect && !fromArena(r) && key(r) !== key(row)).sort((a, b) => a.energy - b.energy);
     const before = others.filter(o => { const om = month(o); return om ? om < m : paperYear(o) && paperYear(o) < +m.slice(0, 4); })[0];
     if (!ahead(before, row)) continue;
     const c = citeRef(row), ek = `${m} ${key(row)} ${inst.model}`;
@@ -153,12 +158,13 @@ export async function openPullRequests() {
   // GitHub took 10.8 s for the list of 65 pull requests on 2026-12-19, so 30 s. Its .diff pages
   // answer 429 after some 50 in a row, and now and then 503 (2026-12-19): then wait as told (Retry-After, else 60 s, at
   // most 2 min) and try again, three times in all; a dropped connection or a timeout after 10 s.
+  // The body is read inside the retry too: GitHub also cuts a response off halfway ("terminated").
   const fetchOk = async (url, h = headers) => {
     for (let k = 1; ; k++) {
-      let r;
-      try { r = await fetch(url, { headers: h, signal: AbortSignal.timeout(30000) }); }
+      let r, body;
+      try { r = await fetch(url, { headers: h, signal: AbortSignal.timeout(30000) }); if (r.ok) body = await r.text(); }
       catch (e) { if (k === 3) throw e; await new Promise(go => setTimeout(go, 10000)); continue; }
-      if (r.ok) return r;
+      if (r.ok) return { json: async () => JSON.parse(body), text: async () => body };
       if ((r.status !== 429 && r.status < 500) || k === 3) throw new Error(`${url}: ${r.status}`);
       await new Promise(go => setTimeout(go, Math.min(120, Number(r.headers.get("retry-after")) || 60) * 1000));
     }

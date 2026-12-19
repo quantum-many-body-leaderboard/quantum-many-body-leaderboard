@@ -73,7 +73,17 @@ export async function loadOpenProblems(instances, dir = process.env.OPEN_PROBLEM
   const citation = fs.existsSync(cff)
     ? (await import(pathToFileURL(path.join(root, "scripts/citation.mjs")).href)).citationOf(fs.readFileSync(cff, "utf8"))
     : null;
-  return { targets, entries, citation, root };
+  // The AI models and harnesses entries may name, with the other spellings older entries used
+  // (its agents.json and scripts/agents.mjs, 2026-12-19): the Arena ranks AI agents by them.
+  // `agentName(field, value)` gives the listed name, or null where unlisted; null without the file.
+  const agentsModule = path.join(root, "scripts/agents.mjs");
+  let agentName = null;
+  if (fs.existsSync(agentsModule)) {
+    const { loadAgents, listedName } = await import(pathToFileURL(agentsModule).href);
+    const agents = loadAgents(root);
+    if (agents) agentName = (field, value) => listedName(agents, field, value);
+  }
+  return { targets, entries, citation, root, agentName };
 }
 
 // qrec_verify/instance.py best_variational (quantum-many-body-leaderboard/verifier): the lowest unflagged variational row, with
