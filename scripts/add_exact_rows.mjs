@@ -567,6 +567,85 @@ for (const [issue, h, submitted, res] of [
 console.log("batch G: 8 unpublished exact rows submitted through issues #10, #11, #13-#18 (exact diagonalization), re-evaluated by QMBL's checks of batch B3 or, for #13, by running the submitted code");
 
 // ---------------------------------------------------------------------------------------
+// Batch H: nine unpublished exact energies submitted through QMBL pull request #30 (2026-12-17) by the
+// submitter of batch G: three exact diagonalizations of small chains and six FCI energies of the open
+// hydrogen chains at R = 0.8 Angstrom in STO-3G. Unpublished exact solutions (RULES.md 8.3,
+// deterministic-solution clause). The pull request wrote the rows into data/, which the build rewrites,
+// so they are added here. QMBL re-evaluated each with its own code (2026-12-19); no submitted code was
+// run: the Bethe ansatz (checks/bethe-heisenberg-chain/), the closed-form free-fermion energy and a dense
+// diagonalization (checks/tfising-chain-8-ed/), and QMBL's FCI driver at energy tolerance 1e-13
+// (checks/hchain-fci/results-r151178-tol1e-13.jsonl; the same library as the submitter, PySCF, in a
+// separate run). Submitted by an AI system and not checked by a person, as the pull request states.
+const PR30 = "https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/pull/30";
+const PR30_REPO = "https://github.com/jjoshua2/quantum-many-body-leaderboard";
+const QMBL_CHECK = dir => `https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/main/checks/${dir}`;
+const prSub = ({ commit, full, folder, what, method, evaluation, log, why, check, checkCmd, ours, agreement }) => ({
+  src: { ref: `jjoshua2, ${PR30_REPO} @ ${commit} (${what}, folder ${folder}; unpublished, QMBL pull request #30)`, pr: false },
+  method, why: `${why}; deterministic (RULES.md 8.3, exact solution)`,
+  read: "submitted through QMBL pull request #30 with the code at a fixed commit, the command and the log; re-evaluated by QMBL with its own code (RULES.md 8.3)",
+  source: "qmbl-pr-30", checked: "2026-12-19",
+  fields: {
+    provenance: "unpublished",
+    submitted_by: { ...ED_SUB, issue: PR30 },
+    artifacts: { code: PR30_REPO, commit, evaluation, log: `${PR30_REPO}/blob/${full}/${folder}/logs/${log}`, licence: "Apache-2.0" },
+  },
+  verifiedExtra: { reevaluated: { energy: +ours, command: checkCmd, code: QMBL_CHECK(check), agreement } },
+});
+const CHAIN_SUB = { commit: "bc8530a3", full: "bc8530a39e0bc2a3c1fe48c9ca6df8f6e56b79a6", folder: "exact-chain-2026-12-17",
+  what: "exact diagonalization", method: "Exact diagonalization (Lanczos)" };
+{
+  const ss = "-10.67001451653725", pauli = 4 * +ss, ours = "-42.680058066148944294746791273";
+  put("Heisenberg/chain_24_P",
+    { model: "Heisenberg", lattice: "chain", n_sites: 24, boundary: "P", params: {}, dof: 24, einf: 0 },
+    { energy: pauli, sigma: null,
+      ...prSub({ ...CHAIN_SUB, log: "heis_chain_24_P.log",
+        evaluation: "pip install numpy scipy && python ed_spin.py heis --Lx 24 --bc P --out logs/heis_chain_24_P",
+        why: "Lanczos exact diagonalization of the full S^z = 0 space (2,704,156 states), no spatial symmetry imposed",
+        check: "bethe-heisenberg-chain", checkCmd: "uv run --with numpy --with mpmath python -I bethe_xxx.py 24 P 30", ours,
+        agreement: `QMBL's Bethe-ansatz solution of the 24-site ring (checks/bethe-heisenberg-chain/), an independent solution of the same equations: ${ours}; the submitted value lies within ${Math.abs(pauli - ours).toExponential(1)} of it` }),
+      reported: `${ss} (S.S total; E/N -0.4445839381890521, E_total in logs/heis_chain_24_P.log at the commit), residual 2.0e-14`,
+      note: `Pauli total = 4 x ${ss} = ${pauli}. H = sum_i S_i.S_{i+1} on the periodic chain (24 bonds); the S^z = 0 space holds a member of every spin multiplet, so its lowest level is the ground state.` });
+}
+for (const [h, submitted, res, ff, dense] of [
+  ["0.5", "-8.509082235140285", "6.5e-15", "-8.509082235140277906035299", "-8.509082235140296"],
+  ["2", "-17.018164470280535", "2.1e-14", "-17.0181644702805558120706", "-17.018164470280553"],
+]) put(`TFIsing/chain_8_P_${h}`,
+  { model: "TFIsing", lattice: "chain", n_sites: 8, boundary: "P", params: { h: +h }, dof: 8, einf: 0 },
+  { energy: +submitted, sigma: null,
+    ...prSub({ ...CHAIN_SUB, log: `tfi_chain_8_P_${h}.log`,
+      evaluation: `pip install numpy scipy && python ed_spin.py tfi --Lx 8 --bc P --h ${h} --out logs/tfi_chain_8_P_${h}`,
+      why: "Lanczos exact diagonalization of the full 2^8-state space, no symmetry imposed",
+      check: "tfising-chain-8-ed", checkCmd: "uv run --with numpy --with mpmath python -I tfi_check.py", ours: ff,
+      agreement: `QMBL's closed-form free-fermion energy (even fermion-parity sector, checks/tfising-chain-8-ed/), an independent solution of the same equations: ${ff}; QMBL's dense diagonalization of the 256 x 256 matrix gives ${dense}; the submitted value lies within ${Math.max(Math.abs(submitted - ff), Math.abs(submitted - dense)).toExponential(1)} of both` }),
+    reported: `${submitted} (E_total in logs/tfi_chain_8_P_${h}.log at the commit), residual ${res}`,
+    note: `Total energy, H = - sum_i Z_i Z_{i+1} - h sum_i X_i (Pauli) on the periodic 8-site chain (8 bonds), h = ${h}; scipy eigsh over the full space of 256 states. E/N = ${(+submitted / 8).toPrecision(10)}.` });
+// [N, submitted E_FCI, submitted <S^2>, QMBL at tolerance 1e-13, QMBL at 1e-10, nuclear repulsion]
+const HCHAIN = [
+  [4, "-2.1675605441340533", "1.0e-31", "-2.1675605441340533", "-2.1675605441340533", "2.86637655915"],
+  [6, "-3.2044118794841108", "4.2e-30", "-3.204411879484107", "-3.2044118794841108", "5.754802168754997"],
+  [8, "-4.243391012646841", "5.9e-14", "-4.24339101264772", "-4.243391012646839", "9.090508516161423"],
+  [10, "-5.283552451823049", "5.8e-14", "-5.283552451823919", "-5.28355245181676", "12.75957550735178"],
+  [12, "-6.324418569644585", "1.8e-14", "-6.324418569645076", "-6.3244185696268325", "16.694567410090322"],
+  [14, "-7.365732865251836", "2.6e-14", "-7.3657328652526886", "-7.365732865247676", "20.850820763198968"],
+];
+const HCHAIN_SUB = { commit: "21aca1e6", full: "21aca1e64af647b0c3d02c43df8cdc31328acf13", folder: "exact-chain-2026-12-17/hchain-fci-check",
+  what: "full configuration interaction with PySCF", method: "FCI" };
+for (const [N, submitted, s2, ours, loose, nuc] of HCHAIN) {
+  const id = `Hchain/chain_${N}_O_R1.51178_sto3g`;
+  put(id,
+    { model: "Hchain", lattice: "chain", n_sites: N, boundary: "O", params: { N_up: N / 2, N_dn: N / 2, R: 1.5117808996520496, basis: "STO-3G" } },
+    { energy: +submitted, sigma: null,
+      ...prSub({ ...HCHAIN_SUB, log: "pyscf_fci.log",
+        evaluation: `pip install pyscf && python pyscf_hchain_fci.py ../../data/Hchain/chain_${N}_O_R1.51178_sto3g.json`,
+        why: `full configuration interaction: the lowest eigenvalue of H in the whole space of ${N / 2} + ${N / 2} electrons in the instance's STO-3G basis (PySCF fci.FCI after RHF, energy tolerance 1e-11)`,
+        check: "hchain-fci", checkCmd: "python -I fci_all.py jobs-r151178.json 1e-13 (PySCF 2.14.0, 16 threads)", ours,
+        agreement: `QMBL's own FCI driver (checks/hchain-fci/fci_all.py) at energy tolerance 1e-13, a separate run of the same library: ${ours}; the submitted value lies within ${Math.abs(submitted - ours).toExponential(1)} of it. QMBL's earlier run at tolerance 1e-10 (results.jsonl, 2026-11-09) gave ${loose}` }),
+      reported: `${submitted} (E_FCI in logs/pyscf_fci.log at the commit), <S^2> ${s2}`,
+      note: `Total energy in hartree, nuclear repulsion ${nuc} included; open chain of ${N} hydrogen atoms, spacing 0.8 Angstrom = 1.51178 bohr, STO-3G basis, N_up = N_dn = ${N / 2}.` });
+}
+console.log("batch H: 9 unpublished exact rows submitted through pull request #30 (3 exact diagonalizations, 6 FCI), re-evaluated by QMBL's own code");
+
+// ---------------------------------------------------------------------------------------
 // Batch E: full CI QMBL ran itself where no published exact energy is carried (2026-10-09 rule of
 // batch B3). The open STO-3G hydrogen chains H4 ... H16 at R = 0.8 Å = 1.51178 bohr carry only
 // TenCirChem's UCCSD energies (arXiv:2303.10825, Table 1), which the paper measures against full CI
