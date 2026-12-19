@@ -109,7 +109,9 @@
 
   // --------------------------------------------------------------------------------- panels
   const D = JSON.parse($("arena-data").textContent), esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  const link = (p, row) => row ? `<a href="/instances/?open#${esc(row)}">${esc(p.text)}</a>` : `<span>${esc(p.text)}</span>`;
+  // A paper links to its row in the table; an Arena team or AI agent to its verified entry, or to its pull request.
+  const link = (p, row, url) => row ? `<a href="/instances/?open#${esc(row)}">${esc(p.text)}</a>` : url ? `<a href="${esc(url)}">${esc(p.text)}</a>` : `<span>${esc(p.text)}</span>`;
+  const urlOf = (x, m) => m ? x.url[m] : Object.values(x.best).sort((a, c) => c.n - a.n)[0]?.url ?? Object.values(x.url)[0];
   const hotSlugs = new Set(D.hot.map(m => D.names[m].slug));
   // Glow 0..1 from the open problems (the badge's number): the more, the stronger.
   const counts = () => [...stage.querySelectorAll(".pk-node .pk-badge")].map(x => +x.textContent.replace(/\D/g, "")).filter(Boolean);
@@ -118,23 +120,102 @@
     const k = +(n.querySelector(".pk-badge")?.textContent.replace(/\D/g, "") || 0); if (k) n.style.setProperty("--g", Math.max(.12, Math.log(k) / Math.log(most)).toFixed(2));
   }); };
   markHot(); new MutationObserver(markHot).observe(stage, { childList: true });
-  $("ar-model").insertAdjacentHTML("beforeend", Object.entries(D.names).filter(([m]) => D.papers.some(p => p.lead[m])).map(([m, n]) => `<option value="${esc(m)}">${esc(n.name)}</option>`).join(""));
+  $("ar-model").insertAdjacentHTML("beforeend", Object.entries(D.names).filter(([m]) => D.boards.team.some(x => x.lead[m] || x.claim[m])).map(([m, n]) => `<option value="${esc(m)}">${esc(n.name)}</option>`).join(""));
   // Top five, the rest behind a toggle that stays as set while the Hamiltonian changes.
   const TOP = 5, shown = { rows: false, events: false };
-  const table = (id, head, rows) => {
-    const more = rows.length > TOP ? `<button class="ar-more" type="button" data-for="${id}">${shown[id] ? "Show the top 5" : `Show all ${rows.length}`}</button>` : "";
-    return `<table><thead><tr>${head}</tr></thead><tbody>${rows.slice(0, shown[id] ? rows.length : TOP).join("")}</tbody></table>${more}`;
-  };
-  function standings() {
-    const m = $("ar-model").value, val = p => m ? p.lead[m] ?? 0 : Object.values(p.lead).reduce((a, x) => a + x, 0);
-    const rows = D.papers.map(p => [p, val(p)]).filter(x => x[1]).sort((a, c) => c[1] - a[1] || a[0].text.localeCompare(c[0].text)), max = rows[0]?.[1] ?? 1;
-    $("ar-rows").innerHTML = rows.length ? table("rows", `<th class="rk">#</th><th>Paper</th><th class="bar"></th><th class="n">Leads</th>`,
-      rows.map(([p, v]) => `<tr><td class="ar-rank">${rows.filter(r => r[1] > v).length + 1}</td><td>${link(p, m ? p.row[m] : Object.values(p.row)[0])}</td><td><div class="ar-bar" style="width:${(100 * v / max).toFixed(1)}%"></div></td><td class="num">${v}</td></tr>`)) : `<p>None yet.</p>`;
-  }
   const mon = s => new Date(`${s}-15`).toLocaleString("en", { month: "short", year: "numeric" });
-  const events = () => { $("ar-events").innerHTML = table("events", `<th class="mo">Month</th><th>Paper</th>`, D.events.map(e => `<tr><td><time>${mon(e.month)}</time></td><td>${link(e, e.row)} <span>${esc(D.names[e.model].name)}, ${e.n} problem${e.n === 1 ? "" : "s"}</span><small>before: ${esc(e.prev.slice(0, 2).join(", "))}${e.prev.length > 2 ? ` and ${e.prev.length - 2} more` : ""}</small></td></tr>`)); };
+  // Both standings rank by all leads, measured and claimed (Tristan, 2026-12-19); claimed ones are
+  // grey, in the Leads column after any measured ones and in the bar after the measured part, and a
+  // row with only claimed leads is grey. Ties: more measured leads first.
+  const weave = rows => rows.filter(r => r[1] || r[2]).sort((a, c) => (c[1] + c[2]) - (a[1] + a[2]) || c[1] - a[1] || a[0].text.localeCompare(c[0].text));
+  const rankOf = (rows, t) => rows.filter(r => r[1] + r[2] > t).length + 1;
+  // On hover the Leads cell shows the mean jump of the leads: how far below the next result from
+  // someone else, relative to it; claimed leads' mean jump grey.
+  const pct = x => `${(100 * x).toPrecision(2)} %`;
+  const tip = (v, c, j, jc) => (j && v) || (jc && c) ? `<span class="ar-tip">${j && v ? `mean jump ${pct(j / v)} over ${v} lead${v === 1 ? "" : "s"}` : ""}${j && v && jc && c ? "<br>" : ""}${jc && c ? `<span class="cl">claimed: ${pct(jc / c)} over ${c}</span>` : ""}</span>` : "";
+  const leadsCell = (v, c, j, jc) => (v ? `${v}${c ? ` <span class="cl">+${c}</span>` : ""}` : `<span class="cl">${c}</span>`) + tip(v, c, j, jc);
+  // An Arena team or AI agent carries the year of its first entry, as a paper carries its year.
+  const named = x => x.kind === "paper" || !x.since ? x : { ...x, text: `${x.text} (${x.since.slice(0, 4)})` };
+  const table = (id, head, rows, n = rows.length, tail = []) => {
+    const more = n > TOP ? `<button class="ar-more" type="button" data-for="${id}">${shown[id] ? "Show the top 5" : `Show all ${n}`}</button>` : "";
+    return `<table><thead><tr>${head}</tr></thead><tbody>${[...rows.slice(0, shown[id] ? rows.length : TOP), ...tail].join("")}</tbody></table>${more}`;
+  };
+  // The standings over all Hamiltonians or one, of papers and teams or of AI agents (the reader's
+  // pick, as in a Hamiltonian's own table).
+  let by2 = "team";
+  function standings() {
+    const m = $("ar-model").value, of = o => m ? o[m] ?? 0 : Object.values(o).reduce((a, x) => a + x, 0);
+    const all = weave(D.boards[by2].map(x => [x, of(x.lead), of(x.claim), of(x.jump), of(x.jumpClaim)])), max = Math.max(1, ...all.map(r => r[1] + r[2]));
+    const name = x => link(named(x), m ? x.row[m] : Object.values(x.row)[0], urlOf(x, m));
+    const pc = n => (100 * n / max).toFixed(1);
+    const row = ([x, v, c, j, jc]) => `<tr${v ? "" : ` class="ar-claimed"`}><td class="ar-rank">${rankOf(all, v + c)}</td><td>${name(x)}</td>`
+      + `<td><div class="ar-bars"${c ? ` title="${c} claimed, not yet measured by QMBL"` : ""}>${v ? `<i class="ar-bar" style="width:${pc(v)}%"></i>` : ""}${c ? `<i class="ar-bar cl" style="width:${pc(c)}%"></i>` : ""}</div></td><td class="num">${leadsCell(v, c, j, jc)}</td></tr>`;
+    $("ar-rows").innerHTML = all.length ? table("rows", `<th class="rk">#</th><th>${by2 === "team" ? "Paper or team" : "AI agent"}</th><th class="bar"></th><th class="n">Leads</th>`, all.map(row))
+      : `<p class="ar-none">${by2 === "team" ? "None yet." : "No AI agent holds or claims a clear lead here yet."}</p>`;
+  }
+  $("ar-by2").addEventListener("click", e => { const t = e.target.closest("button[data-by]"); if (!t) return; by2 = t.dataset.by; shown.rows = false;
+    $("ar-by2").querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", String(x === t))); standings(); });
+  // Latest: the record changes of the papers (by arXiv month) and the Arena entries (by day: pull
+  // requests and verified entries, arena.mjs #arena-feed) in one list, newest first, with a filter.
+  const F = JSON.parse($("arena-feed").textContent);
+  let feedK = "";
+  const events = () => {
+    const rows = [
+      ...D.events.map(e => ({ k: "paper", date: e.month, html: `<td><time>${mon(e.month)}</time></td><td>${link(e, e.row)} <span>${esc(D.names[e.model].name)}, ${e.n} problem${e.n === 1 ? "" : "s"}</span><small>record change · before: ${esc(e.prev.slice(0, 2).join(", "))}${e.prev.length > 2 ? ` and ${e.prev.length - 2} more` : ""}</small></td>` })),
+      ...F.map(r => ({ k: "arena", date: r.date, html: `<td><time>${esc(r.day)}</time></td><td>${r.html}<small class="ar-st">${esc(r.step)}</small></td>` })),
+    ].filter(r => !feedK || r.k === feedK).sort((a, c) => c.date.localeCompare(a.date)).map(r => `<tr>${r.html}</tr>`);
+    $("ar-events").innerHTML = rows.length ? table("events", `<th class="dt">Date</th><th>${feedK === "paper" ? "Paper" : "Entry"}</th>`, rows) : `<p class="ar-none">Nothing yet.</p>`;
+  };
+  $("ar-feed-by").addEventListener("click", e => { const t = e.target.closest("button[data-k]"); if (!t) return; feedK = t.dataset.k; shown.events = false;
+    $("ar-feed-by").querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", String(x === t))); events(); });
   $("ar-model").addEventListener("change", standings);
-  $("arena").addEventListener("click", e => { const t = e.target.closest(".ar-more"); if (!t) return; shown[t.dataset.for] = !shown[t.dataset.for]; (t.dataset.for === "rows" ? standings : events)(); });
+  $("arena").addEventListener("click", e => { const t = e.target.closest(".ar-more[data-for]"); if (!t) return; shown[t.dataset.for] = !shown[t.dataset.for]; (t.dataset.for === "rows" ? standings : events)(); });
   standings(); events();
+
+  // --------------------------------------------------------------- a Hamiltonian's standings
+  // Under the Hamiltonian opened from the ring (#h-<slug>, hero.js; its lattice ring or its chart),
+  // its standings,
+  // ranked #1, #2, ... by measured clear leads, with what is ranked picked by the reader (weave).
+  const bySlug = Object.fromEntries(Object.entries(D.names).map(([m, n]) => [n.slug, m]));
+  // An energy with its sigma, to the sigma's first digit (two where that digit is 1); without, as the source gives it.
+  const sig = (e, s) => { const k = s > 0 ? Math.floor(Math.log10(s)) : 0, d = s > 0 ? Math.min(10, Math.max(0, -k + (s / 10 ** k < 2 ? 1 : 0))) : null;
+    return `${e < 0 ? "−" : ""}${d == null ? String(Number(Math.abs(e).toPrecision(10))) : Math.abs(e).toFixed(d)}${d != null ? ` ± ${s.toFixed(d)}` : ""}`; };
+  const KIND = { paper: "paper", team: "Arena team", agent: "AI agent" };
+  let by = "team", hamAll = false, hamOf = null;
+  function ham() {
+    const r = location.hash.match(/^#h-([a-z0-9]+)/), m = r && bySlug[r[1]];
+    root.classList.toggle("ar-ham-on", !!m);
+    if (!m) return;
+    if (m !== hamOf) { hamOf = m; hamAll = false; }
+    $("ar-ham-h").textContent = `Standings: ${D.names[m].name}`;
+    const rows = weave(D.boards[by].map(x => [x, x.lead[m] ?? 0, x.claim[m] ?? 0, x.jump[m] ?? 0, x.jumpClaim[m] ?? 0])), TOP = 10, list = hamAll ? rows : rows.slice(0, TOP);
+    $("ar-ham-rows").innerHTML = !rows.length ? `<p class="ar-none">${by === "team" ? "No clear lead on this Hamiltonian yet." : "No AI agent holds or claims a clear lead on this Hamiltonian yet."}</p>`
+      : `<table><thead><tr><th class="rk">Rank</th><th>${by === "team" ? "Paper or team" : "AI agent"}</th><th class="rec">Lead on the largest instance</th><th class="n">Clear leads</th></tr></thead><tbody>${list.map(([x, v, c, j, jc]) => {
+        const b = x.best[m], name = link(named(x), b?.row ?? x.row[m], b?.url ?? x.url[m]);
+        return `<tr${v ? "" : ` class="ar-claimed"`}><td class="ar-rank">#${rankOf(rows, v + c)}</td><td>${name}<small>${KIND[x.kind]}</small></td>`
+          + `<td class="rec">${b ? `<span>${sig(b.e, b.s)}</span><small>${esc(b.inst.replace(`${D.names[m].name} `, ""))} · ${esc(b.unit)}</small>` : `<small>no measured lead yet</small>`}</td>`
+          + `<td class="num">${leadsCell(v, c, j, jc)}</td></tr>`;
+      }).join("")}</tbody></table>${rows.length > TOP ? `<button class="ar-more" type="button" id="ar-ham-more">${hamAll ? `Show the top ${TOP}` : `Show all ${rows.length}`}</button>` : ""}`;
+  }
+  addEventListener("hashchange", ham);
+  $("ar-by").addEventListener("click", e => { const t = e.target.closest("button[data-by]"); if (!t) return; by = t.dataset.by; hamAll = false;
+    $("ar-by").querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", String(x === t))); ham(); });
+  $("ar-ham").addEventListener("click", e => { if (e.target.id === "ar-ham-more") { hamAll = !hamAll; ham(); } });
+  ham();
+
+  // The first screen shows that the standings follow (Tristan, 2026-12-19). On a wide window the
+  // ring is shorter in the arena (arena.css), so hero.js measures it again when the switch flips;
+  // on a phone, where the ring is a long grid, a pill at the bottom points down until they show.
+  new MutationObserver(() => dispatchEvent(new Event("resize"))).observe(root, { attributes: true, attributeFilter: ["class"] });
+  // On a window where the ring fills the first screen, a link in its centre points down too, and
+  // hides while the standings show (2026-12-19). Both links scroll the standings to the middle of
+  // the screen, or, where they are taller than it, their top to a tenth of it.
+  const toStand = e => { e.preventDefault(); const r = document.querySelector(".ar-stand").getBoundingClientRect();
+    scrollTo({ top: scrollY + r.top - (r.height < innerHeight * .8 ? (innerHeight - r.height) / 2 : innerHeight * .1), behavior: still.matches ? "auto" : "smooth" }); };
+  const ring = $("pk-down"); ring?.addEventListener("click", toStand);
+  if (ring) new IntersectionObserver(([en]) => { ring.hidden = en.isIntersecting || en.boundingClientRect.top < 0; }).observe(document.querySelector(".ar-stand"));
+  const down = $("ar-down");
+  down.addEventListener("click", toStand);
+  new IntersectionObserver(([en]) => { down.hidden = en.isIntersecting || en.boundingClientRect.top < 0; }).observe($("arena"));
   $("ar-copy").addEventListener("click", async () => { let ok = true; try { await navigator.clipboard.writeText($("ar-prompt").textContent); } catch { ok = false; const r = document.createRange(); r.selectNodeContents($("ar-prompt")); getSelection().removeAllRanges(); getSelection().addRange(r); } $("ar-copy").textContent = ok ? "Copied" : "Selected, press ⌘C"; setTimeout(() => { $("ar-copy").textContent = "Copy prompt for your agent"; }, 1800); });
 })();

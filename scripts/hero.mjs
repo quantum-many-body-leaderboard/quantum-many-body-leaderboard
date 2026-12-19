@@ -157,7 +157,7 @@ export function latticeGlyph(model, tab, cls) {
 export function heroHtml({ models, energies }) {
   const nodes = models.map(m => `<a class="pk-node" href="#h-${pickerSlug(m.model)}" data-slug="${pickerSlug(m.model)}">${modelGlyph(m.model)}<span class="pk-nm">${m.name}</span></a>`).join("\n");
   return `<section class="pk-hero" id="pick">
-  <button class="pk-whatis" type="button" id="pk-whatis" aria-expanded="false" aria-controls="pk-about"><span>?</span><b class="pk-wi-all">What is QMBL?</b><b class="pk-wi-op">What is QMBL: Open Problems?</b></button>
+  <button class="pk-whatis" type="button" id="pk-whatis" aria-expanded="false" aria-controls="pk-about"><span>?</span><b class="pk-wi-all">What is QMBL?</b><b class="pk-wi-op">What is QMB Arena?</b></button>
   <div class="pk-about" id="pk-about" hidden>
     <button class="pk-x" type="button" id="pk-about-x" aria-label="Close">&times;</button>
     <h2>What is QMBL?</h2>
@@ -169,17 +169,15 @@ export function heroHtml({ models, energies }) {
   </div>
   <div class="pk-about" id="pk-about-op" hidden>
     <button class="pk-x" type="button" aria-label="Close">&times;</button>
-    <h2>What is QMBL: Open Problems?</h2>
-    <p>QMBL: Open Problems is a live record book of the state of the art in quantum many-body simulation for problems with no exact ground-state energy. Browse through the figures interactively or look at the pure data in the <a href="/instances/?open">table</a>.</p>
-    <p>Scientists and AI systems should use the shared results to build on each other's work more efficiently and advance frontier science.</p>
-    <p>The record value is the bar to beat. Submit a trained state, and QMBL re-measures it with its own verifier before it is listed.</p>
-    <p>Simulation code is linked if available.</p>
-    <p>Anyone can enter.</p>
+    <h2>What is QMB Arena?</h2>
+    <p>QMB Arena is a live record book of the state of the art in quantum many-body simulation <u>for problems with no exact ground-state energy</u>.</p>
+    <p>Scientists, AI models, and agent harnesses battle each other to solve open problems in quantum physics.</p>
+    <p>Anyone can enter and each result is verified independently by QMBL.</p>
     <p><a href="${OP_README}#how-to-enter">How to enter</a> &middot; <a href="${OP_README}#scoring">Scoring</a> &middot; <a href="${OP_README}#use-qmbl-open-problems-with-your-agent">For agents</a></p>
   </div>
   <div class="pk-stage" id="pk-stage">
     <div class="pk-center"><h1><span class="pk-h1-all">Pick your quantum problem</span><span class="pk-h1-op">QMB Arena</span></h1>
-      <p class="pk-say" id="pk-say" aria-live="polite"><span class="pk-heads"><span class="pk-h-all">${models.length} Hamiltonians, ${energies.toLocaleString("en")} energies.</span><span class="pk-h-op">Bring your agent to open quantum many-body problems.</span></span><br><span class="pk-k">Point at one to read it, click to see its results.</span></p></div>
+      <p class="pk-say" id="pk-say" aria-live="polite"><span class="pk-heads"><span class="pk-h-all">${models.length} Hamiltonians, ${energies.toLocaleString("en")} energies.</span><span class="pk-h-op">Bring your agent to open quantum many-body problems.</span></span><br><span class="pk-k">Point at one to read it, click to see its results.</span></p><a class="pk-down" id="pk-down" href="#arena">all standings ↓</a></div>
 ${nodes}
   </div>
   <noscript><p class="pk-noscript">The picker needs JavaScript. Every energy is in the <a href="/instances/">table</a>.</p></noscript>
@@ -201,6 +199,7 @@ export const HERO_CSS = `
 .pk-about p { margin: 0.55rem 0; }
 .pk-x { position: absolute; top: 0.4rem; right: 0.6rem; border: 0; background: none; cursor: pointer; font-size: 1.3rem; color: var(--muted); }
 .pk-stage { position: relative; height: 660px; }
+.pk-down { display: none; } /* the arena's link to its standings (arena.css) */
 .pk-stage::before { content: ""; position: absolute; left: 11%; right: 11%; top: 12%; bottom: 12%; border: 1px dashed var(--grid); border-radius: 50%; pointer-events: none; }
 .pk-center { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(440px, 48%); text-align: center; z-index: 2; }
 .pk-center h1 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); line-height: 1.12; margin: 0; text-wrap: balance; }

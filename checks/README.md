@@ -740,3 +740,33 @@ four instances and peaks at 3.4 GB (6 sites at M = 16).
 python checks/holstein-ed-2026-11/holstein_ed.py checks/holstein-ed-2026-11/cases-1.json results-1.jsonl
 python checks/holstein-ed-2026-11/rows_ed.py > results-2.jsonl
 ```
+
+## `tfising-chain-8-ed/`: the two 8-site TFIsing rings of pull request #30
+
+**Question.** Pull request #30 (2026-12-17) submitted exact energies for `TFIsing/chain_8_P_0.5`
+and `TFIsing/chain_8_P_2` (RULES.md 8.3). Do they agree with an independent solution?
+
+**Design.** `H = -sum Z_i Z_{i+1} - h sum X_i` on the periodic 8-site ring, Pauli convention.
+Two solutions: the dense 256 x 256 matrix diagonalized with numpy, and the closed-form
+free-fermion energy of the even fermion-parity sector, `E0 = -sum_k sqrt(1 + h^2 - 2h cos k)`
+over k = (2n+1)π/8, in mpmath at 40 digits.
+
+**Result** (`results.txt`, 2026-12-19). h = 0.5: −8.509082235140278 (free fermions),
+−8.509082235140296 (dense). h = 2: −17.018164470280556 and −17.018164470280553. The submitted
+values agree to a relative 1.2e-15 or better. The 24-site Heisenberg ring of the same pull
+request is checked by `bethe-heisenberg-chain/` (`results.txt`, N = 24).
+
+**Reproduce.** `uv run --with numpy --with mpmath python -I checks/tfising-chain-8-ed/tfi_check.py` (one second).
+
+## `hchain-fci/`: tighter FCI for the 0.8 Å STO-3G chains (2026-12-19)
+
+**Question.** Pull request #30 submitted FCI energies for `Hchain/chain_N_O_R1.51178_sto3g`,
+N = 4 to 14, to 12 decimals. QMBL's run of 2026-11-09 (`results.jsonl`) used an energy
+tolerance of 1e-10. At N = 12 it differs from the submitted value by 1.8e-11 Ha, a relative
+2.8e-12, which is more than RULES.md 8.3 allows.
+
+**Design.** The same driver, `fci_all.py`, with the tolerance as a second argument:
+`python -I fci_all.py jobs-r151178.json 1e-13` (PySCF 2.14.0, 16 threads).
+
+**Result** (`results-r151178-tol1e-13.jsonl`). Every submitted value lies within 8.8e-13 Ha
+(a relative 2.1e-13) of the new run. N = 16 has no submitted value and was not rerun.
