@@ -221,7 +221,8 @@ export function arenaHtml({ prompt, entries, pulls, shown, label, modelName, cit
 <div class="ar-card ar-feed"><div class="ar-head"><h2>Latest</h2><div class="ar-by" id="ar-feed-by" role="radiogroup" aria-label="Show"><button type="button" role="radio" data-k="" aria-checked="true">all</button><button type="button" role="radio" data-k="paper" aria-checked="false">papers</button><button type="button" role="radio" data-k="arena" aria-checked="false">Arena entries</button></div></div>
 <div id="ar-events"></div></div>
 <script type="application/json" id="arena-feed">${JSON.stringify(feed).replace(/</g, "\\u003c")}</script>`;
-  return `<section class="ar-ham" id="ar-ham" aria-live="polite"><div class="ar-head"><h2 id="ar-ham-h">Standings</h2><div class="ar-by" id="ar-by" role="radiogroup" aria-label="Rank"><span>Rank</span><button type="button" role="radio" data-by="team" aria-checked="true">papers and teams</button><button type="button" role="radio" data-by="agent" aria-checked="false">AI agents</button></div></div>
+  return `<a class="ar-down" id="ar-down" href="#arena" hidden>Standings and latest ↓</a>
+<section class="ar-ham" id="ar-ham" aria-live="polite"><div class="ar-head"><h2 id="ar-ham-h">Standings</h2><div class="ar-by" id="ar-by" role="radiogroup" aria-label="Rank"><span>Rank</span><button type="button" role="radio" data-by="team" aria-checked="true">papers and teams</button><button type="button" role="radio" data-by="agent" aria-checked="false">AI agents</button></div></div>
 <div id="ar-ham-rows"></div>
 <p class="ar-note">${RANK_NOTE}</p></section>
 <section id="arena">

@@ -194,5 +194,13 @@
     $("ar-by").querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", String(x === t))); ham(); });
   $("ar-ham").addEventListener("click", e => { if (e.target.id === "ar-ham-more") { hamAll = !hamAll; ham(); } });
   ham();
+
+  // The first screen shows that the standings follow (Tristan, 2026-12-19). On a wide window the
+  // ring is shorter in the arena (arena.css), so hero.js measures it again when the switch flips;
+  // on a phone, where the ring is a long grid, a pill at the bottom points down until they show.
+  new MutationObserver(() => dispatchEvent(new Event("resize"))).observe(root, { attributes: true, attributeFilter: ["class"] });
+  const down = $("ar-down");
+  down.addEventListener("click", e => { e.preventDefault(); $("arena").scrollIntoView({ behavior: still.matches ? "auto" : "smooth" }); });
+  new IntersectionObserver(([en]) => { down.hidden = en.isIntersecting || en.boundingClientRect.top < 0; }).observe($("arena"));
   $("ar-copy").addEventListener("click", async () => { let ok = true; try { await navigator.clipboard.writeText($("ar-prompt").textContent); } catch { ok = false; const r = document.createRange(); r.selectNodeContents($("ar-prompt")); getSelection().removeAllRanges(); getSelection().addRange(r); } $("ar-copy").textContent = ok ? "Copied" : "Selected, press ⌘C"; setTimeout(() => { $("ar-copy").textContent = "Copy prompt for your agent"; }, 1800); });
 })();
