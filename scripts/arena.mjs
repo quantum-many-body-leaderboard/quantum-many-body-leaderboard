@@ -17,12 +17,12 @@
 // A Hamiltonian's standings (2026-12-10): a click on a node of the ring opens its chart as on QMBL,
 // and in the arena its standings table follows under the chart (#ar-ham). Published papers and
 // measured Arena entries compete alike there, and the reader picks what is ranked: papers and
-// teams, AI models, or harnesses (metadata.yaml's ai_model and harness; a paper has neither).
+// teams, or AI agents (metadata.yaml's ai_model and harness together; a paper has none).
 // Claimed leads, grey beside them, are the leads the open pull requests would take if QMBL's
 // measurement confirmed the energies they state; they never change a rank. From a pull request's
-// metadata.yaml files the build reads only the instance, energy_per_site, sigma_per_site, ai_model
-// and harness, names a model or harness only in short plain characters, and credits a claim to the
-// pull request's GitHub author.
+// metadata.yaml files the build reads only the instance, energy_per_site, sigma_per_site, team,
+// ai_model and harness, and names a team, model or harness only in short plain characters (a team
+// that is not falls back to the pull request's GitHub author).
 //
 // Latest entries: the verified entries (results/ in the Open Problems checkout) and the open pull
 // requests that add a submission, read from GitHub at build time. A pull request shows its number,
@@ -46,7 +46,12 @@ const ahead = (o, row) => o && o.energy - row.energy > SIGMAS * Math.hypot(o.sig
 
 // A name from an unreviewed metadata.yaml: short and in plain characters, or nothing.
 const plain = v => typeof v === "string" && /^[\p{L}\p{N} .,+()/_-]{1,60}$/u.test(v.trim()) ? v.trim() : null;
-const names_ = v => (plain(v) ?? "").split(",").map(x => x.trim()).filter(Boolean);
+// An entry's AI agent: its AI model and harness as one name ("Claude Opus 5.5 · Claude Code"), the
+// harness alone where it names the model too, or null where neither is given or "none".
+const agentOf = (model, harness) => {
+  const nil = v => !v || /^(none|n\/a)$/i.test(v), m = nil(plain(model)) ? null : plain(model), h = nil(plain(harness)) ? null : plain(harness);
+  return !m && !h ? null : m === h || !m && h ? h : !h ? m : `${m} · ${h}`;
+};
 // x more than 2 sigma below o (or no o at all); and x's rank in a field of results.
 const beats = (x, o) => !o || o.e - x.e > SIGMAS * Math.hypot(o.s, x.s);
 
@@ -55,7 +60,7 @@ const beats = (x, o) => !o || o.e - x.e > SIGMAS * Math.hypot(o.s, x.s);
 // openPullRequests().
 export function arenaData(targets, models, now = new Date(), label = inst => inst.instance_id, { entries = [], pulls = null } = {}) {
   const names = Object.fromEntries(models.map(m => [m.model, { name: m.name, slug: m.slug }]));
-  const boards = { team: new Map(), model: new Map(), harness: new Map() }, events = new Map();
+  const boards = { team: new Map(), agent: new Map() }, events = new Map();
   const board = (by, id, kind, text) => boards[by].get(id) ?? boards[by].set(id, { kind, text, lead: {}, claim: {}, row: {}, best: {} }).get(id);
   const measured = Map.groupBy(entries.filter(s => s.live && !s.solved && !s.flagged), s => s.e.instance_id);
   const claims = Map.groupBy((pulls ?? []).flatMap(p => p.subs.filter(c => c.energy != null).map(c => ({ ...c, pr: p }))), c => c.instance);
@@ -67,10 +72,10 @@ export function arenaData(targets, models, now = new Date(), label = inst => ins
     for (const r of inst.rows) if (r.bound_type === "variational" && !r.defect && !(best.get(key(r))?.energy <= r.energy)) best.set(key(r), r);
     const field = [
       ...[...best].map(([k, r]) => ({ id: `p ${k}`, kind: "paper", text: citeRef(r).text, e: r.energy / f, s: (r.sigma ?? 0) / f, row: rowId(inst, r) })),
-      ...(measured.get(id) ?? []).map(({ e }) => ({ id: `t ${e.team}`, kind: "team", text: e.team, e: e.energy_per_site, s: e.sigma_per_site ?? 0, ai: names_(e.ai_model), harness: names_(e.harness) })),
+      ...(measured.get(id) ?? []).map(({ e }) => ({ id: `t ${e.team}`, kind: "team", text: e.team, e: e.energy_per_site, s: e.sigma_per_site ?? 0, agent: agentOf(e.ai_model, e.harness) })),
     ].sort((a, b) => a.e - b.e);
     const credit = (x, what) => {
-      const on = [board("team", x.id, x.kind, x.text), ...(x.ai ?? []).map(n => board("model", n, "model", n)), ...(x.harness ?? []).map(n => board("harness", n, "harness", n))];
+      const on = [board("team", x.id, x.kind, x.text), ...(x.agent ? [board("agent", x.agent, "agent", x.agent)] : [])];
       for (const b of on) {
         b[what][inst.model] = (b[what][inst.model] ?? 0) + 1;
         if (what !== "lead") continue;
@@ -82,7 +87,7 @@ export function arenaData(targets, models, now = new Date(), label = inst => ins
     const top = field[0];
     if (top && beats(top, field.find(o => o.id !== top.id))) credit(top, "lead");
     for (const c of claims.get(id) ?? []) {
-      const x = { id: `t ${c.pr.login}`, kind: "team", text: c.pr.login, e: c.energy, s: c.sigma, ai: names_(c.ai_model), harness: names_(c.harness) };
+      const x = { id: `t ${c.team}`, kind: "team", text: c.team, e: c.energy, s: c.sigma, agent: agentOf(c.ai_model, c.harness) };
       if (beats(x, field.find(o => o.id !== x.id))) credit(x, "claim");
     }
     // Record changes, from the published papers by arXiv month.
@@ -98,7 +103,7 @@ export function arenaData(targets, models, now = new Date(), label = inst => ins
   const keep = b => [...b.values()].filter(x => Object.keys(x.lead).length || Object.keys(x.claim).length);
   return {
     names,
-    boards: { team: keep(boards.team), model: keep(boards.model), harness: keep(boards.harness) },
+    boards: { team: keep(boards.team), agent: keep(boards.agent) },
     // The standings card under the ring (papers only, as before 2026-12-10).
     papers: keep(boards.team).filter(x => x.kind === "paper" && Object.keys(x.lead).length),
     events: [...events.values()].sort((a, b) => b.month.localeCompare(a.month) || b.n - a.n).slice(0, 20).map(e => ({ ...e, prev: [...e.prev] })),
@@ -110,53 +115,74 @@ export function arenaData(targets, models, now = new Date(), label = inst => ins
 const scalars = text => Object.fromEntries(text.split("\n").map(l => l.match(/^([A-Za-z_]+):[ \t]*(.*?)[ \t]*$/)).filter(m => m && m[2])
   .map(([, k, v]) => [k, /^(["']).*\1$/.test(v) ? v.slice(1, -1) : v.replace(/\s+#.*$/, "")]));
 
+// The files of a unified diff: each path, whether the diff deletes it, and its added lines (the
+// whole file where the diff creates it).
+const diffFiles = text => text.split(/^diff --git /m).slice(1).map(chunk => {
+  const at = chunk.search(/^@@/m);
+  return { path: chunk.match(/^\+\+\+ b\/(.+)$/m)?.[1] ?? chunk.match(/^a\/\S+ b\/(\S+)/)?.[1], gone: /^deleted file mode/m.test(chunk),
+    created: /^new file mode/m.test(chunk), text: at < 0 ? "" : chunk.slice(at).split("\n").filter(l => l.startsWith("+")).map(l => l.slice(1)).join("\n") };
+});
+
 // The open pull requests that add a submission, each with its submissions (instance, claimed energy
-// per site and sigma, ai_model, harness), or null without network. GITHUB_TOKEN, where set (the
-// Pages workflow), raises GitHub's rate limit; the repository is public either way. The metadata
-// files come from raw.githubusercontent.com at the pull request's head commit.
+// per site and sigma, team, ai_model, harness), or null without network. One call to GitHub's API lists
+// them (GITHUB_TOKEN, where set in the Pages workflow, raises its rate limit; the repository is
+// public either way); each one's files and new metadata.yaml come from its .diff, which does not
+// count against that limit, and a metadata.yaml the diff only changes from raw.githubusercontent.com
+// at the pull request's head commit. A pull request that cannot be read is listed with one
+// submission and no claim, so it still counts in the latest entries and the pipeline.
 export async function openPullRequests() {
   const headers = { accept: "application/vnd.github+json", "user-agent": "qmbl-site" };
   if (process.env.GITHUB_TOKEN) headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  // GitHub took 10.8 s for the list of 65 pull requests on 2026-12-19, so 30 s. Its .diff pages
+  // answer 429 after some 50 in a row (2026-12-19): then wait as told (Retry-After, else 60 s, at
+  // most 2 min) and try again, three times in all.
   const fetchOk = async (url, h = headers) => {
-    const r = await fetch(url, { headers: h, signal: AbortSignal.timeout(10000) });
-    if (!r.ok) throw new Error(`${url}: ${r.status}`);
-    return r;
-  };
-  const get = async url => (await fetchOk(url)).json();
-  try {
-    const pulls = await get(`${API}/pulls?state=open&per_page=100`);
-    const out = [];
-    for (const p of pulls) {
-      const files = [];
-      for (let page = 1; ; page++) { const b = await get(`${API}/pulls/${p.number}/files?per_page=100&page=${page}`); files.push(...b); if (b.length < 100) break; }
-      // submissions/<model>/<instance>/<entry>/...: the instance id as the entrant wrote it; one that is no target matches nothing in arenaData.
-      const dirs = new Map();
-      for (const fl of files) {
-        const m = fl.filename.match(/^submissions\/([^/]+)\/([^/]+)\/[^/]+\/(.+)$/);
-        if (m && fl.status !== "removed" && !dirs.has(`${m[1]}/${m[2]}`)) dirs.set(`${m[1]}/${m[2]}`, null);
-        if (m && fl.status !== "removed" && m[3] === "metadata.yaml") dirs.set(`${m[1]}/${m[2]}`, fl.filename);
-      }
-      if (!dirs.size) continue;
-      const subs = [];
-      for (const [instance, file] of dirs) {
-        let meta = {};
-        if (file && p.head.repo) {
-          try { meta = scalars(await (await fetchOk(`https://raw.githubusercontent.com/${p.head.repo.full_name}/${p.head.sha}/${file}`, { "user-agent": "qmbl-site" })).text()); }
-          catch (e) { console.log(`arena: ${file} of pull request #${p.number} not read (${e.message})`); }
-        }
-        const e = Number(meta.energy_per_site), s = Number(meta.sigma_per_site);
-        subs.push({ instance, energy: meta.instance === instance && Number.isFinite(e) ? e : null, sigma: Number.isFinite(s) && s >= 0 ? s : 0,
-          ai_model: plain(meta.ai_model), harness: plain(meta.harness) });
-      }
-      const labels = p.labels.map(l => l.name);
-      out.push({ number: p.number, url: p.html_url, login: p.user.login, opened: p.created_at.slice(0, 10), instance: subs[0].instance, subs,
-        step: labels.includes("measuring") ? "measuring" : labels.includes("in review") ? "in review" : "submitted" });
+    for (let k = 1; ; k++) {
+      const r = await fetch(url, { headers: h, signal: AbortSignal.timeout(30000) });
+      if (r.ok) return r;
+      if (r.status !== 429 || k === 3) throw new Error(`${url}: ${r.status}`);
+      await new Promise(go => setTimeout(go, Math.min(120, Number(r.headers.get("retry-after")) || 60) * 1000));
     }
-    return out;
+  };
+  let pulls = [];
+  try {
+    for (let page = 1; ; page++) { const b = await (await fetchOk(`${API}/pulls?state=open&per_page=100&page=${page}`)).json(); pulls.push(...b); if (b.length < 100) break; }
   } catch (e) {
     console.log(`arena: open pull requests not read (${e.message}); the latest entries show the verified ones only`);
     return null;
   }
+  const out = [];
+  for (const p of pulls) {
+    const labels = p.labels.map(l => l.name);
+    const pr = { number: p.number, url: p.html_url, login: p.user.login, opened: p.created_at.slice(0, 10),
+      step: labels.includes("measuring") ? "measuring" : labels.includes("in review") ? "in review" : "submitted" };
+    let files;
+    try { files = diffFiles(await (await fetchOk(`${p.html_url}.diff`, { "user-agent": "qmbl-site" })).text()); }
+    catch (e) { console.log(`arena: pull request #${p.number} not read (${e.message})`); out.push({ ...pr, instance: null, subs: [{ instance: null, energy: null }] }); continue; }
+    // submissions/<model>/<instance>/<entry>/...: the instance id as the entrant wrote it; one that is no target matches nothing in arenaData.
+    const dirs = new Map();
+    for (const f of files) {
+      const m = f.path?.match(/^submissions\/([^/]+)\/([^/]+)\/[^/]+\/(.+)$/);
+      if (!m || f.gone) continue;
+      if (!dirs.has(`${m[1]}/${m[2]}`)) dirs.set(`${m[1]}/${m[2]}`, null);
+      if (m[3] === "metadata.yaml") dirs.set(`${m[1]}/${m[2]}`, f);
+    }
+    if (!dirs.size) continue;
+    const subs = [];
+    for (const [instance, f] of dirs) {
+      let meta = {};
+      if (f?.created) meta = scalars(f.text);
+      else if (f && p.head.repo) {
+        try { meta = scalars(await (await fetchOk(`https://raw.githubusercontent.com/${p.head.repo.full_name}/${p.head.sha}/${f.path}`, { "user-agent": "qmbl-site" })).text()); }
+        catch (e) { console.log(`arena: ${f.path} of pull request #${p.number} not read (${e.message})`); }
+      }
+      const e = Number(meta.energy_per_site), s = Number(meta.sigma_per_site);
+      subs.push({ instance, energy: meta.instance === instance && Number.isFinite(e) ? e : null, sigma: Number.isFinite(s) && s >= 0 ? s : 0,
+        team: plain(meta.team) ?? p.user.login, ai_model: meta.ai_model, harness: meta.harness });
+    }
+    out.push({ ...pr, instance: subs[0].instance, subs });
+  }
+  return out;
 }
 
 const STEPS = [["submitted", "pull request opened"], ["in review", "waiting for QMBL's review"], ["measuring", "measured twice by QMBL"], ["verified", "listed, a record if more than 2σ below"]];
@@ -173,15 +199,16 @@ export function arenaHtml({ prompt, entries, pulls, shown, label, modelName, cit
       html: `<a href="${esc(p.url)}">pull request #${p.number}</a> by ${esc(p.login)}${what(p) ? ` <span>${what(p)}</span>` : ""}` })),
     ...entries.filter(s => s.live).map(s => ({ step: "verified", date: s.e.measured ?? s.e.date ?? "",
       html: `${esc(s.e.system)} by ${esc(s.e.team)}${where(s.e.instance_id) ? ` <span>${where(s.e.instance_id)}</span>` : ""}${s.record ? ` <b class="ar-rec">record</b>` : ""}` })),
-  ].sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 8);
-  const steps = STEPS.filter(([k]) => rows.some(r => r.step === k));
+  ].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  // The newest five, the rest behind a toggle (arena.js), dated like the record changes.
+  const TOP = 5, steps = STEPS.filter(([k]) => rows.some(r => r.step === k));
   const latest = !rows.length ? "" : `
 <div class="ar-card ar-entries"><h2>Latest entries</h2>
-<table><tbody>${rows.map(r => `<tr><td class="ar-step">${r.step}</td><td>${r.html}<small>${r.date ? day(String(r.date).slice(0, 10)) : ""}</small></td></tr>`).join("")}</tbody></table>
+<table><thead><tr><th class="dt">Date</th><th>Entry</th></tr></thead><tbody>${rows.map((r, k) => `<tr${k < TOP ? "" : " hidden"}><td><time>${r.date ? day(String(r.date).slice(0, 10)) : ""}</time></td><td>${r.html}<small class="ar-st">${r.step}</small></td></tr>`).join("")}</tbody></table>${rows.length > TOP ? `<button class="ar-more" type="button" id="ar-entries-more" data-n="${rows.length}">Show all ${rows.length}</button>` : ""}
 <ol class="ar-steps">${steps.map(([k, v]) => `<li><b>${k}</b>${v}</li>`).join("")}</ol></div>`;
-  return `<section class="ar-ham" id="ar-ham" aria-live="polite"><div class="ar-head"><h2 id="ar-ham-h">Standings</h2><div class="ar-by" id="ar-by" role="radiogroup" aria-label="Rank"><span>Rank</span><button type="button" role="radio" data-by="team" aria-checked="true">papers and teams</button><button type="button" role="radio" data-by="model" aria-checked="false">AI models</button><button type="button" role="radio" data-by="harness" aria-checked="false">harnesses</button></div></div>
+  return `<section class="ar-ham" id="ar-ham" aria-live="polite"><div class="ar-head"><h2 id="ar-ham-h">Standings</h2><div class="ar-by" id="ar-by" role="radiogroup" aria-label="Rank"><span>Rank</span><button type="button" role="radio" data-by="team" aria-checked="true">papers and teams</button><button type="button" role="radio" data-by="agent" aria-checked="false">AI agents</button></div></div>
 <div id="ar-ham-rows"></div>
-<p class="ar-note">Ranked by clear leads: open problems of this Hamiltonian where the result's variational energy is the lowest and more than 2σ below the next one from someone else. Published papers and measured Arena entries count alike; a paper has no AI model or harness. <i class="ar-claimed">Grey</i>: leads that open pull requests claim, not yet measured by QMBL; they change no rank.</p></section>
+<p class="ar-note">Ranked by clear leads: open problems of this Hamiltonian where the result's variational energy is the lowest and more than 2σ below the next one from someone else. <i class="ar-claimed">Grey</i>: leads that open pull requests claim, not yet measured by QMBL; they change no rank.</p></section>
 <section id="arena">
 <div class="ar-card ar-stand"><h2>Standings</h2><div class="ar-seg"><select id="ar-model" aria-label="Hamiltonian"><option value="">All Hamiltonians</option></select></div><div id="ar-rows"></div></div>
 <div class="ar-card ar-feed"><h2>Recent record changes</h2><div id="ar-events"></div></div>

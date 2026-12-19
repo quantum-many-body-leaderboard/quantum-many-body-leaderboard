@@ -134,7 +134,7 @@
   const mon = s => new Date(`${s}-15`).toLocaleString("en", { month: "short", year: "numeric" });
   const events = () => { $("ar-events").innerHTML = table("events", `<th class="mo">Month</th><th>Paper</th>`, D.events.map(e => `<tr><td><time>${mon(e.month)}</time></td><td>${link(e, e.row)} <span>${esc(D.names[e.model].name)}, ${e.n} problem${e.n === 1 ? "" : "s"}</span><small>before: ${esc(e.prev.slice(0, 2).join(", "))}${e.prev.length > 2 ? ` and ${e.prev.length - 2} more` : ""}</small></td></tr>`)); };
   $("ar-model").addEventListener("change", standings);
-  $("arena").addEventListener("click", e => { const t = e.target.closest(".ar-more"); if (!t) return; shown[t.dataset.for] = !shown[t.dataset.for]; (t.dataset.for === "rows" ? standings : events)(); });
+  $("arena").addEventListener("click", e => { const t = e.target.closest(".ar-more[data-for]"); if (!t) return; shown[t.dataset.for] = !shown[t.dataset.for]; (t.dataset.for === "rows" ? standings : events)(); });
   standings(); events();
 
   // --------------------------------------------------------------- a Hamiltonian's standings
@@ -146,7 +146,7 @@
   // An energy with its sigma, to the sigma's first digit (two where that digit is 1); without, as the source gives it.
   const sig = (e, s) => { const k = s > 0 ? Math.floor(Math.log10(s)) : 0, d = s > 0 ? Math.min(10, Math.max(0, -k + (s / 10 ** k < 2 ? 1 : 0))) : null;
     return `${e < 0 ? "−" : ""}${d == null ? String(Number(Math.abs(e).toPrecision(10))) : Math.abs(e).toFixed(d)}${d != null ? ` ± ${s.toFixed(d)}` : ""}`; };
-  const KIND = { paper: "paper", team: "Arena team", model: "AI model", harness: "harness" };
+  const KIND = { paper: "paper", team: "Arena team", agent: "AI model · harness" };
   let by = "team", hamAll = false, hamOf = null;
   function ham() {
     const r = location.hash.match(/^#h-([a-z0-9]+)/), m = r && bySlug[r[1]];
@@ -157,8 +157,8 @@
     const rows = D.boards[by].map(x => [x, x.lead[m] ?? 0, x.claim[m] ?? 0]).filter(r => r[1] || r[2])
       .sort((a, c) => c[1] - a[1] || c[2] - a[2] || a[0].text.localeCompare(c[0].text));
     const ranked = rows.filter(r => r[1]), TOP = 10, list = [...(hamAll ? ranked : ranked.slice(0, TOP)), ...rows.filter(r => !r[1])];
-    $("ar-ham-rows").innerHTML = !rows.length ? `<p class="ar-none">${by === "team" ? "No clear lead on this Hamiltonian yet." : `No ${by === "model" ? "AI model" : "harness"} holds or claims a clear lead on this Hamiltonian yet. Papers name neither.`}</p>`
-      : `<table><thead><tr><th class="rk">Rank</th><th>${by === "team" ? "Paper or team" : by === "model" ? "AI model" : "Harness"}</th><th class="rec">Lead on the largest instance</th><th class="n">Clear leads</th><th class="n cl">Claimed</th></tr></thead><tbody>${list.map(([x, v, c]) => {
+    $("ar-ham-rows").innerHTML = !rows.length ? `<p class="ar-none">${by === "team" ? "No clear lead on this Hamiltonian yet." : "No AI agent holds or claims a clear lead on this Hamiltonian yet."}</p>`
+      : `<table><thead><tr><th class="rk">Rank</th><th>${by === "team" ? "Paper or team" : "AI agent"}</th><th class="rec">Lead on the largest instance</th><th class="n">Clear leads</th><th class="n cl">Claimed</th></tr></thead><tbody>${list.map(([x, v, c]) => {
         const b = x.best[m], name = by === "team" ? link(x, b?.row ?? x.row[m]) : `<span>${esc(x.text)}</span>`;
         return `<tr${v ? "" : ` class="ar-claimed"`}><td class="ar-rank">${v ? `#${ranked.filter(r => r[1] > v).length + 1}` : "–"}</td><td>${name}<small>${KIND[x.kind]}</small></td>`
           + `<td class="rec">${b ? `<span>${sig(b.e, b.s)}</span><small>${esc(b.inst.replace(`${D.names[m].name} `, ""))} · ${esc(b.unit)}</small>` : `<small>no measured lead yet</small>`}</td>`
@@ -170,5 +170,8 @@
     $("ar-by").querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", String(x === t))); ham(); });
   $("ar-ham").addEventListener("click", e => { if (e.target.id === "ar-ham-more") { hamAll = !hamAll; ham(); } });
   ham();
+  // Latest entries: the newest five, the rest behind this toggle.
+  $("ar-entries-more")?.addEventListener("click", e => { const b = e.currentTarget, rows = [...b.closest(".ar-entries").querySelectorAll("tbody tr")], all = rows.some((r, k) => k >= 5 && r.hidden);
+    rows.forEach((r, k) => { r.hidden = k >= 5 && !all; }); b.textContent = all ? "Show the newest 5" : `Show all ${b.dataset.n}`; });
   $("ar-copy").addEventListener("click", async () => { let ok = true; try { await navigator.clipboard.writeText($("ar-prompt").textContent); } catch { ok = false; const r = document.createRange(); r.selectNodeContents($("ar-prompt")); getSelection().removeAllRanges(); getSelection().addRange(r); } $("ar-copy").textContent = ok ? "Copied" : "Selected, press ⌘C"; setTimeout(() => { $("ar-copy").textContent = "Copy prompt for your agent"; }, 1800); });
 })();
