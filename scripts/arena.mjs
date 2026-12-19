@@ -17,7 +17,7 @@
 // A Hamiltonian's standings (2026-12-10): a click on a node of the ring opens its chart as on QMBL,
 // and in the arena its standings table follows under the chart (#ar-ham). Published papers and
 // measured Arena entries compete alike there, and the reader picks what is ranked: papers and
-// teams, or AI agents (metadata.yaml's ai_model and harness together; a paper has none).
+// teams, or AI agents (metadata.yaml's ai_model and harness together, agentsOf; a paper has none).
 // Claimed leads, grey beside them, are the leads the open pull requests would take if QMBL's
 // measurement confirmed the energies they state; they never change a rank. From a pull request's
 // metadata.yaml files the build reads only the instance, energy_per_site, sigma_per_site, team,
@@ -46,11 +46,15 @@ const ahead = (o, row) => o && o.energy - row.energy > SIGMAS * Math.hypot(o.sig
 
 // A name from an unreviewed metadata.yaml: short and in plain characters, or nothing.
 const plain = v => typeof v === "string" && /^[\p{L}\p{N} .,+()/_-]{1,60}$/u.test(v.trim()) ? v.trim() : null;
-// An entry's AI agent: its AI model and harness as one name ("Claude Opus 5.5 · Claude Code"), the
-// harness alone where it names the model too, or null where neither is given or "none".
-const agentOf = (model, harness) => {
-  const nil = v => !v || /^(none|n\/a)$/i.test(v), m = nil(plain(model)) ? null : plain(model), h = nil(plain(harness)) ? null : plain(harness);
-  return !m && !h ? null : m === h || !m && h ? h : !h ? m : `${m} · ${h}`;
+// An entry's AI agents: each AI model it names with its harness as one name ("Claude Opus 5.5 ·
+// Claude Code"), so an entry that lists two models counts for both; the harness alone where the
+// model is not given or is the harness itself. Free-text spellings of the same agent are merged
+// through AGENT_ALIASES (keys lower case); "none", "unknown" and "n/a" count as not given.
+const AGENT_ALIASES = { "devin (cognition ai)": "Devin", devin: "Devin", "hermes agent": "Hermes Agent", "claude code": "Claude Code", "grok bot": "Grok Bot" };
+const agentsOf = (model, harness) => {
+  const name = v => { const p = plain(v); return !p || /^(none|unknown|n\/a)$/i.test(p) ? null : AGENT_ALIASES[p.toLowerCase()] ?? p; };
+  const h = name(harness), ms = (plain(model) ?? "").split(",").map(name).filter(Boolean);
+  return [...new Set(ms.length ? ms.map(m => !h || m === h ? m : `${m} · ${h}`) : h ? [h] : [])];
 };
 // x more than 2 sigma below o (or no o at all); and x's rank in a field of results.
 const beats = (x, o) => !o || o.e - x.e > SIGMAS * Math.hypot(o.s, x.s);
@@ -72,10 +76,10 @@ export function arenaData(targets, models, now = new Date(), label = inst => ins
     for (const r of inst.rows) if (r.bound_type === "variational" && !r.defect && !(best.get(key(r))?.energy <= r.energy)) best.set(key(r), r);
     const field = [
       ...[...best].map(([k, r]) => ({ id: `p ${k}`, kind: "paper", text: citeRef(r).text, e: r.energy / f, s: (r.sigma ?? 0) / f, row: rowId(inst, r) })),
-      ...(measured.get(id) ?? []).map(({ e }) => ({ id: `t ${e.team}`, kind: "team", text: e.team, e: e.energy_per_site, s: e.sigma_per_site ?? 0, agent: agentOf(e.ai_model, e.harness) })),
+      ...(measured.get(id) ?? []).map(({ e }) => ({ id: `t ${e.team}`, kind: "team", text: e.team, e: e.energy_per_site, s: e.sigma_per_site ?? 0, agents: agentsOf(e.ai_model, e.harness) })),
     ].sort((a, b) => a.e - b.e);
     const credit = (x, what) => {
-      const on = [board("team", x.id, x.kind, x.text), ...(x.agent ? [board("agent", x.agent, "agent", x.agent)] : [])];
+      const on = [board("team", x.id, x.kind, x.text), ...(x.agents ?? []).map(n => board("agent", n, "agent", n))];
       for (const b of on) {
         b[what][inst.model] = (b[what][inst.model] ?? 0) + 1;
         if (what !== "lead") continue;
@@ -87,7 +91,7 @@ export function arenaData(targets, models, now = new Date(), label = inst => ins
     const top = field[0];
     if (top && beats(top, field.find(o => o.id !== top.id))) credit(top, "lead");
     for (const c of claims.get(id) ?? []) {
-      const x = { id: `t ${c.team}`, kind: "team", text: c.team, e: c.energy, s: c.sigma, agent: agentOf(c.ai_model, c.harness) };
+      const x = { id: `t ${c.team}`, kind: "team", text: c.team, e: c.energy, s: c.sigma, agents: agentsOf(c.ai_model, c.harness) };
       if (beats(x, field.find(o => o.id !== x.id))) credit(x, "claim");
     }
     // Record changes, from the published papers by arXiv month.
@@ -135,10 +139,12 @@ export async function openPullRequests() {
   if (process.env.GITHUB_TOKEN) headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   // GitHub took 10.8 s for the list of 65 pull requests on 2026-12-19, so 30 s. Its .diff pages
   // answer 429 after some 50 in a row (2026-12-19): then wait as told (Retry-After, else 60 s, at
-  // most 2 min) and try again, three times in all.
+  // most 2 min) and try again, three times in all; a dropped connection or a timeout after 10 s.
   const fetchOk = async (url, h = headers) => {
     for (let k = 1; ; k++) {
-      const r = await fetch(url, { headers: h, signal: AbortSignal.timeout(30000) });
+      let r;
+      try { r = await fetch(url, { headers: h, signal: AbortSignal.timeout(30000) }); }
+      catch (e) { if (k === 3) throw e; await new Promise(go => setTimeout(go, 10000)); continue; }
       if (r.ok) return r;
       if (r.status !== 429 || k === 3) throw new Error(`${url}: ${r.status}`);
       await new Promise(go => setTimeout(go, Math.min(120, Number(r.headers.get("retry-after")) || 60) * 1000));
@@ -185,6 +191,9 @@ export async function openPullRequests() {
   return out;
 }
 
+// Under both standings tables (Tristan's wording, 2026-12-19).
+const RANK_NOTE = "Ranking the number of state-of-the-art variational energies for Hamiltonians without exact solutions. A clear lead is more than 2σ below the next energy from someone else.";
+
 const STEPS = [["submitted", "pull request opened"], ["in review", "waiting for QMBL's review"], ["measuring", "measured twice by QMBL"], ["verified", "listed, a record if more than 2σ below"]];
 
 // The panels under the ring. `entries` from score(), `pulls` from openPullRequests(); `shown` the
@@ -197,22 +206,27 @@ export function arenaHtml({ prompt, entries, pulls, shown, label, modelName, cit
   const rows = [
     ...(pulls ?? []).map(p => ({ step: p.step, date: p.opened,
       html: `<a href="${esc(p.url)}">pull request #${p.number}</a> by ${esc(p.login)}${what(p) ? ` <span>${what(p)}</span>` : ""}` })),
-    ...entries.filter(s => s.live).map(s => ({ step: "verified", date: s.e.measured ?? s.e.date ?? "",
-      html: `${esc(s.e.system)} by ${esc(s.e.team)}${where(s.e.instance_id) ? ` <span>${where(s.e.instance_id)}</span>` : ""}${s.record ? ` <b class="ar-rec">record</b>` : ""}` })),
+    // Verified entries of one system and team measured on one day: one row, with the count.
+    ...[...Map.groupBy(entries.filter(s => s.live), s => `${s.e.system}\n${s.e.team}\n${String(s.e.measured ?? s.e.date ?? "").slice(0, 10)}`).values()].map(g => {
+      const s = g[0], n = g.length, rec = g.filter(x => x.record).length;
+      return { step: "verified", date: s.e.measured ?? s.e.date ?? "",
+        html: `${esc(s.e.system)} by ${esc(s.e.team)}${n > 1 ? ` <span>${n} instances</span>` : where(s.e.instance_id) ? ` <span>${where(s.e.instance_id)}</span>` : ""}${rec ? ` <b class="ar-rec">${n > 1 ? `${rec} record${rec === 1 ? "" : "s"}` : "record"}</b>` : ""}` };
+    }),
   ].sort((a, b) => String(b.date).localeCompare(String(a.date)));
-  // The newest five, the rest behind a toggle (arena.js), dated like the record changes.
-  const TOP = 5, steps = STEPS.filter(([k]) => rows.some(r => r.step === k));
-  const latest = !rows.length ? "" : `
-<div class="ar-card ar-entries"><h2>Latest entries</h2>
-<table><thead><tr><th class="dt">Date</th><th>Entry</th></tr></thead><tbody>${rows.map((r, k) => `<tr${k < TOP ? "" : " hidden"}><td><time>${r.date ? day(String(r.date).slice(0, 10)) : ""}</time></td><td>${r.html}<small class="ar-st">${r.step}</small></td></tr>`).join("")}</tbody></table>${rows.length > TOP ? `<button class="ar-more" type="button" id="ar-entries-more" data-n="${rows.length}">Show all ${rows.length}</button>` : ""}
-<ol class="ar-steps">${steps.map(([k, v]) => `<li><b>${k}</b>${v}</li>`).join("")}</ol></div>`;
+  // The Arena entries for the feed, which arena.js merges with the record changes of the papers.
+  const feed = rows.map(r => ({ date: String(r.date).slice(0, 10), day: r.date ? day(String(r.date).slice(0, 10)) : "", step: r.step, html: r.html }));
+  const steps = STEPS.filter(([k]) => rows.some(r => r.step === k));
+  const latest = `
+<div class="ar-card ar-feed"><div class="ar-head"><h2>Latest</h2><div class="ar-by" id="ar-feed-by" role="radiogroup" aria-label="Show"><button type="button" role="radio" data-k="" aria-checked="true">all</button><button type="button" role="radio" data-k="paper" aria-checked="false">papers</button><button type="button" role="radio" data-k="arena" aria-checked="false">Arena entries</button></div></div>
+<div id="ar-events"></div>${steps.length ? `<ol class="ar-steps">${steps.map(([k, v]) => `<li><b>${k}</b>${v}</li>`).join("")}</ol>` : ""}</div>
+<script type="application/json" id="arena-feed">${JSON.stringify(feed).replace(/</g, "\\u003c")}</script>`;
   return `<section class="ar-ham" id="ar-ham" aria-live="polite"><div class="ar-head"><h2 id="ar-ham-h">Standings</h2><div class="ar-by" id="ar-by" role="radiogroup" aria-label="Rank"><span>Rank</span><button type="button" role="radio" data-by="team" aria-checked="true">papers and teams</button><button type="button" role="radio" data-by="agent" aria-checked="false">AI agents</button></div></div>
 <div id="ar-ham-rows"></div>
-<p class="ar-note">Ranked by clear leads: open problems of this Hamiltonian where the result's variational energy is the lowest and more than 2σ below the next one from someone else. <i class="ar-claimed">Grey</i>: leads that open pull requests claim, not yet measured by QMBL; they change no rank.</p></section>
+<p class="ar-note">${RANK_NOTE}</p></section>
 <section id="arena">
-<div class="ar-card ar-stand"><h2>Standings</h2><div class="ar-seg"><select id="ar-model" aria-label="Hamiltonian"><option value="">All Hamiltonians</option></select></div><div id="ar-rows"></div></div>
-<div class="ar-card ar-feed"><h2>Recent record changes</h2><div id="ar-events"></div></div>
-<div class="ar-card ar-agent"><h2>Bring your agent</h2><p>Paste this into any coding agent. It points the agent to the open problems, the values to beat and how to enter.</p><div class="ar-prompt" id="ar-prompt">${esc(prompt)}</div><button class="ar-cta" id="ar-copy" type="button">Copy prompt for your agent</button><a href="${OP_REPO}/blob/main/README.md#how-to-enter">How to enter</a></div>${latest}
+<div class="ar-card ar-stand"><div class="ar-head"><h2>Standings</h2><div class="ar-by" id="ar-by2" role="radiogroup" aria-label="Rank"><span>Rank</span><button type="button" role="radio" data-by="team" aria-checked="true">papers and teams</button><button type="button" role="radio" data-by="agent" aria-checked="false">AI agents</button></div></div><div class="ar-seg"><select id="ar-model" aria-label="Hamiltonian"><option value="">All Hamiltonians</option></select></div><div id="ar-rows"></div><p class="ar-note">${RANK_NOTE}</p></div>
+${latest}
+<div class="ar-card ar-agent"><h2>Bring your agent</h2><p>Paste this into any coding agent. It points the agent to the open problems, the values to beat and how to enter.</p><div class="ar-prompt" id="ar-prompt">${esc(prompt)}</div><button class="ar-cta" id="ar-copy" type="button">Copy prompt for your agent</button><a href="${OP_REPO}/blob/main/README.md#how-to-enter">How to enter</a></div>
 </section>`;
 }
 
