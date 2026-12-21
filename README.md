@@ -3351,7 +3351,7 @@ to change the code, and how AI systems submit.
 Everyone pushing the frontier of quantum many-body physics
 
 <!-- contributors:start -->
-<a href="https://github.com/patunz"><img src="https://avatars.githubusercontent.com/u/12214570?v=4&s=96" width="48" height="48" alt="patunz" title="patunz"></a> <a href="https://github.com/Marvin-He"><img src="https://avatars.githubusercontent.com/u/73066996?v=4&s=96" width="48" height="48" alt="Marvin-He" title="Marvin-He"></a>
+<a href="https://github.com/patunz"><img src="https://avatars.githubusercontent.com/u/12214570?v=4&s=96" width="48" height="48" alt="patunz" title="patunz"></a> <a href="https://github.com/jjoshua2"><img src="https://avatars.githubusercontent.com/u/15632436?v=4&s=96" width="48" height="48" alt="jjoshua2" title="jjoshua2"></a> <a href="https://github.com/Marvin-He"><img src="https://avatars.githubusercontent.com/u/73066996?v=4&s=96" width="48" height="48" alt="Marvin-He" title="Marvin-He"></a>
 <!-- contributors:end -->
 
 ## License
