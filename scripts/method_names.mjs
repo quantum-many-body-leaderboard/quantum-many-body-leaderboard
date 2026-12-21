@@ -281,6 +281,7 @@ export const NAMES = {
   "GCNN, spinon pair-density-wave state (chi0, P_Z2 = -1, q = (pi, pi/sqrt3))": ["GCNN", "spinon pair-density-wave state (χ0, P_Z2 = −1, q = (π, π/√3))"],
   "Group CNN": ["GCNN", ""],
   // QMBL: Open Problems entries (scripts/import_open_problems.mjs): the published string is the entry's system.
+  "Circular-ResNet+Attention NQS (Hermes Agent)": ["ResNet", "circular 3 × 3 convolutions, one spatial attention layer", { family: "CNN / ResNet" }],
   "GCNN with Marshall-sign prefactor (Claude Code)": ["GCNN", "Marshall-sign prefactor; symmetric: translations, point group"],
   "Group CNN (deep, symmetry-projected)": ["GCNN", "deep; projected: unspecified"],
   "Lattice Convolutional Network": ["LCN", "", { family: "CNN / ResNet" }],

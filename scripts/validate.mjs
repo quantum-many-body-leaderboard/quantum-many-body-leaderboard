@@ -201,8 +201,10 @@ for (const m of fs.readdirSync("data")) {
         else if (typeof re.energy !== "number" || !/^\d{4}-\d{2}-\d{2}$/.test(r.verified?.checked_on || "") || !re.command || re.seed == null)
           issues.push(`UNPUB ${at}: no re-evaluation (verified.checked_on, reevaluated.energy, command, seed)`);
         else if (r.sigma != null && re.sigma != null) {
-          if (Math.abs(r.energy - re.energy) > 3 * Math.hypot(r.sigma, re.sigma))
-            issues.push(`UNPUB ${at}: re-evaluated ${re.energy} is more than three combined error bars from ${r.energy}`);
+          // One-sided, as RULES.md 8.3: a submitted energy above QMBL's re-measurement only costs the
+          // entrant (2026-12-21).
+          if (re.energy - r.energy > 3 * Math.hypot(r.sigma, re.sigma))
+            issues.push(`UNPUB ${at}: submitted ${r.energy} lies more than three combined error bars below the re-evaluated ${re.energy}`);
         } else if (!re.agreement) issues.push(`UNPUB ${at}: no error bars to compare and no reevaluated.agreement`);
         const leak = leaksIn(JSON.stringify(r));
         if (leak.length) issues.push(`UNPUB ${at}: names the cluster (${leak.join(", ")}); public text names the hardware only`);

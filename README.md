@@ -257,7 +257,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | triangular 10x10, open | best variational | -0.5147668 | DMRG [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/scripts/Heisenberg/triangular_100_O/dmrg.sh) |
 | triangular, 108 sites | best variational | -0.55315(3) | VMC (GCNN) [Roth et al. (2022)](https://doi.org/10.48550/arxiv.2211.07749) | *uses [NetKet](https://www.netket.org/)* |
 | triangular 12x12, open | best variational | -0.5150648 | DMRG [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/programs/dmrg_itensor_cpp/dmrg_triangular_heisenberg_12x12.cc) |
-| triangular 12x12 | best variational | -0.5493(1) | VMC (2D RNN) [Moss et al. (2025)](https://doi.org/10.48550/arxiv.2505.20406) | [mschuylermoss/HeisenbergRNN](https://github.com/mschuylermoss/HeisenbergRNN) |
+| triangular 12x12 | best variational | -0.55148(1) | VMC (ResNet) jquesnelle… | [NousResearch/qmbl-nqs-submissions](https://github.com/NousResearch/qmbl-nqs-submissions) |
 | triangular 14x14, open | best variational | -0.5138(1) | VMC (2D RNN) [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/scripts/Heisenberg/triangular_196_O/vmc_2DgatedtensorizedRNN.sh) |
 | triangular 16x16, open | best variational | -0.51668(9) | VMC (2D RNN) [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/scripts/Heisenberg/triangular_256_O/vmc_2DgatedtensorizedRNN.sh) |
 | triangular, 300 sites | best variational | -0.5516909 &#9675; | VMC (ViT) [Baldelli & Vicentini (2026)](https://doi.org/10.48550/arxiv.2612.08449) |  |
@@ -471,7 +471,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | square 12x12, open, J2 = 0.7 | best variational | -0.47848(2) | VMC (ANTN) [Chen et al. (2023)](https://doi.org/10.52202/075280-0022) |  |
 | square 12x12, open, J2 = 0.8 | best variational | -0.52364(2) | VMC (ANTN) [Chen et al. (2023)](https://doi.org/10.52202/075280-0022) |  |
 | square 12x12, J2 = 0.44 | best variational | -0.51225 &#9675; | VMC (CNN) [Li et al. (2022)](https://doi.org/10.1109/tpds.2022.3145163) |  |
-| square 12x12, J2 = 0.45 | best variational | -0.50895(3) | VMC (GCNN) patunz… | [patunz/qmbl-j1j2-square](https://github.com/patunz/qmbl-j1j2-square) |
+| square 12x12, J2 = 0.45 | best variational | -0.50932(1) | VMC (ResNet) jquesnelle… | [NousResearch/qmbl-nqs-submissions](https://github.com/NousResearch/qmbl-nqs-submissions) |
 |  | best extrapolated | -0.5088(1) | cluster update (TPS) [Wang et al. (2011)](https://doi.org/10.48550/arxiv.1112.3331) |  |
 | square 12x12, J2 = 0.46 | best variational | -0.50697 &#9675; | VMC (CNN) [Liang et al. (2023)](https://doi.org/10.1088/2632-2153/acc56a) |  |
 | square 12x12, J2 = 0.48 | best variational | -0.50183 &#9675; | VMC (CNN) [Liang et al. (2023)](https://doi.org/10.1088/2632-2153/acc56a) |  |
@@ -497,7 +497,8 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 |  | best extrapolated | -0.48696(5) | VMC (Gutzwiller) [Hu et al. (2013)](https://doi.org/10.48550/arxiv.1304.2630) |  |
 | square 14x14, J2 = 0.6 | best variational | -0.47678 &#9675; | VMC (CNN) [Liang et al. (2023)](https://doi.org/10.1088/2632-2153/acc56a) |  |
 | square 16x16, J2 = 0.44 | best variational | -0.51188 &#9675; | VMC (CNN) [Li et al. (2022)](https://doi.org/10.1109/tpds.2022.3145163) |  |
-| square 16x16, J2 = 0.45 | best extrapolated | -0.5087(1) | cluster update (TPS) [Wang et al. (2011)](https://doi.org/10.48550/arxiv.1112.3331) |  |
+| square 16x16, J2 = 0.45 | best variational | -0.50886(1) | VMC (ResNet) jquesnelle… | [NousResearch/qmbl-nqs-submissions](https://github.com/NousResearch/qmbl-nqs-submissions) |
+|  | best extrapolated | -0.5087(1) | cluster update (TPS) [Wang et al. (2011)](https://doi.org/10.48550/arxiv.1112.3331) |  |
 | square 16x16, J2 = 0.46 | best variational | -0.50662 &#9675; | VMC (CNN) [Liang et al. (2023)](https://doi.org/10.1088/2632-2153/acc56a) |  |
 | square 16x16, J2 = 0.48 | best variational | -0.50147 &#9675; | VMC (CNN) [Liang et al. (2023)](https://doi.org/10.1088/2632-2153/acc56a) |  |
 |  | best extrapolated | -0.5008(2) | cluster update (TPS) [Wang et al. (2011)](https://doi.org/10.48550/arxiv.1112.3331) |  |
@@ -3351,7 +3352,7 @@ to change the code, and how AI systems submit.
 Everyone pushing the frontier of quantum many-body physics
 
 <!-- contributors:start -->
-<a href="https://github.com/patunz"><img src="https://avatars.githubusercontent.com/u/12214570?v=4&s=96" width="48" height="48" alt="patunz" title="patunz"></a> <a href="https://github.com/jjoshua2"><img src="https://avatars.githubusercontent.com/u/15632436?v=4&s=96" width="48" height="48" alt="jjoshua2" title="jjoshua2"></a> <a href="https://github.com/Marvin-He"><img src="https://avatars.githubusercontent.com/u/73066996?v=4&s=96" width="48" height="48" alt="Marvin-He" title="Marvin-He"></a>
+<a href="https://github.com/patunz"><img src="https://avatars.githubusercontent.com/u/12214570?v=4&s=96" width="48" height="48" alt="patunz" title="patunz"></a> <a href="https://github.com/jjoshua2"><img src="https://avatars.githubusercontent.com/u/15632436?v=4&s=96" width="48" height="48" alt="jjoshua2" title="jjoshua2"></a> <a href="https://github.com/jquesnelle"><img src="https://avatars.githubusercontent.com/u/687076?v=4&s=96" width="48" height="48" alt="jquesnelle" title="jquesnelle"></a> <a href="https://github.com/Marvin-He"><img src="https://avatars.githubusercontent.com/u/73066996?v=4&s=96" width="48" height="48" alt="Marvin-He" title="Marvin-He"></a>
 <!-- contributors:end -->
 
 ## License
