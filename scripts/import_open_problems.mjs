@@ -51,7 +51,10 @@ for (const file of files) {
   const log = fs.readdirSync(path.join(OP, e.entry)).find(f => f === "log.txt" || f.endsWith(".log"));
   const pr = Number(e.links.pr?.match(/\/pull\/(\d+)$/)?.[1]);
   if (!pr) throw new Error(`${e.entry}: no pull request link`);
-  const account = execFileSync("gh", ["pr", "view", String(pr), "--repo", OP_REPO, "--json", "author", "--jq", ".author.login"], { encoding: "utf8" }).trim();
+  // The entrant's GitHub account: metadata.yaml contact when it is a GitHub profile, since a
+  // maintainer opens the pull request for an entry transcribed from an issue (2026-12-16).
+  const account = meta.contact?.match(/^https:\/\/github\.com\/([A-Za-z0-9-]+)\/?$/)?.[1]
+    ?? execFileSync("gh", ["pr", "view", String(pr), "--repo", OP_REPO, "--json", "author", "--jq", ".author.login"], { encoding: "utf8" }).trim();
   const spec = s.framework === "flax" ? s.entry_point : `${s.framework}:${s.entry_point}`;
   const command = `python op_verify.py score --instance-file ${e.instance_id.split("/")[1]}.json --state ${spec}${s.kernel ? ` --kernel ${s.kernel}` : ""} --seed <seed> (open-problems maintainer/remeasure.sh, twice)`;
   const total = x => x == null ? null : +(x * div).toPrecision(12);
