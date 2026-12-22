@@ -1,0 +1,1702 @@
+=== PAGE 1 ===
+                                            Estimating molecular ground state energies using a quantum Gaussian-filtered search
+
+                                                                   Wendy M. Billings,1, 2, ∗ Martin Head-Gordon,1, 2 and K. Birgitta Whaley1, 2, †
+                                                                     1
+                                                                         Department of Chemistry, University of California, Berkeley, CA 94720, USA
+                                                                                 2
+                                                                                   Berkeley Quantum Information and Computation Center,
+                                                                                     University of California, Berkeley, CA 94720, USA
+                                                                                                 (Dated: December 18, 2026)
+                                                             Estimating the ground state energy of molecular systems in the clamped nucleus approximation is
+                                                          a promising application of fault-tolerant quantum computers. However, approaches such as standard
+                                                          quantum phase estimation (QPE) have rigorous demands in terms of circuit depth and number of
+                                                          logical qubits required. In this work we explore the application of the quantum multiple eigenvalue
+                                                          Gaussian-filtered search (QMEGS) to molecular ground state energy estimation. Using several
+                                                          small molecular systems we empirically validate its Heisenberg-limited scaling and demonstrate
+                                                          that it can achieve similar accuracy to QPE using much shallower circuits. We investigate the
+arXiv:2612.29264v1 [quant-ph] 17 Dec 2026
+
+
+
+
+                                                          dependence of QMEGS performance on the overlap of the trial state with the ground eigenstate
+                                                          and propose strategies to enable energy estimation even for trial states with very small overlaps.
+                                                          Throughout this work we make extensive use of the classical filter function signal that comes from
+                                                          processing the quantum data and show that its inspection can provide additional qualitative and
+                                                          quantitative insights. Finally, we consider the application of QMEGS in a blind situation where
+                                                          the true molecular solutions are not classically known, corresponding to the desired future use case
+                                                          of the algorithm. We propose and demonstrate an improved protocol for estimating ground state
+                                                          energies in this realistic application.
+
+
+                                                              I.    INTRODUCTION                                  The quantum multiple eigenvalue Gaussian-filtered
+                                                                                                               search (QMEGS) method [16] has recently emerged as a
+                                                Quantum phase estimation (QPE) as originally intro-            promising eigenvalue estimation method designed specif-
+                                            duced by Kiteav in [1] is a fundamental method for es-             ically for the “early fault-tolerant” era, where both cir-
+                                            timating the eigenphase (ϕ0 ) of a certain unitary oper-           cuit depth and access to logical ancilla qubits may be
+                                            ator Û ; namely, Û |ψ0 ⟩ = eiϕ0 |ψ0 ⟩. This can be used          limited. So far QMEGS has only been applied to simple
+                                            to estimate the ground state eigenvalue of a Hamilto-              model systems; here we investigate its use for estimating
+                                            nian Ĥ, assuming access to the time evolution unitary             molecular electronic energies, with focus on the electronic
+                                                                                                               ground states. Solving the electronic Schrodinger equa-
+                                            Û (t) = e−iĤt/ℏ . Given a trial state |ψ⟩, its squared
+                                                                                                               tion for the ground state of a molecule in the clamped
+                                            overlap with the true ground eigenstate |ψ0 ⟩ – defined
+                                                                                                               nucleus approximation is a recognized challenge on clas-
+                                            as p0 = |⟨ψ0 |ψ⟩|2 – provides an upper bound for the
+                                                                                                               sical computers, because the exact solution in a finite
+                                            probability of QPE estimating its corresponding eigen-
+                                                                                                               one-particle basis requires exponentially growing com-
+                                            value λ0 . QPE circuits require repeated controlled ap-
+                                                                                                               pute cost as well as storage with size of molecule [17, 18].
+                                            plications of Û (t), with each instance requiring both an
+                                                                                                               This challenge corresponds to a potential opportunity for
+                                            evolution that is twice as long as the previous one and
+                                                                                                               applications of quantum computers, as is also well rec-
+                                            an additional ancilla qubit. The total size of the ancilla
+                                                                                                               ognized [19, 20]. Here we provide demonstrations for
+                                            register, and therefore also the total circuit depth, de-
+                                                                                                               small molecular systems in which we analyze the effects
+                                            termines the accuracy of the eigenvalue estimate since
+                                                                                                               of QMEGS method parameters, and build on these stud-
+                                            at the end, each qubit is measured to provide a binary
+                                                                                                               ies to suggest best practices for applying QMEGS to
+                                            digit of the result. QPE asymptotically achieves ideal
+                                                                                                               blind molecular cases for which the exact energies are
+                                            Heisenberg-limited scaling, according to which the quan-
+                                                                                                               not known.
+                                            tum resources required to estimate the lowest eigenvalue
+                                                                                                                  The remainder of the paper is structured as follows:
+                                            to within ϵ scale as O(ϵ−1 ).
+                                                                                                               in Section II we provide an overview of the QMEGS
+                                                Although this scaling of QPE may appear ideal, it still
+                                                                                                               method, highlighting the additional features that can
+                                            requires very deep circuits and many logical ancilla qubits
+                                                                                                               be learned from the classical filter function signal that
+                                            and so can be quite expensive overall. Many new phase
+                                                                                                               constitutes the central numerical output extracted by
+                                            estimation variants have since been proposed [2–6], which
+                                                                                                               post-processing measurements collected from the quan-
+                                            seek to improve upon textbook QPE [7] in various ways,
+                                                                                                               tum circuits. In Section III we present results comparing
+                                            including by reducing the number of ancilla qubits [8–10]
+                                                                                                               QMEGS and QPE performance for several small molec-
+                                            and using shallower circuits [11–15].
+                                                                                                               ular systems with different trial states. We also investi-
+                                                                                                               gate the effects of trial state overlap via arbitrarily con-
+                                                                                                               structed states and propose modifications to accommo-
+                                            ∗ wbillings@berkeley.edu                                           date trial states having very small overlap with the exact
+                                            † whaley@berkeley.edu                                              solution. In Section IV we propose an improved protocol
+
+=== PAGE 2 ===
+the error in the eigenvalue estimate. This also increases Ttotal by a factor of Ns without
+aﬀecting Tmax .
+                                                                                                                                                                                        2
+                                                                                                                                                 2
+                                                            Quantum computer                                              Gj
+
+                                     {tn}Nn=1    |0i    H         •        W      H
+                                                                                                                                     Ii
+                                                                                                                                     i't.li
+
+                                                                                                                                it                   amimaaiiiiiiiiiiiiiii
+                                                                                                                                          iiim
+                                                                                                     {(tn, Zn)}Nn=1
+                                                                                                                                                                             iii
+                                                | i           e iĤtn /~                                                                                                           θj
+
+
+                  Classical computer                                                    Classical post-processing                Energies
+     FIG. 1. Hadamard test circuit used to estimate C̃c (⌧ j) (??) for a normalized channel state | c i (??). For an evolution time
+                                                                                †
+      ⌧ j, we sample the imaginary part of C̃c (⌧ j) by keeping the phase gate S in the circuit, and the real part by removing it.
+                FIG. 1. Schematic of the QMEGS method to estimate energy eigenvalues starting from a given input trial state |ψ⟩. Classical
+                    pre-processing, including the selection of N evolution times tn , is followed by the execution of quantum Hadamard test
+                 circuits to generate †the complex expectation value Zn for each evolution time tn (W = I to evaluate Re Zn and W = S † to
+Figure 2: Choosing W = I or W = S (S is the phase gate), the Hadamard test circuit allows us
+                    evaluate Im Zn ). The (tn , Zn ) data pairs are then classically post-processed to produce a filtered density function {Gj }
+to estimate the real or the imaginary  part of ÈÂ| exp(≠itH)|ÂÍ on quantum computers. H is the
+                defined  on a grid of discrete candidate energies {θj }, in
+Hadamard gate. The classical computer provides the evolution time t according
+                                                                                which the locations of maxima of {Gj } correspond to estimates of the
+                                                                              to a probability density
+                                                            dominant    eigenvalues.
+a(t), and performs postprocessing on the quantum data for eigenvalue estimation.       Figure adapted from [16].
+
+
+    Algorithm 1 describes the data generating process.
+               for applying QMEGS to the more realistic situation of a
+               blind   molecular       case,   where      the   exact    eigenenergies      can-
+                                                                                                     short circuit repetitions, and the third is a classical post-
+                                                                                                     processing step. In this work we will focus on molec-
+                                                                                                                                                                    it
+                                                                                                                                                                    e
+Algorithm 1 Data generator
+               notNumber
+ 1: Preparation:     be obtained
+                              of dataclassically.         In Sectiondensity:
+                                         pairs: N ; probability           V we discuss
+                                                                                  a(t);      the     ular electronic structure Hamiltonians, but emphasize
+ 2: n Ω 1;     impact    of modifications         made      in the   current    work    relative     that the procedure extends generally to other many-body
+               to
+ 3: while n Æ N do the   original    QMEGS           method      [16],   describe     the  rele-     quantum systems.
+ 4:            vance
+        Generate        of oracle
+                   a random           implementation
+                               variable                         costs, andensity
+                                            tn with the probability             drawa(t).
+                                                                                        explicit        The classical pre-processing includes preparing the
+                                                                                                                                          M ×M
+ 5:     Run thecomparisons      with(Figure
+                  quantum circuit        the standard
+                                                    2) with tQPE = tn algorithm.
+                                                                        and W = I to      obtain Xn .molecular Hamiltonian Ĥ ∈ C
+                                                                                        Finally,                                                 , which has eigenpairs
+                                                                                                                     M
+ 6:     Run the quantum circuit (Figure 2) with t = tn and W = S to obtain Yn . m
+               we   present   our    conclusions         and   outlook      in Section†   VI.        {(λ   , |ψm ⟩)} m=1  , and   selecting  a finite number of evolu-
+ 7:     Zn Ω Xn + iYn .                                                                              tion times {tn }N n=1 . These times are sampled from a dis-
+ 8:     nΩn+1                                                                                        tribution aT (t) parameterized by T . Ref. [16] describes
+ 9: end while       II. QUANTUM MULTIPLE EIGENVALUE                                                  the requirements of this distribution in more detail. Here
+10: Output: {(tn , Zn )}n=1
+                          N GAUSSIAN-FILTERED SEARCH
+                                                                                                     we use the following rescaled truncated Gaussian density
+                                                                                                                                         (︃ 2 )︃
+                                                                                                                             1              −t
+3.2 Main algorithmThe QMEGS method [16] is a short-depth and single-                                          aT (t) =         √ exp                1[−γT,γT ] (t)  (1)
+               ancilla variant of QPE that was designed to estimate                                                                         2T 2
+                                                                                                                        Aγ T 2π
+After generating   the data set,
+               eigenvalues         we early
+                               using    define fault-tolerant
+                                                  the numerical loss        functionhardware,
+                                                                       quantum        (referred to as the loss
+function for short)
+               whereas logical qubits may be available in limited sup-                               for T, γ > 0 where Aγ is a normalization constant
+               ply and circuit depths are N               limited
+                                                             -        by   coherence     times.
+                                                                                            -2
+                                                     1 ÿ -- Heisenberg-limited              -
+                     1                        2                        K                                                      ∫︂ γ
+                                                                      ÿ                     -                                          1
+               The
+                 LK method        achieves       optimal                   rk exp(≠i◊k tn )scal-
+                                                                                                                                               2    2
+                            k=1 , {◊k }k=1 =
+                       {rk }K                                                                            (13)                          √ e−t /2T dt,
+                                        K
+                                                             -Zn ≠
+                                                             -
+                                                                                            -
+                                                                                            -
+                                                                                                                      A γ  =                                        (2)
+               ing with regard to the improvement   N   n=1           k=1of estimate accu-                                      −γ T 2π
+               racy using increasing quantum resources. Building on
+               related previous work including quantum complex ex-                                   γ is the truncation parameter, and the indicator function
+Accepted in Quantum  2023-09-27,
+               ponential          click title to verify.
+                             least-squares         (QCELS)Published[13]
+                                                                     underand
+                                                                            CC-BY  4.0.
+                                                                                multi-modal,                 8 as
+                                                                                                     is defined
+               multi-level quantum complex exponential least-squares                                                               {︄
+               (MM-QCELS) [14], QMEGS is significantly improved                                                                       1 if − γT ≤ t ≤ γT
+                                                                                                                1[−γT,γT ] (t) =                                .   (3)
+               since it does not require any complex optimization, em-                                                                0 otherwise
+               ploying instead a filtering approach that will be described
+               below.                                                                                   With Ĥ and {tn }N      n=1 specified in the classical pre-
+                  Full details of the original QMEGS method, including                               processing step, we then move on to the quantum hard-
+               proofs of its asymptotically optimal properties, are de-                              ware step. This uses the quantum Hadamard test cir-
+               scribed in [16]. Here, we summarize the basics of the                                 cuit shown in Figure 1. In this work we assume oracle
+               method with a focus on parts most relevant to this work.                              access to the controlled Hamiltonian simulation opera-
+               We then highlight the importance of a key QMEGS inter-                                tor e−iĤtn /ℏ and define two metrics, Tmax and Ttotal , as
+               mediate – the filter function signal – and discuss how its                            measures of circuit cost. Tmax is defined as the longest
+               interpretation can provide additional information beyond                              individual evolution time,
+               just estimates of the energy.
+                                                                                                                             Tmax = max |tn |                       (4)
+                                                                                                                                 1≤n≤N
+                                     A.    Method overview
+                                                                                              which is a proxy for maximum circuit depth. Tmax is
+                                                                                              bounded by γT , but since we set γ = 1 then Tmax ≤ T .
+                  QMEGS has three main steps, which are shown                                 In cases where the number of samples is large enough, we
+                schematically in Figure 1. The first is a classical pre-                      will saturate the bound and sometimes report Tmax as
+                processing step, the second a quantum step involving
+
+=== PAGE 3 ===
+                                                                                                                           3
+
+the theoretical maximum T . Ttotal is the total evolution       the filtered density function
+times across all circuits,                                                   ⃓                        ⃓
+                                                                                  N
+                                                                             ⃓ 1 ∑︂                   ⃓
+                                   N                                   Gj = ⃓        Zn exp(iθj tn /ℏ)⃓ ,   0 ≤ j ≤ J.   (9)
+                                                                             ⃓                        ⃓
+                       Ttotal =
+                                  ∑︂
+                                        |tn |.           (5)                 ⃓N                       ⃓
+                                                                                 n=1
+                                  n=1
+                                                                We record the candidate energy at which the maximum
+Ttotal can thus be viewed as a proxy for the total required                                1
+                                                                value of {Gj } occurs as θmax  , which constitutes the en-
+circuit resources.                                              ergy estimate of the most dominant eigenstate (see [16]
+   The Hadamard test circuit also requires a trial state        for details). If we are interested in more than one en-
+|ψ⟩. We shall assume oracle access to this, but some con-       ergy (K > 1), we can remove an interval corresponding
+siderations relevant to the costs of the trial state prepara-       1
+                                                                to θmax ± αℏ/T from {Gj } to prevent detecting the same
+tion will be discussed in Sections V B, V C. The trial state    peak again. The search process in then repeated, find-
+has K dominant eigenenergies. We shall refer to these                                  2
+                                                                ing the new location θmax   of the largest remaining value
+interchangeably as eigenmodes, or just modes. A cer-                                           k
+                                                                of {Gj }, and so on for all θmax    with k ∈ [1, K]. This
+tain eigenvalue λm can be considered dominant if there is       procedure was referred to as a “search and block” strat-
+a large enough squared overlap between its correspond-          egy in the original QMEGS work [16] and is illustrated
+ing eigenvector |ψm ⟩ and the trial state |ψ⟩; namely, if       schematically in the last panel of Figure 1.
+pm = |⟨ψm |ψ⟩|2 is large. In this work, we are primar-
+ily interested in analyzing the performance of QMEGS
+in estimating ground state energies, so we shall focus                  B.   Modifications to the original work
+on having good overlap of trial states with the exact
+ground state, p0 = |⟨ψ0 |ψ⟩|2 and estimate a single en-            The QMEGS method we use throughout this work is
+ergy (K = 1).                                                   described fully in the previous Section II A. However, it
+   For each tn we run the Hadamard test circuit twice:          differs from the original work of [16] in two important
+once with the single-qubit gate W = I on the ancilla to         ways which we outline here. The effects of these modifi-
+get the real part of the signal Xn , and once with W =          cations are discussed in more detail in Section V A.
+S † to get the imaginary part Yn . Together, these two             First, we impose no restriction on the span of eigen-
+outputs constitute the complex signal                           values {λm }. The original method required a rescaling
+                                                                of the Hamiltonian such that λm ∈ [−π, π), which is gen-
+                       Zn ≡ Xn + iYn .                   (6)    erally applicable as a precaution against aliasing in the
+                                                                complex signal {Zn }. However, here this constraint is
+Note that within this single-shot setting (Ns = 1), Zn
+                                                                unnecessary because we draw our evolution times {tn }
+is restricted to certain values, namely Zn ∈ {±1 ± i}.
+                                                                from a continuous distribution rather than using a dis-
+(We will consider instances of Ns > 1 and the bene-
+                                                                crete time grid, which means there is no aliasing that
+fits of this in Section III D). This set of evolution times
+                                                                needs to be avoided.
+and quantum circuit measurements {(tn , Zn )}N     n=1 con-        The original rescaling requirement of [16] led to the de-
+tains the key information that we need to determine the
+                                                                cision that candidate energies θj should be chosen over
+dominant eigenenergy contributions, since the estimator
+                                                                the 2π range for filter function evaluation. In our con-
+is unbiased, i.e.,
+                                                                struction we have the freedom to choose both the position
+            E(Zn ) = ⟨ψ| exp(−iĤtn /ℏ) |ψ⟩                     and width of the candidate energy range, [b0 , b1 ]. For the
+                                                                estimation of molecular electronic ground state energies
+                       M
+                       ∑︂                                (7)    – the focus of this work – this is a straightforward task
+                   =         pm exp(−iλm tn /ℏ) .               since one already has an energy estimate corresponding
+                       m=1
+                                                                to the trial state, ⟨ψ| Ĥ |ψ⟩. However, we emphasize that
+  The third and final step is classical post-processing of      even if an initially selected range needs to be expanded,
+{(tn , Zn )}N                                                   all this is a part of classical post-processing and does not
+            n=1 to extract estimates of the eigenergies λm .
+For this, we first generate a set of discrete candidate en-     affect the collection of quantum circuit data. In other
+ergies over the expected eigenvalue range [b0 , b1 ]. We        words, the same {(tn , Zn )}N  n=1 quantum dataset can be
+discuss the selection and role of this range in the next        used to evaluate the filter function at any value of θj .
+subsection; however, this is a purely classical step and           Because of this lack of restriction on the space of eigen-
+does not affect the collection of quantum circuit data.         values, all molecular electronic Hamiltonians used in this
+Each discrete candidate energy θj is defined as                 work are left in unscaled atomic units such that the peak
+                                                                position is exactly the energy estimate with no additional
+                                                                rescaling or energy shift.
+                                      ⌊︃             ⌋︃
+               jqℏ                       (b1 − b0 )T
+   θj = b0 +       ,    0 ≤ j ≤ J :=                    , (8)      The second modification is in our definition of the dis-
+                T                            qℏ
+                                                                tribution aT (t) from which we sample evolution times.
+where q is a post-processing parameter that we are free         We use the definition of Eq. (1), where a Gaussian dis-
+to select. Then at each candidate energy θj , we compute        tribution is truncated at ±γT and uniformly rescaled to
+
+=== PAGE 4 ===
+                                                                                                                            4
+
+maintain unit density. However, the original QMEGS               danger in overestimating the number of dominant modes
+definition (found in Eq. 6 of [16]) instead reallocates all      is that some of the extracted eigenenergies may derive
+truncated density to t = 0 which does not require any            from random noise spikes in the filter signal {Gj } – as
+quantum circuit since Z(0) = 1. Although this original           already discussed above. Therefore, proper K selection is
+definition is used heavily throughout the formal proofs          critical, and fortunately inspecting the the filter function
+of [16], interestingly their numerical results instead use a     signal makes this determination straightforward.
+definition matching ours. Our decision to use the rescaled          Third, peak heights in the filter function signal allow
+truncated Gaussian distribution in Eq. (1) throughout            us to estimate the squared overlap of the trial state with
+this work has significant impact on our results and their        corresponding eigenstates. Analytical and empirical evi-
+interpretation. The differences – and ultimate practical         dence for this observation are presented in SI Sec. S3. We
+advantage – of our choice will be discussed more in Sec-         will denote such estimates by p̃i . As stated above, peak
+tion V A following the presentation of our results.              heights can fluctuate between different QMEGS simula-
+                                                                 tions depending on the particular (tn , Zn ) data pairs, so
+                                                                 the extracted estimate of the squared overlap from a sin-
+      C.   Interpreting the filter function signal               gle run will not be precise. However, even these rough
+                                                                 estimates are still extremely useful for understanding the
+   The original QMEGS paper [16] treated the filtering           relationship between the trial state and the true system
+outcomes {Gj } only as intermediates in the automated            eigenstates, without requiring access to or prior knowl-
+process of reporting energy estimation(s). However, we           edge of the exact solutions. For example, observing more
+show here that visually inspecting filter signals can lead       dominant peaks than expected could indicate that a trial
+to a number of additional quantitative and qualitative           state should be improved to focus on describing fewer
+insights. Throughout this work we use the terms “filter          eigenstates. In the case of expecting and observing a sin-
+function signal” or “filter signal” to refer to plots of {Gj }   gle dominant mode, the height of the peak in the filter
+(Eq. 9) across the range of discrete energy candidates           signal {Gj } can reveal whether the trial state quality is
+{θj } (Eq. 8). A schematic of this can be seen in the last       better or worse than classical estimates predict. Finally,
+panel of Figure 1, and additional plots using data for           if no distinct peaks are present in the filter signal, we can
+various test systems will be presented throughout this           assign a rough upper bound to the squared overlap of the
+work, starting for example with the first two panels of          trial state with any eigenstate, based on the height of the
+Figure 2.                                                        noise.
+   The first piece of information that we can gain from the         These insights about the filter function signal are ex-
+filter signal is a measure of confidence in the energy esti-     tremely valuable in determining how to properly apply
+mation, or equivalently, an indication of failure. Distinct      QMEGS to estimate ground state (and other) energies.
+peak(s) above the baseline noise can be unambiguously            We will often refer back to this section throughout the
+estimated: the more such peaks stand out, the more con-          rest of this work as we present and analyze filter func-
+fident we can be that they will remain detectable among          tion signals for different QMEGS simulations. Notably,
+different random selections of {tn } and among the subse-        Section III A 1 compares trial states in detail based on
+quent measurement outcomes {Zn } (Figures S1 and S2 in           their filter signals and make quantitative squared overlap
+the Supplementary Information (SI) show how the com-             estimates. In Section III C we show and contrast some
+puted filter function signal {Gj } can vary between simu-        examples of “success” and “failure” based on filter sig-
+lations owing to different selections of tn and samples of       nals. Section III D demonstrates how to reduce baseline
+Zn , as well as the scale of typical peak height and noise       noise in the filter signal and detect small peaks. Finally,
+fluctuations). We can detect QMEGS failure in cases              Section IV combines observations from the filter signal to
+where there are no distinct peaks in the filter signal. Fol-     propose and demonstrate the application of an improved,
+lowing the QMEGS procedure to completion in such an              multi-step QMEGS protocol.
+instance would still return an energy estimate, based on
+the location of the tallest peak. However, if the peak of
+interest is at or below the height of the noise, then the           III.   QMEGS RESULTS FOR MOLECULAR
+result may not be meaningful.                                                  GROUND STATES
+   Second, the number of distinct peaks gives an indi-
+cation of the number of dominant modes (K) that can                 Here we conduct numerical experiments to assess the
+be confidently estimated, given a certain combination            performance of QMEGS on molecular ground state en-
+of trial state and system Hamiltonian. The original              ergy estimation and examine the effects of the method
+QMEGS work presented K as a method parameter to                  parameters. All simulations are based on sampling
+be assigned in advance: however, we argue here that one          from ideal measurement distributions as explained in SI
+should always inspect the filter signal before deciding how      Sec. S1 and we do not consider any hardware noise or ap-
+many modes K to estimate. While it is formally possible          proximation errors in the time evolution. Except where
+to estimate any number of eigenenergies K ≤ M , in that          otherwise specified, the following QMEGS parameters
+the method will automatically return K estimates, the            are used: number of samples N = 500, number of shots
+
+=== PAGE 5 ===
+                                                                                                                                         5
+
+
+  A. QMEGS with UHF trial state           B. QMEGS with RHF trial state              C. FCI solutions             D. λ0 estimate error
+                                                    1
+                                                   θmax = − 1.01973                               | ψ3⟩ S2̂ = 0
+                                                                                                  | ψ2⟩ S2̂ = 0
+           1
+          θmax = − 1.01985
+             2
+            θmax = − 0.98335
+                                                        2
+                                                       θmax = − 0.61848
+
+                                                                                                  | ψ1⟩ S2̂ = 2
+                                                                                                  | ψ0⟩ S2̂ = 0
+
+
+
+
+    FIG. 2. QMEGS results for stretched H2 molecule (r = 1.9 Å) in a 6-31G basis. A-B: Classical filter function signals
+                                                                                                        k
+   generated by QMEGS simulations with Tmax = 400 a.u. for UHF (A) and RHF (B) trial states. θmax            labels denote the
+ candidate energy at each dominant peak location, and therefore the dominant energy estimates in Hartree. C: Energy level
+diagram showing the first four FCI eigenstates and their Ŝ 2 values. D: Energy errors relative to the true ground eigenstate for
+       RHF and UHF classical solutions, as well as QMEGS simulations using RHF and UHF trial states (from A,B).
+
+
+Ns = 1, number of dominant modes K = 1, trunca-                           {Zn }. Figure 2A shows the filter function, which is a
+tion parameter γ = 1, and post-processing parameters                      result of the classical post-processing described in Sec-
+q = 0.05 and α = 5. Full configuration interaction (FCI)                  tion II A. We make several observations here before pro-
+solutions used to assess the QMEGS performance were                       ceeding with the energy estimation. First, we see that
+generated for each molecular Hamiltonian using PySCF                      there is more than one distinct peak: this indicates that
+[21]. Summaries of molecular systems and parameter set-                   the UHF trial state has dominant overlap with more than
+tings and used in this work can be found in SI Tables S1                  one energy eigenstate. The first, leftmost peak is located
+and S2, respectively.                                                     slightly below the trial state energy and so can be reason-
+                                                                          ably assumed to be the ground state. Based on the height
+                                                                          of this peak, we estimate the squared overlap of the UHF
+                A.     Mean-field trial states                            trial state with the true ground state to be approximately
+                                                                          p̃0 ≈ 0.6. The second peak represents significant overlap
+   As a simple first example, we use QMEGS to esti-                       of the trial state with an excited state, approximately
+mate the ground state energy of the H2 molecule in a                      p̃i ≈ 0.4. Since both of these peaks extend clearly above
+6-31G basis (M = 16, see Table S1) at a stretched in-                     the baseline noise, we confidently estimate both eigenen-
+ternuclear distance of r = 1.9 Å. There are two com-                     ergies at no additional quantum cost. However, we are
+mon types of classical mean-field calculations that can                   primarily interested here in estimating the ground state
+be easily performed for this system and whose result-                     energy, and so would report the location of largest peak
+                                                                            1
+ing wavefunctions can be used as trial states, namely                     θmax   as the ground state energy estimate.
+restricted Hartree-Fock (RHF) and unrestricted Hartree-                       As a comparative demonstration, we then perform
+Fock (UHF) [22]. These two mean-field methods differ in                   a similar QMEGS procedure, except using the RHF
+the constraints placed upon the spatial components of the                 wavefunction as the trial state. Figure 2B shows the
+spin orbitals. In RHF, the alpha (α) and beta (β) spin or-                filter function signal for this case. We again observe
+bitals are restricted to have the same spatial component,                 two peaks above the noise, but the details are different.
+whereas in UHF this condition is relaxed. In this case of                 First, we see that the main peak matches the location
+H2 stretched beyond the Coulson-Fischer point [23], the                   of the first peak in the UHF plot (Fig. 2A) and hence
+UHF solution gives a better ground state energy estimate                  the height of this peak suggests that the squared overlap
+(−1.0026 Ha) than the RHF solution (−0.9307 Ha) (this                     of the RHF trial state with the true ground state is
+is evident since both methods are variational). Thus, we                  p̃0 ≈ 0.8. This peak stands well above the noise and
+begin by using the UHF wavefunction as a trial state for                  can be confidently estimated. The second peak again
+this system.                                                              indicates some overlap with an excited state, but we
+                                                                          can tell from the location that this is now a different
+                                                                          state than that with which the UHF trial had overlap.
+                  1.    Filter function signals                           Based on the height of this secondary peak, we can also
+                                                                          infer that the squared overlap of the trial state with
+   Using the UHF wavefunction as our trial state, we se-                  this excited eigenstate is smaller, p̃i ≈ 0.2. This smaller
+lect a set of evolution times {tn } with Tmax = 400 a.u.                  peak has less separation from the baseline noise, so we
+and generate the QMEGS quantum circuit output data,                       would be somewhat less confident in reliably estimating
+
+=== PAGE 6 ===
+                                                                                                                         6
+
+its energy correctly. However, in this case we are mainly      less be achieved solely from the information presented in
+interested in estimating the ground state energy, so we        the filter function signal plots (i.e., with no knowledge of
+can again report the precise location of the largest peak,     the exact eigenstates or energies). However, in the next
+  1
+θmax , as the ground state energy estimate.                    section we further show that despite their differences, it
+                                                               is still possible to confidently and reliably estimate the
+   So far we have treated the analysis of these H2 in-         ground state energy of this small system with QMEGS
+stances as if we did not know the true eigenspectrum, and      using either trial state.
+are simply making observations as if collecting data sam-          The conclusion that for this stretched H2 system, the
+ples from a quantum device and post-processing them.           RHF state is a superior trial state compared to the UHF
+However, in this simple molecular system the exact (FCI)       state may be initially surprising if one is accustomed to
+solutions are accessible, so we can evaluate the true eigen-   primarily assessing the quality of electronic structure so-
+state overlaps and compare them with the estimates             lutions in terms of energy. After all, it is well known that
+made from the filter function plots. The UHF trial             when bonds are stretched, the spin-symmetry breaking
+state (Fig. 2A) has a true squared overlap of p0 = 0.563       available to UHF helps lower the energy – and in this
+with the ground state, which is close to our estimate of       case the UHF energy is indeed lower. However, the sym-
+p̃0 ≈ 0.6 based on the height of the dominant peak in the      metry breaking that lowers the UHF energy is precisely
+filter function. We also estimated p̃i ≈ 0.4 for an unspec-    the reason why in this case it also makes a poorer trial
+ified excited state |ψi ⟩ based on the height of the second-   state. Hamiltonian eigenstates are also eigenfunctions of
+tallest peak. Comparison with the FCI solutions shown          the total spin operator Sˆ2 , and here the true ground state
+in Fig. 2C confirms that this second source of support for     is a singlet (Sˆ2 = 0) as noted in Fig. 2C. The UHF trial
+the trial state is the first excited state |ψ1 ⟩, the lowest   state is a linear combination of the ground and first ex-
+triplet, which has a true squared overlap of p1 = 0.437.       cited states, and so the trial state energy is a weighted
+Since (in full precision) these add to nearly one, we also     average of the respective eigenenergies, while the spin is
+confirm that there are no other modes we would expect          a weighted average of the respective spins (singlet and
+to see above the noise threshold for QMEGS using the           triplet), resulting in a spin-contaminated state having
+UHF trial state.
+                                                               Ŝ 2 = 0.87. In contrast, the RHF trial state is a linear
+   We can similarly confirm that our RHF trial state
+                                                               combination of the ground state and third excited state,
+(Fig. 2B) squared overlap estimate of p̃0 ≈ 0.8 for the
+                                                               both of which are singlets (Fig. 2C)). This mixing comes
+ground state is approximately correct, the true value be-
+                                                               at a cost of higher energy since the third excited state is
+ing p0 = 0.798. We also correctly estimated the magni-
+tude of squared overlap with a higher excited state, which     higher in energy, but it does maintain the proper Sˆ2 = 0
+from inspection of Fig. 2C turns out to be a singlet ex-       spin symmetry.
+cited state: p3 = 0.197 (estimate was ≈ 0.2). This leaves          We further note that conserving spin symmetry does
+a residual squared overlap ptail = 0.005, implying that        not always guarantee good trial states. However, even as
+there is some very small support on additional higher          a single example in a small system, this demonstration
+excited states that we would not expect to detect.             serves as an important reminder that a better trial state
+   With access to the FCI solutions we can also compare        energy may not always indicate better trial state quality
+the quality of the QMEGS ground state energy estimates         for quantum phase estimation-type methods.
+made using UHF and RHF trial states. The ground state
+energy errors for several methods are shown in Fig. 2D.
+                                                                             2.   Error and resource scaling
+First, the classically obtained mean-field RHF and UHF
+energies are shown at the top with the largest errors.
+The ordering is as expected, with the UHF energy being            In the previous subsection, we demonstrated the
+more accurate than the RHF energy. However, once we            performance of QMEGS with UHF and RHF trial
+apply QMEGS to each of these mean-field trial states,          states for only single QMEGS simulations and one
+we see a different ordering of the errors: QMEGS with          maximum circuit depth value (Tmax = 400 a.u.). In
+the RHF trial state outperforms QMEGS with the UHF             the current subsection we are now interested in running
+trial state – although both QMEGS estimates lie within         many independent QMEGS simulations to understand
+chemical accuracy.                                             average performance across diverse conditions. The
+                                                               filter function signals in Fig. 2A-B proved helpful in
+   Overall, for this system we see that the RHF state          our earlier analysis, but are only one instance and in
+provides a higher quality trial state than the UHF state,      practice can fluctuate due to the random sampling of
+since the former has one dominant mode and larger over-        {tn } and measurements of each Zn . To demonstrate
+lap with the true ground eigenstate. We emphasize that         this, a random selection of additional, independently
+although the FCI solutions were brought into this dis-         generated filter signal plots for the UHF trial state are
+cussion for the sake of comparison, and indeed confirm         shown in SI Fig. S1. When performing many QMEGS
+in terms of ground state energy accuracy that RHF is           simulations to gather statistics, we will not inspect
+better, the assessment of trial state quality can neverthe-    each individual filter function plot, so we must choose
+
+=== PAGE 7 ===
+                                                                                                                         7
+
+      A.
+
+
+
+
+      B.
+
+
+
+
+FIG. 3. QMEGS and QPE results for the stretched H2 molecule (r = 1.9) in a 6-31G basis. While the QPE estimate is always
+   for the ground state, QMEGS results are shown for K dominant modes. Each point is the average absolute error of 100
+  independent QMEGS or QPE simulations. Coefficients of the dashed T −1 fit lines are reported in SI Section S4. A: RHF
+                                 trial state with K = 1. B: UHF trial state with K = 2.
+
+
+our method parameters such that we are prepared to             respect to two different resource proxies, Tmax and Ttotal .
+handle fluctuations in peak height and baseline noise.         We also compare with the corresponding results obtained
+To this end, we will use K = 2 for the UHF trial               with textbook QPE in each case (for simplicity, we shall
+state and estimate both dominant modes. This comes             refer to this just as ’QPE’). The results for the RHF trial
+at no additional quantum cost, and will enable us to           state are displayed in Figure 3A. The energy error scal-
+always provide a ground state energy estimate, even in         ing of both QMEGS and QPE are shown with respect to
+a case where peak height fluctuations might result in          Tmax (left) and Ttotal (right), which are measures of max-
+the second peak (excited state) being taller than the          imum evolution time (Eq. 4, proxy for maximum circuit
+first. SI Fig. S2 shows a similar set of filter signal plots   depth) and total evolution time (Eq. 5, proxy for total
+for the RHF trial state. In all instances we see just one      circuit resources), respectively.
+clearly dominant peak, so with the RHF trial state we             For both QMEGS and QPE, we see systematic im-
+can confidently and reliably estimate the ground state         provement in the ground state energy estimates as a func-
+energy using K = 1.                                            tion of the quantum resources i.e., both scale as ϵ−1 .
+                                                               However, although the slopes of both lines are similar,
+   To assess the errors and estimate the resource scaling      there is a gap of nearly two orders of magnitude be-
+of QMEGS, we now perform a large set of independent            tween the Tmax values required by QMEGS and by QPE
+QMEGS simulations for H2 6-31G at r = 1.9 Å with both         to reach the same accuracy. This can also be seen as
+the RHF (K = 1) and the UHF (K = 2) trial states. The          a similar gap in accuracy when both methods use the
+FCI solutions are used to assess the error of QMEGS en-        same Tmax . These results indicates that QMEGS requires
+ergy estimates and investigate its empirical scaling with      much shallower circuits than QPE to reach similarly ac-
+
+=== PAGE 8 ===
+                                                                                                                           8
+
+
+
+
+ FIG. 4. QMEGS and QPE performances for square H4 in the STO-3G basis with stretched side lengths of r = 1.3 Å, using
+  the NOQE solution eigenvector from Ref. [24] as the trial state. The energy error of the trial state alone is marked with a
+gray horizontal line. All other points are averages of 100 independent QMEGS or QPE simulations. Coefficients of the dashed
+                                           T −1 fit lines are reported in SI Section S4.
+
+
+curate estimates, which is not surprising given the rel-                     B.   More complex trial states
+ative simplicity of the QMEGS Hadamard test circuits
+compared to the many controlled Hamiltonian evolution              Although mean-field trial states such as RHF and UHF
+operators required for QPE. The right panel of Figure 3A        are straightforward to identify and prepare, they may not
+shows the same trend in terms of error for the total evo-       always be of sufficiently high quality for accurate ground
+lution times Ttotal with both QMEGS and QPE, which              state energy estimation using methods such as QMEGS
+also follow an ϵ−1 scaling. Both methods are able to im-        or QPE that have guarantees of arbitrary accuracy [25].
+prove upon the RHF trial state energy, whose error is           This is particularly the case for chemical systems that ex-
+marked on both plots with a horizontal gray line.               hibit strong electron correlation effects [26, 27]. Such sys-
+   Figure 3B shows similar graphs for the UHF trial state.      tems are of great interest in chemistry, since strong cor-
+As discussed previously in Section III A 1, there are two       relations are relevant to phenomena such as bond break-
+dominant eigenmodes in this case and so we estimate             ing, transition-metal catalysis and high-temperature su-
+both of these with QMEGS (using K = 2), while QPE               perconductivity. One small molecular system that is of-
+is still used for only the ground state energy. The over-       ten used as a benchmark model for strong correlation is
+all trends in these results using the UHF trial state are       stretched, square H4 [28]. Here we demonstrate the suc-
+similar to those seen for the RHF trial state in Fig. 3A,       cess of QMEGS in estimating the ground state energy
+with both QMEGS and QPE being systematically im-                of this strongly correlated model system using a high-
+provable in terms of Tmax and Ttotal , both improving           quality multireference trial state.
+on the trial state energy, and both giving empirical evi-          This multireference trial state was produced using the
+dence of Heisenberg scaling. We also see once again that        non-orthogonal quantum eigensolver (NOQE) [24], which
+QMEGS requires shorter circuits to reach similar accu-          is a quantum-classical method that does not require any
+racy to QPE, but when summed across all iterations re-          hybrid optimization of ansatz parameters, but instead
+quires similar total evolution times.                           solves a generalized eigenvalue problem within a subspace
+   The main difference from Figure 3A is that in Fig. 3B        defined using dynamically correlated non-orthogonal ref-
+there are now two QMEGS lines, one for each domi-               erence states. In [24], the NOQE solutions found for
+nant eigenmode. Thus the similar value of Ttotal for            several small hydrogenic systems had high fidelity with
+QMEGS and QPE may not be a totally fair compari-                the true eigenstates; however, we note that while the
+son for Fig. 3B, since for this single cost, QMEGS esti-        NOQE does provide a variational energy via its solu-
+mates an additional eigenvalue. While the current work          tion of the generalized energy eigenvalue equation, it is
+is primarily interested in the application of QMEGS for         not designed to provide a guaranteed accuracy scaling
+estimating molecular ground state energies, and thus fo-        with computational effort. This suggests that phase es-
+cuses attention on the K = 1 case, we make some brief           timation methods such as QMEGS could be good candi-
+comments on considerations for estimating multiple en-          dates for systematically and provably improving NOQE
+ergy eigenvalues in Sec. V C.                                   eigenenergies, by running QMEGS with trial states taken
+                                                                from the NOQE solution eigenvectors.
+
+=== PAGE 9 ===
+                                                                                                                                9
+
+       A.                                                          B.
+
+
+
+
+FIG. 5. Effects of trial state overlap on QMEGS performance, as investigated using the molecular Hamiltonian of O2 STO-3G
+at r = 2.0 Å and trial states with arbitrary ground state overlaps, p0 . A: QMEGS error as a function of trial state overlap, for
+  different Tmax . Each point is the average of 100 independent simulations. B: Percentage of 100 QMEGS simulations for a
+  given trial state overlap that met a binary success metric, here defined as error ≤ 0.05 Ha. Each line represents a different
+                                                           Tmax value.
+
+
+   Figure 4 compares the performance of QMEGS and                  overlap of the trial state with the true ground eigenstate
+QPE on this problem of ground state energy estimation              (p0 ) affects the performance and scaling of QMEGS.
+for the square H4 molecule with stretched internuclear                It is difficult to probe this effect systematically us-
+distances of r = 1.3 Å in a minimal (STO-3G) basis                ing trial states from standard quantum chemistry cal-
+(M = 36, see Table S1) using the lowest NOQE solution              culations, owing to confounding factors. For example, if
+eigenvector of Ref. [24] as a trial state. This NOQE state         we continue the dissociation of H2 to larger internuclear
+has a squared overlap of p0 = 0.998 with the true ground           distances r, the squared overlap of the RHF trial state
+eigenstate and an energy error marked with a horizontal            will continue to decrease. However, the spectrum also
+gray line (pre-QMEGS or QPE). SI Fig. S3 shows an                  changes and a competing eigenvalue then approaches the
+example filter function signal for this NOQE initial state         ground state energy and grows in overlap magnitude. In
+compared to that of a single UHF solution.                         order to separate out these other factors and focus on
+   The left panel of Fig. 4 shows that with a sufficiently         probing the effects of only the trial state squared over-
+large value of Tmax , both QMEGS and QPE can improve               lap, we construct a set of arbitrary trial states for a given
+upon the original trial state energy. However, there is            molecular Hamiltonian. These are not standard chem-
+once again a significant separation between the perfor-            istry wavefunctions in the same way as an RHF or UHF
+mance of QMEGS and of QPE, with QMEGS being able                   approximation might be; rather, because we have access
+to attain a certain accuracy using shallower circuits. The         to the true eigenstates to perform the numerical simula-
+right panel shows the performance of QMEGS and QPE                 tions, we can simply construct trial states with arbitrary
+as a function of Ttotal . Here QMEGS and QPE show                  overlap profiles.
+more similar performance in terms of accuracy. For both               Here we construct a set of these arbitrary trial states
+QPE (observed) and QMEGS (extrapolated from the                    with specific ground state overlaps for the oxygen dimer,
+slope), we find that for this benchmark square H4 system,          O2 , in a minimal STO-3G basis (M = 2025, see Table S1)
+both methods require on the order of Ttotal = 104 a.u.             and examine the influence of the squared overlap p0 on
+to match the trial state energy coming from the NOQE               the QMEGS ground state energy estimation error. To
+solution, and then additional resources to improve upon            probe solely the effects of overlap, all other factors – in-
+this.                                                              cluding resource costs, method parameter settings, and
+                                                                   the molecular Hamiltonian – are kept constant across all
+                                                                   QMEGS simulations in this subsection.
+            C.   Effects of trial state overlap                       We begin by using the molecular Hamiltonian of the
+                                                                   stretched O2 molecule with an internuclear distance of
+   The results presented so far have been generated using          2.0 Å. In Figure 5A we plot the average error of the
+a range of trial state quality. For example, we were able          QMEGS energy estimate as a function of squared overlap
+to successfully estimate the ground state energy of H2             p0 between the trial state and the true ground state for
+with both RHF and UHF trial states, which had very                 different maximum circuit depths (Tmax ), over a broad
+different squared overlaps with the ground state at r =            range of p0 , from p0 = 0.03 to p0 = 1.0. We observe
+1.9 Å, namely p0 = 0.798 and 0.563, respectively. Here            that the accuracy does exhibit some correlation with the
+we now investigate more systematically how the squared             trial state quality, i.e., the error is seen to decrease as
+
+=== PAGE 10 ===
+                                                                                                                           10
+
+the squared overlap p0 increases. However, we note that                 A.
+for p0 > 0.3, this improvement is weak compared to the                                                      p0 = 0.6
+beneficial effect of increasing the maximum circuit depth,                                                  N = 500
+Tmax . Indeed, the improvement with Tmax = 200 a.u. go-                                                      Ns = 1
+ing from p0 = 0.3 to p0 = 1.0 can be achieved by staying
+at a squared overlap of p0 = 0.3 but increasing the max-
+imum evolution time to Tmax = 800 a.u. We argue that
+this behavior is favorable overall, since precise trial state
+overlap is not known ahead of time and can be challeng-
+ing to improve systematically without knowledge of the
+true eigenstates. Tmax on the other hand, is something
+that is easily controlled and depends on the limits of the
+hardware being used rather than on the molecular sys-                   B.
+tem.                                                                                                        p0 = 0.1
+   Returning to Figure 5A, we see a dramatic and rapid                                                      N = 500
+                                                                                                             Ns = 1
+change in QMEGS accuracy over the range of p0 = 0.2-
+0.35. This effect is consistent across the range of values
+of Tmax . The scale of error in this range indicates at least
+some instances of QMEGS failure, where the method fails
+to identify the ground state energy to any meaningful
+degree. However, each point on this graph is an aver-
+age of 100 independent QMEGS simulations, so we fur-
+ther examine this data in Figure 5B using a binary suc-
+cess/failure metric. Using a generous error threshold of
+                                                                        C.
+0.05 Ha, each point indicates the percentage of QMEGS
+                                                                                                           p0 = 0.1
+simulations that succeed in identifying the ground state                                                   N = 5000
+to within that accuracy. This more aptly demonstrates                                                       Ns = 1
+that there appears to be an actual threshold where, given
+the selected method parameters, QMEGS cannot identify
+the dominant eigenvalue. We see that this threshold is
+not always the same for simulations using different Tmax ,
+and also depends on the choice of threshold. However,
+it is clear that under some combinations of parameter
+settings and very small trial state overlaps, there are in-
+stances in which QMEGS consistently fails, which call
+for further investigation.                                              D.
+   To better understand the success and failure of                                                          p0 = 0.1
+QMEGS in different settings, we examine the classical                                                       N = 500
+                                                                                                            Ns = 10
+filter function signal described in Eq. 9, which is part
+of the post-processing of quantum circuit data. We first
+consider the plots in Figure 6A-B, which were selected
+from the right (p0 = 0.6) and left (p0 = 0.1) sides of the
+transition in Fig. 5B, respectively.
+   We clearly see the presence of a distinct peak in the
+success case (Fig. 6A) and the lack of a peak in the case
+of failure (Fig. 6B). Although applying the entirety of the
+QMEGS procedure in both of these cases returns eigen-
+value estimates, it is clear from this intermediate signal
+                                                                    FIG. 6. Classical filter function signals generated with
+– even without evaluating the error relative to exact so-       QMEGS (Tmax = 400 a.u.) using the molecular Hamiltonian
+lutions – that we can be confident in the result of the          of O2 STO-3G at r = 2.0 Å and trial states constructed to
+first example in panel A but should disregard any output             have arbitrary squared overlap with the true ground
+of the second example in panel B. As discussed in Sec-          eigenstate (see main text). Each panel denotes the squared
+tion II C, we can also tell from Figure 6B that in this case     overlap of the trial state (p0 ), the number of samples (N ),
+the squared overlap of the trial state with any eigenstate           and the number of shots (Ns ) used in that QMEGS
+is unlikely to be greater than roughly 0.15, since there          simulation. A-B are selected as examples drawn from the
+are several noise peaks at that height. This insight may         “success” and “failure” regions of Figure 5B, respectively.
+inform us that our trial state is poorer than expected,          C-D show improvements upon B using different parameter
+                                                                                             settings.
+and take us back to the question of finding a better one.
+
+=== PAGE 11 ===
+                                                                                                                        11
+
+However, there may be cases where we can expect this            – increasing by orders of magnitude, even in the exam-
+small squared overlap to still be meaningful. We now            ples above – so this may not always be a wise course
+consider explicitly such situations with the goal of im-        of action. These results also show that analyzing the
+proving the detection threshold for trial states that have      QMEGS classical filter function signal can allow one to
+small squared overlap with the ground state.                    estimate the squared overlap of the trial state with the
+                                                                true ground state, p0 , and make estimates about the
+                                                                scale of resources that might be needed for an accurate
+  D.   Strategies for trial states with small overlap           ground state energy estimation prior to actually using
+                                                                them. Additional large-scale QMEGS simulations quan-
+   We now address the question of how we can im-                tifying baseline noise and the effects of shots vs samples
+prove the success of QMEGS for trial states that have           are described in SI Section S5.
+very small eigenstate overlap. As demonstrated in Sec-
+tion III C above, this success is dependent on achieving a
+filter function signal for which the peak is taller than the        IV. IMPROVED PROTOCOL WITH
+baseline noise. This noise is due to the nature of finite       APPLICATION TO BLIND MOLECULAR CASES
+sampling and limited shots, and can thus be mitigated by
+two independent strategies. However, both approaches               After exploring the application of QMEGS to bench-
+require additional quantum resources, as we now discuss.        mark molecular cases for which the numerically exact
+   The first strategy is to increase the number of samples      (FCI) energies and eigenstates can be evaluated and com-
+N , i.e., the number of different times sampled from aT (t)     pared, we turn to the critical question of how QMEGS
+for the controlled time evolution in the Hadamard test          should be best applied to “blind” molecular cases where
+circuits. This means that we are generating additional          the ground state is not known. This perspective is rel-
+quantum data points (Zn ) to use in the post-processing         evant to future settings where a fault-tolerant quantum
+step. As shown in Figure 6C, this has the desired effect        computer is available, allowing the possibility of comput-
+relative to Fig. 6B. In this instance, increasing the num-      ing ground state energies of challenging molecules that
+ber of samples by a factor of 10 reduces the noise baseline     lie beyond the reach of current classical electronic struc-
+to ∼ 0.04, which allows for detection of the peak with          ture methods. Many practical and challenging aspects
+height ∼ 0.11. The increase in the number of samples            of quantum eigenvalue estimation methods become im-
+can be adjusted, depending on the height of the peak            portant in the blind case, which are not often discussed
+that we are attempting to detect and the quantum re-            in detail. Here we undertake a thorough evaluation of
+sources available.                                              the successes and difficulties of applying QMEGS in this
+   The second approach is to increase the number of shots       crucial setting.
+Ns , i.e., the number of times the same Hadamard circuit           First, we summarize four key features of QMEGS that
+is run for each specific value of tn . This means that we are   make it particularly well-suited for application to blind
+generating the same number of data points Zn as before,         molecular cases. We then present an improved QMEGS
+but each is now a higher-quality estimate. There is great       protocol designed for this purpose, after which we demon-
+room for improvement in this regard since the original          strate the application of the new protocol by treating the
+QMEGS method was introduced as single-shot, which is            ground state energy estimation of carbon monoxide, CO,
+the maximum shot noise limit (for Ns = 1, Zn ∈ {±1±i},          as a blind case.
+see section II A). In the original QMEGS work [16], in-
+creasing the number of circuit shots was not explicitly
+considered as a method parameter that could be varied,                      A.   Relevant QMEGS features
+likely in an attempt to keep the quantum resources re-
+quired by the algorithm low. All QMEGS results pre-                1. Some instances of failure are obvious.
+sented in this work so far have been obtained in this           As described in Section II C, assessing the filter func-
+maximum shot noise limit of Ns = 1. However, here               tion signal can help in deciding whether there is a clear
+we relax that condition and show in Figure 6D that in-          dominant eigenmode whose energy can be reliably es-
+creasing the number of shots by a factor of 10 relative to      timated. When there is no distinct peak, one should
+Fig. 6B improves detection of the small peak in the filter      then not proceed with reporting the location of the max-
+function signal similarly to increasing the number of dif-      imum signal as an energy estimate, since it would likely
+ferent samples N . In this instance the noise baseline is       be from the noise. Detection of this failure mode is im-
+reduced to about ∼ 0.04 which allows for unambiguous            portant, although it is not the only possible way in which
+detection of the peak with height ∼ 0.1.                        QMEGS could fail. If a trial state has unexpected overlap
+   These results demonstrate that, at the cost of addi-         with eigenstate(s) other than that of the ground state, we
+tional quantum resources, one can quite effectively re-         could observe dominant peaks corresponding to energies
+solve the energies of dominant modes using trial states         other than that of the desired ground state. QMEGS it-
+with arbitrarily small squared overlaps. However, the ad-       self would give no indication of failure in this case, but
+ditional resource costs required for this can be extreme        it is important to recognize that neither would methods
+
+=== PAGE 12 ===
+                                                                                                                           12
+
+such as textbook QPE. Overall, it is necessary to have          quantum hardware to estimate the ground state energy
+a good trial state before undertaking any such overlap-         of a molecule for which exact solutions are not known.
+based energy estimation algorithms. Any additional in-
+formation about approximate ground or excited state en-           Given access to a trial state |ψ⟩,
+ergies that might come from classical sources or the trial
+state method could also act as safeguards against blindly          1. Run QMEGS with conservative parameters: small
+accepting dominant excited state energies.                            number of samples N and small maximum evolu-
+   2. Trial state overlap estimate(s).                                tion time Tmax (with standard single-shot Ns = 1).
+As observed in Section II C and elaborated on in SI
+                                                                   2. Process the quantum data and inspect the filter
+Sec. S3, one can estimate the squared overlap of the trial
+                                                                      function signal over a generous energy range.
+state with dominant mode(s) by referencing the height(s)
+of the corresponding dominant peak(s) in the classical fil-            (a) If there are distinct peak(s):
+ter signal. This is useful in validating the trial state, in
+determining whether there might be multiple dominant                          i. Take the location of the first peak as a
+modes, and also in possibly aborting attempts with very                          (rough) estimate of the ground state en-
+poor trial states before spending an inordinate amount                           ergy, and its height as a rough estimate of
+of quantum resources. This last feature is made possible                         the trial state’s squared overlap with the
+by the fact that if there is no distinct peak, the squared                       ground state, p0 .
+overlap of the trial state can be roughly upper-bounded                      ii. Run additional circuits with larger Tmax
+by the height of the noise. Then if the noise threshold                          to improve the accuracy of the energy es-
+is already very small, this informs us of the trial state’s                      timate, as possible, given hardware con-
+poor quality.                                                                    straints. (One can also increase N or Ns
+   3. Flexible parameter selection.                                              to slightly improve accuracy if the maxi-
+The parameters of the QMEGS method inherently have                               mum circuit depth Tmax is constrained).
+some flexibility, but by observing the intermediate filter             (b) If there are no distinct peak(s), consider ex-
+function signals (as discussed in Section II C) and ad-                    tending the candidate energy range on which
+justing accordingly (as illustrated in Section IV C) it is                 the classical filter function is evaluated. If that
+straightforward to recover from instances where the ini-                   still does not reveal an expected peak:
+tial parameter settings were insufficient to resolve the
+                                                                              i. Take the noise level as an upper bound of
+desired energy. Thus, the exact settings for a sufficiently
+                                                                                 the trial state’s squared overlap with the
+accurate calculation are not required to be known pre-
+                                                                                 true ground state.
+cisely at the outset. Additionally, with tradeoffs between
+circuit depth, number of samples, and number of shots                        ii. Increase the number of samples N (or, al-
+(see Section IV B and SI Sec. S5), the parameter selec-                          ternatively, the number of shots Ns ) mod-
+tions can be very adaptable to different quantum hard-                           erately; reprocess the data and reassess.
+ware constraints.                                                  3. If the calculations are still not successful, i.e., no
+   4. No shot is ever wasted.                                         distinct peaks are observed, and one is either not
+A wide variety of Hadamard test circuits, with different              willing to spend more resources or has determined
+evolution times tn , can be run over the course of apply-             from the noise baseline that the trial state’s squared
+ing QMEGS to a certain problem. However, no matter                    overlap is too small to tolerate, given the larger
+what the values of the final parameter selections are for a           number of resources required for smaller overlap:
+specific trial state, no circuit (shot) is ever wasted. Each          revisit the trial state |ψ⟩ and try to improve it or
+circuit result can and should be included in the dataset              find a better one.
+{(tn , Zn )} that is subjected to classical post-processing.
+An explicit demonstration of this will be presented in             We note that in practice, one likely has an approximate
+Section IV C and is illustrated in Figure 7 below.              ground state energy estimate from whichever method was
+   It is important to note that most of these useful fea-       used to find the trial state. This can then be used as
+tures of QMEGS follow from the classical nature of the          an additional criteria for selecting the correct peak in
+filter function signal, which allows for its explicit inspec-   Step 2(a)i.
+tion, analysis, and interpretation.                                While it is impossible to guarantee that QMEGS will
+                                                                always be successful, we present this modified protocol
+                                                                here as an efficient strategy to determine the necessary
+ B.    Modified QMEGS protocol for application to               method parameters required to obtain meaningful results
+         blind molecular energy estimation
+                                                                in a blind molecular case, and to gain a degree of confi-
+                                                                dence (or lack thereof) in both the quality of the initial
+  Taking these points and other observations from               trial state and the QMEGS ground state energy estimate.
+throughout this work into account, we now present a
+modified protocol for using QMEGS on fault-tolerant
+
+=== PAGE 13 ===
+                                                                                                                                                13
+
+
+                              Tmax = 200 a.u.                            Tmax = 200 a.u.                            Tmax = 1600 a.u.
+  Classical
+  Quantum     Step 1          New samples = 100
+                                                      Step 2             New samples = 100
+                                                                                                  Step 3            New samples = 1800
+
+
+
+
+                 100        QPU             100          100         QPU             100               1800         QPU            1800
+              evolution                   complex     evolution                    complex          evolution                    complex
+               times tn                   points Zn    times tn                    points Zn         times tn                    points Zn
+
+
+                                                        Aggregate with previous data:                 Aggregate with previous data:
+                          {(tn, Zn)}100                  {(tn, Zn)}100
+                                                                   n=1 ∪ {(tn, Zn)}n=1         {(tn, Zn)}100
+                                                                                                         n=1 ∪ {(tn, Zn)}n=1 ∪ {(tn, Zn)}n=1
+                                                                                   100                                   100             1800
+  Classical
+
+
+
+
+                                    n=1
+
+
+                  Process 100 total (tn, Zn)               Process 200 total (tn, Zn)                    Process 2000 total (tn, Zn)
+                        data points                              data points                                   data points
+
+
+                                                                   1
+                                                                  θmax = − 111.08781
+                                                                                                                 1
+                                                                                                                θmax = − 111.08946
+
+
+
+
+  FIG. 7. Demonstration of the improved QMEGS protocol outlined in Section IV B used to estimate the molecular ground
+state energy of CO (r = 2.0 Å) in an STO-3G basis. The system is treated as a “blind” case where no knowledge of the true
+     ground eigenstate is used in the procedure. In each step the choice of maximum evolution time Tmax and number of
+additional samples and reported at the top of each column. The stacked histograms show the distribution of evolution times
+  from each step. After simulating the quantum circuits to obtain corresponding signals Zn for each new tn , the results are
+ aggregated with those from any previous steps and post-processed to give the filter-function signals shown at the bottom of
+each column. The precise candidate energy at which any peak maximum occurs is marked in Hartree. A close-up plot of the
+                                         final peak in Step 3 is shown in SI Figure S4.
+
+
+                      C.     Demonstration                                   quantum hardware and wants to follow this procedure
+                                                                             to estimate the ground state energy of a classically-
+   We now demonstrate the application of this protocol to                    intractable molecule.
+estimating the ground state energy of the stretched CO                          The setup is as follows: we define the molecular elec-
+molecule (r = 2.0 Å) in the STO-3G basis (M = 14400,                        tronic Hamiltonian for this system and assume that we
+see Table S1), treated as a “blind case.” Although for the                   can implement the Hadamard test circuit(s) from Fig-
+numerical simulations used in this paper the true eigen-                     ure 1 on fault-tolerant hardware. We are provided with a
+states and eigenvalues are known, we treat the QMEGS                         trial state |ψ⟩ that we can prepare, but know little about.
+procedure for this system separately from such informa-                      For the sake of this demonstration, we will guarantee that
+tion as much as possible. For example, we do not use the                     it has nonzero overlap with the true ground state, and
+exact solutions during the process to evaluate errors or                     further that the ground state is the “most dominant”
+make other comparisons; rather, in treating it as a blind                    mode (i.e., p0 > pi̸=0 ). This second condition is not a
+case we make choices about applying QMEGS based only                         strict requirement for QMEGS to succeed in ground state
+on the filter signal plots. The intention is to mimic a                      energy estimation and may be difficult to guarantee with-
+future situation where one has access to fault-tolerant                      out prior knowledge of the exact eigenstates; however, it
+
+=== PAGE 14 ===
+                                                                                                                        14
+
+is generally seen as a desirable property of high-quality          The bottom of Fig. 7 Step 3 shows the result of post-
+trial states. We are also given a generous candidate en-        processing this combination of data from all three steps.
+ergy range that is guaranteed to contain the ground-state       The filter function signal shows that the peak correspond-
+energy.                                                         ing to our dominant mode – the ground state – clearly
+   Using these components, we seek to estimate the              stands out from the rest, and we can record its precise
+                                                                           1
+ground-state energy using QMEGS and to see what else            location θmax   = −111.08946 Ha as our final energy esti-
+we might learn about the trial state |ψ⟩ in the process.        mate. We also learn from the height of the peak that the
+We follow the protocol presented in Section IV B and out-       trial state |ψ⟩ we were given likely has a squared overlap
+line several steps of the procedure in Figure 7. We begin       of around p0 ≈ 0.36 with the true ground eigenstate.
+in Step 1 with a shallow circuit depth, Tmax = 200 a.u.,           In a true blind case, this final peak position would
+and only a few samples, N = 100. We sample the 100              be reported as our estimate for the ground state energy
+evolution times tn from the distribution defined in Eq. 1       without knowing for sure how close it is. However, in
+and show these in the first histogram of Fig. 7 Step 1.         this case we do actually have the exact (FCI) ground
+For each tn we simulate the quantum circuits described          state energy (−111.08956 Ha) so we can use this to as-
+in Figure 1 and record the complex signal Zn defined in         sess the QMEGS performance. We again emphasize that
+Eq. 6 (produced using 2 circuit shots, one for the real         this analysis is only performed at the end and played no
+part and another for the imaginary component). Now              role in any of the decisions made in generating Fig. 7.
+with this set of evolution times and signals {(tn , Zn )}100
+                                                         n=1    Nevertheless, reporting the energy errors for each step
+we apply the classical post-processing described in II A        at the end is informative in helping us verify that the
+and show the result of Eq. 9 in the bottom plot of Step         decisions we made about subsequent QMEGS methods
+1. The filter signal does not show any clear peak, which        parameters did indeed have the desired effects.
+informs us of at least two things: first, the squared over-        Beginning with Step 1, we did not make any estimate
+lap of our trial state is likely to be upper bounded by         since there was no clear peak. For the estimate reported
+roughly 0.4; and second, we will need additional quan-          in Step 2, the error was 1.75 mHa. Our final estimate
+tum samples to resolve the dominant mode(s).                    reported in Step 3 had an error of 0.09 mHa. This im-
+   In Step 2 we maintain Tmax = 200 a.u. and collect 100        provement from Step 2 to Step 3 was the desired outcome
+additional time samples. The 100 new evolution times            of increasing the maximum Hamiltonian simulation time,
+for this step are colored orange in the stacked histogram,      Tmax , and aligns with the results reported throughout the
+and it is only these tn for which we simulate additional        paper. The final estimate is well within chemical accu-
+quantum circuits and record corresponding Zn . This pro-        racy (1.6 mHa) of the exact energy, and suggests that
+duces a new set of data pairs {(tn , Zn )}100
+                                          n=1 , which we ag-    we could have used even fewer resources than in Step 3
+gregate with the set from Step 1 to give combined data          if that is our accuracy requirement. However, this can
+{(tn , Zn )}200
+            n=1 . Post-processing these 200 data pairs to-      be difficult to discern in a true blind case and, as noted
+gether gives the plot at the bottom of Fig. 7 Step 2,           in the discussion of Step 3, here we chose parameter set-
+where the filter signal shows a dominant peak at roughly        tings that gave us high confidence in achieving chemical
+−111 Ha. Given the assumptions in our setup of this             accuracy. A close-up comparison of the final peak from
+demonstration, we can record the precise location of the        Step 3 is shown in SI Figure S4.
+                   1
+peak maximum θmax       as an estimate of the ground state
+energy. However, as shown throughout previous parts of
+this work, using very shallow circuits (such as Tmax = 200                        V.    DISCUSSION
+a.u. here) limits the accuracy of the solution. We will
+seek to improve the accuracy of our estimate in the next           Here we complement the results presented thus far with
+step.                                                           the discussion of several additional aspects of this work.
+   In Step 3 we choose a longer maximum circuit depth,          First, we consider the impact of the method modifica-
+Tmax = 1600 a.u., to improve the QMEGS accuracy.                tions outlined in Sec. II B on our results and their inter-
+This decision is motivated by results in SI Sec. S4 show-       pretation. Next, we elaborate on missing quantum costs
+ing that, across a variety of molecules and all with trial      that were not explicitly considered in this work. Finally,
+states p0 ≈ 0.4, a selection of Tmax = 1600 a.u. would          we make a direct comparison between the QMEGS and
+be expected to produce, on average, an estimate with er-        textbook QPE methods.
+ror well below chemical accuracy. We sample 1800 new
+evolution times for this step: these are colored green in
+the stacked histogram at the top of Fig. 7 Step 3. Fewer            A.   Effects of QMEGS method modifications
+short evolution times (|tn | ≤ 200 a.u.) will be used in
+this step, since we already have 200 data pairs from that         In Sec. II B we outlined the two main modifications
+range generated in Steps 1-2 (shown in blue and orange).        made in our work relative to the original QMEGS pre-
+After generating the new data in this step, {(tn , Zn )}1800
+                                                        n=1 ,   sentation of [16]. These included no constraint placed
+we combine it with those from Steps 1 and 2 to give an          on the Hamiltonian spectral range, and an alternative
+aggregate set {(tn , Zn )}2000
+                          n=1 .                                 truncated Gaussian distribution aT (t) (Eq. (1)) from
+
+=== PAGE 15 ===
+                                                                                                                         15
+
+which the evolution time samples are drawn. Now that           which, as demonstrated throughout this work, is a cru-
+we have presented our results using in all cases the mod-      cial component of reliably applying the QMEGS method.
+ified method outlined in full in Sec. II A, we revisit these   In SI Sec. S6 we provide several comparisons of our filter
+decisions and discuss their impact.                            function signal with those using the original truncated
+   We begin with our use of unscaled molecular Hamilto-        Gaussian definition and remark on the differences.
+nians. As outlined previously, the original QMEGS work
+required each Hamiltonian to be rescaled such that its
+eigenvalues lie in [−π, π). This is a reasonable approach                     B.    Costs not considered
+to take and is quite generally applicable. However, in our
+case each evolution time tn is drawn from a continuous            Throughout this work we made the choice to sim-
+distribution, rendering the constraint unnecessary since       plify several components of the quantum algorithms.
+there is no aliasing in the signal. We suggest that, when      These are: the implementation of controlled Hamilto-
+possible, the raw Hamiltonian be used for QMEGS, since         nian simulation, the finding of appropriate trial states,
+it keeps all parameters and results in atomic units rather     and their preparation on quantum hardware. Although
+than scaled ones, which can be unique to each molecule,        these choices were justified for the types of comparisons
+basis set, and geometry. Additionally, this choice elimi-      we focused on in this work, here we discuss each in more
+nates the need to accurately estimate the upper and lower      detail.
+bounds of the full electronic spectrum. Rather, we need           First, as outlined in Sec. II A we assumed oracle access
+only identify a range of energies from b0 to b1 over which     to controlled Hamiltonian simulation e−iĤtn /ℏ . We de-
+we expect the dominant signals(s) to be observed. This         fined the metrics Tmax and Ttotal , related to the maximum
+is typically a more straightforward task, and if we choose     and total simulation times, respectively, as proxies for
+the range erroneously, it can be extended at no additional     the simulation costs which allowed us to compare relative
+quantum cost – this is done entirely in the classical post-    quantum costs between different methods and parameter
+processing. Likewise, when using the protocol proposed         settings. However, in order to obtain metrics related to
+in Sec. IV B and demonstrated in Sec. IV C, once we have       absolute cost one would need to define an explicit imple-
+identified the peak(s) of interest we could actually nar-      mentation of the time evolution operator. This primitive
+row our [b0 , b1 ] range in subsequent higher Tmax steps to    is shared by many quantum algorithms and so is of wider
+speed up the classical processing.                             interest to the field; there is a variety of work in the area
+   Our other change relates to the choice of time sam-         [29–37] to which we refer the interested reader.
+pling distribution, aT (t). As explained in Sec. II B, the        The other two main assumptions both relate to the
+original work [16] used a truncated Gaussian distribution      trial state. First, one needs to find a high-quality trial
+defined with all truncated density allocated at t = 0,         state, which in this case means it has significant overlap
+whereas our definition in Eq. (1) uniformly rescales the       with the ground electronic eigenstate. The two classes
+truncated distribution to achieve unit density. Although       of methods for finding trial states are broadly i) classical
+in the limit of no truncation (i.e., truncation parameter      and ii) quantum, and we demonstrated examples of both
+γ → ∞) both distributions become the same (a standard          approaches in this work. Section III A used very simple
+Gaussian), there are significant differences when using a      classical mean-field trial states that were adequate only
+finite truncation such as the value γ = 1 used through-        because the system was very small. Ultimately, the goal
+out this work. This difference is worth highlighting be-       of quantum computing for molecular electronic struc-
+cause our aT (t) definition does not align with that used in   ture is to calculate the electronic energy (or energies)
+the original paper [16] throughout the proofs. (We note,       of molecules for which classical methods cannot attain
+however, that the empirical results of that work use our       sufficient accuracy. This also makes the task of classi-
+definition and do not match their own definition in the        cally generating good trial states for such systems very
+formal presentation and proofs.1 )                             challenging. One possible strategy is to use quantum al-
+   We therefore emphasize that all results of this pa-         gorithms such as NOQE [24] that do not possess the same
+per, including the filter function signal interpretation,      accuracy guarantee of QMEGS or QPE, but that can gen-
+error scaling results, overlap behaviors, parameter rela-      erate good approximate eigenstates. These in turn can be
+tionships, noise reduction, and proposed blind case ap-        used as trial states as demonstrated with the example in
+plication protocol are specific to our aT (t) distribution     Sec. III B. Given the uncertainty surrounding how high-
+definition (Eq. (1)). We observe empirical evidence            quality trial states might be found for large, classically
+for Heisenberg-limited scaling using our definition and        challenging molecules in the future, we have not included
+go as far as to recommend that, for actual application         any possible quantum costs associated with this step in
+and empirical use of QMEGS, our definition of the time-        this work. This decision is further supported by the
+sampling distribution aT (t) be used. This is based on         fact that most of the numerical experiments presented
+our ability to cleanly interpret the filter function signal    here are comparisons where each candidate method or
+                                                               set of method parameters assumes access to the same
+                                                               trial state.
+1 Confirmed in private communication with the authors.            The second aspect related to trial states is their prepa-
+
+=== PAGE 16 ===
+                                                                                                                        16
+
+ration on quantum hardware. The only quantum cost we            then accuracy can also be (albeit more weakly) improved
+considered in Hadamard test and other circuits was that         by increasing the number of samples N and/or shots Ns .
+of Hamiltonian simulation; however, in each instance the        QMEGS is also flexible and adaptable in terms of method
+trial state must first be prepared in the system regis-         parameter selection. As described in detail throughout
+ter. This is an important issue but one that depends on         Section IV, it is possible to choose conservative method
+the previous question concerning the nature of good trial       parameters and to then loop in feedback from classical
+states for challenging systems. We therefore focused our        post-processing to enable the further refinement of quan-
+investigation on how the QMGES performance depends              tities such as the total number of samples.
+on certain qualities of the trial states, such as the overlap      This is in direct contrast to QPE, where the circuit
+with the true ground state (as explored in Sec. III C) and      width and depth are set ahead of time based on the num-
+the number of dominant modes. The impact of neglect-            ber of bits desired in the energy estimate, and cannot
+ing state preparation costs in comparing QMEGS and              be combined straightforwardly with data made under al-
+QPE costs will be described in the next section.                ternative selections. QPE also requires an advance esti-
+   The issue of finding and preparing high-quality trial        mate of the value of the squared overlap (p0 ) between the
+states is not unique to QMEGS, but is rather a re-              trial state and the true ground state, which informs how
+quirement shared by many other energy estimation al-            many times the circuit should be run. If the estimate
+gorithms. As such, it is an active area of research with        is poor and consequently the circuit is not run enough
+ongoing developments [25, 38–40]. It is also possible           times, the ground state energy may never be observed
+that filtering techniques [40, 41] could be used to im-         and QPE could provide an incorrect energy. QMEGS
+prove trial states that otherwise may not be quite good         is less likely to fail silently in this way, since the peak
+enough. It will be particularly interesting in the future       height in the post-processing signal can give both an es-
+to see whether classical or quantum-based trial states are      timate of (or upper bound on) the squared overlap of the
+sufficient for challenging molecular systems of chemical        trial state with its dominant mode and an indication of
+interest, and of what specific type.                            “confidence” for certain settings according to the noise
+                                                                baseline, as discussed in more detail in Section II C.
+                                                                   Another useful comparison with QPE arises in analysis
+              C.    Comparison with QPE                         of the quantum resource demands of trial state prepara-
+                                                                tion. Throughout this work, we assumed the existence
+   The main goal of this work has been to explore the           of trial state preparation oracles at no cost, in order to
+use of QMEGS for molecular electronic structure. To             compare the quantum resources required for the Hamilto-
+make a full assessment of the potential of QMEGS, we            nian simulation in both methods. However, given some
+now make some comparisons with the basic textbook ver-          fixed cost to prepare a given trial state |ψ⟩ once, the
+sion of quantum phase estimation (QPE), to highlight the        total state preparation costs can differ greatly between
+main differences in approach as well as certain advantages      QMEGS and QPE. QMEGS uses shallower circuits than
+and disadvantages of QMEGS.                                     QPE, but this comes at the cost of additional repetitions.
+   By construction, QMEGS requires shallower circuits           Each repetition requires preparing the trial state, and so
+and fewer qubits than QPE. In this work, we consider the        the total state preparation cost is expected to be sig-
+evolution time tn of controlled Hamiltonian simulation(s)       nificantly larger for QMEGS than for QPE. In practice,
+to be the dominating circuit cost for QPE, excluding the        this difference may not be a significant cost compared
+quantum Fourier transform component of textbook QPE,            to that of implementing controlled Hamiltonian simula-
+which can in principle also be replaced using methods           tion. However, if a very complex trial state has a very
+such as [42]. The results shown in Sections III A and III B     costly preparation routine, the number of circuit repeti-
+confirm that Tmax , a proxy for maximum individual cir-         tions could become a significant consideration and a pos-
+cuit depth, for QMEGS is much lower than that required          sible reason to prefer QPE. We note, however, that if the
+by QPE to achieve the same accuracy. The results also           state preparation circuit is very long, QMEGS could still
+demonstrate that in terms of Ttotal , which takes into ac-      be preferred in a setting where the total circuit depth
+count circuit repetitions, the costs of the two methods are     of state preparation combined with QPE is prohibitive
+more similar, with perhaps a slight QMEGS advantage             based on hardware constraints.
+for certain method parameter choices. This highlights              Finally, we note a strong advantage of QMEGS that
+the fact that that although the overall cost of QMEGS           was demonstrated in this work but not explored in de-
+might not be significantly less than that of QPE, the           tail, which is the capability, in principle, for simultane-
+main benefit in terms of resources comes from the use           ous multiple eigenvalue estimation. However, in practice,
+of shallower circuits, which may enable its use on earlier      the requirement that the trial state must have sufficient
+versions of fault-tolerant hardware.                            overlap with all desired eigenstates can be difficult to
+   In addition to shallower circuits, QMEGS is also more        achieve. In order to purposefully target multiple eigen-
+adaptable to other quantum hardware constraints. The            values, it is likely that a trial state would need to be
+main accuracy improvements come from increased circuit          constructed as a linear combination of several trial states
+depth (Tmax ). However, if the circuit depth is limited,        that individually target different eigenstates. This could
+
+=== PAGE 17 ===
+                                                                                                                         17
+
+then exacerbate possible issues related to expensive state     flexible, and that optimal parameter selections can be
+preparation routines compounding the QMEGS cost due            achieved adaptively from intermediate data, instead of
+to its many repetitions.                                       being determined before starting.
+                                                                  We also discussed some important quantum costs not
+                                                               considered explicitly in our work, namely implementing
+         VI.   SUMMARY AND OUTLOOK                             the controlled Hamiltonian simulation oracle and the is-
+                                                               sue of finding and preparing good trial states. Whether
+   In this work, we explored the application of the            and how we might be able to find high-quality trial states
+QMEGS method to ground-state energy estimation of              for large, classically intractable molecules is a key open
+molecular systems. We demonstrated that for small sys-         question which is also relevant to other energy estima-
+tems employing both mean-field and multi-reference trial       tion algorithms. Finally, we made some comparisons be-
+states, the numerical QMEGS simulations empirically            tween QMEGS and textbook QPE, which revealed that
+follow the expected Heisenberg-limited scaling with re-        QMEGS gains the most relative advantage in regimes
+spect to the improvement of accuracy when increasing           where circuit depth may be limited. This could possi-
+both the depth of the circuits Tmax and the total circuit      bly enable QMEGS to be realized sooner on early fault-
+resources Ttotal . We also showed that compared to text-       tolerant hardware.
+book QPE, QMEGS achieves similar accuracy with much               In this work, we have focused primarily on the task
+shallower circuits but roughly equivalent total simulation     of ground state energy estimation. However, QMEGS is
+time.                                                          able to simultaneously estimate multiple energies, given a
+   We investigated the effects of trial state overlap on the   trial state that has overlap with all associated eigenstates.
+accuracy of QMEGS ground state energy estimation by            There is also no specific constraint that the ground state
+preparing a range of states with different overlaps for the    must be included, so QMEGS could also be used to tar-
+same molecular Hamiltonian. These results showed that          get individual excited states (an “inner eigenvalue” prob-
+although there are some accuracy improvements for trial        lem). These tasks would be interesting to explore in more
+states with very large overlaps, the error is more strongly    detail, in conjunction with the question of optimal prepa-
+controlled by Tmax . This is encouraging since in a real       ration of molecular trial states with multiple targeted
+use case, one might not be able to easily increase the         dominant modes.
+overlap of a trial state, but Tmax is something that can          Together with explicit state preparation routines, it
+be controlled directly.                                        would also be valuable to perform detailed end-to-end
+   During our investigation of the dependence of QMEGS         resource estimates for specific systems and implementa-
+performance on trial state overlap, we observed a thresh-      tions of the Hamiltonian simulation oracle, and to com-
+old for all Tmax where, for trial states with very small       pare these with corresponding estimates for other early
+ground state overlaps, QMEGS never recovered the en-           fault-tolerant energy estimation approaches, e.g., as in
+ergy with any meaningful accuracy. To uncover the              Ref. [43]. Detailed resource estimates for molecules of in-
+reason for this, we investigated several instances of the      terest would also help us better understand where in the
+filter function signal generated during classical post-        range of fault-tolerant hardware requirements QMEGS
+processing. We showed that interpreting these plots al-        falls in practice and what might be achievable in the
+lows us to 1) determine how many dominant modes we             nearer future.
+can estimate, 2) assign rough estimates of (or in a worst
+case, upper bounds on) the squared overlap(s) of the trial
+state with dominant mode(s), and 3) determine how con-                    VII.    ACKNOWLEDGMENTS
+fident we are in the resulting energy estimation, based
+on the relative peak height compared to the surrounding          The authors thank Zhiyan Ding and Lin Lin for help-
+noise. Using these insights, we proposed two approaches        ful discussions. This work was supported by the U.S. De-
+for decreasing the noisy baseline to improve QMEGS de-         partment of Energy, Office of Science, Office of Advanced
+tection of trial states with very small overlaps: increasing   Scientific Computing Research under Award Number
+the number of independent samples N , or increasing the        DE-SC0025526. Part of this research was performed
+number of shots Ns per quantum data point Zn .                 while W.M.B. was visiting the Institute for Pure and
+   We then analyzed the problem of using QMEGS on              Applied Mathematics (IPAM), which is supported by
+future quantum hardware to estimate the ground state           the National Science Foundation NSF Grant No. DMS-
+energy of molecules that lie beyond the reach of classical     1925919. W.M.B. is supported by the NSF Graduate
+methods. In the setting of this “blind case”, we care-         Research Fellowship Program under Grant No. DGE-
+fully considered how to best approach applying QMEGS           2146752. Any opinions, findings, and conclusions or rec-
+and presented a modified QMEGS protocol for choosing           ommendations expressed in this material are those of the
+which sets of circuits to run and how to make subse-           authors and do not necessarily reflect the views of the
+quent decisions based on the intermediate filter function      National Science Foundation.
+signal. We applied our modified procedure to a small ex-         No AI was used at any stage in the creation or prepa-
+ample and demonstrated that QMEGS is adaptable and             ration of this work.
+
+=== PAGE 18 ===
+                                                                                                                            18
+
+
+
+
+ [1] A. Y. Kitaev, Quantum measurements and the Abelian               Chem. Theory Comput. 16, 2139 (2020).
+     Stabilizer Problem, Electron. Colloquium Comput. Com-       [18] A. Shayit, C. Liao, S. Upadhyay, H. Hu, T. Zhang, A. E.
+     plex. TR96 (1995).                                               DePrince III, C. Yang, and X. Li, Numerically exact con-
+ [2] D. W. Berry, B. L. Higgins, S. D. Bartlett, M. W.                figuration interaction at quadrillion-determinant scale,
+     Mitchell, G. J. Pryde, and H. M. Wiseman, How to per-            Nature Communications 16, 11016 (2025).
+     form the most accurate possible phase measurements,         [19] M. Motta and J. E. Rice, Emerging quantum comput-
+     Physical Review A—Atomic, Molecular, and Optical                 ing algorithms for quantum chemistry, Wiley Interdisci-
+     Physics 80, 052114 (2009).                                       plinary Reviews: Computational Molecular Science 12,
+ [3] B. L. Higgins, D. W. Berry, S. D. Bartlett, H. M. Wise-          e1580 (2022).
+     man, and G. J. Pryde, Entanglement-free Heisenberg-         [20] Y. Alexeev, V. S. Batista, N. Bauman, L. Bertels,
+     limited phase estimation, Nature 450, 393 (2007).                D. Claudino, R. Dutta, L. Gagliardi, S. Godwin,
+ [4] E. Knill, G. Ortiz, and R. D. Somma, Optimal quantum             N. Govind, M. Head-Gordon, et al., A perspective on
+     measurements of expectation values of observables, Phys-         quantum computing applications in quantum chemistry
+     ical Review A—Atomic, Molecular, and Optical Physics             using 25–100 logical qubits, J. Chem. Theory Comput.
+     75, 012328 (2007).                                               21, 11335 (2025).
+ [5] D. Poulin and P. Wocjan, Sampling from the thermal          [21] Q. Sun, X. Zhang, S. Banerjee, P. Bao, M. Barbry, N. S.
+     quantum Gibbs state and evaluating partition functions           Blunt, N. A. Bogdanov, G. H. Booth, J. Chen, Z.-H.
+     with a quantum computer, Physical review letters 103,            Cui, et al., Recent developments in the PySCF program
+     220502 (2009).                                                   package, The Journal of chemical physics 153 (2020).
+ [6] D. Nagaj, P. Wocjan, and Y. Zhang, Fast amplification       [22] A. Szabo and N. S. Ostlund, Modern Quantum Chem-
+     of QMA, arXiv preprint arXiv:0904.1549 (2009).                   istry: Introduction to Advanced Electronic Structure The-
+ [7] M. A. Nielsen and I. L. Chuang, Quantum computation              ory (Dover Publications, Mineola, New York, 1996).
+     and quantum information (Cambridge University Press,        [23] C. A. Coulson and I. Fischer, XXXIV. Notes on the
+     2000).                                                           molecular orbital treatment of the hydrogen molecule,
+ [8] S. Lu, M. C. Bañuls, and J. I. Cirac, Algorithms for            The London, Edinburgh, and Dublin Philosophical Mag-
+     quantum simulation at finite energies, PRX quantum 2,            azine and Journal of Science 40, 386 (1949).
+     020321 (2021).                                              [24] U. Baek, D. Hait, J. Shee, O. Leimkuhler, W. J. Hug-
+ [9] T. E. O’Brien, S. Polla, N. C. Rubin, W. J. Huggins,             gins, T. F. Stetina, M. Head-Gordon, and K. B. Whaley,
+     S. McArdle, S. Boixo, J. R. McClean, and R. Bab-                 Say no to optimization: A nonorthogonal quantum eigen-
+     bush, Error mitigation via verified phase estimation,            solver, PRX Quantum 4, 030307 (2023).
+     PRX quantum 2, 020317 (2021).                               [25] S. Lee, J. Lee, H. Zhai, Y. Tong, A. M. Dalzell, A. Ku-
+[10] M. Dobšı́ček, G. Johansson, V. Shumeiko, and                   mar, P. Helms, J. Gray, Z.-H. Cui, W. Liu, et al., Eval-
+     G. Wendin, Arbitrary accuracy iterative quantum phase            uating the evidence for exponential quantum advantage
+     estimation algorithm using a single ancillary qubit:             in ground-state quantum chemistry, Nature communica-
+     A two-qubit benchmark, Physical Review A—Atomic,                 tions 14, 1952 (2023).
+     Molecular, and Optical Physics 76, 030306 (2007).           [26] H. Wang, S. Kais, A. Aspuru-Guzik, and M. R. Hoff-
+[11] H. Ni, H. Li, and L. Ying, On low-depth algorithms for           mann, Quantum algorithm for obtaining the energy spec-
+     quantum phase estimation, Quantum 7, 1165 (2023).                trum of molecular systems, Physical Chemistry Chemical
+[12] H. Li, H. Ni, and L. Ying, Adaptive low-depth quantum            Physics 10, 5388 (2008).
+     algorithms for robust multiple-phase estimation, Physical   [27] K. Sugisaki, S. Nakazawa, K. Toyota, K. Sato, D. Sh-
+     Review A 108, 062408 (2023).                                     iomi, and T. Takui, Quantum chemistry on quantum
+[13] Z. Ding and L. Lin, Even shorter quantum circuit for             computers: a method for preparation of multiconfigu-
+     phase estimation on early fault-tolerant quantum com-            rational wave functions on quantum computers without
+     puters with applications to ground-state energy estima-          performing post-Hartree–Fock calculations, ACS central
+     tion, PRX Quantum 4, 020331 (2023).                              science 5, 167 (2019).
+[14] Z. Ding and L. Lin, Simultaneous estimation of mul-         [28] J. Paldus, P. Piecuch, L. Pylypow, and B. Jeziorski, Ap-
+     tiple eigenvalues with short-depth quantum circuit on            plication of Hilbert-space coupled-cluster theory to sim-
+     early fault-tolerant quantum computers, Quantum 7,               ple (H2 )2 model systems: Planar models, Physical Re-
+     1136 (2023).                                                     view A 47, 2738 (1993).
+[15] G. Wang, D. S. França, R. Zhang, S. Zhu, and P. D.         [29] A. Katabarwa, K. Gratsea, A. Caesura, and P. D.
+     Johnson, Quantum algorithm for ground state energy es-           Johnson, Early fault-tolerant quantum computing, PRX
+     timation using circuit depth with exponentially improved         quantum 5, 020101 (2024).
+     dependence on precision, Quantum 7, 1167 (2023).            [30] I. D. Kivlichan, J. McClean, N. Wiebe, C. Gidney,
+[16] Z. Ding, H. Li, L. Lin, H. Ni, L. Ying, and R. Zhang,            A. Aspuru-Guzik, G. K.-L. Chan, and R. Babbush,
+     Quantum Multiple Eigenvalue Gaussian filtered Search:            Quantum simulation of electronic structure with lin-
+     an efficient and versatile quantum phase estimation              ear depth and connectivity, Physical review letters 120,
+     method, Quantum 8, 1487 (2024).                                  110501 (2018).
+[17] N. M. Tubman, C. D. Freeman, D. S. Levine, D. Hait,         [31] M. Motta, E. Ye, J. R. McClean, Z. Li, A. J. Minnich,
+     M. Head-Gordon, and K. B. Whaley, Modern Approaches              R. Babbush, and G. K.-L. Chan, Low rank representa-
+     to Exact Diagonalization and Selected Configuration In-          tions for quantum simulation of electronic structure, npj
+     teraction with the Adaptive Sampling CI Method, J.               Quantum Information 7, 83 (2021).
+
+=== PAGE 19 ===
+                                                                                                                                  19
+
+[32] E. Campbell, A random compiler for fast hamiltonian                  (2025).
+     simulation, arXiv preprint arXiv:1811.08017 (2018).             [39] W. J. Huggins, O. Leimkuhler, T. F. Stetina, and K. B.
+[33] A. M. Childs and N. Wiebe, Hamiltonian simulation                    Whaley, Efficient State Preparation for the Quantum
+     using linear combinations of unitary operations, arXiv               Simulation of Molecules in First Quantization, PRX
+     preprint arXiv:1202.5822 (2012).                                     Quantum 6, 020319 (2025).
+[34] J. Cohn, M. Motta, and R. M. Parrish, Quantum filter di-        [40] S. Fomichev, K. Hejazi, M. S. Zini, M. Kiser, J. Frax-
+     agonalization with compressed double-factorized hamil-               anet, P. A. M. Casares, A. Delgado, J. Huh, A.-C. Voigt,
+     tonians, PRX Quantum 2, 040352 (2021).                               J. E. Mueller, et al., Initial state preparation for quan-
+[35] G. H. Low and I. L. Chuang, Hamiltonian simulation by                tum chemistry on quantum computers, PRX Quantum
+     qubitization, Quantum 3, 163 (2019).                                 5, 040339 (2024).
+[36] R. Babbush, C. Gidney, D. W. Berry, N. Wiebe, J. Mc-            [41] L. Lin and Y. Tong, Heisenberg-Limited Ground-State
+     Clean, A. Paler, A. Fowler, and H. Neven, Encoding elec-             Energy Estimation for Early Fault-Tolerant Quantum
+     tronic spectra in quantum circuits with linear T complex-            Computers, PRX Quantum 3, 010318 (2022).
+     ity, Physical Review X 8, 041015 (2018).                        [42] R. B. Griffiths and C.-S. Niu, Semiclassical Fourier trans-
+[37] J. Lee, D. W. Berry, C. Gidney, W. J. Huggins, J. R. Mc-             form for quantum computation, Physical Review Letters
+     Clean, N. Wiebe, and R. Babbush, Even more efficient                 76, 3228 (1996).
+     quantum computations of chemistry through tensor hy-            [43] J. S. Nelson and A. D. Baczewski, Assessment of quan-
+     percontraction, PRX quantum 2, 030305 (2021).                        tum phase estimation protocols for early fault-tolerant
+[38] D. W. Berry, Y. Tong, T. Khattar, A. White, T. I. Kim,               quantum computers, Physical Review A 110, 042420
+     G. H. Low, S. Boixo, Z. Ding, L. Lin, S. Lee, et al., Rapid          (2024).
+     Initial-State Preparation for the Quantum Simulation of
+     Strongly Correlated Molecules, PRX Quantum 6, 020327
+
+
+                                          SUPPLEMENTARY INFORMATION
+
+                                                    S1.   Simulation details
+
+  The numerical simulations in this work were made possible by having access to the true eigenpairs {(λm , |ψm ⟩}M   m=1
+for each molecular electronic Hamiltonian Ĥ within a small basis. Table S1 lists details about each of the the molecular
+systems we used. The full configuration interaction (FCI) solutions were calculated using the PySCF package [21].
+
+            Molecule     Bond length r (Å)      Basis      Hilbert space size M             Orbitals      α, β electrons
+              H2                1.3              6-31G                16                        4                1,1
+           square H4            1.9            STO-3G                 36                        4                2,2
+              LiH               2.0            STO-3G                225                        6                4,4
+              F2                2.0            STO-3G                100                       10                9,9
+              O2                2.0            STO-3G               2025                       10                8,8
+           Reserved for use ONLY in the blind case demonstration of Section IV:
+              CO                2.0            STO-3G              14,400                       10              7,7
+
+TABLE S1. Molecular Hamiltonians used throughout this work, with details on geometry, basis, and Hilbert space size. Note
+that CO was set aside for exclusive use in the blind case demonstration of Section IV C and not used for any other experiments.
+
+
+  All QMEGS and QPE simulations were conducted using code modified from the public repository made available
+with Ref. [16]: https://github.com/zhiyanding/phase_estimation_methods. Here, each algorithm is simulated
+by sampling from its exact analytical measurement probability distribution rather using explicit quantum circuits.
+Additionally, all simulations were performed in atomic units (ℏ = 1). For QPE, the maximum evolution time T sets
+the discrete measurement outcomes
+
+                                                θj = 2πj/T − π,         0 ≤ j < T.                                              (S1)
+
+The probability of measuring energy θj is expressed in terms of the Fejér kernel as
+                                                       M
+                                                       ∑︂ pm sin2 (T (θj − λm )/2)
+                                             P (j) =                                   ,                                        (S2)
+                                                       m=0
+                                                             T 2 sin2 ((θj − λm )/2)
+
+which accounts for finite energy resolution and spectral leakage. This distribution is independently sampled ⌊6/p0 ⌋
+times and the lowest observed value is reported as the ground state energy estimate. For QMEGS, we generate the
+exact complex signal Z(t) for each evolution time tn and then independently sample the real and imaginary Hadamard
+
+=== PAGE 20 ===
+                                                                                                                        20
+
+test outcomes according to the probabilities
+
+                                             1 ± Re Z(tn )                       1 ± Im Z(tn )
+                            P (Xn = ±1) =                  ,    P (Yn = ±1) =                                         (S3)
+                                                  2                                    2
+to give Zn = Xn + iYn . Typically this is done using one shot per component, as specified in Table S2 (for Ns > 1 Xn
+and Yn are averaged over shots). The (tn , Zn ) data pairs are then classically post-processed as described in Sec. II A.
+  The arbitrary overlap trial states used in Sec. III C never have fully specified wavefunctions; rather, since Z(t) (Eq.
+(S4)) depends on the entire set of M squared overlaps (each with one eigenvector) pm = ⟨ψm |ψ⟩, we were free to
+choose this overlap profile directly. The default parameter values listed Table S2 were used in all QMEGS simulations
+except as otherwise specified.
+
+                Parameter                 Description                Default        Non-default values
+                  Tmax          maximum evolution time (a.u.)
+                    p0            squared overlap, |⟨ψ0 |ψ⟩|2
+                    K            number of dominant modes               1                 Sec. III A
+                    N                number of tn samples             500        Sec. III D, IV, SI Sec. S5
+                   Ns               number of shots per tn              1        Sec. III D, IV, SI Sec. S5
+                  aT (t)         time sampling distribution          Eq. (1)             SI Sec. S6
+                    γ              truncation level of aT (t)           1
+                    q             post-processing parameter           0.05
+                    α                 blocking parameter                5
+                    η          Hamiltonian rescaling factor, Ĥ/η       1
+
+TABLE S2. QMEGS parameters, their default settings, and references to main text and SI sections using non-default settings.
+More detail on specific parameters can be found in the methods section (Sec. II A).
+
+
+
+                                         S2.   QMEGS filter function signal
+
+   The figures in this section are specifically referenced in the main text of the paper. Figures S1 and S2 show normal
+fluctuations that occur in the QMEGS filter function signal when performing multiple independent simulations, since
+in each case the evolution times {tn } are randomly sampled from aT (t) and, as described in Sec. S1, the Hadamard
+test outcomes are randomly sampled from the true distributions. Observations from these plots are used in Sec. II.
+Figure S3 compares the QMEGS filter function signal using an NOQE trial state (Sec. III B) vs a mean-field UHF
+trial state.
+   Figure S4 shows the QMEGS filter function of the dominant peak in Step 3 of the blind protocol demonstration
+of Sec. IV C and compares it with the true ground state energy. We can see that, based on our choice of maximum
+evolution time, nearly the entire peak lies within the band of chemical accuracy.
+
+=== PAGE 21 ===
+                                                                                                                       21
+
+
+
+
+FIG. S1. Sample filter function signal plots generated from 12 independent QMEGS simulations for stretched H2 (r = 1.9 Å)
+in a 6-31G basis using a UHF trial state, each using the same default parameter settings and Tmax = 400 a.u.
+
+
+
+
+FIG. S2. Sample filter function signal plots generated from 12 independent QMEGS simulations for stretched H2 (r = 1.9 Å)
+in a 6-31G basis using an RHF trial state, each using the same default parameter settings and Tmax = 400 a.u.
+
+=== PAGE 22 ===
+                                                                                                                         22
+
+
+
+
+FIG. S3. QMEGS filter function signal plots for square H4 in the STO-3G basis with stretched side lengths of r = 1.3 Å. A:
+NOQE trial state from [24], B: UHF trial state.
+
+
+
+
+FIG. S4. Close-up of the QMEGS filter function signal from Figure 7 Step 3, for stretched CO (r = 2.0 Å) in an STO-3G basis
+with Tmax = 1600 a.u. and N = 2000 samples. The QMEGS ground state energy estimate (position of the peak maximum)
+is shown with a blue dashed line. The true FCI ground state energy was not used in any of the decisions made in Sec. IV C
+to generate Fig. 7, but is shown here with a red vertical line for final comparison. The shaded gray region extends ±1.6 mHa
+around the FCI energy, showing the range within chemical accuracy.
+
+
+
+                                               S3.   QMEGS peak height
+
+   In the main text we make the claim that peak heights in the QMEGS filter function signal can be used as rough
+estimates of the squared overlap pm between the trial state and a dominant eigenstate |ψm ⟩. Here we seek to provide
+some analytical and empirical evidence for this statement, and then further explore how various method parameters
+affect this estimate. Crucially, we focus here on instances where there is only a single dominant mode, or if there are
+multiple they are separately distinguishable (such as in Figure 3).
+   In Sec. II A we outlined the QMEGS procedure. Here we will use the continuous versions of Eq. (7) and Eq. (9),
+                                                                        M
+                                                                        ∑︂
+                             E(Z(t)) = Z(t) ≡ ⟨ψ| exp(−iĤtℏ) |ψ⟩ =          pm exp(−iλm t/ℏ)                          (S4)
+                                                                       m=1
+
+
+                                                  ⃓    N
+                                                                             ⃓
+                                                  ⃓ 1 ∑︂                     ⃓
+                                           G(θ) = ⃓       Z(tn ) exp(iθtn /ℏ)⃓ .                                       (S5)
+                                                  ⃓                          ⃓
+                                                  ⃓N                         ⃓
+                                                      n=1
+
+=== PAGE 23 ===
+                                                                                                                       23
+
+These are related to the discrete quantities via Zn = Z(tn ) and Gj = G(θj ). We also define the Fourier transform of
+the probability density function aT (t) as
+                                                       ∫︂ ∞
+                                               F (x) =      aT (t)eixt dt.                                       (S6)
+                                                             −∞
+
+aT (t) is a truncated Gaussian and so its Fourier transform is a Gaussian modified by the truncation. F (x) has a
+maximum at x = 0 and decays rapidly with |x|. Since the sampling distribution aT (t) integrates to 1, at its maximum
+F (0) = 1.
+   Using these definitions, we proceed to evaluate the average of the filter function signal in an idealized limit. Since
+{tn } are independently sampled from aT (t), in a limit of large N
+
+                                     G(θ) ≈ |E(Z(t)eiθt/ℏ )| ≡ G(θ)            for   N ≫ 1.                          (S7)
+
+We simplify the inner term by first accounting for the expectation of Z(t) at a specific time t, and then the expectation
+over all t drawn from the aT (t) distribution:
+
+                                    E(Z(t)eiθt/ℏ ) = Et∼aT (Z(t)eiθt/ℏ )                                             (S8)
+                                                     ∫︂
+                                                   = aT (t)Z(t)eiθt/ℏ dt                                             (S9)
+                                                      ∫︂            M
+                                                                    ∑︂
+                                                  =        aT (t)         pm e−iλm t/ℏ eiθt/ℏ dt                    (S10)
+                                                                    m=1
+                                                      M
+                                                      ∑︂         ∫︂
+                                                  =         pm        aT (t)ei(θ−λm )t/ℏ dt                         (S11)
+                                                      m=1
+                                                      M
+                                                      ∑︂
+                                                  =         pm F ((θ − λm )/ℏ)                                      (S12)
+                                                      m=1
+
+and so
+                                                   ⃓ M                    ⃓
+                                                   ⃓ ∑︂                   ⃓
+                                            G(θ) ≈ ⃓    pm F ((θ − λm )/ℏ)⃓ .                                       (S13)
+                                                   ⃓                      ⃓
+                                                   ⃓                      ⃓
+                                                      m=1
+
+Given the behavior of F (x) and as explained in Eq. 5 of [16], we can say that approximately, in the large sample
+limit the behavior of the filter function signal is as follows:
+
+                                             {︄
+                                               |pm F ((θ − λm )/ℏ)|,             θ close to λm
+                               G(θ) ≈ G(θ) ≈                                                       .                (S14)
+                                               0,                                 otherwise
+
+                                                  1
+This makes it simple to see that the location θmax     of the maximum of G(θ) is indeed an estimate of the most
+dominant eigenvalue λm . We can also see that, if θ = λm exactly, then F (0) = 1 so the height of the peak
+is its squared overlap, pm . However, this expression in Eq. (S14) is only approximate. Since G(θ) is the
+magnitude of a complex noisy signal, finite sample noise can increase the average signal E(G(θ)) ≥ G(θ). Thus,
+we would expect our average peak heights to be biased slightly larger than pm and for this bias to decrease for larger N .
+
+   Below we investigate QMEGS filter function peak height as an estimator of squared overlap empirically using a
+variety of molecular systems and trial states. Figure S5 shows distributions of the p0 estimate for each of the benchmark
+molecules of Table S1. We see that, on average, the estimates do appear to be slightly biased in overestimating the
+squared overlap from peak height. Figure S6 shows the same data, but aggregated across molecular systems and
+separated by trial state overlap. This shows that, for default parameter settings (see Table S2), trial states with
+higher squared overlap with the ground state give dominant peaks in the filter function signal whose heights more
+accurately and precisely estimate p0 . Finally, we will show later in Sec. S5 that increasing the number of samples N
+also improves the overlap estimate from peak height, as proposed above.
+
+=== PAGE 24 ===
+                                                                                                                                 24
+
+
+
+
+FIG. S5. Accuracy of QMEGS filter function signal peak height as an estimate of the squared overlap between trial state
+and true ground state for the five molecules used as benchmarks in this study (see Table S1). The data for each molecule is
+an aggregate of all combinations of: Tmax ∈ {200, 400, 800, 1600, 3200, 6400} a.u. and p0 ∈ {0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0} each
+with 50 independent QMEGS simulations. Each shaded region shows the vertical distribution of all 2100 data points for that
+molecule, with the mean marked by the central colored horizontal line, and the top and bottom lines marking the distribution
+extrema (maximum and minimum, respectively).
+
+
+
+
+FIG. S6. Accuracy of QMEGS filter function signal peak height as an estimate of the squared overlap between trial state and
+true ground state using the benchmark molecules of Table S1. The data for each squared overlap p0 is an aggregate of all
+combinations of: Tmax ∈ {200, 400, 800, 1600, 3200, 6400} a.u. and molecule ∈ {H2 , H4 , LiH, F2 , O2 } each with 50 QMEGS
+simulations. Each shaded region shows the vertical distribution of all 1500 data points for that squared overlap value, with the
+mean marked by the central colored horizontal line, and the top and bottom lines marking the distribution extrema (maximum
+and minimum, respectively).
+
+
+
+                                                  S4.   QMEGS Tmax scaling
+
+   In the main text we reported on the behavior of QMEGS ground state energy estimate error as a function of Tmax
+and Ttotal . Main text Figures 3 and 4 showed dashed fit lines of the form T −1 , for which we here report the coefficients
+in Table S3.
+
+=== PAGE 25 ===
+                                                                                                                       25
+
+                Molecule     Trial state    Method       Target eigenvalue     Metric      Coefficient (a.u.)
+                  H2            RHF         QMEGS               λ0             Tmax              0.072
+                  H2            RHF          QPE                λ0             Tmax               7.50
+                  H2            UHF         QMEGS               λ0             Tmax               0.11
+                  H2            UHF         QMEGS               λ1             Tmax               0.15
+                  H2            UHF          QPE                λ0             Tmax               15.9
+               square H4      NOQE          QMEGS               λ0             Tmax              0.060
+               square H4      NOQE           QPE                λ0             Tmax               9.65
+                  H2            RHF         QMEGS               λ0             Ttotal             16.6
+                  H2            RHF          QPE                λ0             Ttotal             52.5
+                  H2            UHF         QMEGS               λ0             Ttotal             26.0
+                  H2            UHF         QMEGS               λ1             Ttotal             34.0
+                  H2            UHF          QPE                λ0             Ttotal             159
+               square H4      NOQE          QMEGS               λ0             Ttotal             13.6
+               square H4      NOQE           QPE                λ0             Ttotal             57.9
+
+                              TABLE S3. T −1 fit coefficients for main text Figures 3 and 4.
+
+
+   Next we investigate the behavior of the QMEGS filter function signal around the dominant peak as a function
+of the maximum evolution time, Tmax , for benchmark systems in Table S1. Figure S7 shows the overlay of several
+dominant peaks from independent QMEGS simulations for a given system and trial state at different Tmax settings.
+The filter function peaks are consistent in location and shape across repetitions. Inspecting the x-axis scale of each
+panel also shows that the dominant peak narrows as Tmax increases. This is highlighted in Figure S8 which overlays
+filter function signals for different Tmax values.
+   Figure S9 shows that this peak behavior is consistent across various molecular systems, each with different Hilbert
+space sizes (see Table S1) but using trial states with the same squared overlap value. Figure S10 shows statistics
+about the relationship between QMEGS peak width and Tmax , which are also consistent across molecular systems.
+Finally, we see further agreement between different molecules in Figure S11, which shows the average QMEGS error
+as a function of Tmax and trial state overlap – similar to Figure 5 of the main text.
+
+
+
+
+FIG. S7. Dominant peak of each QMEGS filter function signal for different Tmax settings (a.u.), overlaying 15 independent
+QMEGS simulations in comparison to the FCI ground state energy which is indicated with a dashed vertical line. H4 (r = 1.3
+Å) in STO-3G with an NOQE trial state.
+
+=== PAGE 26 ===
+                                                                                                                             26
+
+
+
+
+  FIG. S8. Dominant peak of each QMEGS filter function signal overlaid for different Tmax compared with the true ground
+           state energy, shown with a dashed vertical line. H4 (r = 1.3 Å) in STO-3G with an NOQE trial state.
+
+
+
+
+FIG. S9. Dominant peak of each QMEGS filter function signal (shifted) for benchmark molecules from Table S1 evaluated with
+several values of Tmax (a.u.). Each simulation uses an arbitrarily constructed trial state with p0 = 0.8. For each molecule, the
+QMEGS filter function signals are horizontally shifted such that θj = 0 Ha is the FCI ground state energy.
+
+=== PAGE 27 ===
+                                                                                                                           27
+
+
+
+
+  FIG. S10. Changes in QMEGS dominant peak full-width half-maximum (FWHM) as a function of longest evolution time
+                 Tmax . For each Tmax value and for each molecule, the peak width data are aggregated across all
+ p0 ∈ {0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0} each with 50 independent QMEGS simulations (350 points per Tmax per molecule). Each
+  point on the left plot shows the mean FWHM of the dominant peak, and each point on the right plot shows the standard
+                          deviation of the dominant peak FWHM. (The points on the left plot all overlap.)
+
+
+
+
+FIG. S11. Mean absolute error of ground state energy estimates from 100 independent QMEGS simulations overlaid for all five
+benchmark molecular Hamiltonians in Table S1 (colors in upper legend on right) at various setting of Tmax (symbols in lower
+legend on right) and p0 (x-axis).
+
+
+
+                                            S5.   QMEGS samples and shots
+
+  Increasing the number of QMEGS evolution time samples N or shots per evolution time Ns were discussed in
+Sec. III D as possible strategies for resolving dominant peak(s) in cases where the trial state has very low overlap with
+the true eigenstate(s). Here we show a larger array of numerical results that support this idea and show how both
+parameters affect the filter function signal peaks and noise baseline.
+  First in Figure S12 we see in the results of single QMEGS simulations that increasing the number of samples or
+shots does not significantly change the dominant peak shape, width, or position in the filter function signal. However,
+upon assessing statistics for a large number of simulations, Figure S13 shows that increasing either N or Ns by similar
+factors from the defaults improves our estimate of the squared overlap between the trial state and the true ground
+state, p0 , from the filter signal peak height. This result matches our expectation from the theory in Sec. S3 that
+using a larger number of samples should improve the accuracy of the overlap estimate. Figures S14 and S15 show
+
+=== PAGE 28 ===
+                                                                                                                      28
+
+additional statistics of this estimator for different numbers of samples and shots, respectively, per molecular system.
+   Using additional samples or shots also changes the baseline noise level, as observed in the example in Figure 6
+of the main text. Here we ran additional simulations to characterize the noise behavior as a function of samples N
+and shots Ns . In each case for each molecular system, we prepared a trial state with a given squared overlap p0
+with the true ground state, ran a QMEGS simulation to generate the filter function signal, and analyzed the signal
+over a range of candidate energies which did not contain any electronic eigenvalues, well away from the dominant
+peak. Figure S16 shows the distributions of root mean square (RMS) baseline   √ noise measured for each simulation as
+a function of samples and shots. While the baseline noise is reduced by ∼ 1/ N for increasing samples, the strength
+of the noise reduction based on shot count depends on the trial state overlap. Therefore, throughout the text we
+first recommend increasing the number of samples N as possible, and only increasing the number of shots Ns as a
+secondary strategy if other constraints prevent the first.
+
+
+
+
+FIG. S12. Dominant peak in each QMEGS filter function signal under different numbers of samples N (top) and shots Ns
+(bottom) at several Tmax values (a.u.) for the stretched LiH molecule (r = 2.0 Å) in the STO-3G basis, with an arbitrary
+p0 = 0.6 trial state.
+
+=== PAGE 29 ===
+                                                                                                                                 29
+
+
+
+
+FIG. S13. Accuracy of QMEGS filter function signal peak height as an estimate of the squared overlap between trial state
+and true ground state, p0 . The plot shows two sets of data, each scaled from its default parameter setting by a corresponding
+“resource factor”. The data for each “resource factor” are an aggregate of all combinations of the five benchmark molecules
+∈ {H2 , H4 , LiH, F2 , O2 }, all possible values of Tmax ∈ {200, 400, 800, 1600, 3200, 6400} a.u., and all possible values of p0 ∈
+{0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0}, each with 50 independent QMEGS simulations. For the number of samples (blue), the data
+shown are for N ∈ {500, 1000, 2000, 4000}. For the number of shots (orange) the data shown are for Ns ∈ {1, 2, 4, 8}. Each
+shaded region shows the vertical distribution of all 10,500 data points for that resource factor (samples N on the left portion
+of each shaded region in blue, shots Ns on the right in orange), with the mean marked by the central colored horizontal line,
+and the top and bottom lines marking the distribution extrema (maximum and minimum, respectively).
+
+
+
+
+FIG. S14. Changes in QMEGS peak height estimate of squared overlap as a function of number of tn samples N , for the five
+benchmark molecules of Table S1. For each N value and for each molecule, the peak height data are aggregated across all
+combinations of Tmax ∈ {200, 400, 800, 1600, 3200, 6400} a.u. and p0 ∈ {0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0}, each with 50 independent
+QMEGS simulations (2100 data points per N value per molecule). Each point on the left plot shows the mean error of the
+peak height compared to the true squared overlap value p0 , and each point on the right plot shows the standard deviation of
+the peak height estimate.
+
+=== PAGE 30 ===
+                                                                                                                                 30
+
+
+
+
+FIG. S15. Changes in QMEGS peak height estimate of squared overlap as a function of number of shots Ns for each value of
+tn , for the five benchmark molecules of Table S1. For each Ns value and for each molecule, the peak height data are aggregated
+across all combinations of Tmax ∈ {200, 400, 800, 1600, 3200, 6400} a.u. and p0 ∈ {0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0}, each with 50
+independent QMEGS simulations (2100 total data points per Ns value per molecule.) Each point on the left plot shows the
+mean error of the peak height compared to the true squared overlap value p0 , and each point on the right plot shows the
+standard deviation of the peak height estimate.
+
+
+
+
+FIG. S16. Root mean square (RMS) baseline noise measured in a QMEGS filter function signal far from the dominant peak.
+The left plot shows how the RMS changes as a function of independent time samples N , and the right plot shows how the RMS
+changes as a function of the number of shots Ns for each evolution time tn . For each N or Ns value, four distributions are plotted,
+corresponding to squared overlap p0 values of 0.4, 0.6, 0.8, and 1.0 between the trial state and the ground eigenstate, where the
+ground eigenstate is kept well outside the window used for these noise statistics. The data for each distribution are an aggregate
+of all combinations of the five benchmark molecules ∈ {H2 , H4 , LiH, F2 , O2 } and values Tmax ∈ {200, 400, 800, 1600, 3200, 6400}
+a.u., each with 50 independent QMEGS simulations. Each shaded region shows the vertical distribution of all 1500 data points
+for the specific value of p0 and N (left plot) or Ns (right plot), with the mean marked by the central colored horizontal line
+and the top and bottom lines marking the distribution extrema (maximum and minimum, respectively).
+
+
+
+                                         S6.   QMEGS time sampling distribution
+
+   As explained in Sections II B and V A, in this work we use a different truncated Gaussian definition for the time
+distribution aT (t) than in the original QMEGS proofs [16]. We emphasized that all of our results, especially the
+interpretation of the filter function signal, are specific to our definition. Here in Figure S17 we show several examples
+of sampled evolution times {tn } and subsequent QMEGS filter function signals generated using our definition (blue)
+vs that described in Ref. [16] (orange). Under both definitions the position(s) of the tallest peak(s) of the filter
+function signal remain the QMEGS energy estimate(s). However, other aspects of the filter function signal such as
+peak height being an estimate of squared overlap pm are unique to our definition. We also observe differences in the
+
+=== PAGE 31 ===
+                                                                                                                             31
+
+baseline noise level and the degree to which it is reduced by increasing the number of samples.
+
+
+
+
+FIG. S17. Sampled evolution time distributions (blue and orange histograms) and QMEGS filter function signal plots (black
+plots) derived from each distribution under various combinations of number of samples N and maximum evolution time Tmax
+(a.u.), for two different aT (t) definitions. The left set with blue histograms use the rescaled truncated Gaussian distribution
+aT (t) defined in Eq. (1) and show filter function signals similar to those used throughout the main text. The right set with
+orange histograms use the original QMEGS distribution definition from [16], where all density missing from the truncated
+Gaussian is allocated as t = 0 samples. This original QMEGS distribution function is shown here to give different filter
+function signals. Each simulation is performed for stretched H2 (r = 1.3 Å) in a 6-31G basis using an RHF trial state, with
+p0 = 0.798, p3 = 0.197.
+
+=== PAGE 32 ===

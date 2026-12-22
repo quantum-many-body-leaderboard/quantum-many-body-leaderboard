@@ -34,7 +34,7 @@ export const SYMMETRY_TERMS = new Set(["SU(2)", "U(1) charge", "U(1) spin", "tra
   "unspecified (symmetry optimization)", "unspecified (symmetrized variants)",
   "time reversal"]); // time reversal: the kagome ViT of arXiv:2611.18840 (2026-12-09)
 const SLOTS = ["symmetric", "projected", "extrapolated"];
-const EXTRAPOLATION = /^(?:(?:variance|truncation error|Δτ|1\/M|1\/τ³|T|θ|1\/C) → 0|χ → ∞)(?: \([^()]+\))?$/; // 1/M: the one-particle basis size (track 2); 1/τ³: the projection time of nVAFQMC (arXiv:2611.16430); T: the temperature of PIMC (arXiv: none, PRB 96, 205445); θ: the flux inserted through the triangles of the kagome lattice (arXiv:1105.0341); 1/C: the loop size of a loop cluster expansion (arXiv:2510.05647)
+const EXTRAPOLATION = /^(?:(?:variance|truncation error|Δτ|1\/M|1\/τ³|T|θ|1\/C|ΔE_PT2) → 0|χ → ∞)(?: \([^()]+\))?$/; // 1/M: the one-particle basis size (track 2); 1/τ³: the projection time of nVAFQMC (arXiv:2611.16430); T: the temperature of PIMC (arXiv: none, PRB 96, 205445); θ: the flux inserted through the triangles of the kagome lattice (arXiv:1105.0341); 1/C: the loop size of a loop cluster expansion (arXiv:2510.05647); ΔE_PT2: the second-order perturbative correction of selected CI (arXiv:2612.20300)
 // Symmetry or extrapolation wording outside a slot. A Gutzwiller projection removes double
 // occupancy; it is part of the state, not a symmetry.
 // An antisymmetric layer is the fermion statistics, not a symmetry (atoms and molecules, 2026-11-12).
@@ -1635,6 +1635,26 @@ Object.assign(NAMES, {
   "DMRG, extrapolation in the summed truncation error (linear fit, four largest D up to 3072)": ["DMRG", "checkpointed environments; extrapolated: truncation error → 0 (linear, four largest D up to 3072)", { family: "tensor network" }], // arXiv:2611.19801 Sec. V, Fig. 5
 });
 
+// New instances of the qmbl-watch review of 2026-12-21 (passes/rows/sweep-rows-2026-12-21-watchinstances.json).
+const MPNQS_FLUID = "3 message-passing steps, width 32, plane-wave orbitals at the backflow coordinates, Fermi-sea initial orbitals (paramagnetic fluid)";
+const MPNQS_CRYSTAL = "Gaussian initial orbitals on the two sublattices of an antiferromagnetic bcc lattice (crystal)";
+Object.assign(NAMES, {
+  "CPMPS (cluster-projected MPS, tree network), D = 2^13": ["CPMPS", "tree network, full-spectrum diagonalization", { bond_dimension: 8192, family: "tensor network" }], // arXiv:2612.19526 p. 3
+  "DMRG, maximum bond dimension 200": ["DMRG", "", { bond_dimension: 200, family: "tensor network" }], // arXiv:2612.19526 p. 3
+  "DMRG, χ = 16, 4 sweeps": ["DMRG", "4 sweeps", { bond_dimension: 16, family: "tensor network" }], // arXiv:2612.20433v2 Sec. 5.4
+  "Two-site DMRG (DMRG2), maximum bond dimension χ = 4000": ["DMRG", "two-site", { bond_dimension: 4000, family: "tensor network" }], // arXiv:2612.23537 Fig. 12
+  "Exact diagonalization (M_z = 0 sector, mirror-parity blocks)": ["ED", "M_z = 0 sector, mirror-parity blocks"], // arXiv:2612.27373 p. 8, App. C
+  "Neural quantum state, message-passing T = 3, paramagnetic fluid": ["MP-NQS", MPNQS_FLUID, { family: "other NQS" }], // arXiv:2612.26837 Table S8
+  "Neural quantum state, message-passing T = 3, paramagnetic fluid, θ = 0 control": ["MP-NQS", `${MPNQS_FLUID}; θ = 0 control continued from the converged Γ network`, { family: "other NQS" }], // arXiv:2612.26837 Table S8, Sec. SIII
+  "Neural quantum state, message-passing T = 3, paramagnetic fluid, θ = 0 control trained from scratch": ["MP-NQS", `${MPNQS_FLUID}; θ = 0 control trained from scratch (5000 steps)`, { family: "other NQS" }], // arXiv:2612.26837 Tables S8, S12
+  "Neural quantum state, message-passing T = 3, paramagnetic fluid, θ = 0 control trained from scratch, evaluated at step 2200": ["MP-NQS", `${MPNQS_FLUID}; θ = 0 control trained from scratch, evaluated at step 2200`, { family: "other NQS" }], // arXiv:2612.26837 Tables S8, S11
+  "Neural quantum state, message-passing T = 4, paramagnetic fluid": ["MP-NQS", "4 message-passing steps, plane-wave orbitals at the backflow coordinates, Fermi-sea initial orbitals (paramagnetic fluid)", { family: "other NQS" }], // arXiv:2612.26837 Table S8
+  "Neural quantum state, message-passing T = 3, antiferromagnetic bcc crystal": ["MP-NQS", `3 message-passing steps, width 32, plane-wave orbitals at the backflow coordinates, ${MPNQS_CRYSTAL}`, { family: "other NQS" }], // arXiv:2612.26837 Table S8
+  "Neural quantum state, message-passing T = 4, antiferromagnetic bcc crystal": ["MP-NQS", `4 message-passing steps, plane-wave orbitals at the backflow coordinates, ${MPNQS_CRYSTAL}`, { family: "other NQS" }], // arXiv:2612.26837 Table S8
+  "Fixed-phase DMC, MP-NQS T = 3 trial, paramagnetic fluid (512 walkers, τ = 10 Ha⁻¹)": ["Fixed-phase DMC", "trial state: MP-NQS (T = 3), paramagnetic fluid; 512 walkers, τ = 10 Ha⁻¹, mixed estimator", { family: "DMC" }], // arXiv:2612.26837 Table S6
+  "Fixed-phase DMC, MP-NQS T = 3 trial, antiferromagnetic bcc crystal (512 walkers, τ = 10 Ha⁻¹)": ["Fixed-phase DMC", "trial state: MP-NQS (T = 3), antiferromagnetic bcc crystal; 512 walkers, τ = 10 Ha⁻¹, mixed estimator", { family: "DMC" }], // arXiv:2612.26837 Table S6
+});
+
 export function lookup(published) {
   if (Object.hasOwn(NAMES, published)) return NAMES[published];
   const t3 = track3Lookup(published);
@@ -1718,6 +1738,8 @@ const TRACK3 = {
     "MRCI", "MRCI+Q", "MRCI-F12+Q", "PC-NEVPT2", "SC-NEVPT2"].map(m => [m, d => [m, d, CC]])),
   // qmbl-watch new instances of the 2026-12-15 review: the James-Coolidge energies of H2 and HeH+ (arXiv:2612.17078 App. A).
   "James–Coolidge": d => ["James–Coolidge", d, { family: "other" }],
+  // qmbl-watch new instances of the 2026-12-21 review: heat-bath selected CI extrapolated in its PT2 correction (arXiv:2612.20300).
+  "HCI": d => ["HCI", d, { family: "other" }],
 };
 function track3Lookup(published) {
   const m = published.match(/^(.+?) \[(.*)\]$/s);
@@ -1768,7 +1790,10 @@ const NO_ANSATZ = new Set(["DMRG", "ED", "SSE QMC", "QMC", "CT-QMC", "DQMC", "Ex
   "MERA", "cMF", "cCCSD", "BPDMET", "SOCP rounding", "Series expansion", "PT2",
   // qmbl-watch new instances of the 2026-12-15 review: an explicitly correlated (James-Coolidge) wave function
   // integrated in closed form (arXiv:2612.17078), not sampled and not VMC.
-  "James–Coolidge"]);
+  "James–Coolidge",
+  // qmbl-watch new instances of the 2026-12-21 review: the projected full diagonalization of arXiv:2612.19526 (CPMPS)
+  // and heat-bath selected CI (arXiv:2612.20300) are algorithms with no variational ansatz, not sampled.
+  "CPMPS", "HCI"]);
 // Projector algorithms by their short names.
 const PROJECTOR = { "Fixed-node DMC": "FN-DMC", "Fixed-node GFMC": "FN-GFMC", "Fixed-phase DMC": "FP-DMC", "LR-DMC": "LR-DMC" };
 // Short ansatz names; a name not listed is its own short name.

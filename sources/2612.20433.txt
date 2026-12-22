@@ -1,0 +1,2503 @@
+=== PAGE 1 ===
+ MagicQ          : a high-performance library for studying quantum magicin pure and mixed many-body states
+
+
+                            Han-Ze Li1,2∗    , Xianquan Yan2,3∗    , Yu-Jun Zhao4,1,2∗      ,
+                Yi-Rui Zhang1∗  , Shuo Liu5, Ching Hua Lee2†   and Jian-Xin Zhong1‡
+
+               1Institute for Quantum Science and Technology, Shanghai University,
+                                              Shanghai 200444, China
+          2Department of Physics, National University of Singapore, Singapore 117551
+  3Department of Computer Science, National University of Singapore, Singapore 117417
+    4School of Physics and Optoelectronics, Xiangtan University, Xiangtan 411105, China
+             5Department of Physics, Princeton University, Princeton, NJ 08544, USA
+
+                              ∗These four authors contributed equally to this work.
+                                                 Corresponding authors:
+                                 †phylch@nus.edu.sg,    ‡jxzhong@shu.edu.cn
+
+Abstract
+
+We present       MagicQ      , an open-source library for quantifying quantum magic (nonstabi-
+lizerness) in pure and mixed many-body states.  With a few lines of Python, users can
+compute stabilizer Rényi entropies and Bell magic, evaluate mixed-state witnesses or
+calculate the robustness of magic for small systems.  The multithreaded C++17 core is
+optimized for standard CPUs. For larger systems,                       MagicQ       evaluates magic directly from
+matrix-product states and density operators without constructing the full state vector
+or density matrix.  Its tensor-network methods let users find ground states, track the
+spread of magic in spin chains and simulate two-dimensional lattices.   Optional GPU
+acceleration covers Pauli moments, tensor contractions and time evolution.
+
+
+Contents
+
+1   Introduction                                                                                            2
+
+2   Getting started                                                                                                 6
+    2.1    Installation                                                                                              6
+    2.2    First program                                                                                               6
+
+3   Pure and mixed states                                                                                        7
+    3.1    From pure states to density matrices                                                            7
+    3.2    Selecting a magic diagnostic                                                                     8
+    3.3    Noise thresholds                                                                                        9
+
+4   Dense Pauli moments                                                                                 11
+    4.1    Pauli strings in families                                                                               11
+    4.2    One transform per family                                                                              11
+    4.3    Paired half blocks from Hermiticity                                                       12
+    4.4    Practical use and parallel cost                                                                           13
+
+5   Tensor networks                                                                                         14
+
+
+                                                              1
+=== PAGE 2 ===
+     5.1    From state vectors to matrix-product states                                                    14
+     5.2    MPS sampling                                                                                           15
+     5.3    Noisy chains                                                                                                  15
+     5.4    Ground-state magic                                                                                        16
+     5.5    Tensor-network evolution                                                                         17
+
+6   Many-body applications                                                                         18
+     6.1    Ising criticality                                                                                          19
+     6.2    Charge-conserving circuits                                                                           19
+     6.3    Mpemba relaxation                                                                                  21
+     6.4    Magic spreading                                                                                       23
+     6.5    Magic gradients                                                                                        24
+
+7   Performance                                                                                            25
+     7.1    CPU kernel performance                                                                      26
+     7.2    GPU performance                                                                                26
+     7.3    Representation costs                                                                                        27
+     7.4    Local timing                                                                                                  27
+
+8   Conclusion                                                                                               28
+
+A   Core algorithms and estimators                                                               29
+     A.1   Paired half blocks                                                                                          29
+     A.2   Sampled estimators                                                                                 30
+
+B   Numerical validation and benchmark settings                                             31
+     B.1   Ising ring                                                                                                           31
+     B.2   Charge-conserving circuits                                                                           31
+     B.3   Entanglement asymmetry                                                                      32
+     B.4   Haar-random circuits                                                                                   32
+     B.5   Benchmark settings                                                                                     32
+
+References                                                                                                                      33
+
+
+
+
+1 Introduction
+
+A pure stabilizer state can be prepared from a computational basis state using only Clifford
+gates. The Hadamard gateH, the phase gateSand the controlled-NOT (CNOT) gate generate
+the Clifford group.   Stabilizer states underlie many quantum error-correcting codes[1–3],
+including surface codes[4,5]. Any circuit that initializes stabilizer states, applies Clifford gates
+and measures Pauli operators can be simulated efficiently on a classical computer[6–10].  A
+pure state outside the stabilizer set is called a magic (or nonstabilizer) state, and a mixed state
+has magic when it cannot be written as a convex mixture of pure stabilizer states[11,12]. Both
+states and channels can supply magic[13,14].  Magic is distinct from entanglement, which
+for a stabilizer state is determined by its stabilizer group[15,16]. For example, the Bell state
+(|00〉+|11〉)/     p2, prepared from|00〉byHand a CNOT gate, is maximally entangled yet has
+zero magic. Two successive non-CliffordTgates act asSand thus preserve stabilizer states.
+     No  finite-dimensional  code  that  detects  single-qubit  errors  admits  a  universal  set  of
+
+
+
+                                                                       2
+=== PAGE 3 ===
+transversal  gates[17].    Many  fault-tolerant  architectures  use  relatively  inexpensive  Clif-
+ford  operations  and  implement  non-Clifford  gates,  such  as  theTgate,  by  injecting  magic
+states[18–20]purified by distillation[21–23]or prepared by cultivation[24].  Experiments
+have  prepared  and  distilled  logical  magic  states[25–28],  and  magic  measures  bound  the
+overhead of these protocols[12,29,30].  For qudits of odd prime dimension, magic is linked
+to negativity of the discrete Wigner function[31–34]and to contextuality[35].  The relation
+between contextuality and Wigner negativity is different for qubits[36].
+    Non-Clifford resources also control the cost of classical simulation.  Stabilizer-rank[37–
+39], quasiprobability[40,41]and Pauli-propagation[42,43]methods can simulate circuits
+with a fixed number of non-Clifford gates in polynomial time.  The cost can grow exponen-
+tially as that number increases.  Measures such as the robustness of magic and the stabilizer
+extent bound the runtime of specific simulators[12,44].  Magic can also increase the sample
+complexity of direct fidelity estimation[45], and stabilizer entropies can be estimated experi-
+mentally from randomized or Bell-basis measurements[46–48].
+    Measures of magic complement entanglement[49]in characterizing quantum many-body
+states[50]. In the transverse-field Ising chain, ground-state magic peaks near the quantum crit-
+ical point[51,52]. Other studies have examined its scaling at criticality and in conformal field
+theories[53–56]. Equilibrium studies also span symmetry-protected topological phases, lattice
+gauge theories, Rokhsar–Kivelson states and phases with long-range magic[57–60], alongside
+frustrated spin chains, Sachdev–Ye–Kitaev models, fermionic systems and gravity[61–65].
+    Entanglement growth and operator spreading[66–68]provide two points of comparison
+for the dynamics of magic. In random circuits, magic and entanglement can saturate at differ-
+ent depths[69].  Studies of random circuits also address the spread of magic, anticoncentra-
+tion and saturation[70–72].  In circuits with a conserved charge, diffusion limits the growth
+of higher Rényi entanglement entropies[73,74], and magic in the charge-conserving random
+circuits of Ref.[75]likewise relaxes diffusively at late times.  In the XXZ chain, where spin
+transport is ballistic, diffusive or superdiffusive[76,77], magic growth from a domain-wall
+state follows ballistic, diffusive or Kardar–Parisi–Zhang scaling[78]. Magic dynamics have also
+been tracked after quenches[79], in many-body localized systems[80]and in Stark-localized
+systems, where magic grows slowly[81].  In charge-conserving circuits, a state with less ini-
+tial magic can overtake one with more, producing a nonstabilizerness Mpemba effect[82]
+analogous to Mpemba crossings in measures of quantum complexity[83]. Anti-flatness of the
+entanglement spectrum provides a magic-related diagnostic[84]. In the models of Ref.[85],
+the time between its peak and the maximum rate of entanglement growth distinguishes local
+entanglement generation from transport.
+    Non-Clifford gates also play a role in quantum chaos[86]. Entanglement-spectrum statis-
+tics diagnose irreversibility in quantum circuits[87], and inserting even a singleTgate into a
+random Clifford circuit can induce universal level statistics in the entanglement spectrum[88].
+Although the Clifford group forms a unitary 3-design[89,90], approximating higher designs
+or generic random unitaries incurs a quantifiable non-Clifford cost[91,92].   Magic mono-
+tones also probe chaotic dynamics[93], and a resource theory of scrambling bounds magic
+generation[94].
+    Noise can turn a pure state into a mixed state.  Experiments on digital quantum proces-
+sors have simulated interacting topological fermions, interaction-driven chiral dynamics and
+higher-order topological lattices[95–97], and tracked symmetry-protected topological transi-
+tions using imaginary-time evolution and zero-noise extrapolation[98].  Non-Hermitian cir-
+cuit experiments, ranging from ancilla-based postselection of the skin effect[99]to interacting
+edge and cluster bursts[100], rely on error suppression and mitigation[101], such as reusing
+calibration data across parameterized circuits of fixed layout to correct measured probability
+distributions[102].  Noise can make some circuits classically tractable[103,104].  Classical
+
+
+                                                            3
+=== PAGE 4 ===
+simulations[105,106]have reproduced the results of a large experiment on a noisy proces-
+sor[107].  Magic has been investigated in open and dissipative spin models[108,109]and
+in monitored circuits with measurement-induced transitions[110–113].   Experiments have
+observed these transitions on trapped-ion and superconducting processors[114–116].   De-
+coherence can alter the entanglement in these circuits[117–120].  Magic phase transitions
+appear in Clifford+T, hybrid and measurement-only monitored circuits[121–123], while in
+monitored Gaussian fermions the transition appears in subleading logarithmic corrections to
+magic[124].  Experiments on noisy quantum hardware have estimated magic directly[125]
+and observed a localized magic Mpemba crossing[126].  Even in an isolated pure chain, a
+block entangled with the rest of the chain has a mixed state.
+    We apply     MagicQ      to critical Ising chains[52], charge-conserving random circuits[75],
+magic  spreading  in  Haar-random  circuits[69],  localized  magic  Mpemba  relaxation[126],
+mixed-state diagnostics for noisy chains and subsystems, and gradient optimization of vari-
+ational circuits.  In long-range charge-conserving circuits we also compute the entanglement
+asymmetry[127]. Entanglement asymmetry measures symmetry breaking. It can reveal sym-
+metry restoration and quantum Mpemba crossings[128–131], including in symmetric random
+circuits[132–134].
+    For pure states,  the stabilizer Rényi entropies[135]vanish exactly on stabilizer states.
+They depend on the expectation values of Pauli strings, the tensor products of single-qubit
+Pauli operators.  These values form the Pauli spectrum[136].  The second-order entropy is
+related to the Clifford-orbit average of multifractal flatness in the computational basis[137].
+Whether stabilizer entropies are monotones depends on the Rényi index and the allowed op-
+erations[138,139], and they have an operational interpretation[140].  Applied directly to a
+mixed state, these pure-state expressions can conflate magic with mixedness, so mixed states
+need separate criteria, as in entanglement theory[141–143].
+    A state has magic if and only if its robustness of magic[12]exceeds one.  Computing it
+involves an optimization over the vertices of the stabilizer polytope[144]. Their number grows
+faster than exponentially with the number of qubits.  Dedicated algorithms have computed
+exact values for arbitrary states of up to seven qubits[145]. The solver in               MagicQ      supports up
+to three qubits. Pauli-moment witnesses[146]cost less to evaluate. A positive value certifies
+magic.  A non-positive value is inconclusive.  Other mixed-state monotones and criteria have
+also been proposed[147–149].
+    Ann-qubit state vector contains 2         n complex amplitudes and a density matrix has 4n entries.
+Large state-vector simulations can distribute the amplitudes over several computers[150–
+152].  Summing over all 4          n Pauli strings still takesO(n4                   n)arithmetic operations when accel-
+erated by fast Walsh–Hadamard transforms[153,154].
+    HadaMAG.jl[154]evaluates magic measures on dense state vectors, while quantum Monte
+Carlo[52,155,156]and Pauli-Markov chains on tensor networks[58]estimate stabilizer en-
+tropies  in  larger  many-body  models.   Matrix-product  states[157,158]also  give  access  to
+Pauli-basis expansions, stabilizer structure, mutual magic and the interplay between magic
+and entanglement[159–162].              MagicQ      combines exact replica contractions with indepen-
+dent  samples  from  the  Pauli  distribution.   Other  approaches  estimate  magic  with  neural-
+network states[163,164]or combine Clifford circuits with tensor networks[165–168], while
+general  libraries  for  quantum  circuits[169,170],  exact  diagonalization[171],  tensor  net-
+works[172–175], differentiable circuits and tensor networks[176–178], and Pauli-string dy-
+namics[179]prepare the states and operators needed for such studies.
+    MagicQ      exposes its multithreaded C++17 library through Python. On a CPU, the Python
+package requires only NumPy[180].   The moment routines read                         MagicQ      state objects or
+suitably aligned,  contiguous NumPy arrays without copying the input.   Optional backends
+use CuPy[181]for NVIDIA CUDA transforms and tensor contractions, and PyTorch[182]for
+
+
+                                                         4
+=== PAGE 5 ===
+reverse-mode automatic differentiation across dense observables and finite tensor-network
+sweeps[176].
+    Users can prepare pure states with quantum circuits and evolve matrix-product states us-
+ing time-evolving block decimation (TEBD)[183–186]and the two-site time-dependent vari-
+ational principle (TDVP)[187–189].   Ground states of gapped local chains admit compact
+matrix-product approximations[190,191].                MagicQ      provides two-site density matrix renor-
+malization group (DMRG) solvers[192–194]on open chains, including fixed-magnetization
+U(1)charge sectors[195–197].  On two-dimensional square lattices, it supports finite pro-
+jected entangled-pair states (PEPS)[198–200]and periodic unit cells contracted with direc-
+tional  corner-transfer-matrix  renormalization  group  (CTMRG)  environments[201].   Users
+can apply noise channels and partial traces to density operators in dense or matrix-product
+form[202–204].
+    For dense states,    MagicQ      groups Pauli strings by the qubits they flip. The XOR-shifted fast
+Walsh–Hadamard transform (XOR-FWHT)[153]and related methods[154]apply a classical
+transform[205–207]to each group.  A full Pauli decomposition yields 4                                            n coefficients[208–
+210]. Algorithm1instead accumulates moments one group at a time. For each nonzero shift,
+Hermiticity halves the transform length for both state vectors and density matrices.
+    On open chains,       MagicQ      computes moments by exact replica contraction[211]or per-
+fect Pauli sampling[212,213].  It reports discarded weights during evolution and statistical
+uncertainties for sampled quantities. Eigenvalue checks can reveal loss of positivity after trun-
+cation[214].  Mixed-state diagnostics include Pauli-moment witnesses[146], robustness of
+magic, purity-corrected Bell magic[47]and qutrit mana[11]. Figure1summarizes the choices
+for qubits.
+    Sections2.1and2.2cover installation and the first example.   The appendices give the
+numerical checks[215–217].
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+     Figure 1: Magic diagnostics for pure and mixed qubit states. The columns show the
+     methods available for dense states and tensor networks. Noise or a partial trace can
+     turn a pure state into a mixed state. The exact robustness solver supports up to three
+     qubits.
+
+
+
+
+
+
+
+
+
+
+
+                                                         5
+=== PAGE 6 ===
+2 Getting started
+
+2.1Installation
+The examples use       MagicQ      0.7.0and Python 3.9 or later.  The prebuilt package includes the
+C++17 core, andpipinstalls NumPy automatically. The source code is onGitHub                                1.
+Terminal.On macOS or Linux, create a virtual environment in your project directory and
+install MagicQ      from PyPI.
+
+      python3  -m  venv  .venv
+      source  .venv/bin/activate
+      python  -m  pip  install  magicq==0.7.0
+
+On Windows, use Command Prompt and replace the first two lines withpy  -m  venv  .venv
+and.venv\Scripts\activate.bat. Keep the last line unchanged.
+Jupyter or Colab.In a notebook, run this cell instead of the terminal commands.
+      %pip  install  magicq==0.7.0
+
+Verification.Startpythonin the same terminal or run this code in a new notebook cell.
+
+
+  1  importmagicqasmq
+  2  print(mq.__version__,  mq.diagnostics()["cpu"])
+
+The output0.7.0  Trueconfirms the version and CPU support. No GPU is required. If Python
+cannot findmagicq,  check that the virtual environment is active or that you installed the
+package in the current notebook kernel.
+
+2.2First program
+Apply aTgate to one qubit in|+〉, measure its magic and then add 20% depolarizing noise.
+The last two lines test whether the resulting mixed state still has magic.
+
+
+  1  importmath
+  2  importmagicqasmq
+  3
+  4  psi  =  mq.State.plus(1)
+  5  mq.Circuit(1).t(0).apply(psi)#prepareT|+>
+  6  print(f"<X>          ={mq.pauli_expectation(psi,1,0):.6f}")
+  7  print(f"M2          ={mq.moments(psi).sre2:.6f}bits")
+  8
+  9  rho  =  mq.Density.pure(psi)
+ 10 rho.depolarize(0,  0.2)#20%depolarizingnoise
+ 11 print(f"log2RoM={math.log2(mq.robustness(rho)):.6f}")
+ 12 print(f"W2          ={mq.moments(rho).witness2:.6f}bits")
+
+Output
+      <X>            =  0.707107
+      M2              =  0.415037  bits
+      log2  RoM  =  0.178072
+      W2              =  -0.127706  bits
+    The first two numbers give the expectation ofXand the stabilizer entropyM                        2 of the pure
+state. After noise, the positive logarithm of the robustness (log2  RoM) confirms that the state
+still has magic. The negative witness (W2) alone is inconclusive.
+
+   1https://github.com/MagicQ-Project/MagicQ
+
+
+                                                          6
+=== PAGE 7 ===
+                                  Pure state.For a pure single-qubit state with Pauli expectation valuesr                          P  =〈ψ|P|ψ〉, the
+                                  second stabilizer Rényi entropy[135]simplifies toM                                 2  =−log       2[(1+r           4X  +r    4Y  +r    4Z)/2].   In
+                                  pauli_expectation(psi,  1,  0), the bit masks1and0selectXon qubit 0.  ForT|+〉,
+                                  rX =r    Y  =1/ p2 andr        Z =0, givingM                 2 =log    2(4/3)≈0.415037 bits. Adding a secondTgate
+                                  in the circuit|0〉                              S|+〉returnsM                         2 to zero becauseT                  2 =Sis a Clifford gate.
+
+
+                                  Mixed state.Callingrho.depolarize(0,  0.2)appliesρ7→(1−p)ρ+p1/2 atp=0.2,
+                                  shrinking the Bloch vector by 1−p=0.8. The final two lines print the base-2 logarithm of the
+                                  robustness of magic[12]and the second-order Pauli-moment witness[146]. The exact value
+                                  R=0.8  p2 gives log2 R≈0.178072, in agreement with the program.
+                                       While  theStateandDensityconstructors  copy  their  input  arrays,momentsand
+                                  fourth_momentcan also read aligned,  C-contiguouscomplex128NumPy arrays without
+                                  copying them.  Both routines release Python’s global interpreter lock during C++execution,
+                                  so  an  input  array  passed  to  either  function  must  not  be  modified  until  the  call  returns.
+                                  Concurrent access that mutates an owned                     MagicQ        object raisesConcurrentAccessError.
+
+                                  3 Pure and mixed states
+
+                                  The noisy qubit in Section2.2has magic even though its witness is negative. The geometry of
+                                  one- and two-qubit states helps explain this result.
+
+                                  3.1From pure states to density matrices
+                                  A pure state is described by a unit vector|ψ〉, whereas a statistical ensemble or an entangled
+                                  subsystem requires a density matrixρ=     ∑︁k pk|ψ k〉〈ψ  k|with probabilitiesp                            k≥0 summing to
+                                  one. Any valid density matrix is Hermitian and positive semidefinite, with unit trace. The state
+                                  is pure if and only if Trρ  2 =1. For a single qubit, the coherent superposition|+〉and the equal
+                                  mixture of|0〉and|1〉have identical diagonal populations, yet only|+〉carries off-diagonal
+                                  coherenceρ                      01 and unit purity.  Tracing out one qubit of the Bell pair(|00〉+|11〉)/       p2 leaves
+                                  the other in the maximally mixed state with purity 1/2.
+                                       Every single-qubit density matrix expands in the Pauli basis as
+                                                                               ρ=     1 1+r      X X+r      Y Y+r       Z Z,                                             (1)
+                                                                                      2
+
+                                  wherer= (r                 X ,r Y ,r  Z)is the real Bloch vector of expectation valuesr                X =Tr(ρX)and similarly
+                                  forYandZ.  The density matrix is positive semidefinite if and only if|r|≤1.  Its purity is
+                                  (1+|r|            2)/2. Pure states lie on the Bloch sphere and mixed states lie inside it. Because the six
+                                  pure stabilizer states|±〉,|±i〉,|0〉and|1〉sit at±                                       ˆx,±   ˆyand±        ˆz, their convex mixtures form
+                                  the inscribed octahedron|r                          X|+|r      Y|+|r       Z|≤1[21]shown in Fig.2(a).  A single-qubit state
+                                  therefore has magic if and only if its Bloch vector lies outside this octahedron.  In particular,
+                                  T|+〉from Section2.2hasr= (1, 1, 0)/          p2 and|r          X|+|r      Y|+|r       Z|= p2>1.
+                                       Fifteen Pauli expectation values specify a general two-qubit state. To visualize the bound-
+                                  ary between stabilizer mixtures and magic states, consider the two-parameter family
+                                                               ρ(a,b) =             1I I+Z Z+a(X X−Y Y) +b(X Y+Y X)            ,
+                                                                             4
+
+                                  whereX X=X⊗Xand similarly for the remaining strings.  Aside from the identity, its only
+                                  nonzero expectations are〈Z Z〉=1,a=〈X X〉=−〈Y Y〉andb=〈X Y〉=〈Y X〉,  so each
+                                  single-qubit marginal is maximally mixed. Positivity restricts(a,b)to the unit diska                                    2 +b    2≤1
+                                  in Fig.2(b),  whose boundary consists of maximally entangled pure states|Φ        ϕ〉=  (|00〉+
+                                  eiϕ|11〉)/  p2 witha=cosϕandb=sinϕ.
+
+                                                                                                   7
+
+
+H     T      T
+=== PAGE 8 ===
+      Figure 2:  Stabilizer polytopes for one and two qubits.  (a) Single-qubit Bloch ball
+      (light gray), the inscribed octahedron of stabilizer mixtures (dark gray) and the pure
+      magic stateT|+〉(rose). (b) Two-qubit diska                             2+b    2≤1 for the familyρ(a,b)defined
+      in the text, showing its stabilizer diamond|a|+|b|≤1 (dark gray), the stabilizer Bell
+      stateΦ          0 and the entangled magic stateΦ   π/4    (rose).
+
+
+     A CNOT gate with a control qubit in(1+aX+bY)/2 and a target qubit in|0〉implements the
+Clifford encoding|0〉7→|00〉,|1〉7→|11〉and maps the single-qubit state ontoρ(a,b). Because
+|0〉is a stabilizer state and CNOT is a Clifford gate, this encoding maps stabilizer mixtures to
+stabilizer mixtures. Applying a second CNOT and tracing out the target inverts the map while
+also preserving stabilizer mixtures. Consequently,ρ(a,b)is a stabilizer mixture if and only if
+|a|+|b|≤1, forming the inscribed diamond in Fig.2(b). The stabilizer Bell state|Φ                                       0〉at(1, 0)
+sits at a vertex of this diamond, whereas|Φ      π/4 〉at(1/  p2, 1/ p2)lies outside it and has magic.
+The two states have the same single-qubit marginals and the same entanglement.
+
+3.2Selecting a magic diagnostic
+For ann-qubit stateρ,               MagicQ        builds its Pauli-moment diagnostics from the expectation
+valuesr              P  =Tr(ρP), whereP∈{I,X,Y,Z}             ⊗n   runs over all 4n Pauli strings andr        I  =1.  With
+d=2       n, the purityU=Trρ                      2 and normalized fourth momentFare
+                                                                    ∑︂
+                                                          U=    1d        r2P,                                                          (2)
+                                                                      P
+                                                                    ∑︂
+                                                           F=   1d        r4P,                                                          (3)
+                                                                      P
+For pure states (U=1), the second stabilizer Rényi entropy[135]is
+
+                                                          M2 =−log       2 F,                                                         (4)
+
+which vanishes if and only if the pure state is a stabilizer state. For mixed states,−log                 2 Fcan
+be positive even for a stabilizer mixture.  The maximally mixed single-qubit state1/2 sits at
+the center of the stabilizer octahedron yet hasU=F=1/2 and−log                                      2 F=1. Table1lists the
+diagnostics available in           MagicQ        for each type of state.
+     The robustness of magic[12],
+                                                                        ∑︂
+                                                     R(ρ) =min               |x  i|,                                                    (5)
+                                                                          i
+minimizes theℓ       1 weight over all real decompositionsρ=           ∑︁i xiσi into puren-qubit stabilizer
+statesσ            i.   Since ∑︁i xi  =1,R(ρ)  =1 if and only ifρbelongs to the stabilizer polytope,
+
+                                                                   8
+=== PAGE 9 ===
+                                        Table 1: Choosing a magic diagnostic.
+
+Input                           Diagnostic                                    Interpretation
+pure qubits        M              2 (4),sre2                       zero exactly on stabilizer states
+mixed qubits (up to           R(5),robustnessone on stabilizer mixtures, larger otherwise
+three)
+mixed qubits    W              2 (6),witness2     positive values certify magic
+qutrits                         mana[11],mana_qutritpositive values certify magic
+
+
+andR(ρ)>1  wheneverρhas  magic.   Forn=1,  the  octahedron  geometry yieldsR=
+max(1,|r                 X|+|r      Y|+|r       Z|). Forn=2 and 3,robustnesssolves the linear program over all 60
+or 1080 pure stabilizer vertices, accepting a solution only when both the primal residual and
+the duality gap lie below fixed tolerances. Because the vertex count grows super-exponentially
+withn[144,145],robustnessraises an error forn>3.
+     For arbitraryn,        MagicQ        evaluates the second-order witness of Ref.[146],
+
+                                                         W2 =log    2 U3F  .                                                         (6)
+
+WhenU=1,W                        2 reduces toM    2. For mixed states it provides a one-sided test and need not be
+monotonic under free operations.  IfW   2 is positive by more than the numerical or statistical
+uncertainty,ρlies outside the stabilizer polytope.  A result ofW         2≤0 is inconclusive.  Both
+moments(psi)andmoments(rho)returnU,F,sre2,witness2, and the Pauli-weight his-
+togramsweight_secondandweight_fourth. For a density matrix,moments(rho).sre2
+stores the purity-adjusted ratio log2(U/F)[146], which does not certify mixed-state magic.
+Mixed-state tests should instead inspectwitness2, or the higher-order and filtered witnesses
+inmixed_witnesses.  For qutrits,mana_qutrit_stateandmana_qutritevaluate dis-
+crete Wigner negativity[11,33].
+     On  the  pure  two-qubit  boundary|Φ       ϕ〉of  Fig.2(b),  the  nonzero  expectationsr                                        I I   =
+rZ Z   =1,r        X X   =−r        Y Y   =aandr               X Y   =r    Y X   =byieldF =  (2+2a                              4 +2b      4)/4.    Run-
+ningCircuit(2).h(0).t(0).cnot(0,  1)on|00〉prepares|Φ                π/4 〉withF =3/4  and
+M2  =log    2(4/3)≈0.415037 bits.   This is the same entropy as forT|+〉,  since CNOT is a
+Clifford gate. Omitting.t(0)prepares the stabilizer Bell state|Φ                                             0〉withM            2 =0.
+
+3.3Noise thresholds
+Depolarizing|T〉=T|+〉producesρ(p) = (1−p)|T〉〈T|+p1/2, equivalent to applyingX,Yor
+Zwith probabilityq/3 each at total Pauli error rateq=3p/4. The nonzero Bloch components
+shrink tor    X  =r    Y  = (1−p)/   p2.  Writings= (1−p)                        2 in Eqs. (2) and (3) givesU= (1+s)/2
+andF= (2+s                   2)/4, so Eqs. (5) and (6) simplify to
+
+                                           log2 R=log        2 max 1,p2(1−p)    ,                                          (7)
+
+                                               W2 =log    2 (1+s)          34+2s         2 .                                                           (8)
+
+More generally, when independent depolarizing channels of strengthpact on every qubit at
+the end of a circuit, each Pauli expectation value of weightwis damped by(1−p)                                  w.  The
+functionnoise_scanuses the weight histograms from a single pure-state Pauli transform to
+evaluateW                  2(p)across an entire array of noise strengths at once. Below we compare that scan
+with directrobustnesscalls and Eq. (7).
+
+
+
+
+                                                                  9
+=== PAGE 10 ===
+      Figure 3:     MagicQ       values (markers) of log2 R(left axis) andW            2  (right axis) for
+      the depolarizedTstate, with Eqs. (7) and (8) as lines.  Betweenp≈0.1566 and
+      p≈0.2929 the state is magic whileW                  2<0.
+
+
+
+
+
+  1  importnumpyasnp
+  2  importmagicqasmq
+  3
+  4  psi  =  mq.State.plus(1)
+  5  mq.Circuit(1).t(0).apply(psi)
+  6  p  =  np.array([0.0,  0.1,  0.2,  0.3,  0.5])
+  7  scan  =  mq.noise_scan(psi,  p,  device="cpu")
+  8  print("    p      log2RoM  formulaW2")
+  9  forx,  winzip(p,  scan.witness2):
+ 10         rho  =  mq.Density.pure(psi)
+ 11         rho.depolarize(0,float(x))
+ 12         r  =  np.log2(mq.(rho))robustness
+ 13         theory  =  np.log2(max(1,  np.sqrt(2)  *  (1  -  x)))
+ 14         print(f"{x:5.2f}{r:10.4f}{theory:9.4f}{w:8.4f}")
+
+           p        log2  RoM      formula              W2
+        0.00          0.5000        0.5000      0.4150
+        0.10          0.3480        0.3480      0.1587
+        0.20          0.1781        0.1781    -0.1277
+        0.30          0.0000        0.0000    -0.4376
+        0.50          0.0000        0.0000    -1.0786
+    The loop rebuildsρfrompsiat each noise rate.  Callingdepolarizerepeatedly on the
+same density matrix would compose the channels, producing a cumulative error rate 1−(1−
+p1)(1−p          2)after two calls. When noise acts between gates rather than only at the end, apply
+each channel at its position in the circuit.
+    Figure3compares both quantities acrossp.  The witnessW                                                2 crosses zero atp≈0.1566,
+whereasRremains  above  unity  until  the  Bloch  vector  enters  the  stabilizer  octahedron  at
+p=1−1/   p2≈0.2929.   Between these thresholds,  the state retains magic thatW               2  fails
+to certify. The witness can also be inconclusive for a block of spins entangled with the rest of
+a chain (Section5.3). For other mixed-state tests,                MagicQ      provides higher-order and filtered
+witnesses[146]viamq.mixed_witnesses, purity-corrected Bell magic[47]viamq.mixed_
+bell_magicand qutrit mana[11,33]viamq.mana_qutrit.
+
+
+
+
+                                                           10
+=== PAGE 11 ===
+4 Dense Pauli moments
+
+EvaluatingM                       2  andW        2  via Eqs. (2) and (3) requires summingr                              2P  andr        4P  over all 4n  Pauli
+strings. When ann-qubit state is represented densely as a length-dstate vector (d=2                                  n) or a
+d×ddensity matrix,           MagicQ       computes these sums deterministically, exact up to floating-point
+rounding.
+
+4.1Pauli strings in families
+MagicQ       partitions the 4n Pauli strings intodbit-flip families indexed by ann-bit maskx. Set
+bits ofxmark the qubits carryingXorY, which flip computational-basis states. Within family
+x, strings differ only by a secondn-bit maskzmarking the qubits carryingZorY(so a qubit
+set in both masks carriesY). We write binary masks with qubit 0 on the right, sox=01 flips
+qubit 0 of a two-qubit register. LetS       x denote the sum ofr     4P over thedstrings in familyx.
+     For|Φ  π/4 〉of Fig.2(b), all expectations in the single-flip familiesx=01 andx=10 vanish
+because|00〉and|11〉differ on both qubits, whereas a generic two-qubit state populates all
+four families.  In familyx=00, onlyr                             I  =r    Z0Z1  =1 are nonzero, givingS                 00 =2.  In family
+x=11,r             X0X1 =r    Y0X1 =r    X0Y1 =1/ p2 andr        Y0Y1 =−1/  p2, givingS             11 =1.  Dividing byd=4
+yieldsF= (S                 00 +S    11)/4=3/4 andM                        2 =log    2(4/3), matching Section3.2.
+     The following example selects the familyx=11 with the binary mask0b11.  The loop
+varieszwhile keepingxfixed. A single call tomomentsthen sums over all four families.
+
+
+  1  importmagicqasmq
+  2
+  3  psi  =  mq.State.zero(2)
+  4  mq.Circuit(2).h(0).t(0).cnot(0,  1).apply(psi)
+  5  row  =  [mq.pauli_expectation(psi,  0b11,  z)forzinrange(4)]
+  6  print("z=00011011")
+  7  print("signed:",  *(f"{r:.6f}"forrinrow))
+  8  m  =  mq.moments(psi)
+  9  print(f"F={m.fourth_moment:.6f}")
+ 10 print(f"M2={m.sre2:.6f}bits")
+
+       z  =  00  01  10  11
+       signed:  0.707107  0.707107  0.707107  -0.707107
+       F  =  0.750000
+       M2  =  0.415037  bits
+     The signed row listsr        11,z     forz=00, 01, 10, 11, corresponding toX                 0X1,Y 0X1,X  0Y1 and
+Y0Y1.
+
+4.2One transform per family
+Label computational basis states by integersb∈{0, . . . ,d−1}whosej-th bit records the state
+of qubitj.  Because any Pauli string in familyxmaps|b〉to|b⊕x〉up to a phase (with⊕
+denoting bitwise XOR), its expectation value depends only on the shifted diagonal
+
+                                                       Dx(b) =ρ         b,b⊕x      ,                                                       (9)
+
+and AppendixAverifies that
+
+                                              rx,z   =i |x∧z|  ∑︂(−1)         b·z   Dx(b),                                            (10)
+                                                                b
+where|x∧z|counts the qubits carryingYandb·zis the parity of the bits shared bybandz. On
+a pure state,D            x(b) =ψ         bψ∗b⊕x     is read directly from the state vector without formingρ. For a
+
+                                                                 11
+=== PAGE 12 ===
+fixed familyx, the sum overbin Eq. (10) is a fast Walsh–Hadamard transform (FWHT) ofD                                       x,
+computing the expectations for alldmasksztogether innstages ofd/2 butterflies. Evaluating
+one family takesO(nd)operations, lowering the total cost across alldfamilies fromO(8                                             n)for
+direct string enumeration toO(n4             n). SummingS                       x =∑︁z r4x,z   over families yields
+                                                                     ∑︂
+                                                           F=   1d        Sx,                                                        (11)
+                                                                       x
+
+andUfollows analogously from the squaresr                            2x,z  .
+     This family decomposition builds on the pure-state XOR-FWHT of Eq. (3) in Ref.[153]
+and the related state-vector transform in Eqs. (12)–(13) of Ref.[154].  Combining the same
+XOR shift with the classical FWHT[205–207]decomposes arbitrary matrices, including density
+matrices, into Pauli strings[210]. Grouping Pauli strings for Walsh–Hadamard transforms also
+accelerates amortized Monte Carlo sampling of Pauli strings[218], a stochastic task distinct
+from the deterministic summation over all 4n strings performed here.                                  MagicQ        transforms one
+family at a time.  When individual coefficients are required in C++,pauli_blockspasses
+each signed rowr         x,·    to a callback.  The streaming routine uses 24·2       n  bytes of workspace.
+Storing all 4n coefficients would take 8·4    n bytes.
+
+4.3Paired half blocks from Hermiticity
+In the diagonal familyx=0,  the populationsD                                             0(b)  =ρ         bb  are real and their full-length
+transform yields allZ-string expectations, includingr                            I  =1.  For every nonzero familyx̸=0,
+Hermiticity ofρimplies
+                                                       Dx(b⊕x) =          Dx(b),                                                   (12)
+grouping thedentries ofD              x intod/2 complex-conjugate pairs. To keep one representative per
+pair,  MagicQ        chooses the lowest set bit ofxas the pivotq. Because paired indicesbandb⊕x
+differ at bitq, the half-sized subsetK={b:b                                   q =0}contains exactly one member of each pair.
+Deleting bitqfromb∈K(shifting higher bits down by one place) defines an(n−1)-bit index
+b′∈{0, . . . ,d/2−1}, and deleting bitqfromzdefinesz               ′. The half-length transform
+                                                               ∑︂
+                                                 hx(z ′) =          (−1)         b′·z′ Dx(b)                                            (13)
+                                                               b∈K
+
+is a complex FWHT of lengthd/2 whose entries each yield two Pauli expectations in fam-
+ilyx.   The two maskszsharing a givenz          ′  differ only inz    q,  and AppendixA.1shows that
+their coefficients are±a          z′ and±c            z′ witha          z′ =2 Reh       x(z ′)andc          z′ =2 Imh          x(z ′). Equation (10)
+fixes the signs, which drop out ofr     2x,z   andr        4x,z  .  For|Φ  π/4 〉atx=11, the pivot isq=0 and
+K={00, 10}. The conjugate pair{00, 11}hasD                                          11(00) =u=e     −iπ/4  /2 andD          11(11) =      ¯u, while
+{10, 01}vanishes, givingh                       11(0) =h         11(1) =u. Hencea                         z′ =1/ p2 andc        z′ =−1/  p2, matching
+the magnitudes printed in Section4.1and yieldingS                                        11 =∑︁z′(a  4z′ +c    4z′) =1.
+     Algorithm1summarizes howmomentsevaluatesUandF.   Here FWHT                                                                                        m  denotes the
+unnormalized transform  ˆf(z)  =  ∑︁2m−1b=0      (−1)         b·z   f(b)of length 2        m,  computed inmbutterfly
+stages (AppendixA.1), withx=0 transformed separately at full length 2                                              n.
+
+
+
+
+
+
+
+
+
+
+
+                                                                   12
+=== PAGE 13 ===
+Algorithm 1Purity and fourth moment from paired half blocks.
+Require:amplitudesψ                                        b or density matrixρofnqubits,d=2                                             n
+Ensure:purityUand fourth momentFof Eqs. (2) and (3)
+ 1:g←FWHT           n(D  0)withD           0(b) =ρ         bb or|ψ      b|2                 ▷g(z) =r             0,z
+ 2:A    2←∑︁z g(z)      2 andA        4←∑︁z g(z)      4
+ 3:forx=1, . . . ,d−1do
+ 4:     q←lowest set bit ofx
+ 5:     f(b  ′)←D       x(b)forb   ′ =0, . . . ,d/2−1, wherebisb          ′ with a zero inserted at bitq
+ 6:     h    x←FWHT     n−1    (f)
+ 7:     a    z′←2 Reh        x(z ′)andc          z′←2 Imh           x(z ′)for allz  ′
+ 8:     A    2←A     2 +∑︁z′(a  2z′ +c    2z′)andA          4←A     4 +∑︁z′(a  4z′ +c    4z′)
+ 9:end for
+10:U←A              2/dandF←A                     4/d
+
+
+     Algorithm1uses the same loop for a state vector and a density matrix.  In line 5, it reads
+ψbψ∗b⊕x     orρ     b,b⊕x      .  Pairing conjugate entries by Eq. (12) in each familyx̸=0 halves the
+transform length tod/2 and uses(n−1)d/4 complex butterflies instead ofnd/2, a fraction
+(n−1)/(2n)approaching 1/2 for largen(AppendixA.1).   Accumulating the squares and
+fourth powers ofa    z′ andc        z′ directly intoU,Fand (inmoments) the Pauli-weight histograms
+weight_secondandweight_fourthkeeps per-worker scratch memory atO(2                                      n)without
+allocating a 4n-element spectrum or an intermediate signed row. When onlyFis required, the
+scalar routinefourth_momentfuses radix-4 and radix-8 butterfly stages, folds the fourth-
+power sum into the final transform stage, processes out-of-cache stages in cache-sized strips
+to avoid repeated full-array sweeps, and switches to real arithmetic on purely real inputs (see
+thetechnical notes).  Total arithmetic still scales asO(n4                               n), and wall-clock speed depends on
+memory bandwidth, cache locality and thread synchronization alongside butterfly counts, as
+benchmarked in Section7.
+
+4.4Practical use and parallel cost
+In  Python,momentsreturnsU, F, M                                                            2  (or  log2(U/F)on  density  matrices),W                                  2  and  both
+Pauli-weight histograms.   When only the scalarFis needed,fourth_momentskips purity
+and  histogram  accumulation.   The  functionbatch_momentsevaluates  stacked  state  vec-
+tors or density matrices on the CPU. To compute a single expectation value, callmq.pauli_
+expectation(psi,  x,  z).
+     Thethreadsargument ofmomentsandfourth_momentdefaults to one worker.  Pass-
+ing a positive integer caps execution at that many CPU threads, whereasthreads=0queries
+hardware concurrency and OS CPU affinity while keeping small inputs (n≤8 infourth_
+moment) single-threaded to avoid thread startup costs. For repeated calls tomomentsat fixed
+size,tune_threadsbenchmarks candidate thread counts on the current host.  On NVIDIA
+GPUs,magicq.gpuandmeasurerun optional CuPy kernels over the same XOR family parti-
+tion within a default 256 MiB device scratch limit (verified on pure states up ton=18), and
+multi_gpudistributes XOR family ranges or sample batches across multiple CUDA devices.
+     Storing ann-qubit input takes 16·2               n  bytes for acomplex128state vector and 16·4                                      n
+bytes for a density matrix (4 GiB atn=14). Beyond the input, each CPU worker inmoments
+allocates one 8·2    n-byte complex half-block buffer plus scalar and histogram accumulators.
+The tests compare the dense kernels withreference_moments,  which sums the 4                                            n  Pauli
+strings directly inO(8          n)operations.  For chains with limited entanglement, tensor networks
+can reduce the cost substantially (Section5).
+
+
+
+                                                              13
+=== PAGE 14 ===
+5 Tensor networks
+
+A 32-qubit state vector occupies 64 GiB in double precision, even before the transform begins.
+Many ground states of local spin chains and states prepared by shallow circuits admit a much
+smaller representation. The key is the amount of entanglement across each cut of the chain.
+
+5.1From state vectors to matrix-product states
+A vector has one index and a matrix has two.  A tensor can have any number of indices.  On
+an open chain ofNqubits, a matrix-product state (MPS)[192,194,199,219]factorizes each
+computational-basis amplitude into a product of site matrices,
+
+                                       ψs1s2···s    N  =A    1[s  1]A  2[s  2]···A   N [s  N ],                                       (14)
+
+where each physical indexs            j∈{0, 1}selects a matrixA                      j[s  j]at sitej.  Matrix multiplication
+sums over the bond index shared by neighboring matrices.  This sum is called a contraction.
+The left boundary ofA    1 and right boundary ofA    N have dimension one so the product yields a
+scalar amplitude. In the diagrams of Fig.4(a), each box represents a tensor, each open vertical
+line is a physical leg, and each connected horizontal line is a contracted virtual bond.
+    The bond dimensions determine the cost of storing and contracting the tensors. We write
+χfor the maximum bond dimension enforced during singular-value truncation, while individ-
+ual bonds may retain smaller rank.  The number of parameters scales asO(Nχ              2)instead of
+2N, and the bond dimension across any cut bounds the Schmidt rank between the two halves
+of the chain.  A product state requires onlyχ=1, and a Bell pair requiresχ=2.  When-
+ever a moderateχcaptures the entanglement across every cut, an MPS compresses the state
+accurately.
+    Mixed   states   on   open   chains   factorize   analogously   as   matrix-product   operators
+(MPOs)[202,203,220],
+
+                             ρs1···s    N ,t  1···t    N  =W    1[s  1,t  1]W  2[s  2,t  2]···W   N [s  N,t  N ],
+
+where each site tensorW              j carries a ket legs       j and a bra legt       j, and virtual bonds have dimension
+at mostD(Fig.4(b)).   In             MagicQ      ,  the classMPOstores density operators.   Hamiltonians
+useOperatorMPO. Gate application and singular-value truncation rules are detailed in the
+technical notes. Equation (14) and Fig.4number sites from 1, whereas Python calls number
+them from 0.
+
+
+
+
+
+
+
+
+
+
+
+
+      Figure 4:  Matrix-product diagrams for three sites.  (a) Matrix-product state (MPS)
+      with physical legss         j and virtual bondsa             j of dimension at mostχ. (b) Matrix-product
+      density operator (MPDO, classMPO) with ket legss                           j, bra legst         j and virtual bondsb             j
+      of dimension at mostD.
+
+
+
+
+
+                                                            14
+=== PAGE 15 ===
+5.2MPS sampling
+We can test the sampling algorithm on a chain whose magic is known exactly.  Encode the
+Tstate from Section2.2across 32 sites.  Start from|0···0〉, applyHandTto site 0, then
+apply  CNOT  gates  from  each  site  to  its  right  neighbor  in  turn.   This  prepares(|0···0〉+
+eiπ/4 |1···1〉)/  p2.   Every spatial cut has Schmidt rank two,  so an MPS of bond dimension
+χ=2 represents the state without truncation error.  Because CNOT gates are Clifford opera-
+tions, the global entropy remainsM                 2 =log    2(4/3)≈0.415037 bits. We estimateM                                  2 by perfect
+Pauli sampling and check it against a contraction of four copies of the state.
+
+
+  1  importmagicqasmq
+  2
+  3  n  =  32
+  4  psi  =  mq.MPS.product("0"*  n)
+  5  circuit  =  mq.Circuit(n).h(0).t(0)
+  6  foriinrange(n  -  1):
+  7          circuit.cnot(i,  i  +  1)
+  8  info  =  psi.apply(circuit,  mq.(max_bond=2,  cutoff=0))Truncation
+  9  m  =  psi.sample_sre2(samples=2000,  seed=1)
+ 10 exact  =  mq.sre2MPO.pure(psi).replica_moments().
+ 11 print("bond",  info.largest_bond,
+ 12             "discarded",  info.discarded_weight_sum)
+ 13 print(f"sampledM2{m.value:.6f}+/-{m.standard_error:.6f}")
+ 14 print(f"95%interval[{m.lower_95:.6f},{m.upper_95:.6f}]")
+ 15 print(f"exactM2{exact:.6f}")
+
+      bond  2  discarded  0.0
+      sampled  M2  0.423236  +/-  0.010816
+      95%  interval  [0.365652,  0.483214]
+      exact  M2  0.415037
+    PassingTruncation(max_bond=2,  cutoff=0)keeps  up  to  two  singular  values  per
+bond with zero relative cutoff, anddiscarded  0.0confirms that no weight was lost.  The
+functionsample_sre2avoids enumerating 4                                                 32 Pauli strings.  It evaluates the identity string
+analytically and draws 2000 non-identity strings independently with probability proportional
+tor     2P, selecting one site operator at a time from exact conditional probabilities computed by
+local contractions[212,213].  It estimatesFby combining the exact identity term with the
+sample mean ofr     2P  over the non-identity draws, returning both a first-order standard error
+and a distribution-free 95% Hoeffding interval. For comparison,MPO.pure(psi).replica_
+moments()converts the MPS into a pure density operator and contracts four copies site by
+site[211], reproducing the exact value of the stored state up to floating-point rounding.
+    Converting an MPS to anMPOcan increase the bond dimension fromχtoD=χ                                       2. The four-
+copy contraction requiresO(D                       4)workspace, so it is practical only for smallχ(AppendixA.2).
+Sampling costsO(Nχ                    3)per string. The required sample size also depends onF. To first order,
+δM   2≈−δF/(Fln 2), so a fixed absolute uncertainty inFproduces a larger uncertainty inM                                2
+wheneverFis small. To see how the interval changes, increasesamplesfrom2000to20000.
+
+5.3Noisy chains
+Now initialize site 0 in the noisyTstate of Section2.2and the remaining eleven spins in|0〉.
+Apply the same sequence of CNOT gates.  The program computes the moments of the entire
+chain and the robustness of magic for each pair of spins.
+
+
+
+
+
+                                                           15
+=== PAGE 16 ===
+  1  fromitertoolsimportcombinations
+  2  frommathimportlog2
+  3  importmagicqasmq
+  4
+  5  n  =  12
+  6  psi  =  mq.State.plus(1)
+  7  mq.Circuit(1).t(0).apply(psi)
+  8  noisy  =  mq.Density.pure(psi)
+  9  noisy.depolarize(0,  0.2)
+ 10 zero  =  mq.Density.pure(mq.State.zero(1))
+ 11 chain  =  mq.MPO.product([noisy]  +  [zero]  *  (n  -  1))
+ 12 encode  =  mq.Circuit(n)
+ 13 foriinrange(n  -  1):
+ 14         encode.cnot(i,  i  +  1)
+ 15 info  =  chain.apply(encode)
+ 16 m  =  chain.replica_moments()
+ 17 pairs  =  [mq.robustness(chain.reduced([i,  j]))
+ 18                   fori,  jincombinations((n),  2)]range
+ 19 print(f"bond{info.largest_bond},purity{m.purity:.2f},"
+ 20             f"W2{m.witness2f}"):.6
+ 21 print(f"inputlog2RoM{log2(mq.robustness(noisy)):.6f}")
+ 22 print(f"largestRoMover{len(pairs)}pairs{max(pairs):.6f}")
+
+      bond  4,  purity  0.82,  W2  -0.127706
+      input  log2  RoM  0.178072
+      largest  RoM  over  66  pairs  1.000000
+    The CNOT gates preserve the purityU=0.82 and witnessW                                    2 =−0.127706 of the input.
+The witness is inconclusive, but the input has log2 R=0.178072 (Section3.3).  Reversing
+the CNOT gates recovers this magic state using only Clifford operations.  The full chain must
+therefore have magic.  Yet all 66 pairs haveR=1.  Tracing out even one spin removes the
+coherence between|0···0〉and|1···1〉, leaving a mixture of computational basis states.
+    Usereplica_momentsfor the full chain,reducedfor a few selected sites andprefix_
+momentsfor all blocks starting at site 0.
+    WhenDis too large for deterministic four-copy contraction,sample_witness2estimates
+W2  on a left block by evaluating its purityUexactly and sampling Pauli strings forF/U,
+returning a distribution-free Hoeffding interval (AppendixA.2). An interval lying strictly above
+zero certifies subsystem magic at 95% confidence.
+    The storedMPOmust represent a valid density matrix. Built-in constructors and Kraus chan-
+nels preserve positivity, as doesapplywhenever no singular-value weight is discarded.  Op-
+erations that discard non-negligible weight are accepted only after a dense eigenvalue check,
+limiting lossyMPOtruncations to at most eight sites (see thetechnical notes).
+
+5.4Ground-state magic
+The density matrix renormalization group (DMRG)[192–194]approximates the ground state
+by an MPS. Each sweep optimizes pairs of neighboring tensors along the chain, keeping the
+bond dimension at mostχ(see thetechnical notes). Consider the eight-site open Heisenberg
+chain,
+                                           7∑︂ S x                                  ,                                    (15)
+                                    H=           j S xj+1    +S    yj S yj+1    +∆S        zj Szj+1
+                                          j=1
+with spin operatorsS                     xj  =X     j/2,S       yj  =Y    j/2 andS           zj  =Z    j/2 at∆=1.  Starting from the Néel
+state|01010101〉, the program approximates the ground state, estimates its globalM                                                 2, and
+
+
+                                                           16
+=== PAGE 17 ===
+evaluates both the half-chain entanglement entropy and the two-site witnessW                2 on the central
+pair (sites 3 and 4).
+
+
+  1  importmagicqasmq
+  2
+  3  h  =  mq.models.xxz(8,  delta=1.0)
+  4  run  =  mq.dmrg(h,  chi=16,  sweeps=4,  tolerance=1e-9,  device="cpu")
+  5  ifnotrun.raw.sweep_converged:
+  6          raiseRuntimeError("Increasethenumberofsweeps")
+  7  m  =  run.state.sample_sre2(samples=300,  seed=12)
+  8  print(f"energy{run.energy:.9f}")
+  9  print(f"sampledM2{m.value:.6f}+/-{m.standard_error:.6f}")
+ 10 print(f"95%interval[{m.lower_95:.6f},{m.upper_95:.6f}]")
+ 11 print(f"exactM2{mq.moments(run.state.state()).sre2:.6f}")
+ 12 print(f"cutentropy{run.entanglement():.6f},"
+ 13             f"pairW2{run.magic():.6f}")
+
+      energy  -3.374932599
+      sampled  M2  1.454657  +/-  0.063023
+      95%  interval  [1.174799,  1.802194]
+      exact  M2  1.381423
+      cut  entropy  0.659277,  pair  W2  -2.336517
+    The ground-state energy matches exact diagonalization of the 256×256 Hamiltonian.
+ForN=8,  we  can  check  the  estimate  by  converting  the  MPS  to  a  state  vector  with
+run.state.state()and summing over all Pauli strings.  The result,M                               2 =1.381423, falls
+within the interval from 300 samples.  The central pair is entangled with the other spins.  For
+this mixed state,run.magic()givesW                                                      2  =−2.336517,  which is inconclusive.   Raisingχ
+from 16 to 32 leaves both the energy andM        2 unchanged to the printed digits.  Even if the
+energy has converged, checkM            2 and the local witnesses at several bond dimensions.
+
+5.5Tensor-network evolution
+The next example evolves a 12-site Néel state with two-site TDVP and second-order TEBD. It
+also computes the ground-state energy of an eight-site chain in a fixedU(1)sector and uses
+CTMRG to obtain the state of one site in a periodic 1×2 iPEPS cell.
+
+
+  1  importnumpyasnp
+  2  importmagicqasmq
+  3
+  4  psi  =  mq.MPS.product("01"*  6)
+  5  h  =  mq.OperatorMPO.xxz(12)
+  6  forrunin(mq.tdvp(h,  psi,  dt=0.025,  steps=8),
+  7                          mq.tebd_xxz(psi,  dt=0.025,  steps=8)):
+  8          pair  =  run.state.reduced([5,  6])
+  9          print(run.times[-1],round(mq.moments(pair).witness2,  6))
+ 10
+ 11 u1  =  mq.dmrg_u1("01"*  4)
+ 12 v  =  np.array([1.0,  np.exp(0.25j  *  np.pi)])  /  np.sqrt(2)
+ 13 a  =  v.reshape(1,  1,  1,  1,  2)
+ 14 cell  =  mq.UnitCellIPEPS(1,  2,  [a,  a.conj()])
+ 15 cd  =  cell.ctmrg_density(0,  0,  chi=4,  iterations=12)
+ 16 print(round(u1.sweep_energies[-1],  9),  cd.converged,
+ 17             round(mq.moments(cd.data).witness2,  6))
+
+    This script prints0.2  -0.00186for two-site TDVP,0.2  -0.001846for second-order
+XXZ TEBD, and-3.374932599  True  0.415037for theU(1)ground-state energy, CTMRG
+
+
+                                                         17
+=== PAGE 18 ===
+convergence flag and single-site witness.
+
+TEBD  and  two-site  TDVP.   For  nearest-neighbor  XXZ  chains,  second-order  TEBD  (tebd_
+xxz)[184–186]alternates even- and odd-bond Trotter gates, combining anO(δt                                                2)splitting
+error per unit time with singular-value truncation at bond capχ. Two-site TDVP (tdvp)[187–
+189,221]uses Krylov methods to solve the local evolution equations for a Hamiltonian repre-
+sented by anOperatorMPO. It allows the bond dimension to grow up toχ. Projection errors
+can arise when long-range couplings act on low-rank states such as initial product states, and
+energy conservation during TDVP does not guarantee accurate reduced density matrices or
+magic witnesses. To check the result, halveδtat fixed final time. In a separate run, increase
+χand compare the same observables. Versioned MPS checkpoints and finite TeNPy[174]state
+imports inmagicq.workflowssupport restartable runs.
+
+U(1)charge conservation.On open XXZ chains conserving total magnetization,dmrg_u1,
+tdvp_u1andtebd_u1read the target charge sector from the bit count of an initial binary
+string and solve the local problems separately in each charge sector[195–197]. Intebd_u1,
+adjacent half-steps are fused, truncation enforces a single global bond cap across all charge
+blocks combined, and the final state expands back into a standard dense-bondMPS, so memory
+budgets must include that expanded state. On finite 2D grids,PEPS.boundary_u1contracts
+I/Zstrings exactly via a sparse charge frontier whose size can still grow exponentially with
+lattice width.
+
+Two-dimensional PEPS and CTMRG.On two-dimensional square lattices,                                 MagicQ      rep-
+resents  finite  open  grids  withPEPS(tebd_2d, full_update)  and  periodic  lattices  with
+IPEPS(forC                      4v  -symmetric  single-site  tensors)  orUnitCellIPEPS(for  general  complex
+Lx×L    y  unit  cells,  including  mixed  local  qudit  dimensions)[157,158,198–200].    The
+cost  of  an  exact  contraction  can  grow  exponentially  with  the  grid  width.   On  finite  grids,
+PEPS.boundary_paulilimits the bond dimension of the boundary MPS toχ                           b. For periodic
+cells,UnitCellIPEPS.ctmrg_allandctmrg_densityiterate directional corner transfer
+matrices[201]of environment rankχ                                        env to extract single-site reduced density matrices, and
+full_update_infiniteoptimizes the tensors after a two-site XXZ gate in that environment.
+    Local singular-value truncation weights intebd_2ddepend on tensor gauge, and small
+alternating-least-squares  fit  errors  ormetric_correctiondiagnostics  infull_update_
+infinitedo not bound observable errors. Even if the CTMRGresidualis small, check the
+observable at largerχ             env. Approximate environments can give reduced density matrices with
+negative eigenvalues.  Inspectmin_eigenvaluebefore interpreting the results ofmoments
+orrobustness.
+    Check convergence in bond dimension, environment size, time step and sweep count sepa-
+rately from sampling uncertainty. The error bars fromsample_sre2andsample_witness2
+refer to the stored tensors.  Workspace limits such asmax_elementsreject contractions that
+exceed the specified budget.
+
+6 Many-body applications
+
+The examples below use         MagicQ      0.7.0 alongside archived results from release 0.1.1 for the
+Ising ring, charge-conserving circuits and symmetry restoration. Therandom-circuit notebook
+was added after the release.  We use natural logarithms for the periodic ring, entanglement
+asymmetry and Haar-random circuits, and base two elsewhere.  AppendixBgives numerical
+details.
+
+
+
+                                                        18
+=== PAGE 19 ===
+6.1Ising criticality
+In the one-dimensional transverse-field Ising chainH=−     ∑︁j X jX j+1 −h ∑︁j Zj, ground-state
+magic peaks near the quantum phase transition[51,52]. On open chains ofN∈{6, 8, 10}sites,
+the script below sweepshusing two-site DMRG and checks every variational energy against the
+exact free-fermion sum−   ∑︁Nj=1 σj(B)of the singular values of the bidiagonal matrixB                     j j =h,
+Bj,j+1     =1.
+
+
+  1  importnumpyasnp
+  2  importmagicqasmq
+  3
+  4  fields  =  np.linspace(0.35,  1.75,  29)
+  5  opts  =  mq.DmrgOptions(
+  6          sweeps=8,  krylov_dimension=32,  tolerance=1e-11,  seed=19,
+  7          truncation=mq.Truncation(max_bond=32,  cutoff=1e-14),
+  8  )
+  9  fornin(6,  8,  10):
+ 10         b_diag  =  np.eye(n,  k=1)
+ 11         m2,  err  =  [],  []
+ 12         forhinfields:
+ 13                 model  =  mq.OperatorMPO.ising(n,float(h))
+ 14                 res  =  mq.dmrg(model,  mq.MPS.product("0"*  n),  opts)
+ 15                 mat  =  h  *  np.eye(n)  +  b_diag
+ 16                 sv  =  np.linalg.svd(mat,  compute_uv=False)
+ 17                 err.append((res.sweep_energies[-1]  +  sv.sumabs()))
+ 18                 m2.append(mq.moments(res.state.state()).sre2/  n)
+ 19         k  =int(np.argmax(m2))
+ 20         print(f"N={n:2d}:peakh={fields[k]:.2f},"
+ 21                     f"M2/N={m2[k]:.6f}bits,max_err={max(err):.2e}")
+
+    On this grid,M          2/Npeaks ath=0.80 forN=6 and ath=0.85 forN=8 and 10,
+shifted  below  the  infinite-chain  critical  fieldh=1[222]by  open-boundary  finite-size  ef-
+fects.  Every DMRG energy agrees with the exact singular-value sum within 5×10  −13  .  Once
+res.state.state()returns the dense vector, the moment transform costsO(N4                                    N )oper-
+ations.  For longer chains, useres.state.sample_sre2directly on the MPS. At smallh,
+mixing nearly degenerate symmetry sectors can changeM               2 while barely affecting the energy.
+    On a periodic ring restricted to the even fermion-parity sector (which has a unique ground
+state for allh>0), Ref.[52]evaluated the natural-logarithm entropy densitym                                      2 =−lnF/N
+by quantum Monte Carlo.  Because the even-parity ring maps onto free fermions[222,223],
+MagicQ       instead samples independent Pauli strings using minors of the exact ground-state
+covariance  matrix  (AppendixB.1).   AtN=20  andh=1,  10                                                     6  draws  (seed  8111)  yield
+m2 =0.289807±0.000136. Across all 27 field values from Ref.[52], Fig.5matches the digi-
+tized curve to 9.5×10   −5   root-mean-square (rms), while agreeing with exhaustive dense enu-
+meration atN=14 and satisfying Kramers–Wannier dualityF(1/h) =F(h)(AppendixB.1).
+
+6.2Charge-conserving circuits
+Reference[75]examined howU(1)charge conservation modifies magic growth in brickwork
+circuits  of  two-qubit  Haar-random  gates  commuting  withZ          j +Z    j+1   .   Each  gate  has  block
+dimensions 1⊕2⊕1 across local magnetization sectors,  with one even and one odd sub-
+layer per circuit period. Averaging over circuit realizations distinguishes the annealed entropy
+−log    2E[F]from the quenched averageE[−log                                   2 F], where concavity of the logarithm ensures
+−log    2E[F]≤E[−log                       2 F].
+    Consider an infinite chain of independent Haar-random qubits.   A four-replica transfer
+
+
+
+                                                            19
+=== PAGE 20 ===
+      Figure 5:  Ground-state stabilizer entropy densitym               2 =−lnF/Nof the 20-site pe-
+      riodic Ising ring from 106 determinantal draws per field in                    MagicQ       (filled circles),
+      compared with points digitized from Fig. 5(a) of Ref.[52](open diamonds). Statis-
+      tical error bars are smaller than the markers.
+
+
+operator gives the annealed densitym               A2  through three sublayers with neither sampling nor
+truncation (AppendixB.2).  Fromm                                         A2  =log    2(5/4)atk=0, the density reaches 0.383601,
+0.494919 and 0.581795 afterk=1, 2, 3 sublayers.  Atk=1 the result differs from the point
+digitized from Fig. 1(e) of Ref.[75]by only 2×10     −6   (Fig.6(a)). Atk=2 and 3 the digitized
+values are higher by 0.0020 and 0.0035, respectively. Independent sampling on rings ofN=8
+and 10 agrees with the calculation throughk=2.
+    On  a  finite  chain  we  can  build  each  charge-conserving  gate  directly  in  Python  by  as-
+signing  independent  random  phases  to|00〉and|11〉and  a  2×2  Haar-random  unitary
+to span{|01〉,|10〉},  drawn via QR decomposition of a complex Gaussian matrix with sign-
+corrected diagonal entries inR.  The example evolves an eight-site Néel state through eight
+sublayers.
+
+
+  1  importnumpyasnp
+  2  importmagicqasmq
+  3
+  4  rng  =  np.random.default_rng(73)
+  5  psi  =  mq.State.basis(8,  0b01010101)
+  6  fortinrange(8):
+  7          foriinrange(t  %  2,  7,  2):
+  8                  a,  b  =  rng.normal(size=(2,  2,  2))
+  9                  q,  r  =  np.linalg.qr(a  +  1j  *  b)
+ 10                 phases  =  np.exp(2j  *  np.pi  *  rng.random(4))
+ 11                 gate  =  np.diag(phases)
+ 12                 gate[1:3,  1:3]  =  q  *  np.sign(r.diagonal().real)
+ 13                 psi.apply(mq.Gate([i,  i  +  1],  gate))
+ 14         print(t  +  1,round(mq.moments(psi).sre2,  6))
+
+    With seed 73,M       2 reaches 1.638481 bits after one sublayer and 4.712535 bits after eight.
+It decreases between sublayers three and four.  Figure6(b) uses 16 sites and the correlated
+initial charges of AppendixB.2. Following Ref.[75], we plot 1/∆(t). We subtractM                                                                       2(t)from
+its mean at sublayers 64, 80 and 96 in each circuit, then average over 80 circuits to obtain
+∆(t).  The sum includes the diagonal term and all 65 535 nonzero XOR shifts.  Open chains
+with time counted in sublayers give the smallest rms difference from the reference points
+(0.036, AppendixB.2).
+
+
+
+
+                                                            20
+=== PAGE 21 ===
+      Figure 6: Magic growth in charge-conserving circuits. (a) Annealed entropy density
+      on an infinite chain. Open symbols are from Fig. 1(e) of Ref.[75]. (b) Inverse gap to
+      saturation for 80 open 16-qubit circuits. Open symbols are from Fig. 2(a) of Ref.[75].
+
+
+6.3Mpemba relaxation
+In a quantum Mpemba effect[127–131], a state prepared further from equilibrium relaxes
+faster and overtakes one prepared closer to equilibrium. Such trajectory crossings occur both
+inU(1)symmetry restoration[132–134]and in magic dynamics[82,83,126], which we study
+separately below.
+     To   trackU(1) symmetry   restoration   in   long-range   charge-conserving   random   cir-
+cuits[134], letρ                            A,Q    denote the reduced stateρ          A of subsystemAdephased across blocks of
+definite local chargeQ               A. The Rényi-2 entanglement asymmetry∆S                            A =ln[Trρ            2A/Trρ     2A,Q   ][127]
+vanishes if and only ifρ   A commutes withQ          A. WithP      A =Trρ      2A andC        A =P    A−Trρ      2A,Q   , Ref.[134]
+evaluates the annealed ratio∆S              A =ln[EP             A/(EP       A−EC       A)]for the first two spins of a 48-site
+open  chain.   Each  layer  containsNgates,  with  pairs  drawn  with  weights  proportional  to
+|i−j|  −α  . The initial states are tilted ferromagnets∏︁i e−iθY       i/2|0···0〉atθ/π∈{0.2, 0.3, 0.4}.
+     MagicQ        evolves the two-copy operators in the Heisenberg picture, averaging the gates
+analytically and truncating the bond dimension atχ(AppendixB.3). For anMPO, useprefix_
+charge_asymmetryto evaluate all blocks starting at the left edge.   A validation check at
+N=8 andα=1.5 (seed 731) reproduces the exact initial valuesP                                    A =1,C        A =0.300730 and
+∆S    A =0.357718 atθ=0.2π, and records a maximum discarded weight of 0.0148 byt=3 at
+χ=16. Figure7shows the results for eight circuit geometries. Forα=5 andχ=1200, the tilt
+pairs(0.2, 0.3)π,(0.2, 0.4)πand(0.3, 0.4)πcross after 15, 11 and 8 layers.  Reference[134]
+gives 16, 11 and 9.  Forα=1.5, the unweighted calculation did not converge forχ≤128.
+Weighting the truncation by the initial state (AppendixB.3) gives∆S                                            A =0.0445(34)att=12
+andχ=256. The digitized value is 0.053.
+     Reference[126]observed a magic Mpemba crossing in a disordered spin system on a dig-
+ital quantum processor.  The mechanism differs from that in Ref.[82].  Six spins prepared in
+⨂︁5
+   j=0   R y(θ)|0〉at tiltsθ/π∈{0.26, 0.31, 0.49}evolve under the diagonal disordered Hamilto-
+nianH=    ∑︁i hiZi +∑︁i<j    Ji jZiZj +∑︁i<j<k      Ki jkZiZjZk, withh          i∼Uniform(−15, 15)and Gaus-
+sian couplings of standard deviation e−(r     max−r    min)/0.5   .
+
+
+
+
+
+
+
+
+
+                                                                21
+=== PAGE 22 ===
+      Figure 7: Entanglement asymmetry of the first two spins in a 48-site chain. (a) Three
+      initial tilts atα=5. (b) Three bond dimensions per sector atα=1.5 andθ=0.2π.
+      Error bars are jackknife estimates. Open symbols are from Fig. 2 of Ref.[134].
+
+
+
+
+
+  1  fromitertoolsimportcombinations
+  2  importnumpyasnp
+  3  importmagicqasmq
+  4
+  5  n,  tilts  =  6,  [0.26,  0.31,  0.49]
+  6  rng  =  np.random.default_rng(731)
+  7  z  =  1  -  2  *  ((np.arange(2**n)[:,  None]  >>  np.arange(n))  &  1)
+  8  init  =  []
+  9  foraintilts:
+ 10         psi  =  mq.State.zero(n)
+ 11         c  =  mq.Circuit(n)
+ 12         foriinrange(n):
+ 13                 c.ry(i,float(np.pi  *  a))
+ 14         c.apply(psi)
+ 15         init.append(psi.amplitudes())
+ 16 times  =  np.r_[0.0,  np.logspace(-2,  5,  71)]
+ 17 vals  =  np.empty((96,  3,len(times)))
+ 18 forjinrange(96):
+ 19         e  =  z  @  rng.uniform(-15,  15,  n)
+ 20         fororderin(2,  3):
+ 21                 forsincombinations(range(n),  order):
+ 22                         w  =  rng.normal()  *  np.exp(-(s[-1]  -  s[0])  /  0.5)
+ 23                         e  +=  w  *  np.prod(z[:,  s],  axis=1)
+ 24         ph  =  np.exp(-1j  *  np.outer(times,  e))
+ 25         fork,  psi0inenumerate(init):
+ 26                 vals[j,  k]  =  [mq.moments(x).sre2forxinph  *  psi0]
+ 27 late  =  vals[:,  :,  -5:].mean(axis=2)
+ 28 gap  =  late[:,  2]  -  late[:,  0]
+ 29 print("Initial:",  np.round(vals[0,  :,  0],  4).tolist(),
+ 30             "Late:",  late.mean(0).round(4).tolist())
+ 31 se  =  gap.std(ddof=1)  /  np.sqrt(len(gap))
+ 32 print(f"Pairedlategap:{gapf}+/-{se:.3.mean():.3f}")
+
+    BecauseHis diagonal,  each amplitude acquires only a phase.   We computeM                                       2  before
+averaging over disorder.  In order of increasing tilt, the initial values are 2.4789, 2.1078 and
+0.0085. The last five observations throught=10                       5 give means of 3.2246, 3.6607 and 4.0329,
+respectively.
+
+
+                                                          22
+=== PAGE 23 ===
+    The state atθ=0.49πstarts with the least magic and ends with the most.  Its late-time
+difference from the state at 0.26πis 0.808±0.003 bits.  Longer runs would be needed to
+determine whether this reversal persists.
+
+6.4Magic spreading
+In  brickwork  circuits  without  conservation  laws,  Ref. [69]predicts  that  the  circuit  depth
+needed forM      2 to approach its global Haar value grows only logarithmically with chain length
+N.  Starting from|0〉     ⊗N    on an open chain, odd layers apply independent Haar-randomU(4)
+gates to pairs(1, 2),(3, 4), . . . and even layers shift the pairs by one site to the right.
+    We first estimate the quenched entropy density−E[lnF]/Non eight qubits across 512
+circuits of depth 20, using the QR construction of Section6.2for each 4×4 gate.
+
+
+  1  importnumpyasnp
+  2  importmagicqasmq
+  3
+  4  rng  =  np.random.default_rng(18)
+  5  n,  depth  =  8,  20
+  6  entropy  =  np.empty((512,  depth))
+  7  forrowinentropy:
+  8          psi  =  mq.State.zero(n)
+  9          fortinrange(depth):
+ 10                 foriinrange(t  %  2,  n  -  1,  2):
+ 11                         a,  b  =  rng.normal(size=(2,  4,  4))
+ 12                         q,  r  =  np.linalg.qr(a  +  1j  *  b)
+ 13                         u  =  q  *  np.sign(r.diagonal().real)
+ 14                         psi.apply(mq.Gate([i,  i  +  1],  u))
+ 15                 row[t]  =  -np.log(mq.fourth_moment(psi))  /  n
+ 16 print(entropy.mean(axis=0)[[0,  9,  19]].round(5))
+
+    At depthst=1, 10, 20, the script gives 0.28371, 0.51865 and 0.52143. Figure8compares
+larger quenched ensembles atN=8 and 14 against an annealed four-replica contraction
+of−lnE[F]/Nextending toN=1024.   For the replica calculation,                                 MagicQ       supplies the
+boundary states and Pauli operators contracted across 16 symmetry sectors with NumPy and
+SciPy (AppendixB.4). After the first layer, the mean fourth moment of each independent pair
+is 4/7. This gives an annealed entropy density of       12 ln(7/4)for every evenN.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      Figure 8: Magic spreading in random circuits. (a) Entropy densityM               2/Nwith natural
+      logarithms. (b) Gap per site∆M            2/Nto the annealed Haar value. Lines give annealed
+      averages.  Symbols give quenched averages over 65 536 circuits atN=8 and 64 at
+      N=14. The dotted line is the fit over layers 8–18.
+
+
+                                                           23
+=== PAGE 24 ===
+    In Fig.8(b),∆M                       2 =ln[(2          N +3)/4]−M                   2 is the gap to the annealed Haar value.  Fitting
+ln(∆M          2/N)over layers 8–18 atN=128, 256, 512, 1024 gives a decay rate of 0.43354 per
+layer, consistent with 0.43(3)in Ref.[69].  If the gap per site decays as exp(−αt)with size-
+independent prefactor and rate, the depth required for a fixed total gap grows as lnN.
+    The fit uses theaccompanying data tableand gives each point equal weight.
+
+
+  1  importnumpyasnp
+  2
+  3  d  =  np.genfromtxt(
+  4          "haar_spreading.csv",  delimiter=",",  names=True,
+  5          usecols=("N","t","delta"),
+  6  )
+  7  m  =  (d["N"]  >=  128)  &  (d["t"]  >=  8)  &  (d["t"]  <=  18)
+  8  y  =  np.log(d["delta"][m]  /  d["N"][m])
+  9  slope,  _  =  np.polyfit(d["t"][m],  y,  1)
+ 10 print(f"alpha={-slope:.5f}")
+
+
+6.5Magic gradients
+Runpython  -m  pip  install  "magicq[torch]==0.7.0"to install PyTorch[182].  The
+script usesmagicq.torchto prepare cos(θ/2)|00〉+sin(θ/2)|11〉on the CPU, checks the
+derivative ofM    2 against a central difference and maximizesM                       2 by gradient ascent.
+
+
+  1  importtorch
+  2  frommagicqimporttorchasmt
+  3
+  4  psi0  =  torch.tensor([1,  0,  0,  0],  dtype=torch.complex128)
+  5  cx  =  torch.eye(4,  dtype=psi0.dtype)[[0,  3,  2,  1]]
+  6  defobjective(theta):
+  7          c,  s  =  (theta  /  2).cos(),  (theta  /  2).sin()
+  8          ry  =  torch.stack([c,  -s,  s,  c]).reshape(2,  2).to(psi0.dtype)
+  9          returnmt.sre2(mt.evolve(psi0,  [(ry,  0),  (cx,  [0,  1])]))
+ 10
+ 11 theta  =  torch.tensor(0.13,  dtype=torch.float64)
+ 12 theta.requires_grad_()
+ 13 h  =  1e-5
+ 14 (grad0,)  =  torch.autograd.grad(objective(theta),  theta)
+ 15 withtorch.no_grad():
+ 16         fd  =  (objective(theta  +  h)  -  objective(theta  -  h))  /  (2  *  h)
+ 17 for_inrange(18):
+ 18         (g,)  =  torch.autograd.grad(objective(theta),  theta)
+ 19         withtorch.no_grad():
+ 20                 theta.add_(0.16  *  g)
+ 21 print(f"grad={grad0.item():.9f},fd={fd.item():.9f},"
+ 22             f"theta/pi={theta.item()/torch.pi:.6f},"
+ 23             f"M2={objective():.7f}")(theta).item
+
+    CNOT permutes Pauli strings up to signs, soM     2(θ) =−log            2[1−sin        2(2θ)/4]. Atθ=0.13,
+automatic differentiation gives 0.364444833 and the finite difference gives 0.364444832. At
+θ=π/4, the entropy reaches log         2(4/3)≈0.4150375.  The Bell state atθ=π/2 has zero
+magic. Starting atθ=0 gives zero gradient, so the optimizer stalls.
+
+
+
+
+
+
+
+                                                            24
+=== PAGE 25 ===
+    For tensor networks,magicq.torch_mps,torch_sweepsandtorch_ctmcompute gra-
+dients of local witnesses[176].  The derivative depends on the number of DMRG, TDVP or
+CTMRG sweeps performed. To reduce memory use,checkpoint=Truerecomputes interme-
+diate results.  Use a real, gauge-invariant objective.  Check for level crossings, changes in the
+retained rank and sensitivity to the number of sweeps.
+
+7 Performance
+
+The single-core measurements use             MagicQ      0.1.1. We tested the CPU optimizations and GPU
+routines in   MagicQ       0.7.0 on an Apple M4 and an NVIDIA L4, respectively.
+    Figure9and Table2compare runtimes on one core of an AMD EPYC 7H12 for pure-state
+M2 and mixed-stateF. Atn=18, evaluating pure-stateM                                                         2 took 168 s inMagicQversus 307 s
+in HadaMAG.jl[154]. Atn=16, evaluating mixed-stateFtook 30.0 s in                            MagicQ      versus 233 s
+in the fastest tested NumPy[180]implementation.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      Figure 9:  Single-core runtimes on an AMD EPYC 7H12 for (a) pure-stateM                      2  and
+      (b) mixed-stateF.  Points and bars show the median and range of three runs.  Each
+      curve ends at its largest measured size.
+
+
+      Table 2: Median single-core runtimes (seconds) at selected qubit counts from Fig.9.
+      Dashes denote untested sizes (AppendixB.5).
+
+                                                           Pure state,M            2      Mixed state,F
+                 Software                     n=14n=18n=14n=16
+                 MagicQ      (0.1.1)                       0.502        168       1.13       30.0
+                 Qiskit 2.3.0                                  14.3           —        13.8           —
+                 HadaMAG.jl 0.1.0                      0.979         307           —           —
+                 NumPy 2.2.6 (fastest tested)        8.68           —        9.11         233
+
+    Each  program  received  the  same  double-precision  input,  either|a〉 or  0.37|a〉〈a|+
+0.63|b〉〈b|.  Results agreed within 1.3×10         −14   in relative terms.  HadaMAG.jl uses an XOR
+transform[154]and Qiskit[169]computes a full Pauli expansion[208]. For NumPy we used
+the faster of a tensorized decomposition and a vectorized paired transform.
+
+
+
+
+                                                          25
+=== PAGE 26 ===
+7.1CPU kernel performance
+Evaluating 4n Pauli strings one by one on a dense state vector costsO(8                n)operations, whereas
+transforming each XOR bit-flip family together lowers the cost toO(n4             n).  Table3shows the
+effect of storing or discarding the Pauli coefficients and of using the paired kernel with one or
+four CPU threads.
+
+     Table 3: Median runtime (milliseconds) to evaluate pure-stateFon an Apple M4 with
+     MagicQ       0.7.0 over nine timed calls after one warm-up. For eachn, all methods use
+     the same pure state. Dashes denote unmeasured sizes.
+
+            Method                                      n=8  n=10n=12n=14
+            Individual Pauli strings                         16.84       1084           —           —
+            Stored Pauli spectrum                           0.215        3.86      67.08           —
+            Streamed Pauli rows                             0.216        3.73      63.82       1358
+            Pairedfourth_moment, 1 worker      0.0300      0.537        9.72      186.7
+            Pairedfourth_moment, 4 workers    0.0320      0.224        4.02      60.71
+
+
+    The results forFagree within 7×10    −18   at each size.  Atn=12, summing the fourth
+powers as each row arrives frompauli_blocksreduces peak resident memory from 133.59
+to 5.56 MiB. The 412 coefficients alone occupy 128 MiB in double precision.
+    If onlyFis required,fourth_momentavoids forming signed rows. It combines Hermitian
+pairing,  higher-radix butterflies and direct reduction.   Atn=14,  requesting four workers
+reduces the median from 186.7 to 60.71 ms.  Atn=8 there is no benefit.  The automatic
+settingthreads=0keeps such small calculations on one worker.
+    To isolate the effect of pairing (AppendixA.1), we used identical radix-two butterflies on
+a single thread and summed the fourth powers immediately.  Atn=12, pairing reduced the
+median time from 50.26 to 27.67 ms for a pure state and from 82.62 to 50.79 ms for a rank-two
+mixture.
+
+7.2GPU performance
+Both comparisons in Fig.10use double precision on one NVIDIA L4. Within each comparison,
+the two implementations receive identical inputs.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+     Figure 10:  GPU benchmarks on an NVIDIA L4.  (a) Median timeTin seconds to
+     computeM                   2 for a pure state ofnqubits.  (b) Peak additional CuPy allocationBin
+     GiB for a complex two-site contraction at bond dimensionχ. The inputs are already
+     on the device and excluded fromB.
+
+
+
+                                                         26
+=== PAGE 27 ===
+Stabilizer  entropy.   Figure10(a)  comparesmagicq.gpu.sre2with  HadaMAG.jl[154].
+Each call starts with a normalized complex Gaussian vector on the host and returnsM               2 to the
+host.  The timings include transfer and synchronization but exclude compilation and tuning.
+HadaMAG.jl takes less time atn=8, 9. Atn=18, the median times are 11.27 s for                               MagicQ
+and 46.08 s for HadaMAG.jl. The results agree to within 2×10  −15   bits on all eleven inputs.
+
+Contraction workspace.In Fig.10(b), the two-site effective Hamiltonian has five operator
+channels.    MagicQ       sums their contributions one at a time.  The contraction path used with
+array_contractin quimb[175]with CuPy retains the channel index until the last step. At
+χ=2048, the peak workspace for this contraction is 0.75 GiB in                        MagicQ      and 3.75 GiB in
+quimb with CuPy (AppendixB.5).
+
+7.3Representation costs
+In complex double precision, a state vector needs 16·2       n bytes. A density matrix needs 16·4       n
+bytes, reaching 16 GiB atn=15 before workspace allocation.  At fixed bond dimensionχ,
+sampling one Pauli string from a pure MPS costsO(Nχ                    3).  For an MPDO of bond dimension
+D, exact four-copy contraction needsO(N D                     5)operations andO(D                4)memory.  WithD=χ               2,
+evenχ=10 requires 1.49 GiB for one complex four-copy buffer.
+
+7.4Local timing
+To measure the effect of threading on your CPU, prepare a 12-qubit state before starting the
+timer. For each thread count, the example discards one warm-up call and reports the median
+time of seven calls tofourth_moment.
+
+  1  importstatistics
+  2  importtime
+  3  importmagicqasmq
+  4
+  5  psi  =  mq.State.plus(12)
+  6  mq.Circuit(12).t(0).apply(psi)
+  7  forwin(1,  4):
+  8          f  =  mq.fourth_moment(psi,  threads=w)#warm-up
+  9          ms  =  []
+ 10         for_inrange(7):
+ 11                 t0  =  time.perf_counter()
+ 12                 f  =  mq.fourth_moment(psi,  threads=w)
+ 13                 ms.append(1e3  *  (time.perf_counter()  -  t0))
+ 14         print(f"w={w}:{statistics.median(ms):.4f}ms,F={f:.12f}")
+
+    Only qubit 0 receives aTgate, so both calls should giveF=3/4 up to rounding.  If a
+call takes less than a millisecond, time several calls together. When comparing MPS sampling
+methods, measure how long each takes to reach the same standard error.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                          27
+=== PAGE 28 ===
+    For  CUDA  12,   runpython  -m  pip  install  "magicq[cuda12]==0.7.0".      For
+CUDA 13, replacecuda12withcuda13. The example selects the CPU if CuPy finds no CUDA
+device.
+
+  1  importmagicqasmq
+  2
+  3  psi  =  mq.State.plus(12)
+  4  mq.Circuit(12).t(0).apply(psi)
+  5  info  =  mq.diagnostics()["cupy"]
+  6  cuda  =  info.get("backend")  =="cuda"andinfo.get("devices")
+  7  device  ="cuda"ifcudaelse"cpu"
+  8  m  =  mq.measure(psi,  device=device)
+  9  print(device,round(float(m.sre2),  6))
+
+    Both backends giveM         2 =0.415037.  To time a GPU calculation, synchronize the stream
+before starting the clock and again before stopping it. Figure10(a) uses the specialized scalar
+routine, which skips the weight histograms.
+
+8 Conclusion
+MagicQ     lets users compute quantum magic in pure and mixed states from Python on a stan-
+dard CPU. The C++17 core evaluates Pauli moments from dense states using a paired XOR-
+FWHT. Only one family of Pauli strings needs to be processed at a time.  Tensor networks ex-
+tend these calculations to spin chains and provide local density matrices for two-dimensional
+lattices. CuPy supplies optional GPU acceleration, and PyTorch supports automatic differenti-
+ation.
+    The noisy chain in Section5.3illustrates why the choice of diagnostic matters.  Its global
+witness is negative and every pair of spins is a stabilizer mixture.   Reversing the encoding
+recovers a single qubit whose robustness exceeds one. For mixed states of up to three qubits,
+robustnesscan settle such inconclusive witness tests directly.
+    For a small chain, compare the tensor-network result with a dense calculation. For longer
+chains, vary the bond dimension, sweep count and time step independently. Sampling intervals
+quantify statistical uncertainty for the stored tensors.  They do not account for truncation or
+incomplete convergence. Gradients likewise refer to the finite sequence of sweeps used in the
+calculation.
+    The GPU benchmarks cover a single device. The distributed XOR calculation was checked
+across two hosts for numerical agreement only. Single-host multi-GPU scaling and ROCm ex-
+ecution remain unverified. Metal support covers selected single-precision PyTorch operations.
+    MagicQ      does not yet evolve states under non-Hermitian Hamiltonians. Supporting postse-
+lected non-Hermitian dynamics would require applying a trace-nonincreasing Kraus operator
+K, such as a suitably rescaled e −iH     efft, and returning the normalized stateρ   ′  =KρK           †/pto-
+gether with its survival probabilityp=Tr(KρK                                        †).  Forp>0,ρ     ′  is a valid density matrix
+and can be analyzed with the existing diagnostics.  A biorthogonal operator formed from left
+and right eigenvectors need not be a physical state.  Biorthogonal entanglement entropies in
+non-Hermitian free fermions can be negative or dip sharply at exceptional crossings. Electrical
+circuits can emulate these effects[224–228].
+    One application would be to test whether boundary accumulation in the non-Hermitian
+skin effect, together with its non-Bloch band description and skin-topological modes[229–
+232], limits the spread of magic. Other questions concern the size dependence of magic near
+non-Hermitian critical points and the critical skin effect[233,234], and how magic responds
+to exceptional points and parity-time symmetry breaking[235–238].  Possible examples in-
+clude  interacting  models  with  emergent  Fermi  surfaces,  skin  clusters  and  Fock-space  skin
+
+
+                                                        28
+=== PAGE 29 ===
+effects[239–246],  as well as models governed by anyonic statistics or many-body critical-
+ity[247–249].
+    Theoretical proposals include dissipative cold-atom lattices and Rydberg arrays[250–252],
+while digital quantum processors have already realized the skin effect, interacting bursts, knot-
+ted non-Hermitian bands and feedback-directed monitored circuits[99,100,253,254]. Posts-
+election reduces the number of retained runs, and hardware noise can leave the retained state
+mixed.  In this setting, a positive witness could certify magic even when the full robustness
+calculation is impractical.
+
+Acknowledgements
+
+The authors thank the developers of Eigen, whose headers are bundled with the library, and
+of the packages used as baselines.  The authors acknowledge the assistance of Opus 5.5, 6.2
+Astra, Gemini 4 Carbon and Codex in software development and manuscript preparation.
+
+Funding informationJ.-X.Z. acknowledges support from the National Natural Science Foun-
+dation of China (grants 12374046 and 11874316) and the Shanghai Science and Technol-
+ogy Innovation Action Plan (grant 24LZ1400800).  J.-X.Z. also acknowledges support from
+the National Basic Research Program of China (grant 2015CB921103) and the Program for
+Changjiang Scholars and Innovative Research Teams in Universities (grant IRT13093). C.H.L.
+acknowledges support from the Singapore Ministry of Education Academic Research Fund
+Tier 2  under award  MOE-T2EP50224-0007.   S.L. was supported  by the Gordon  and Betty
+Moore Foundation (grant GBMF8685) towards the Princeton theory program, the Gordon and
+Betty Moore Foundation’s EPiQS Initiative (grant GBMF11070), the Global Collaborative Net-
+work Grant at Princeton University, the Simons Investigator Grant No. 404513, the NSF MR-
+SEC (grant DMR-2011750), the Simons Collaboration on New Frontiers in Superconductivity
+(grant SFI-MPS-NFS-00006741-01), the Princeton Catalysis Initiative (PCI), and the Schmidt
+Transformative Technology Fund at Princeton University. H.-Z.L. acknowledges a scholarship
+from the China Scholarship Council (No. 202506890103).
+
+Software and data availabilityThe MIT-licensed                 MagicQ      0.7.0release includes the Python
+and C++interfaces, tests andbenchmark programs.  TheHaar circuit examplewas added
+after this release. Theearlier releaseandoriginal ancillary materialdocument the spin-chain
+and circuit calculations and the single-core comparison.  The numerical supplement contains
+executable Python examples, CPU measurements and the data and scripts for Figs.8and10.
+
+A Core algorithms and estimators
+
+This appendix derives the Hermiticity-paired transform in Algorithm1and the statistical error
+bars used in Section5. Additional implementation details appear in thetechnical notes.
+
+A.1Paired half blocks
+
+Write each computational-basis index in binary asb=   ∑︁j bj2j.  Twon-bit masksxandz
+define the Hermitian Pauli string[3]P(x,z) =i         |x∧z|     X x Zz, where|·|counts set bits so that
+x j =z    j =1 placesY=iX Zon qubitj.  SubstitutingZ                                                                   z|b〉= (−1)              b·z |b〉andX               x|b〉=|b⊕x〉
+
+
+
+
+
+
+
+                                                        29
+=== PAGE 30 ===
+intor         x,z   =Tr[ρP(x,z)]gives                           ∑︂
+                                                    bDx(z) =         (−1)         b·z   Dx(b),
+                                                                  b                                                                   (A.1)
+                                                       rx,z   =i |x∧z|  bDx(z),
+
+matching Eq. (10).  The in-place fast Walsh–Hadamard transform[206,207]evaluates               bDx  in
+nstages, where stagekreplacesf(b)andf(b+2                                                           k)by their sum and difference for everyb
+withb          k =0.
+     For the diagonal familyx=0, the real populationsD                                             0(b) =ρ         bb transform at full length
+d=2       n to yieldr          0,z    =bD0(z), includingr                          0,0 =1. Forx̸=0, letq,K={b:b                                     q =0},b   ′ andz  ′ be
+defined as in Section4.3. Becausex                                        q =1, the mapb7→b⊕xbijectsKonto its complement,
+and(−1)                  (b⊕x)·z         = (−1)         b·z+|x∧z|          . Applying Eq. (12) folds the sum onto∑︂K,
+                                    bDx(z) =          (−1)         b·z Dx(b) + (−1)   |x∧z|  Dx(b) ,
+                                                 b∈K
+whereb·z=b      ′·z′ is independent ofz    q (sinceb             q =0 onK), and the bracket equals 2 ReD               x(b)
+for even|x∧z|and 2i ImD                          x(b)for odd|x∧z|. Restoring the phase i       |x∧z|      and writing the sum
+in terms ofh     x(z ′)from Eq. (13) gives
+                                rx,z   = (−1)  |x∧z|/2        2 Reh   x(z ′)  for even|x∧z|,                                (A.2)
+                                rx,z   =−(−1)                 (|x∧z|−1)/2             2 Imh      x(z ′)  for odd|x∧z|.                         (A.3)
+The two masks sharing a givenz   ′ differ only inz    q and hence have opposite parity of|x∧z|, so
+each complex entryh           x(z ′)yields one even-parity and one odd-parity string with coefficients
+±a    z′ and±c            z′ as in Algorithm1. Summing squares and fourth powers across∑︂∑︂zgives
+
+                                          r2x,z   =4       |h  x(z ′)|  2,
+                                      z                z′∑︂
+                                           Sx =16            (Reh     x(z ′))4 + (Imh        x(z ′))4,                              (A.4)
+
+                                                         z′
+whereasx=0 contributes       ∑︁zbD0(z)    2 andS        0 =∑︁zbD0(z)    4 directly. Dividing the sums over all
+families bydrecoversUandFin Eqs. (2) and (3).  Each nonzero family uses one complex
+transform of lengthd/2, performing(n−1)d/4 complex butterflies instead ofnd/2 for a full-
+length complex row, a ratio(n−1)/(2n). Total arithmetic across all families scales asO(n4                                                n),
+and each worker needs a transform buffer ofd/2 complex numbers in addition to the input.
+
+A.2Sampled estimators
+Pure states.For anN-site pure state,Ξ                                   P =r    2P/ddefines a probability distribution over Pauli
+strings (∑︁P ΞP  =U=1), andF=      ∑︁P ΞP r2P.  Sequential contraction of an MPS with bond
+dimensionχdraws exact independent samples fromΞinO(Nχ                                                    3)operations per string[212,
+213].  Because the identity string has known probabilitya=2           −N   andr        2I  =1,sample_sre2
+drawsKstrings conditioned onP̸=I.  From the sample mean                       ˆµand sample standard devi-
+ationsofY=r                        2P∈[0, 1](whose exact conditional mean isµ), it returns     bF=a+ (1−a)               ˆµ
+and ÒM2  =−log       2bF.  BecauseF=a+ (1−a)µ, the estimator             bFis unbiased, whereas con-
+vexity of−log        2  gives ÒM2  a nonnegative Jensen biasE   ÒM2≥M    2  of order 1/K.   First-order
+propagation ofs/ pKyields the standard error(1−a)s/(      pKbFln 2).  By Hoeffding’s inequal-
+ity[255]on[0, 1],|                       ˆµ−µ|<ε=    pln 40/(2K)holds with probability at least 0.95. Clamping
+µ± =min(1, max(0,                   ˆµ±ε))and settingF       ± =a+ (1−a)µ     ± produces the distribution-free 95%
+interval[−log                      2 F+,−log     2 F−], which is bounded above byNbecauseF        −≥a.  Deterministic
+four-copy contraction[211]on an MPO of bond dimensionDinstead costsO(N D                                                                              5)time and
+O(D      4)memory, withD≤χ                   2 for a pure MPS.
+
+                                                                     30
+=== PAGE 31 ===
+Mixed blocks.For a left blockAofℓsites (d=2               ℓ) in anMPOof bond dimensionD,sample_
+witness2traces  out  the  complement  and  brings  the  Pauli  MPS[159]ofc                                                 P   =Tr(ρ        AP)
+into  canonical  form  inO(ℓD            3)operations,  obtainingZ=        ∑︁P c2P   =dUexactly.   It  then
+drawsKstrings (identity included) with probabilityc                                        2P/ZatO(ℓD                 2)cost per string, so that
+E[c      2P] =∑︁P c4P/Z=F/U.  Becausec                                   2I  =1 ensures 1/Z≤F/U≤1, Eq. (6) takes the form
+W2  =2 log    2 U−log       2E[c      2P]  =w(F/U)withw(y)  =2 log                                         2 U−log       2 y.   From the unbiased
+sample mean  ˆµofc        2P  and its sample standard deviations, the routine returns the clamped
+estimate(1, maxw(min(1/Z,                                       ˆµ))), standard errors/(    pK ˆµln 2), and 95% Hoeffding interval
+[w(y        +),w(y  −)]withy    ±  =min(1, max(1/Z,                         ˆµ±ε)).   BecauseF/U∈[1/Z, 1],  the  event
+|ˆµ−F/U|<εof probability at least 0.95 placesW                                2 inside this finite interval.  Whenever the
+lower endpointw(y                           +)is positive and the stored operator is a valid density matrix, blockAis
+certified to have magic at 95% confidence.
+
+Scope of the uncertainties.Exact contractions and sampling intervals refer to the stored
+tensors.   The density operator they represent must be Hermitian and positive semidefinite
+with unit trace. Neither standard errors nor Hoeffding bounds include systematic errors from
+singular-value truncation to rankχ[183,184], second-order Trotter–Suzuki splitting[256,
+257], incomplete DMRG or CTMRG iterations, or positivity violations in approximate environ-
+ments, all of which must be checked separately as discussed in Section5.
+
+B Numerical validation and benchmark settings
+
+For reference curves available only as vector graphics,  we extracted the marker centers or
+polyline vertices. Statistical error bars exclude digitization uncertainty. Exact software releases
+and archives are listed in the availability statement.
+
+B.1Ising ring
+Under the free-fermion mapping of the even-parity Ising ring[222,223],  each Pauli string
+factors into Majorana operators indexed by site subsetsAandB, and Wick’s theorem gives
+〈P  A,B 〉2  =det(G             A,B   )2  from  the  real  orthogonal  ground-state  covariance  matrixG.   By  the
+Cauchy–Binet formula,Ξseparates into a uniform subsetAand, conditioned onA, a projection
+determinantal point process with kernelG          TA GA.        MagicQ      drawsBexactly via the sequential al-
+gorithm of Ref.[258], whose pivot weights multiply directly to the unbiased score det(G                      A,B   )2.
+Figure5usesN=20 and 10                                 6 draws at each of the 27 field values, matching the digitized
+curve to 9.5×10   −5   rms (at most 2.1×10   −4  ), comparable to the sampling standard errors
+of 1.6×10   −5   to 1.4×10   −4  .  AtN=14, sampled values agree with dense enumeration to
+7.6×10   −5   rms, and Kramers–Wannier dualityF(1/h) =F(h)holds to 2×10             −12   under dense
+evaluation and within statistical error under sampling.
+
+B.2Charge-conserving circuits
+For the first three sublayers of the infinite chain we averageF=Tr[ρ       ⊗4  Λ⊗N   ]over Haar-
+random single-qubit product states and charge-conserving gates exactly.  Averaging one Haar
+qubit projects onto the symmetric four-copy subspace divided by 5, and averaging a charge-
+conserving two-qubit gate projects onto charge-resolved four-copy permutations spanning 70
+local basis elements. Sublayersk=0 and 1 reduce to direct scalar contractions, while atk=2
+and 3 the annealed densitym               A2 follows from the leading eigenvalue of a transfer operator of
+dimension 70 or 4900, converged to relative residual 10−12   by matrix-free power iteration.
+Herem          A2 equals−              12 log2 of the two-site eigenvalue (and−log              2 of the one-site value atk=0).
+Because the transfer dimension grows 70-fold per sublayer, exact evaluation stops atk=3,
+
+
+                                                             31
+=== PAGE 32 ===
+matching the first digitized marker to 2×10  −6   and agreeing within one standard error with
+sampled 8- and 10-site rings (2×10        5 and 105 circuits) fork≤2.
+    The finite-chain trajectories in Fig.6(b) initialize sitejin      ˘(1+z         j)/2|0〉+    ˘(1−z         j)/2|1〉
+withz          j =min(1, max(−1, 2η                                j)), drawn from a zero-mean Gaussian random field with covari-
+ance〈η            iηj〉=0.04 e  −(i−j)            2/32  .  We computeFby summing the diagonal contribution and all
+nonzero XOR shifts for each circuit.  For each trajectory, we subtractM                 2(t)from the mean of
+M2 at sublayers 64, 80 and 96.  We average this difference over trajectories to obtain∆(t)
+and report its reciprocal where the mean exceeds two standard errors.  Comparing 80-circuit
+averages under three boundary and time-unit conventions against the nine digitized points
+yields rms differences of 0.036 for open chains in sublayers (plotted), versus 0.32 for periodic
+rings in sublayers and 6.8 for periodic rings in two-sublayer periods.  ExtendingN=16 runs
+to 192 sublayers shows local log-log slopes drifting between−0.4 and−3, so no power-law
+exponent is fitted.
+
+B.3Entanglement asymmetry
+BecauseP                 A  andC        A  are  two-copy  expectations  Tr[(ρ⊗ρ)O],  MagicQ       evolves  the  bound-
+ary operatorsO                    P  andO        C  in the Heisenberg picture following Appendix A of Ref.[134]and
+Ref.[133].  Averaging a two-qubit gate over two copies gives a rank-16 projector acting on
+six two-copy states per site, producing physical-dimension-6 operator trains updated via swap
+networks and SVD truncation at bond capχand relative thresholdε. For each geometry, the
+same evolved operators give the result at all initial tilts. We estimate delete-one jackknife er-
+rors[259–261]across eight independent geometries.  Drawing gate pairs with replacement
+according to|i−j|   −α   matches a 20 000-circuit dense six-site simulation within 0.4 to 1.7 stan-
+dard errors. Atα=5 (Fig.7(a)), the results atχ=48 andχ=1200 agree to 1.4×10                −4   rms,
+with a maximum discarded weight fraction of 1.4×10   −9   atχ=1200.
+    Atα=1.5 (Fig.7(b)),  unweighted operator trains fail to converge byχ=128.   The
+plotted curves instead truncate in the initial-state-weighted normD   ⊗N  OwithD=diag(      pw),
+w= (u     2,uv,uv,uv,uv,v                2)andu=cos                 2(θ/2), block-diagonalized across conserved first-copy
+ket-minus-bra charge sectorsQ(givingP                                 A =P    0 +2P      1 +2P      2 andC        A =2(P        1 +P   2)). Atε=10   −14  ,
+increments fromχ=64 to 128 and from 128 to 256 stay below 8.6×10        −5   and 3.1×10   −5  ,
+meeting max(10   −4  , 0.01(∆S                A)χ=256    )and matching a time-reversed gate-order check att=6
+and 12. The jackknife bars atχ=256 exclude residual truncation bias beyond this empirical
+check atθ=0.2π.
+
+B.4Haar-random circuits
+The four-copy Haar average for a two-qubitU(4)gate projects onto the span of the 24 per-
+mutation operators[69,262].  On each qubit only the Young diagrams(4),(3, 1)and(2, 2)
+survive, giving a local operator space of dimension 12 +3    2 +2    2  =14, while left and right
+actions of the Klein four-group partition virtual bonds into 16 symmetry sectors. Contractions
+are exact atN=8 and 10, and truncate to a nominal rank of 300 on larger chains (reaching
+up to 305 when nearly degenerate singular values are kept together).  Quenched runs draw
+gates via sign-fixed QR factorization of complex Gaussian matrices from a deterministic stream
+keyed by base seed 240703929, chain sizeNand circuit index (starting at index 0 forN=8
+and index 1024 forN=14).
+
+B.5Benchmark settings
+For the double-precision measurements in Fig.9and Table2, we pinned each process to a single
+AMD EPYC 7H12 core and used one thread.                   MagicQ      was built from commit577a770(match-
+ing the release 0.1.1 library sources) using GCC 13.2.0 inReleasemode without fast-math or
+
+                                                            32
+=== PAGE 33 ===
+host-specific flags, and compared against Qiskit 2.3.0, NumPy 2.2.6 and HadaMAG.jl 0.1.0 on
+Julia 1.12.4 (serial CPU second-order entropy). File I/O, module imports, JIT compilation and
+at least one full warm-up call completed prior to timing.  Each plotted value reports the me-
+dian across three independent process launches, with bars spanning minimum to maximum.
+Within each launch, sizesn≤12 ran in randomized order using the median of seven batched
+timings (up to 256 calls per batch, running Julia garbage collection between inputs), whereas
+sizesn≥14 timed one complete call per launch. Additional comparisons with Qiskit Aer[263]
+appear in thetechnical notes.
+    For  the  Apple  M4  tests  we  compiled  the  C++code  using  Apple  clang  17  with-O3
+-DNDEBUG  -std=c++17on macOS 26.3 (arm64). Each entry of Table3uses a fresh process.
+We prepare the normalized complex double-precision input before timing and record peak
+resident memory withgetrusage.  For the controlled radix-two test we alternate execution
+order over ten measured calls per algorithm after warming up both paths.  The mixed state
+combines two independently generated pure states with weights 0.7 and 0.3.
+    The  measurements  in  Fig.10use                  MagicQ       0.7.0,   Python  3.13.18,   NumPy  2.4.6,
+CuPy  14.0.1  and  CUDA  13.    In  panel  (a),  both  entropy  implementations  use  the  same
+complex128input for eachn,  drawn with NumPy seed 299+n.   HadaMAG.jl 0.1.0 uses
+Julia 1.12.6 and CUDA.jl 6.4.1.  We discard the first call for each size.  Up to 16 qubits, we
+choose the HadaMAG batch size and thread count with the shortest median in three separate
+trials per setting over the pairs(128, 128),(128, 256),(512, 256)and(1024, 256). At 17 and
+18 qubits we fix(1024, 256)in advance.  We timed each package ten times per size through
+16 qubits and three times at 18.  At 17 qubits we timed ten calls for                     MagicQ      and three for
+HadaMAG. Each point is a median for one input.
+    For Fig.10(b), both implementations use the same complex double-precision trial vector
+and synthetic left and right environments (NumPy seed 842).  The five local operators are
+X X,Y Y,Z Z,X Z,ZX. We use quimb 1.16.0 with CuPy. With the inputs resident on the device,
+we record the peak live allocation in a fresh CuPy memory pool during setup and two successive
+applications.   This excludes allocations outside the pool.   We check each output against a
+separate contraction with explicitly projected operators.  The relative norm of the difference
+stays below 1.5×10   −15   for both implementations over all nine bond dimensions.
+
+References
+
+   [1] P. W. Shor,Scheme for reducing decoherence in quantum computer memory, Phys. Rev. A52, R2493
+        (1995), doi:10.1103/physreva.52.r2493.
+   [2] A.  M.  Steane,Error  correcting  codes  in  quantum  theory,    Phys.  Rev.  Lett.77,  793  (1996),
+        doi:10.1103/physrevlett.77.793.
+   [3] D. Gottesman,Stabilizer codes and quantum error correction, Ph.D. thesis, California Institute of
+        Technology,arXiv:quant-ph/9705052(1997).
+   [4] A.  Y.  Kitaev,   Fault-tolerant  quantum  computation  by  anyons,    Ann.  Phys.303,  2  (2003),
+        doi:10.1016/s0003-4916(02)00018-0.
+   [5] A.  G.  Fowler,   M.  Mariantoni,   J.  M.  Martinis  and  A.  N.  Cleland,Surface  codes:    to-
+        wards   practical   large-scale   quantum   computation,       Phys.   Rev.   A86,   032324   (2012),
+        doi:10.1103/physreva.86.032324.
+   [6] D. Gottesman,The Heisenberg representation of quantum computers,   In S. P. Corney, R. Del-
+        bourgo and P. D. Jarvis, eds.,Group22: Proceedings of the XXII International Colloquium on Group
+        Theoretical Methods in Physics, pp. 32–43. International Press, Cambridge, MA,arXiv:quant-
+        ph/9807006(1999).
+   [7] S. Aaronson and D. Gottesman,Improved simulation of stabilizer circuits, Phys. Rev. A70, 052328
+        (2004), doi:10.1103/physreva.70.052328.
+
+
+                                                          33
+=== PAGE 34 ===
+ [8] J. Dehaene and B. De Moor,Clifford group, stabilizer states, and linear and quadratic operations
+       over GF(2), Phys. Rev. A68, 042318 (2003), doi:10.1103/physreva.68.042318.
+ [9] S. Anders and H. J. Briegel,Fast simulation of stabilizer circuits using a graph-state representation,
+       Phys. Rev. A73, 022334 (2006), doi:10.1103/physreva.73.022334.
+[10] C. Gidney, Stim:  a fast stabilizer circuit simulator,  Quantum5, 497 (2021),  doi:10.22331/q-
+       2021-07-06-497.
+[11] V. Veitch, S. A. H. Mousavian, D. Gottesman and J. Emerson,The resource theory of stabilizer quan-
+       tum computation, New J. Phys.16, 013009 (2014), doi:10.1088/1367-2630/16/1/013009.
+[12] M.   Howard   and   E.   Campbell,Application   of   a   resource   theory   for   magic   states
+       to    fault-tolerant    quantum    computing,           Phys.    Rev.    Lett.118,    090501    (2017),
+       doi:10.1103/PhysRevLett.118.090501.
+[13] E. Chitambar and G. Gour,  Quantum resource theories,   Rev. Mod. Phys.91, 025001 (2019),
+       doi:10.1103/revmodphys.91.025001.
+[14] J. R. Seddon and E. T. Campbell,Quantifying magic for multi-qubit operations,  Proc. R. Soc. A
+       475, 20190251 (2019), doi:10.1098/rspa.2019.0251.
+[15] D. Fattal, T. S. Cubitt, Y. Yamamoto, S. Bravyi and I. L. Chuang,Entanglement in the stabilizer
+       formalism,arXiv:quant-ph/0406168(2004).
+[16] A. Hamma, R. Ionicioiu and P. Zanardi,Bipartite entanglement and entropic boundary law in
+       lattice spin systems, Phys. Rev. A71, 022315 (2005), doi:10.1103/physreva.71.022315.
+[17] B. Eastin and E. Knill,Restrictions on transversal encoded quantum gate sets, Phys. Rev. Lett.102,
+       110502 (2009), doi:10.1103/physrevlett.102.110502.
+[18] D. Gottesman and I. L. Chuang,Demonstrating the viability of universal quantum computation
+       using teleportation and single-qubit operations, Nature402, 390 (1999), doi:10.1038/46503.
+[19] E.  Knill,Quantum  computing  with  realistically  noisy  devices,     Nature434,  39  (2005),
+       doi:10.1038/nature03350.
+[20] E. T. Campbell,  B. M. Terhal and C. Vuillot,Roads towards fault-tolerant universal quantum
+       computation, Nature549, 172 (2017), doi:10.1038/nature23460.
+[21] S. Bravyi and A. Kitaev,Universal quantum computation with ideal Clifford gates and noisy ancillas,
+       Phys. Rev. A71, 022316 (2005), doi:10.1103/physreva.71.022316.
+[22] S. Bravyi and J. Haah,Magic-state distillation with low overhead, Phys. Rev. A86, 052329 (2012),
+       doi:10.1103/physreva.86.052329.
+[23] D.  Litinski,Magic  state  distillation:   not  as  costly  as  you  think,    Quantum3,  205  (2019),
+       doi:10.22331/q-2019-12-02-205.
+[24] C. Gidney, N. Shutty and C. Jones,Magic state cultivation:  growing T states as cheap as CNOT
+       gates,arXiv:2409.17595(2024).
+[25] L. Postler, S. Heußen, I. Pogorelov, M. Rispler, T. Feldker, M. Meth, C. D. Marciniak, R. Stricker,
+       M. Ringbauer, R. Blatt, P. Schindler, M. Mülleret al., Demonstration of fault-tolerant universal
+       quantum gate operations, Nature605, 675 (2022), doi:10.1038/s41586-022-04721-1.
+[26] Y.  Ye,  T.  He,  H.-L.  Huang,  Z.  Wei,  Y.  Zhang,  Y.  Zhao,  D.  Wu,  Q.  Zhu,  H.  Guan,  S.  Cao,
+       F.  Chen,  T.-H.  Chunget  al.,  Logical  magic  state  preparation  with  fidelity  beyond  the  distilla-
+       tion threshold on a superconducting quantum processor,  Phys. Rev. Lett.131, 210603 (2023),
+       doi:10.1103/physrevlett.131.210603.
+[27] R. S. Gupta, N. Sundaresan, T. Alexander, C. J. Wood, S. T. Merkel, M. B. Healy, M. Hillenbrand,
+       T. Jochym-O’Connor, J. R. Wootton, T. J. Yoder, A. W. Cross, M. Takitaet al.,Encoding a magic state
+       with beyond break-even fidelity, Nature625, 259 (2024), doi:10.1038/s41586-023-06846-3.
+[28] P.  Sales  Rodriguez,  J.  M.  Robinson,  P.  N.  Jepsen,  Z.  He,  C.  Duckering,  C.  Zhao,  K.-H.  Wu,
+       J. Campo, K. Bagnall, M. Kwon, T. Karolyshyn, P. Weinberget al.,Experimental demonstration of
+       logical magic state distillation, Nature645, 620 (2025), doi:10.1038/s41586-025-09367-3.
+
+
+
+                                                              34
+=== PAGE 35 ===
+[29] X. Wang, M. M. Wilde and Y. Su,Efficiently computable bounds for magic state distillation, Phys.
+       Rev. Lett.124, 090505 (2020), doi:10.1103/physrevlett.124.090505.
+[30] M. Beverland, E. Campbell, M. Howard and V. Kliuchnikov,Lower bounds on the non-Clifford re-
+       sources for quantum computations, Quantum Sci. Technol.5, 035009 (2020), doi:10.1088/2058-
+       9565/ab8963.
+[31] W. K. Wootters,A Wigner-function formulation of finite-state quantum mechanics, Ann. Phys.176,
+       1 (1987), doi:10.1016/0003-4916(87)90176-x.
+[32] D. Gross,Hudson’s theorem for finite-dimensional quantum systems,  J. Math. Phys.47, 122107
+       (2006), doi:10.1063/1.2393152.
+[33] V. Veitch, C. Ferrie, D. Gross and J. Emerson,Negative quasi-probability as a resource for quantum
+       computation, New J. Phys.14, 113011 (2012), doi:10.1088/1367-2630/14/11/113011.
+[34] A. Mari and J. Eisert,Positive Wigner functions render classical simulation of quantum computation
+       efficient, Phys. Rev. Lett.109, 230503 (2012), doi:10.1103/physrevlett.109.230503.
+[35] M. Howard, J. J. Wallman, V. Veitch and J. Emerson,Contextuality supplies the ‘magic’ for quantum
+       computation, Nature510, 351 (2014), doi:10.1038/nature13460.
+[36] R. Raussendorf, D. E. Browne, N. Delfosse, C. Okay and J. Bermejo-Vega,Contextuality and
+       Wigner-function  negativity  in  qubit  quantum  computation,   Phys.  Rev.  A95,  052334  (2017),
+       doi:10.1103/physreva.95.052334.
+[37] S. Bravyi, G. Smith and J. Smolin,Trading classical and quantum computational resources, Phys.
+       Rev. X6, 021043 (2016), doi:10.1103/physrevx.6.021043.
+[38] S. Bravyi and D. Gosset,Improved classical simulation of quantum circuits dominated by Clifford
+       gates, Phys. Rev. Lett.116, 250501 (2016), doi:10.1103/physrevlett.116.250501.
+[39] S. Bravyi, D. Browne, P. Calpin, E. Campbell, D. Gosset and M. Howard,Simulation of quantum
+       circuits by low-rank stabilizer decompositions,  Quantum3, 181 (2019),  doi:10.22331/q-2019-
+       09-02-181.
+[40] H.   Pashayan,   J.   J.   Wallman   and   S.   D.   Bartlett,Estimating   outcome   probabilities
+       of   quantum   circuits   using   quasiprobabilities,        Phys.   Rev.   Lett.115,   070501   (2015),
+       doi:10.1103/physrevlett.115.070501.
+[41] H.   Pashayan,    O.   Reardon-Smith,    K.   Korzekwa   and   S.   D.   Bartlett,Fast   estima-
+       tion  of  outcome  probabilities  for  quantum  circuits,      PRX  Quantum3,   020361  (2022),
+       doi:10.1103/prxquantum.3.020361.
+[42] P. Rall,  D. Liang,  J. Cook and W. Kretschmer,  Simulation of qubit quantum circuits via Pauli
+       propagation, Phys. Rev. A99, 062337 (2019), doi:10.1103/physreva.99.062337.
+[43] M. S. Rudolph, T. Jones, Y. Teng, A. Angrisani and Z. Holmes,Pauli propagation: a computational
+       framework for simulating quantum systems, PRX Quantum7, 032001 (2026), doi:10.1103/6vd7-
+       l9bn.
+[44] J. R. Seddon,  B. Regula,  H. Pashayan,  Y. Ouyang and E. T. Campbell,Quantifying quantum
+       speedups: improved classical simulation from tighter magic monotones, PRX Quantum2, 010345
+       (2021), doi:10.1103/prxquantum.2.010345.
+[45] L. Leone, S. F. E. Oliviero and A. Hamma,Nonstabilizerness determining the hardness of direct
+       fidelity estimation, Phys. Rev. A107, 022429 (2023), doi:10.1103/physreva.107.022429.
+[46] S. F. E. Oliviero, L. Leone, A. Hamma and S. Lloyd,Measuring magic on a quantum processor,
+       npj Quantum Inf.8, 148 (2022), doi:10.1038/s41534-022-00666-5.
+[47] T. Haug and M. S. Kim,Scalable measures of magic resource for quantum computers, PRX Quantum
+       4, 010301 (2023), doi:10.1103/PRXQuantum.4.010301.
+[48] T. Haug, S. Lee and M. S. Kim,Efficient quantum algorithms for stabilizer entropies,  Phys. Rev.
+       Lett.132, 240602 (2024), doi:10.1103/physrevlett.132.240602.
+[49] L. Amico, R. Fazio, A. Osterloh and V. Vedral,Entanglement in many-body systems,  Rev. Mod.
+       Phys.80, 517 (2008), doi:10.1103/revmodphys.80.517.
+
+                                                             35
+=== PAGE 36 ===
+[50] Z.-W.  Liu  and  A.  Winter,   Many-body  quantum  magic,    PRX  Quantum3,  020333  (2022),
+       doi:10.1103/prxquantum.3.020333.
+[51] S.   F.   E.   Oliviero,   L.   Leone   and   A.   Hamma,Magic-state   resource   theory   for   the
+       ground   state   of   the   transverse-field   Ising   model,       Phys.   Rev.   A106,   042426   (2022),
+       doi:10.1103/physreva.106.042426.
+[52] Z. Liu and B. K. Clark,Non-equilibrium quantum Monte Carlo algorithm for stabilizer Rényi
+       entropy in spin systems, Phys. Rev. B111, 085144 (2025), doi:10.1103/PhysRevB.111.085144.
+[53] S. Sarkar, C. Mukhopadhyay and A. Bayat,Characterization of an operational quantum resource in
+       a critical many-body system, New J. Phys.22, 083077 (2020), doi:10.1088/1367-2630/aba919.
+[54] C. D. White, C. Cao and B. Swingle,Conformal field theories are magical,   Phys. Rev. B103,
+       075145 (2021), doi:10.1103/physrevb.103.075145.
+[55] P. S. Tarabunga,Critical behaviors of non-stabilizerness in quantum spin chains, Quantum8, 1413
+       (2024), doi:10.22331/q-2024-07-17-1413.
+[56] M. Hoshino, M. Oshikawa and Y. Ashida,Stabilizer Rényi entropy and conformal field theory,
+       Phys. Rev. X16, 011037 (2026), doi:10.1103/ylsz-dm3y.
+[57] T. D. Ellison, K. Kato, Z.-W. Liu and T. H. Hsieh,Symmetry-protected sign problem and magic in
+       quantum phases of matter, Quantum5, 612 (2021), doi:10.22331/q-2021-12-28-612.
+[58] P.  S.  Tarabunga,  E.  Tirrito,  T.  Chanda  and  M.  Dalmonte,Many-body  magic  via  Pauli-
+       Markov  chains—from  criticality  to  gauge  theories,       PRX  Quantum4,   040317  (2023),
+       doi:10.1103/prxquantum.4.040317.
+[59] P. S. Tarabunga and C. Castelnovo,Magic in generalized Rokhsar-Kivelson wavefunctions,  Quan-
+       tum8, 1347 (2024), doi:10.22331/q-2024-05-14-1347.
+[60] D. A. Korbany, M. J. Gullans and L. Piroli,Long-range nonstabilizerness and phases of matter,
+       Phys. Rev. Lett.135, 160404 (2025), doi:10.1103/1hlj-h6t9.
+[61] J.  Odavi       ´c,  T.  Haug,  G.  Torre,  A.  Hamma,  F.  Franchini  and  S.  M.  Giampaolo,Complexity
+       of  frustration:   a  new  source  of  non-local  non-stabilizerness,    SciPost  Phys.15,  131  (2023),
+       doi:10.21468/scipostphys.15.4.131.
+[62] P. Zhang, S. Zhou and N. Sun,Stabilizer Rényi entropy and its transition in the coupled Sachdev-
+       Ye-Kitaev model, Phys. Rev. Lett.136, 080201 (2026), doi:10.1103/5c15-4g5n.
+[63] M. Collura, J. De Nardis, V. Alba and G. Lami,The non-stabilizerness of fermionic Gaussian states,
+       Quantum10, 2036 (2026), doi:10.22331/q-2026-03-23-2036.
+[64] P. Sierant, P. Stornati and X. Turkeshi,Fermionic magic resources of quantum many-body systems,
+       PRX Quantum7, 010302 (2026), doi:10.1103/3yx4-1j27.
+[65] C. Cao, G. Cheng, A. Hamma, L. Leone, W. Munizzi and S. F. E. Oliviero,Gravitational backreac-
+       tion is magical, PRX Quantum6, 040375 (2025), doi:10.1103/z3vr-w5c5.
+[66] P. Calabrese and J. Cardy,Evolution of entanglement entropy in one-dimensional systems, J. Stat.
+       Mech.2005, P04010 (2005), doi:10.1088/1742-5468/2005/04/p04010.
+[67] A. Nahum, J. Ruhman, S. Vijay and J. Haah,Quantum entanglement growth under random unitary
+       dynamics, Phys. Rev. X7, 031016 (2017), doi:10.1103/physrevx.7.031016.
+[68] A. Nahum, S. Vijay and J. Haah,Operator spreading in random unitary circuits,  Phys. Rev. X8,
+       021014 (2018), doi:10.1103/physrevx.8.021014.
+[69] X. Turkeshi, E. Tirrito and P. Sierant,Magic spreading in random quantum circuits, Nat. Commun.
+       16, 2575 (2025), doi:10.1038/s41467-025-57704-x.
+[70] E. Tirrito, X. Turkeshi and P. Sierant,Anticoncentration and nonstabilizerness spreading under
+       ergodic quantum dynamics, Phys. Rev. Lett.135, 220401 (2025), doi:10.1103/1jzy-sk9r.
+[71] Y. Zhang and Y. Gu,Quantum magic dynamics in random circuits,   npj Quantum Inf.12, 87
+       (2026), doi:10.1038/s41534-026-01253-8.
+[72] T. Haug, L. Aolita and M. S. Kim,Probing quantum complexity via universal saturation of stabilizer
+       entropies, Quantum9, 1801 (2025), doi:10.22331/q-2025-07-21-1801.
+
+                                                             36
+=== PAGE 37 ===
+[73] T. Rakovszky, F. Pollmann and C. W. von Keyserlingk,Sub-ballistic growth of Rényi entropies due
+       to diffusion, Phys. Rev. Lett.122, 250602 (2019), doi:10.1103/physrevlett.122.250602.
+[74] M.  Žnidari       ˇc,  Entanglement  growth  in  diffusive  systems,     Commun.  Phys.3,  100  (2020),
+       doi:10.1038/s42005-020-0366-7.
+[75] Z. Xiao and S. Ryu,Diffusive dynamics of nonstabilizerness, Phys. Rev. Lett.137, 220401 (2026),
+       doi:10.1103/1lwn-4x3d.
+[76] B. Bertini, F. Heidrich-Meisner, C. Karrasch, T. Prosen, R. Steinigeweg and M. Žnidari       ˇc,Finite-
+       temperature transport in one-dimensional quantum lattice models,  Rev. Mod. Phys.93, 025003
+       (2021), doi:10.1103/revmodphys.93.025003.
+[77] M. Ljubotina, M. Žnidari       ˇc and T. Prosen,Spin diffusion from an inhomogeneous quench in an
+       integrable system, Nat. Commun.8, 16117 (2017), doi:10.1038/ncomms16117.
+[78] E. Tirrito, P. S. Tarabunga, D. S. Bhakuni, M. Dalmonte, P. Sierant and X. Turkeshi,Universal
+       spreading of nonstabilizerness and quantum transport,arXiv:2506.12133(2025).
+[79] D. Rattacaso,  L. Leone,  S. F. E. Oliviero and A. Hamma,Stabilizer entropy dynamics after a
+       quantum quench, Phys. Rev. A108, 042407 (2023), doi:10.1103/physreva.108.042407.
+[80] P. R. N. Falcão, P. Sierant, J. Zakrzewski and E. Tirrito,Nonstabilizerness dynamics in many-body
+       localized systems, Phys. Rev. Lett.135, 240404 (2025), doi:10.1103/xfp5-hhs4.
+[81] H.-Z.  Li,  Y.-R.  Zhang,  Y.-J.  Zhao,  X.  Huang  and  J.-X.  Zhong,Slow  growth  of  quantum  non-
+       stabilizerness in disorder-free Stark many-body localization,  Phys. Rev. B113, 104305 (2026),
+       doi:10.1103/195d-r5j3.
+[82] Z.  Xiao,  H.-K.  Zhang  and  S.  Liu,Nonstabilizerness  Mpemba  effects,    Phys.  Rev.  B  (2026),
+       doi:10.1103/h7vb-gc5d, Accepted 5 November 2026.
+[83] S. Aditya, A. Summer, P. Sierant and X. Turkeshi,Mpemba effects in quantum complexity,  Phys.
+       Rev. B114, 074310 (2026), doi:10.1103/tyw6-pjp6.
+[84] E. Tirrito, P. S. Tarabunga, G. Lami, T. Chanda, L. Leone, S. F. E. Oliviero, M. Dalmonte, M. Collura
+       and A. Hamma,Quantifying nonstabilizerness through entanglement spectrum flatness, Phys. Rev.
+       A109, L040401 (2024), doi:10.1103/physreva.109.l040401.
+[85] L. Zhang, S.-X. Zhang, H. Fan and S. Liu,Revealing entanglement-growth mechanisms through
+       the magic barrier,arXiv:2607.09875(2026).
+[86] L. Leone, S. F. E. Oliviero, Y. Zhou and A. Hamma,Quantum chaos is quantum, Quantum5, 453
+       (2021), doi:10.22331/q-2021-05-04-453.
+[87] C. Chamon, A. Hamma and E. R. Mucciolo,Emergent irreversibility and entanglement spectrum
+       statistics, Phys. Rev. Lett.112, 240501 (2014), doi:10.1103/physrevlett.112.240501.
+[88] S.  Zhou,   Z.-C.  Yang,   A.  Hamma  and  C.  Chamon,Single  T  gate  in  a  Clifford  circuit
+       drives  transition  to  universal  entanglement  spectrum  statistics,    SciPost  Phys.9,  087  (2020),
+       doi:10.21468/scipostphys.9.6.087.
+[89] Z. Webb,The Clifford group forms a unitary 3-design,  Quantum Inf. Comput.16, 1379 (2016),
+       doi:10.26421/qic16.15-16-8.
+[90] H.  Zhu,Multiqubit  Clifford  groups  are  unitary  3-designs,   Phys.  Rev.  A96,  062336  (2017),
+       doi:10.1103/physreva.96.062336.
+[91] J. Haferkamp, F. Montealegre-Mora, M. Heinrich, J. Eisert, D. Gross and I. Roth,Efficient unitary
+       designs with a system-size independent number of non-Clifford gates, Commun. Math. Phys.397,
+       995 (2023), doi:10.1007/s00220-022-04507-6.
+[92] L. Leone, S. F. E. Oliviero, A. Hamma, J. Eisert and L. Bittel,Non-Clifford cost of random unitaries,
+       PRX Quantum7, 020321 (2026), doi:10.1103/25v1-my1x.
+[93] K. Goto, T. Nosaka and M. Nozaki,Probing chaos by magic monotones, Phys. Rev. D106, 126009
+       (2022), doi:10.1103/physrevd.106.126009.
+[94] R. J. Garcia, K. Bu and A. Jaffe,Resource theory of quantum scrambling,  Proc. Natl. Acad. Sci.
+       U.S.A.120, e2217031120 (2023), doi:10.1073/pnas.2217031120.
+
+                                                             37
+=== PAGE 38 ===
+ [95] J. M. Koh, T. Tai, Y. H. Phee, W. E. Ng and C. H. Lee,Stabilizing multiple topological fermions on
+        a quantum computer, npj Quantum Inf.8, 16 (2022), doi:10.1038/s41534-022-00527-1.
+ [96] J.   M.   Koh,   T.   Tai   and   C.   H.   Lee,Simulation   of   interaction-induced   chiral   topologi-
+        cal  dynamics  on  a  digital  quantum  computer,      Phys.  Rev.  Lett.129,   140502  (2022),
+        doi:10.1103/PhysRevLett.129.140502.
+ [97] J. M. Koh, T. Tai and C. H. Lee,Realization of higher-order topological lattices on a quantum
+        computer, Nat. Commun.15, 5807 (2024), doi:10.1038/s41467-024-49648-5.
+ [98] R. Shen, T. Chen, B. Yang, Y. Zhong and C. H. Lee,Robust simulations of many-body symmetry-
+        protected topological phase transitions on a quantum processor, npj Quantum Inf.11, 179 (2025),
+        doi:10.1038/s41534-025-01122-w.
+ [99] R. Shen, T. Chen, B. Yang and C. H. Lee,Observation of the non-Hermitian skin effect and Fermi
+        skin on a digital quantum computer, Nat. Commun.16, 1340 (2025), doi:10.1038/s41467-025-
+        55953-4.
+[100] J. M. Koh, W.-T. Xue, T. Tai, D. E. Koh and C. H. Lee,Interacting non-Hermitian edge and cluster
+        bursts on a digital quantum processor,  Nat. Commun.17, 9120 (2026),  doi:10.1038/s41467-
+        026-75904-x.
+[101] H.-Z. Li, M. Yang, X. Yan, D. E. Koh, C. H. Lee and R. Shen,Practical error suppression and
+        mitigation for reliable quantum computing,arXiv:2608.20453(2026).
+[102] R. Shen, T. Chen and C. H. Lee,Reusable and circuit-structure-preserving error mitigation for
+        high-fidelity quantum simulations,  EPJ Quantum Technol. (2026),  doi:10.1140/epjqt/s40507-
+        026-00607-7, Advance online publication.
+[103] K. Noh, L. Jiang and B. Fefferman,Efficient classical simulation of noisy random quantum circuits
+        in one dimension, Quantum4, 318 (2020), doi:10.22331/q-2020-09-11-318.
+[104] T. Schuster, C. Yin, X. Gao and N. Y. Yao,A polynomial-time classical algorithm for noisy quantum
+        circuits, Phys. Rev. X15, 041018 (2025), doi:10.1103/xct1-7kf2.
+[105] J.   Tindall,   M.   Fishman,   E.   M.   Stoudenmire   and   D.   Sels,Efficient   tensor   network
+        simulation  of  IBM’s  Eagle  kicked  Ising  experiment,      PRX  Quantum5,   010308  (2024),
+        doi:10.1103/prxquantum.5.010308.
+[106] T.  Beguši         ´c,  J.  Gray  and  G.  K.-L.  Chan,Fast  and  converged  classical  simulations  of  evidence
+        for  the  utility  of  quantum  computing  before  fault  tolerance,   Sci.  Adv. 10,  eadk4321  (2024),
+        doi:10.1126/sciadv.adk4321.
+[107] Y. Kim, A. Eddins, S. Anand, K. X. Wei, E. van den Berg, S. Rosenblatt, H. Nayfeh, Y. Wu, M. Zale-
+        tel, K. Temme and A. Kandala,Evidence for the utility of quantum computing before fault tolerance,
+        Nature618, 500 (2023), doi:10.1038/s41586-023-06096-3.
+[108] G. Passarelli, P. Lucignano, D. Rossini and A. Russomanno,Chaos and magic in the dissipative
+        quantum kicked top, Quantum9, 1653 (2025), doi:10.22331/q-2025-03-05-1653.
+[109] D.  Sticlet,  B.  Dóra,  D.  Szombathy,  G.  Zaránd  and  C.  P.  Moca,Nonstabilizerness  in  open
+        XXZ  spin  chains:   universal  scaling  and  dynamics,    Phys.  Rev.  Research7,  043130  (2025),
+        doi:10.1103/96bk-xf8p.
+[110] Y. Li, X. Chen and M. P. A. Fisher,Quantum Zeno effect and the many-body entanglement transition,
+        Phys. Rev. B98, 205136 (2018), doi:10.1103/physrevb.98.205136.
+[111] B. Skinner, J. Ruhman and A. Nahum,Measurement-induced phase transitions in the dynamics of
+        entanglement, Phys. Rev. X9, 031009 (2019), doi:10.1103/physrevx.9.031009.
+[112] M. J. Gullans and D. A. Huse,Dynamical purification phase transition induced by quantum mea-
+        surements, Phys. Rev. X10, 041020 (2020), doi:10.1103/physrevx.10.041020.
+[113] M. P. A. Fisher, V. Khemani, A. Nahum and S. Vijay,Random quantum circuits, Annu. Rev. Condens.
+        Matter Phys.14, 335 (2023), doi:10.1146/annurev-conmatphys-031720-030658.
+[114] C. Noel, P. Niroula, D. Zhu, A. Risinger, L. Egan, D. Biswas, M. Cetina, A. V. Gorshkov, M. J.
+        Gullans, D. A. Huse and C. Monroe,Measurement-induced quantum phases realized in a trapped-
+        ion quantum computer, Nat. Phys.18, 760 (2022), doi:10.1038/s41567-022-01619-7.
+
+                                                               38
+=== PAGE 39 ===
+[115] J. M. Koh, S.-N. Sun, M. Motta and A. J. Minnich,Measurement-induced entanglement phase
+        transition on a superconducting quantum processor with mid-circuit readout, Nat. Phys.19, 1314
+        (2023), doi:10.1038/s41567-023-02076-6.
+[116] Google Quantum AI and Collaborators,Measurement-induced entanglement and teleportation on
+        a noisy quantum processor, Nature622, 481 (2023), doi:10.1038/s41586-023-06505-7.
+[117] S.   Liu,    M.-R.   Li,    S.-X.   Zhang,    S.-K.   Jian   and   H.   Yao,    Universal   Kardar-Parisi-
+        Zhang  scaling  in  noisy  hybrid  quantum  circuits,      Phys.  Rev.  B107,   L201113  (2023),
+        doi:10.1103/physrevb.107.l201113.
+[118] S.   Liu,   M.-R.   Li,   S.-X.   Zhang   and   S.-K.   Jian,Entanglement   structure   and   informa-
+        tion  protection  in  noisy  hybrid  quantum  circuits,     Phys.  Rev.  Lett.132,  240402  (2024),
+        doi:10.1103/physrevlett.132.240402.
+[119] S. Liu, M.-R. Li, S.-X. Zhang, S.-K. Jian and H. Yao,Noise-induced phase transitions in hybrid
+        quantum circuits, Phys. Rev. B110, 064323 (2024), doi:10.1103/physrevb.110.064323.
+[120] S. Liu, S.-K. Jian and S.-X. Zhang,Noisy monitored quantum circuits, J. Phys.: Condens. Matter
+        38, 203001 (2026), doi:10.1088/1361-648x/ae6a58.
+[121] M. Bejan, C. McLauchlan and B. Béri,Dynamical magic transitions in monitored Clifford+T cir-
+        cuits, PRX Quantum5, 030332 (2024), doi:10.1103/prxquantum.5.030332.
+[122] G.   E.   Fux,   E.   Tirrito,   M.   Dalmonte   and   R.   Fazio, Entanglement   –   nonstabilizer-
+        ness  separation  in  hybrid  quantum  circuits,      Phys.  Rev.  Research6,   L042030  (2024),
+        doi:10.1103/physrevresearch.6.l042030.
+[123] P. S. Tarabunga and E. Tirrito,Magic transition in measurement-only circuits,  npj Quantum Inf.
+        11, 166 (2025), doi:10.1038/s41534-025-01104-y.
+[124] E. Tirrito, L. Lumia, A. Paviglianiti, G. Lami, A. Silva, X. Turkeshi and M. Collura,Magic phase
+        transitions in monitored Gaussian fermions,arXiv:2507.07179(2025).
+[125] P.  Niroula,  C.  D.  White,  Q.  Wang,  S.  Johri,  D.  Zhu,  C.  Monroe,  C.  Noel  and  M.  J.  Gul-
+        lans,Phase transition in magic with random quantum circuits,   Nat. Phys.20,  1786 (2024),
+        doi:10.1038/s41567-024-02637-3.
+[126] H.-Z. Li, X. Yan, Y.-R. Zhang, J.-X. Zhong, S. Liu and C. H. Lee,Observing the magic Mpemba
+        effect in localized dynamics on a digital quantum computer,arXiv:2610.08769(2026).
+[127] F. Ares, S. Murciano and P. Calabrese,Entanglement asymmetry as a probe of symmetry breaking,
+        Nat. Commun.14, 2036 (2023), doi:10.1038/s41467-023-37747-8.
+[128] F. Ares, P. Calabrese and S. Murciano,The quantum Mpemba effects,   Nat. Rev. Phys.7, 451
+        (2025), doi:10.1038/s42254-025-00838-0.
+[129] H. Yu, S. Liu and S.-X. Zhang,Quantum Mpemba effects from symmetry perspectives, AAPPS Bull.
+        35, 17 (2025), doi:10.1007/s43673-025-00157-7.
+[130] C.  Rylands,  K.  Klobas,  F.  Ares,  P.  Calabrese,  S.  Murciano  and  B.  Bertini,Microscopic  origin
+        of  the  quantum  Mpemba  effect  in  integrable  systems,    Phys.  Rev.  Lett.133,  010401  (2024),
+        doi:10.1103/physrevlett.133.010401.
+[131] L. K. Joshi, J. Franke, A. Rath, F. Ares, S. Murciano, F. Kranzl, R. Blatt, P. Zoller, B. Vermersch,
+        P. Calabrese,  C. F. Roos and M. K. Joshi,Observing the quantum Mpemba effect in quantum
+        simulations, Phys. Rev. Lett.133, 010402 (2024), doi:10.1103/physrevlett.133.010402.
+[132] S.   Liu,   H.-K.   Zhang,   S.   Yin   and   S.-X.   Zhang,Symmetry   restoration   and   quantum
+        Mpemba   effect   in   symmetric   random   circuits,       Phys.   Rev.   Lett.133,   140405   (2024),
+        doi:10.1103/physrevlett.133.140405.
+[133] X. Turkeshi, P. Calabrese and A. De Luca,Quantum Mpemba effect in random circuits, Phys. Rev.
+        Lett.135, 040403 (2025), doi:10.1103/5d6p-8d1b.
+[134] H.-Z. Li, C. H. Lee, S. Liu, S.-X. Zhang and J.-X. Zhong,Quantum Mpemba effect in long-ranged
+        U(1)-symmetric random circuits, Phys. Rev. B113, 134310 (2026), doi:10.1103/l4xx-plmv.
+
+
+
+                                                              39
+=== PAGE 40 ===
+[135] L. Leone, S. F. E. Oliviero and A. Hamma,Stabilizer Rényi entropy, Phys. Rev. Lett.128, 050402
+        (2022), doi:10.1103/PhysRevLett.128.050402.
+[136] X. Turkeshi, A. Dymarsky and P. Sierant,Pauli spectrum and nonstabilizerness of typical quantum
+        many-body states, Phys. Rev. B111, 054301 (2025), doi:10.1103/physrevb.111.054301.
+[137] X. Turkeshi, M. Schirò and P. Sierant,Measuring nonstabilizerness via multifractal flatness, Phys.
+        Rev. A108, 042408 (2023), doi:10.1103/physreva.108.042408.
+[138] T. Haug and L. Piroli,Stabilizer entropies and nonstabilizerness monotones,  Quantum7, 1092
+        (2023), doi:10.22331/q-2023-08-28-1092.
+[139] L. Leone and L. Bittel,Stabilizer entropies are monotones for magic-state resource theory,  Phys.
+        Rev. A110, L040403 (2024), doi:10.1103/physreva.110.l040403.
+[140] L. Bittel and L. Leone,Operational interpretation of the stabilizer entropy,  Quantum10, 2069
+        (2026), doi:10.22331/q-2026-04-15-2069.
+[141] A.  Peres,Separability  criterion  for  density  matrices,     Phys.  Rev.  Lett.77,  1413  (1996),
+        doi:10.1103/physrevlett.77.1413.
+[142] R. Horodecki, P. Horodecki, M. Horodecki and K. Horodecki,Quantum entanglement, Rev. Mod.
+        Phys.81, 865 (2009), doi:10.1103/revmodphys.81.865.
+[143] O.   Gühne   and   G.   Tóth,Entanglement   detection,         Phys.   Rep.474,    1   (2009),
+        doi:10.1016/j.physrep.2009.02.004.
+[144] M. Heinrich and D. Gross,Robustness of magic and symmetries of the stabiliser polytope, Quantum
+        3, 132 (2019), doi:10.22331/q-2019-04-08-132.
+[145] H. Hamaguchi,  K. Hamada and N. Yoshioka,Handbook for quantifying robustness of magic,
+        Quantum8, 1461 (2024), doi:10.22331/q-2024-09-05-1461.
+[146] T. Haug and P. S. Tarabunga,Efficient witnessing and testing of magic in mixed quantum states,
+        npj Quantum Inf.12, 40 (2026), doi:10.1038/s41534-026-01189-z.
+[147] K. Warmuz, E. Dokudowiec, C. Radhakrishnan and T. Byrnes,Magic monotone for faithful detec-
+        tion of nonstabilizerness in mixed states, Phys. Rev. Lett.135, 010203 (2025), doi:10.1103/2s3j-
+        t22p.
+[148] Z. Liu, T. Haug, Q. Ye, Z.-W. Liu and I. Roth,Triangle criterion: a mixed-state magic criterion with
+        applications in distillation and detection,  PRX Quantum7, 033016 (2026),  doi:10.1103/rcpf-
+        8nh9.
+[149] P. S. Tarabunga, M. Frau, T. Haug, E. Tirrito and L. Piroli,A nonstabilizerness monotone from
+        stabilizerness  asymmetry,    Quantum  Sci.  Technol.10,  045026  (2025),    doi:10.1088/2058-
+        9565/adfd0d.
+[150] K. De Raedt, K. Michielsen, H. De Raedt, B. Trieu, G. Arnold, M. Richter, Th. Lippert, H. Watanabe
+        and N. Ito,Massively parallel quantum computer simulator,  Comput. Phys. Commun.176, 121
+        (2007), doi:10.1016/j.cpc.2006.08.007.
+[151] T. Häner and D. S. Steiger, 0.5 petabyte simulation of a 45-qubit quantum circuit,  InProc. Int.
+        Conf. High Perform. Comput. Netw. Storage Anal. (SC17), p. 1,  doi:10.1145/3126908.3126947
+        (2017).
+[152] T. Jones, A. Brown, I. Bush and S. Benjamin,QuEST and high performance simulation of quantum
+        computers, Sci. Rep.9, 10736 (2019), doi:10.1038/s41598-019-47174-9.
+[153] X. Huang, H.-Z. Li, C. H. Lee and J.-X. Zhong,Fast and exact approach for stabilizer Rényi entropy
+        via the XOR-FWHT algorithm, Phys. Rev. Research8, L042005 (2026), doi:10.1103/f7ss-6tl1.
+[154] P. Sierant, J. Vallès-Muns and A. Garcia-Saez,Computing quantum magic of state vectors, Quan-
+        tum10, 2059 (2026), doi:10.22331/q-2026-04-10-2059.
+[155] P. S. Tarabunga and Y.-M. Ding,Bell sampling in quantum Monte Carlo simulations,  Phys. Rev.
+        Lett.135, 200403 (2025), doi:10.1103/fq8z-y55j.
+
+
+
+
+                                                              40
+=== PAGE 41 ===
+[156] Y.-M. Ding,  Z. Wang and Z. Yan,Evaluating many-body stabilizer Rényi entropy by sampling
+        reduced Pauli strings:  singularities, volume law, and nonlocal magic,  PRX Quantum6, 030328
+        (2025), doi:10.1103/pyzr-jmvw.
+[157] R. Orús,A practical introduction to tensor networks: matrix product states and projected entangled
+        pair states, Ann. Phys.349, 117 (2014), doi:10.1016/j.aop.2014.06.013.
+[158] J. I. Cirac,  D. Pérez-García,  N. Schuch and F. Verstraete,Matrix product states and projected
+        entangled  pair  states:  concepts,  symmetries,  theorems,   Rev.  Mod.  Phys.93,  045003  (2021),
+        doi:10.1103/revmodphys.93.045003.
+[159] P.   S.   Tarabunga,   E.   Tirrito,   M.   C.   Bañuls   and   M.   Dalmonte,Nonstabilizerness   via
+        matrix   product   states   in   the   Pauli   basis,         Phys.   Rev.   Lett.133,   010601   (2024),
+        doi:10.1103/physrevlett.133.010601.
+[160] G. Lami and M. Collura,Unveiling the stabilizer group of a matrix product state, Phys. Rev. Lett.
+        133, 010602 (2024), doi:10.1103/physrevlett.133.010602.
+[161] P. S. Tarabunga and T. Haug,Efficient mutual magic and magic capacity with matrix product states,
+        SciPost Phys.19, 085 (2025), doi:10.21468/scipostphys.19.4.085.
+[162] M.   Frau,   P.   S.   Tarabunga,   M.   Collura,   M.   Dalmonte   and   E.   Tirrito,Nonstabilizer-
+        ness  versus  entanglement  in  matrix  product  states,      Phys.  Rev.  B110,   045101  (2024),
+        doi:10.1103/physrevb.110.045101.
+[163] A. F. Mello, G. Lami and M. Collura,Retrieving nonstabilizerness with neural networks, Phys. Rev.
+        A111, 012440 (2025), doi:10.1103/physreva.111.012440.
+[164] A. Sinibaldi, A. F. Mello, M. Collura and G. Carleo,Nonstabilizerness of neural quantum states,
+        Phys. Rev. Research7, 043289 (2025), doi:10.1103/v5tw-yn1f.
+[165] S.   Masot-Llima   and   A.   Garcia-Saez,Stabilizer   tensor   networks:     universal   quantum
+        simulator   on   a   basis   of   stabilizer   states,         Phys.   Rev.   Lett.133,    230601   (2024),
+        doi:10.1103/physrevlett.133.230601.
+[166] A. F. Mello, A. Santini and M. Collura,Hybrid stabilizer matrix product operator, Phys. Rev. Lett.
+        133, 150604 (2024), doi:10.1103/physrevlett.133.150604.
+[167] X. Qian, J. Huang and M. Qin,Augmenting density matrix renormalization group with Clifford
+        circuits, Phys. Rev. Lett.133, 190402 (2024), doi:10.1103/physrevlett.133.190402.
+[168] Z. Liu and B. K. Clark,Classical simulability of Clifford+T circuits with Clifford-augmented matrix
+        product states, Phys. Rev. Research8, 023116 (2026), doi:10.1103/ybnf-rjw8.
+[169] A. Javadi-Abhari, M. Treinish, K. Krsulich, C. J. Wood, J. Lishman, J. Gacon, S. Martiel, P. D.
+        Nation, L. S. Bishop, A. W. Cross, B. R. Johnson and J. M. Gambetta,Quantum computing with
+        Qiskit,arXiv:2405.08810(2024).
+[170] X.-Z. Luo, J.-G. Liu, P. Zhang and L. Wang,Yao.jl:  extensible, efficient framework for quantum
+        algorithm design, Quantum4, 341 (2020), doi:10.22331/q-2020-10-11-341.
+[171] P.  Weinberg  and  M.  Bukov,   QuSpin:   a  Python  package  for  dynamics  and  exact  diagonali-
+        sation  of  quantum  many  body  systems,  part  I:  spin  chains,    SciPost  Phys.2,  003  (2017),
+        doi:10.21468/SciPostPhys.2.1.003.
+[172] M. Fishman, S. R. White and E. M. Stoudenmire,The ITensor software library for tensor network
+        calculations, SciPost Phys. Codebases4(2022), doi:10.21468/SciPostPhysCodeb.4.
+[173] J. Hauschild and F. Pollmann,Efficient numerical simulations with tensor networks: tensor network
+        Python (TeNPy), SciPost Phys. Lect. Notes5(2018), doi:10.21468/scipostphyslectnotes.5.
+[174] J. Hauschild, J. Unfried, S. Anand, B. Andrews, M. Bintz, U. Borla, S. Divic, M. Drescher, J. Geiger,
+        M. Hefel, K. Hémery, W. Kadowet al., Tensor network Python (TeNPy) version 1,  SciPost Phys.
+        Codebases41(2024), doi:10.21468/SciPostPhysCodeb.41.
+[175] J. Gray,quimb: a Python package for quantum information and many-body calculations, J. Open
+        Source Softw.3, 819 (2018), doi:10.21105/joss.00819.
+
+
+
+                                                               41
+=== PAGE 42 ===
+[176] H.-J. Liao, J.-G. Liu, L. Wang and T. Xiang,Differentiable Programming Tensor Networks,  Phys.
+        Rev. X9, 031041 (2019), doi:10.1103/PhysRevX.9.031041.
+[177] S.-X. Zhang, J. Allcock, Z.-Q. Wan, S. Liu, J. Sun, H. Yu, X.-H. Yang, J. Qiu, Z. Ye, Y.-Q. Chen,
+        C.-K. Lee, Y.-C. Zhenget al.,  TensorCircuit:  a quantum software framework for the NISQ era,
+        Quantum7, 912 (2023), doi:10.22331/q-2023-02-02-912.
+[178] S.-X. Zhang, Y.-Q. Chen, W. Li, J. Sun, W.-G. Ma, P.-L. Zheng, Y.-X. Huang, Q.-X. Wang, H. Yu,
+        Z. Li, X. Huang, Z.-L. Liet al.,TensorCircuit-NG: a universal, composable, and scalable platform for
+        quantum computing and quantum simulation, Quantum Sci. Technol. (2026), doi:10.1088/2058-
+        9565/aec6d4.
+[179] N. Loizeau,  J. C. Peacock and D. Sels,Quantum many-body simulations with PauliStrings.jl,
+        SciPost Phys. Codebases54(2025), doi:10.21468/scipostphyscodeb.54.
+[180] C. R. Harris, K. J. Millman, S. J. van der Walt, R. Gommers, P. Virtanen, D. Cournapeau, E. Wieser,
+        J. Taylor, S. Berg, N. J. Smith, R. Kern, M. Picuset al.,Array programming with NumPy, Nature
+        585, 357 (2020), doi:10.1038/s41586-020-2649-2.
+[181] R. Okuta, Y. Unno, D. Nishino, S. Hido and C. Loomis,CuPy:  A NumPy-Compatible Library for
+        NVIDIA GPU Calculations, InWorkshop on Machine Learning Systems (LearningSys), NIPS(2017).
+[182] A. Paszke, S. Gross, F. Massa, A. Lerer, J. Bradbury, G. Chanan, T. Killeen, Z. Lin, N. Gimelshein,
+        L. Antiga, A. Desmaison, A. Kopfet al.,  PyTorch:  An Imperative Style, High-Performance Deep
+        Learning Library, InAdvances in Neural Information Processing Systems, vol. 32, p. 8024 (2019).
+[183] G. Vidal,Efficient classical simulation of slightly entangled quantum computations, Phys. Rev. Lett.
+        91, 147902 (2003), doi:10.1103/physrevlett.91.147902.
+[184] G. Vidal,Efficient simulation of one-dimensional quantum many-body systems,  Phys. Rev. Lett.
+        93, 040502 (2004), doi:10.1103/physrevlett.93.040502.
+[185] S. R. White and A. E. Feiguin,Real-time evolution using the density matrix renormalization group,
+        Phys. Rev. Lett.93, 076401 (2004), doi:10.1103/physrevlett.93.076401.
+[186] A.  J.  Daley,   C.  Kollath,   U.  Schollwöck  and  G.  Vidal,Time-dependent  density-matrix
+        renormalization-group using adaptive effective Hilbert spaces, J. Stat. Mech.2004, P04005 (2004),
+        doi:10.1088/1742-5468/2004/04/p04005.
+[187] J.  Haegeman,  J.  I.  Cirac,  T.  J.  Osborne,  I.  Pižorn,  H.  Verschelde  and  F.  Verstraete,Time-
+        dependent  variational  principle  for  quantum  lattices,    Phys.  Rev.  Lett.107,  070601  (2011),
+        doi:10.1103/physrevlett.107.070601.
+[188] J.  Haegeman,  C.  Lubich,  I.  Oseledets,  B.  Vandereycken  and  F.  Verstraete,Unifying  time
+        evolution  and  optimization  with  matrix  product  states,     Phys.  Rev.  B94,  165116  (2016),
+        doi:10.1103/physrevb.94.165116.
+[189] S.   Paeckel,   T.   Köhler,   A.   Swoboda,   S.   R.   Manmana,   U.   Schollwöck   and   C.   Hubig,
+        Time-evolution   methods   for   matrix-product   states,        Ann.   Phys.411,   167998   (2019),
+        doi:10.1016/j.aop.2019.167998.
+[190] M. B. Hastings,An area law for one-dimensional quantum systems, J. Stat. Mech.2007, P08024
+        (2007), doi:10.1088/1742-5468/2007/08/p08024.
+[191] F. Verstraete and J. I. Cirac,Matrix product states represent ground states faithfully, Phys. Rev. B
+        73, 094423 (2006), doi:10.1103/physrevb.73.094423.
+[192] S. R. White,Density matrix formulation for quantum renormalization groups, Phys. Rev. Lett.69,
+        2863 (1992), doi:10.1103/physrevlett.69.2863.
+[193] S. R. White,Density-matrix algorithms for quantum renormalization groups,  Phys. Rev. B48,
+        10345 (1993), doi:10.1103/physrevb.48.10345.
+[194] U. Schollwöck,The density-matrix renormalization group in the age of matrix product states, Ann.
+        Phys.326, 96 (2011), doi:10.1016/j.aop.2010.09.012.
+[195] S. Singh, R. N. C. Pfeifer and G. Vidal,Tensor network decompositions in the presence of a global
+        symmetry, Phys. Rev. A82, 050301 (2010), doi:10.1103/physreva.82.050301.
+
+
+                                                               42
+=== PAGE 43 ===
+[196] S. Singh, R. N. C. Pfeifer and G. Vidal,Tensor network states and algorithms in the presence of a
+        global U(1) symmetry, Phys. Rev. B83, 115125 (2011), doi:10.1103/physrevb.83.115125.
+[197] A. Weichselbaum,Non-abelian symmetries in tensor networks:  a quantum symmetry space ap-
+        proach, Ann. Phys.327, 2972 (2012), doi:10.1016/j.aop.2012.07.009.
+[198] F. Verstraete and J. I. Cirac,Renormalization algorithms for quantum-many body systems in two
+        and higher dimensions, Preprint (2004).
+[199] F. Verstraete, V. Murg and J. I. Cirac,Matrix product states, projected entangled pair states, and
+        variational renormalization group methods for quantum spin systems, Adv. Phys.57, 143 (2008),
+        doi:10.1080/14789940801912366.
+[200] E. M. Stoudenmire and S. R. White,Studying two-dimensional systems with the density matrix
+        renormalization group, Annu. Rev. Condens. Matter Phys.3, 111 (2012), doi:10.1146/annurev-
+        conmatphys-020911-125018.
+[201] T. Nishino and K. Okunishi,Corner transfer matrix renormalization group method,  J. Phys. Soc.
+        Jpn.65, 891 (1996), doi:10.1143/jpsj.65.891.
+[202] F.  Verstraete,  J.  J.  García-Ripoll  and  J.  I.  Cirac,Matrix  product  density  operators:   sim-
+        ulation  of  finite-temperature  and  dissipative  systems,    Phys.  Rev.  Lett.93,  207204  (2004),
+        doi:10.1103/physrevlett.93.207204.
+[203] M. Zwolak and G. Vidal,Mixed-state dynamics in one-dimensional quantum lattice systems:  a
+        time-dependent superoperator renormalization algorithm,   Phys. Rev. Lett.93, 207205 (2004),
+        doi:10.1103/physrevlett.93.207205.
+[204] S.  Cheng,  C.  Cao,  C.  Zhang,  Y.  Liu,  S.-Y.  Hou,  P.  Xu  and  B.  Zeng,Simulating  noisy  quan-
+        tum  circuits  with  matrix  product  density  operators,    Phys.  Rev.  Research3,  023005  (2021),
+        doi:10.1103/physrevresearch.3.023005.
+[205] J.  L.  Walsh,A  closed  set  of  normal  orthogonal  functions,     Am.  J.  Math.45,  5  (1923),
+        doi:10.2307/2387224.
+[206] J. L. Shanks,Computation of the fast Walsh-Fourier transform,  IEEE Trans. Comput.C-18, 457
+        (1969), doi:10.1109/t-c.1969.222685.
+[207] B. J. Fino and V. R. Algazi,Unified matrix treatment of the fast Walsh-Hadamard transform, IEEE
+        Trans. Comput.C-25, 1142 (1976), doi:10.1109/tc.1976.1674569.
+[208] L. Hantzko, L. Binkowski and S. Gupta,Tensorized Pauli decomposition algorithm, Phys. Scr.99,
+        085128 (2024), doi:10.1088/1402-4896/ad6499.
+[209] T. Jones,Decomposing dense matrices into dense Pauli tensors,arXiv:2401.16378(2024).
+[210] T. N. Georges, B. K. Berntson, C. Sünderhauf and A. V. Ivanov, Pauli decomposition via the fast
+        Walsh-Hadamard transform, New J. Phys.27, 033004 (2025), doi:10.1088/1367-2630/adb44d.
+[211] T. Haug and L. Piroli,Quantifying nonstabilizerness of matrix product states,  Phys. Rev. B107,
+        035148 (2023), doi:10.1103/physrevb.107.035148.
+[212] G. Lami and M. Collura,Nonstabilizerness via perfect Pauli sampling of matrix product states,
+        Phys. Rev. Lett.131, 180401 (2023), doi:10.1103/PhysRevLett.131.180401.
+[213] A. J. Ferris and G. Vidal,Perfect sampling with unitary tensor networks, Phys. Rev. B85, 165146
+        (2012), doi:10.1103/physrevb.85.165146.
+[214] A. H. Werner, D. Jaschke, P. Silvi, M. Kliesch, T. Calarco, J. Eisert and S. Montangero,Positive
+        tensor network approach for simulating open quantum many-body systems,  Phys. Rev. Lett.116,
+        237201 (2016), doi:10.1103/physrevlett.116.237201.
+[215] R.  D.  Peng,Reproducible  research  in  computational  science,     Science334,  1226  (2011),
+        doi:10.1126/science.1213847.
+[216] G. K. Sandve, A. Nekrutenko, J. Taylor and E. Hovig,Ten simple rules for reproducible computa-
+        tional research, PLoS Comput. Biol.9, e1003285 (2013), doi:10.1371/journal.pcbi.1003285.
+
+
+
+
+                                                              43
+=== PAGE 44 ===
+[217] M. D. Wilkinson, M. Dumontier, I. J. Aalbersberg, G. Appleton, M. Axton, A. Baak, N. Blomberg,
+        J.-W. Boiten, L. B. da Silva Santos, P. E. Bourne, J. Bouwman, A. J. Brookeset al.,  The FAIR
+        Guiding Principles for scientific data management and stewardship,  Sci. Data3, 160018 (2016),
+        doi:10.1038/sdata.2016.18.
+[218] Z. Xiao and S. Ryu,Exponentially Accelerated Sampling of Pauli Strings for Nonstabilizerness,
+        Phys. Rev. Lett.137, 070402 (2026), doi:10.1103/v3f2-ldr1.
+[219] S. Östlund and S. Rommer, Thermodynamic limit of density matrix renormalization,  Phys. Rev.
+        Lett.75, 3537 (1995), doi:10.1103/physrevlett.75.3537.
+[220] B. Pirvu, V. Murg, J. I. Cirac and F. Verstraete,Matrix product operator representations,  New J.
+        Phys.12, 025012 (2010), doi:10.1088/1367-2630/12/2/025012.
+[221] M.  P.  Zaletel,  R.  S.  K.  Mong,  C.  Karrasch,  J.  E.  Moore  and  F.  Pollmann,Time-evolving
+        a  matrix  product  state  with  long-ranged  interactions,     Phys.  Rev.  B91,  165112  (2015),
+        doi:10.1103/physrevb.91.165112.
+[222] P. Pfeuty,  The one-dimensional Ising model with a transverse field,   Ann. Phys.57, 79 (1970),
+        doi:10.1016/0003-4916(70)90270-8.
+[223] E. Lieb, T. Schultz and D. Mattis,Two soluble models of an antiferromagnetic chain,  Ann. Phys.
+        16, 407 (1961), doi:10.1016/0003-4916(61)90115-4.
+[224] C. H. Lee,Exceptional bound states and negative entanglement entropy,   Phys. Rev. Lett.128,
+        010402 (2022), doi:10.1103/physrevlett.128.010402.
+[225] D.  Zou,  T.  Chen,  H.  Meng,  Y.  S.  Ang,  X.  Zhang  and  C.  H.  Lee,Experimental  observa-
+        tion  of  exceptional  bound  states  in  a  classical  circuit  network,    Sci.  Bull.69,  2194  (2024),
+        doi:10.1016/j.scib.2024.05.036.
+[226] D. Zou,  T. Chen,  C. H. Lee and X. Zhang,Experimental simulation of negative entanglement
+        entropy scaling with electrical circuits, Phys. Rev. B111, 214119 (2025), doi:10.1103/ztj3-jyzd.
+[227] S.  Liu,  H.  Jiang,  W.-T.  Xue,  Q.  Li,  J.  Gong,  X.  Liu  and  C.  H.  Lee,Non-Hermitian  en-
+        tanglement  dip  from  scaling-induced  exceptional  criticality,      Sci.  Bull.70,   2929  (2025),
+        doi:10.1016/j.scib.2025.07.011.
+[228] W.-T. Xue and C. H. Lee,Topologically protected negative entanglement,   Adv. Sci.13, e13868
+        (2026), doi:10.1002/advs.202513868.
+[229] C. H. Lee and R. Thomale,Anatomy of skin modes and topology in non-Hermitian systems, Phys.
+        Rev. B99, 201103 (2019), doi:10.1103/PhysRevB.99.201103.
+[230] C. H. Lee, L. Li and J. Gong,Hybrid higher-order skin-topological modes in nonreciprocal systems,
+        Phys. Rev. Lett.123, 016805 (2019), doi:10.1103/PhysRevLett.123.016805.
+[231] T. Helbig, T. Hofmann, S. Imhof, M. Abdelghany, T. Kiessling, L. W. Molenkamp, C. H. Lee, A. Sza-
+        meit, M. Greiter and R. Thomale,Generalized bulk–boundary correspondence in non-Hermitian
+        topolectrical circuits, Nat. Phys.16, 747 (2020), doi:10.1038/s41567-020-0922-9.
+[232] H. Jiang and C. H. Lee,Dimensional transmutation from non-Hermiticity,  Phys. Rev. Lett.131,
+        076401 (2023), doi:10.1103/PhysRevLett.131.076401.
+[233] L. Li, C. H. Lee, S. Mu and J. Gong,Critical non-Hermitian skin effect,  Nat. Commun.11, 5491
+        (2020), doi:10.1038/s41467-020-18917-4.
+[234] R. Arouca, C. H. Lee and C. Morais Smith,Unconventional scaling at non-Hermitian critical points,
+        Phys. Rev. B102, 245145 (2020), doi:10.1103/PhysRevB.102.245145.
+[235] A.  Stegmaier,  S.  Imhof,  T.  Helbig,  T.  Hofmann,  C.  H.  Lee,  M.  Kremer,  A.  Fritzsche,  T.  Fe-
+        ichtner,  S.  Klembt,  S.  Höfling,  I.  Boettcher,  I.  C.  Fulgaet  al.,  Topological  defect  engineering
+        andPTsymmetry in non-Hermitian electrical circuits,   Phys. Rev. Lett.126,  215302 (2021),
+        doi:10.1103/PhysRevLett.126.215302.
+[236] H. Meng, Y. S. Ang and C. H. Lee,Exceptional points in non-Hermitian systems: applications and
+        recent developments, Appl. Phys. Lett.124, 060502 (2024), doi:10.1063/5.0183826.
+
+
+
+                                                               44
+=== PAGE 45 ===
+[237] Z. Lei, C. H. Lee and L. Li,Activating non-Hermitian skin modes by parity-time symmetry breaking,
+        Commun. Phys.7, 100 (2024), doi:10.1038/s42005-024-01591-z.
+[238] M. Yang and C. H. Lee,Percolation-inducedPTsymmetry breaking, Phys. Rev. Lett.133, 136602
+        (2024), doi:10.1103/PhysRevLett.133.136602.
+[239] S. Mu,  C. H. Lee,  L. Li and J. Gong,Emergent Fermi surface in a many-body non-Hermitian
+        fermionic chain, Phys. Rev. B102, 081115 (2020), doi:10.1103/PhysRevB.102.081115.
+[240] C. H. Lee,Many-body topological and skin states without open boundaries,   Phys. Rev. B104,
+        195102 (2021), doi:10.1103/PhysRevB.104.195102.
+[241] R. Shen and C. H. Lee,Non-Hermitian skin clusters from strong interactions,  Commun. Phys.5,
+        238 (2022), doi:10.1038/s42005-022-01015-w.
+[242] F. Qin, R. Shen and C. H. Lee,Non-Hermitian squeezed polarons,  Phys. Rev. A107, L010202
+        (2023), doi:10.1103/PhysRevA.107.L010202.
+[243] R.  Shen,   F.  Qin,   J.-Y.  Desaules,   Z.  Papi         ´c  and  C.  H.  Lee,Enhanced  many-body  quan-
+        tum  scars  from  the  non-Hermitian  Fock  skin  effect,    Phys.  Rev.  Lett.133,  216601  (2024),
+        doi:10.1103/PhysRevLett.133.216601.
+[244] M. Yang, L. Yuan and C. H. Lee,Non-Hermitian strong bosonic clustering through interaction-
+        induced caging, Commun. Phys.8, 388 (2025), doi:10.1038/s42005-025-02274-z.
+[245] Z. Hao, W. J. Chan and C. H. Lee,Interacting many-body non-Hermitian systems as Markov chains,
+        Phys. Rev. B114, 014301 (2026), doi:10.1103/b85t-vxhm.
+[246] W. Liu, Y. S. Ang, C. H. Lee and Y. Qin,Drag-induced skin effect in a Bose-Fermi mixture,  Phys.
+        Rev. A114, L041302 (2026), doi:10.1103/rcng-pys2.
+[247] Y. Qin, C. H. Lee and L. Li,Dynamical suppression of many-body non-Hermitian skin effect in
+        anyonic systems, Commun. Phys.8, 18 (2025), doi:10.1038/s42005-025-01935-3.
+[248] Y. Qin, Y. S. Ang, C. H. Lee and L. Li,Many-body critical non-Hermitian skin effect,  Commun.
+        Phys.9, 16 (2026), doi:10.1038/s42005-025-02448-9.
+[249] Y. Qin, Y. S. Ang, L. Li and C. H. Lee,Anyon-induced criticality and dynamical stability in non-
+        Hermitian  many-body  systems,   Phys.  Rev.  Lett.  (2026),   doi:10.1103/ky68-5pv4,   Accepted
+        manuscript.
+[250] L. Li, C. H. Lee and J. Gong,Topological switch for non-Hermitian skin effect in cold-atom systems
+        with loss, Phys. Rev. Lett.124, 250402 (2020), doi:10.1103/PhysRevLett.124.250402.
+[251] R.  Shen,  T.  Chen,  M.  M.  Aliyu,  F.  Qin,  Y.  Zhong,  H.  Loh  and  C.  H.  Lee,Proposal  for  ob-
+        serving  Yang-Lee  criticality  in  Rydberg  atomic  arrays,    Phys.  Rev.  Lett.131,  080403  (2023),
+        doi:10.1103/PhysRevLett.131.080403.
+[252] F. Qin, R. Shen, L. Li and C. H. Lee,Kinked linear response from non-Hermitian cold-atom pumping,
+        Phys. Rev. A109, 053311 (2024), doi:10.1103/PhysRevA.109.053311.
+[253] T. Y. Ng, Y. Wang, W. J. Chan, R. Shen, T. Chen and C. H. Lee,Digital simulation of non-Hermitian
+        knotted bands on quantum hardware,arXiv:2604.26914(2026).
+[254] R. Shen and C. H. Lee,Observation of feedback-directed quantum dynamics in large-scale quantum
+        processors,arXiv:2604.11900(2026).
+[255] W. Hoeffding,Probability inequalities for sums of bounded random variables,  J. Am. Stat. Assoc.
+        58, 13 (1963), doi:10.1080/01621459.1963.10500830.
+[256] H. F. Trotter, On the product of semi-groups of operators,  Proc. Am. Math. Soc.10, 545 (1959),
+        doi:10.1090/s0002-9939-1959-0108732-6.
+[257] M. Suzuki,Generalized Trotter’s formula and systematic approximants of exponential operators
+        and inner derivations with applications to many-body problems,  Commun. Math. Phys.51, 183
+        (1976), doi:10.1007/bf01609348.
+[258] J. B. Hough, M. Krishnapur, Y. Peres and B. Virág,Determinantal processes and independence,
+        Probab. Surv.3, 206 (2006), doi:10.1214/154957806000000078.
+
+
+                                                              45
+=== PAGE 46 ===
+[259] M.   H.   Quenouille,Notes   on   bias   in   estimation,         Biometrika43,   353   (1956),
+         doi:10.1093/biomet/43.3-4.353.
+[260] J. W. Tukey, Bias and confidence in not-quite large samples,  Ann. Math. Statist.29, 614 (1958),
+         doi:10.1214/aoms/1177706647, Abstract in “Abstracts of Papers”; the DOI identifies the collec-
+         tion.
+[261] B.  Efron  and  C.  Stein,The  jackknife  estimate  of  variance,    Ann.  Statist.9,  586  (1981),
+         doi:10.1214/aos/1176345462.
+[262] B. Collins and P.          ´Sniady,Integration with respect to the Haar measure on unitary, orthogonal and
+         symplectic group, Commun. Math. Phys.264, 773 (2006), doi:10.1007/s00220-006-1554-3.
+[263] Qiskit Aer developers,Qiskit Aer, version 0.17.2,  Software release,https://github.com/Qiskit/
+         qiskit-aer/releases/tag/0.17.2;  matrix-product-state  documentation,https://qiskit.github.io/
+         qiskit-aer/tutorials/7_matrix_product_state_method.html(2025).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                 46

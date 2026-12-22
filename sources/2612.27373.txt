@@ -1,0 +1,1195 @@
+=== PAGE 1 ===
+                                                    Criticality and magnetic excitations in the three-dimensional cubic-block Heisenberg
+                                                                                            model
+                                                                                       Lijia Zheng, Han-Qing Wu,∗ and Dao-Xin Yao†
+                                                                                       Institute of Neutron Science and Technology,
+                                                                         Guangdong Provincial Key Laboratory of Magnetoelectric Physics and Devices,
+                                                                                        School of Physics, Sun Yat-sen University,
+                                                                                                Guangzhou 510275, China
+                                                                                                 (Dated: December 18, 2026)
+                                                                   How local cluster excitations evolve into collective magnetic modes is a central question in spatially
+                                                                modulated quantum magnets. To address this question, we investigate the spin-1/2 Heisenberg
+                                                                model on a three-dimensional simple-cubic lattice partitioned into eight-site cubic blocks, using
+arXiv:2612.27373v1 [cond-mat.str-el] 16 Dec 2026
+
+
+
+
+                                                                large-scale stochastic series expansion quantum Monte Carlo (QMC) simulations, stochastic analytic
+                                                                continuation, self-consistent spin-wave theory, and exact diagonalization of an isolated cube. By
+                                                                tuning the ratio of inter- to intra-cube exchange, we identify a continuous quantum phase transition
+                                                                at gc = 0.17607(5) between a gapped cube-singlet phase and a Néel-ordered phase. Finite-size scaling
+                                                                yields an effective correlation-length exponent ν = 0.505(9), consistent with the mean-field value
+                                                                expected for (3 + 1)-dimensional O(3) criticality. The dynamical spectra further reveal that, as the
+                                                                inter-cube coupling decreases, the collective low-energy modes become increasingly separated from
+                                                                the weakly dispersive cube-related excitations. In the Néel-ordered phase, self-consistent spin-wave
+                                                                theory captures the low-energy magnon dispersions. In the cube-singlet phase, we compare the
+                                                                triplon dispersions calculated to first order in the inter-cube exchange with the QMC spectra. Near
+                                                                the quantum critical point on the ordered side, the thermal response shows that the Néel temperature
+                                                                lies well below a broad specific-heat maximum governed primarily by intra-cube correlations. These
+                                                                features progressively overlap as the coupling increases toward the uniform limit. These results connect
+                                                                the internal excitation structure of three-dimensional spin clusters with collective magnetic dynamics
+                                                                and thermal ordering and provide a basis for future cold-atom experiments on three-dimensional
+                                                                quantum magnets in optical lattices.
+
+
+                                                                    I.   INTRODUCTION                                 Heisenberg interactions. Coherent superexchange has
+                                                                                                                      been observed and controlled experimentally, and sub-
+                                                      Investigations of quantum phase transitions and mag-            sequent experiments have explored nonequilibrium spin
+                                                   netic excitations have long focused on one- and two-               dynamics and spin transport in Heisenberg magnets, in-
+                                                   dimensional systems. In these low dimensions, strong               cluding systems with tunable XXZ anisotropy [10–12]. Op-
+                                                   quantum fluctuations give rise to a wealth of exotic phe-          tical superlattices have also enabled the preparation and
+                                                   nomena, including quantum spin liquids, deconfined crit-           probing of plaquette resonating-valence-bond states and
+                                                   icality, and valence-bond solids, making one- and two-             the engineering of bond-selective spin couplings, providing
+                                                   dimensional quantum magnets the central stage of the-              particularly relevant ingredients for spatially modulated
+                                                   oretical and numerical efforts [1–5]. By contrast, three-          cluster magnets [13, 14]. In three dimensions, the recent
+                                                   dimensional systems are often viewed as weakly fluctu-             observation of an antiferromagnetic phase transition in
+                                                   ating and largely classical. Nevertheless, the immense             a half-filled Fermi–Hubbard optical lattice provides an
+                                                   computational cost of controlled large-scale simulations           important experimental precedent, because its low-energy
+                                                   has left systematic studies of the ground-state criticality,       spin sector in the strong-coupling regime is governed by
+                                                   excitation spectra, and quantum critical regime of three-          antiferromagnetic Heisenberg superexchange [15]. For
+                                                   dimensional quantum spin models conspicuously scarce.              the same half-filled three-dimensional Hubbard model,
+                                                   Although important progress has been made on static                Song, Deng, and He used finite-temperature auxiliary-field
+                                                   critical properties and universal scaling relations in sev-        quantum Monte Carlo simulations to determine the Néel
+                                                   eral three-dimensional dimerized antiferromagnets [6–9],           temperature as a function of interaction strength [16]. To-
+                                                   their quantum critical scaling and, in particular, their dy-       gether, these developments bring idealized quantum spin
+                                                   namical magnetic excitations remain much less explored.            models closer to controlled experimental realization, while
+                                                      This situation has changed dramatically with rapid              the resulting platforms offer clean and highly tunable
+                                                   progress in cold-atom quantum simulation. In Mott-                 settings largely free from material-specific complications
+                                                   insulating optical lattices, virtual tunneling generates           such as chemical disorder and uncontrolled additional
+                                                   superexchange and provides a direct route to effective             interactions [17].
+                                                                                                                         Previous theoretical studies on low-dimensional spa-
+                                                                                                                      tially modulated quantum Heisenberg models have uncov-
+                                                                                                                      ered a rich variety of exotic magnetic excitations, such as
+                                                   ∗ wuhanq3@mail.sysu.edu.cn
+                                                                                                                      triplons in dimerized systems and doublons or quartons
+                                                   † yaodaox@mail.sysu.edu.cn
+                                                                                                                      in trimerized systems [18, 19]. In two-dimensional cases,
+
+=== PAGE 2 ===
+                                                                                                                                                                                                                                                     2
+
+bond modulation has been shown to strongly reconstruct           (a)                                                                                       (b)
+both the magnetic phase diagram and the excitation spec-
+trum [20]. A common feature of these models is the
+tunability of intra- and inter-unit-cell spin interactions,
+which enables the realization of new types of quantum
+excitations. A natural and key generalization is to extend
+this approach to three dimensions, where one can study
+3D block excitations and their phase-transition criticality.
+   The isolated spin-1/2 Heisenberg cube has a long his-
+tory of theoretical study. Early and subsequent works
+established its energy spectrum, low-lying eigenstates, and                                                                                                                                                                            
+
+
+
+
+thermodynamic properties using exact, dimer-covering,                               (c)                               7 K H U P D O  S D U D P D J Q H W L F  U H J L P H
+                                                                                                                                                                                                                                          
+
+
+                                                                                                                                                                                                                                       
+
+
+and symmetry-based approaches [21–24]. More recently,                                                                                                                                                                                  
+
+
+
+
+the complete closed-form energy spectrum has also been                                                                                                                                                                                 
+
+
+
+
+                                                                                                                                                                                                                                                TN
+                                                                  Δ
+                                                                                                                                                                                                                                       
+
+
+derived using spin and point-group projectors [25]. These                
+                                                                                                                                              0.5
+                                                                                                                                                     0
+                                                                                                                                                                                                                                          
+
+
+                                                                                                                                           g c)
+studies, however, primarily concern the isolated finite                  
+
+
+                                                                         
+                                                                                     4 X D Q W X P
+
+                                                                                     G L V R U G H U H G
+                                                                                                                            1.1
+                                                                                                                               5 6(g
+                                                                                                                                       −                                                       1 p H O  $ ) 0  S K D V H
+                                                                                                                                                                                                                                          
+
+
+                                                                                                                                                                                                                                          
+
+                                                                                                                     T N=
+cluster. They do not address how the internal cube states                
+                                                                                     S K D V H
+
+                                                                                                           gc
+                                                                                                                                                                                                                                          
+
+
+
+
+evolve into collective excitations and long-range magnetic                
+                                                                                                                                                    
+
+                                                                                                                                                               g
+                                                                                                                                                                                                                       
+                                                                                                                                                                                                                                        
+
+
+
+
+order in a thermodynamic three-dimensional lattice of
+periodically coupled cubes.
+                                                                FIG. 1. (a) Schematic illustration of the three-dimensional
+   In this paper, we investigate the cubic-block Heisenberg     cubic-block Heisenberg model. The solid blue bonds denote
+model on a three-dimensional simple-cubic lattice, which        the intra-unit-cell coupling J1 , while the dashed black bonds
+features the simplest spatial two-period modulation, real-      denote the inter-unit-cell coupling J2 . Solid and hollow circles
+ized by grouping eight sites arranged in a 2 × 2 × 2 block.     represent spin-up and spin-down states, respectively, in the
+The Heisenberg model defined on this lattice contains only      Néel antiferromagnetic (AFM) phase. (b) Brillouin zones
+two exchange couplings: a nearest-neighbor interaction J1       of the underlying simple-cubic lattice (outer box) and the
+inside each cubic block, and an inter-unit coupling J2 link-    2 × 2 × 2 cubic unit cell (inner box). The red and blue paths
+ing adjacent cubes. The entire lattice is completely free       connect high-symmetry points of the outer and inner zones,
+                                                                respectively. The subscript s labels points of the smaller
+of geometric frustration and interaction frustration, mak-
+                                                                zone. We present the dynamical structure factor along the
+ing it ideally suited for large-scale quantum Monte Carlo       red path, using the microscopic spin coordinates. (c) Spin
+(QMC) simulations. We use stochastic series expansion           gap ∆ and Néel temperature TN as functions of g = J2 /J1 .
+quantum Monte Carlo combined with stochastic analytic           Both quantities are expressed in units of J1 . The gap is the
+continuation, self-consistent spin-wave theory, and exact       lowest magnetic excitation energy at the antiferromagnetic
+diagonalization of an isolated cube to characterize the         wave vector R = (π, π, π). The solid curves are guides to the
+quantum and thermal transitions and the evolution of            eye and meet at zero at the thermodynamic critical coupling
+magnetic excitation spectra between the isolated-cube and       gc . On the ordered side near gc , the Néel temperatures follow
+uniform-lattice limits. By tuning the dimensionless pa-         the leading square-root dependence indicated by the dashed
+rameter g = J2 /J1 , the system can be driven continuously      guide, TN = A(g − gc )1/2 [7, 29]. The amplitude is shown in
+                                                                the panel. Where the temperature error bars are not visible,
+from a long-range antiferromagnetic ground state to a
+                                                                they are smaller than the symbols.
+quantum paramagnet. According to the quantum-classical
+mapping, a three-dimensional Heisenberg system with dy-
+namical exponent z = 1 should display a ground-state
+                                                                theory. In Sec. III, we present the simulation results and
+quantum phase transition in the (3 + 1) = 4-dimensional
+                                                                data analysis. In Sec. IV, we summarize our main findings
+O(3) universality class, while its finite-temperature tran-
+                                                                and discuss possible future directions.
+sition is expected to fall back into the three-dimensional
+classical O(3) universality class [6–9, 26–28]. This model
+therefore offers a pristine theoretical platform for studying
+the crossover from quantum to thermal critical behavior.          II.                    MODEL, METHODS, AND DEFINITIONS
+The resulting comprehensive QMC data establish a numer-
+ical foundation that can directly inform and guide ongo-                                                             A.                Model Hamiltonian
+ing cold-atom experiments on three-dimensional quantum
+magnets.                                                           We consider the spin-1/2 Heisenberg model on a
+   The remainder of this paper is organized as follows. In      three-dimensional bipartite cubic-block lattice, shown in
+Sec. II, we introduce the cubic-block Heisenberg model,         Fig. 1(a). Each cubic unit cell contains 2 × 2 × 2 = 8 spin-
+define the relevant observables, and describe the numeri-       1/2 moments at the vertices of a cube. Under periodic
+cal and analytical methods used in this work, including         boundary conditions, each simulated finite lattice of even
+stochastic series expansion quantum Monte Carlo, stochas-       linear size L comprises (L/2)3 cubic unit cells, totaling
+tic analytic continuation, and self-consistent spin-wave        N = L3 sites.
+
+=== PAGE 3 ===
+                                                                                                                          3
+
+   The Heisenberg model defined on the cubic-block lattice     In the SSE formulation, this response is determined by
+is given by                                                    the spin winding number Wµ = (Nµ+ − Nµ− )/L through
+                  ∑︂              ∑︂                           ρµs = L2 ⟨Wµ2 ⟩/(βN ) [34, 35], which gives
+           H = J1    Si · Sj + J2     Si′ · Sj ′ ,     (1)
+                                       ⟨i′ j ′ ⟩                                       1 ⟨︂(︁ +       )︁2 ⟩︂
+                  ⟨ij⟩
+                                                                              ρµs =          Nµ − Nµ−        ,           (5)
+                                                                                      βN
+where Si denotes a spin-1/2 operator. The first summa-
+tion ⟨ij⟩ runs over nearest-neighbor bonds inside the same     where Nµ+ and Nµ− denote the total numbers of off-
+cubic unit cell, with antiferromagnetic coupling strength      diagonal operators transporting spin along the positive
+J1 > 0. The second summation ⟨i′ j ′ ⟩ runs over nearest-      and negative µ directions, respectively. We use the direc-
+neighbor bonds connecting different cubic unit cells, with     tional average ρs = (ρxs + ρys + ρzs )/3.
+antiferromagnetic coupling strength J2 > 0. Through-              Because a total twist angle Lϕµ across the sample
+out this work, we set J1 = 1 as the energy unit and use        yields a scale-invariant singular free-energy contribution
+g = J2 /J1 as the dimensionless tuning parameter.              at criticality, ∂ 2 F/∂ϕ2µ ∼ L2 in a d-dimensional thermal
+   To investigate this model across both phases and at         transition, so ρs ∼ L2−d [32]. For d = 3, this scaling
+finite temperatures, we combine stochastic series expan-       gives ρs ∼ L−1 and motivates locating TN from crossings
+sion quantum Monte Carlo (SSE-QMC) simulations with            of ρs L. At a zero-temperature quantum transition with
+stochastic analytic continuation (SAC), self-consistent        dynamical critical exponent z, the imaginary-time extent
+spin-wave theory (SCSW), and perturbative calculations         β ∼ Lz adds z effective dimensions, reducing the leading
+based on exact diagonalization of an isolated cube. For        scaling to ρs ∼ L2−(d+z) along fixed β/Lz [32]. For the
+zero-temperature and quantum-critical studies, we simu-        relativistic O(3) transition with z = 1 and d = 3, the
+late even system sizes from L = 8 to L = 64 with inverse       stiffness scales as ρs ∼ L−2 [7, 28].
+temperature β = 1/T = L (setting kB = 1).                         Introducing the correlation-length exponent ν and an
+                                                               irrelevant scaling field u with correction-to-scaling expo-
+                                                               nent ω > 0, we write the finite-size scaling forms near the
+  B.   Stochastic series expansion quantum Monte               quantum critical point gc at fixed β/Lz as
+                         Carlo                                                          [︃                       ]︃
+                                                                                                         β
+                                                                       ρs Ld+z−2 = Fρ (g − gc )L1/ν , z , uL−ω ,        (6)
+  We employ the SSE-QMC method with directed-loop                                                        L
+updates [30–32]. The partition function is expanded as
+                                                                                         [︃                       ]︃
+                                                                                                          β
+                                                                              R2 = FR (g − gc )L1/ν , z , uL−ω ,        (7)
+                              ∞                                                                          L
+                           ∑︂ ∑︂ βn
+        Z = Tr e−βH =                    ⟨α|(−H)n |α⟩,   (2)   where Fρ and FR are universal scaling functions. Here the
+                           α n=0
+                                 n!
+                                                               effective spacetime dimension D = d+z = 4 coincides with
+where {|α⟩} denotes the basis states in the S z representa-    the upper critical dimension of O(3) criticality. At leading
+tion. Using importance sampling of operator sequences,         order, when subleading corrections are neglected at fixed
+combined with loop updates, enables efficient exploration      β/L = 1, both ρs L2 and R2 become size independent at
+of the configuration space without a sign problem on the       g = gc . Away from criticality, ρs L2 grows with L in the
+cubic-block lattice.                                           ordered phase for g > gc and decays in the disordered
+   To characterize the phase transition, we use the Binder     phase for g < gc , while the single-component Binder ratio
+ratio of the z component of the staggered magnetization [6,    approaches R2 = 9/5 for an isotropically ordered three-
+33],                                                           component moment and R2 = 3 for Gaussian fluctuations
+                                                               in the gapped phase. Retaining subleading corrections
+                                 ⟨m4sz ⟩                       causes the finite-size intersections of ρs L2 and R2 to drift
+                         R2 =            ,               (3)   with L, and extrapolating these crossing drifts yields an
+                                ⟨m2sz ⟩2
+                                                               estimate of the thermodynamic critical coupling gc .
+where msz = N1 i (−1)xi +yi +zi Siz is the z component
+                   ∑︁                                             For the finite-temperature thermodynamic analysis, we
+of the staggered magnetization. Although spin-rotation         also measure the specific heat per spin and the uniform
+symmetry enforces ⟨msz ⟩ = 0 on any finite lattice in the      susceptibility per spin. In the SSE representation, the
+absence of a symmetry-breaking field, the even moments         specific heat is obtained from fluctuations of the expansion
+⟨m2sz ⟩ and ⟨m4sz ⟩ distinguish the ordered and disordered     order n,
+ground states and enter the Binder ratio R2 .                                         1 (︁ 2
+                                                                                          ⟨n ⟩ − ⟨n⟩2 − ⟨n⟩ .
+                                                                                                           )︁
+   The spin stiffness ρµs measures the response of the free                  Cv =                                        (8)
+                                                                                      N
+energy F to a uniform spin twist ϕµ per microscopic bond
+along direction µ,                                             At zero field, the uniform susceptibility per spin is
+                                                                                                            N
+                   1 ∂ 2 F ⃓⃓
+                            ⃓
+             µ                                                                  β ⟨︁                       ∑︂
+                                                                                     (Mz )2 ,                    Siz .
+                                                                                           ⟩︁
+           ρs =                  ,    µ = x, y, z.      (4)              χu =                       Mz =                 (9)
+                  N ∂ϕ2µ ⃓ϕ =0                                                  N
+                            µ                                                                              i=1
+
+=== PAGE 4 ===
+                                                                                                                           4
+
+Here Mz is the conserved total magnetization, with                       D.    Self-consistent spin-wave theory
+⟨Mz ⟩ = 0 by spin-inversion symmetry. The susceptibility
+is defined for a field along the z direction.                      We use linear spin-wave theory (LSWT) as a semiclas-
+                                                                sical description of the one-magnon spectrum in the Néel
+                                                                phase. Magnon interactions give a leading correction of
+         C.   Stochastic analytic continuation                  relative order 1/s [48]. We include this correction using
+                                                                self-consistent spin-wave theory (SCSW).
+   SSE-QMC provides imaginary-time spin correlations,              We first express the Hamiltonian in local spin frames
+from which real-frequency spectra can be reconstructed          aligned with the Néel reference configuration. Taking the
+by numerical analytic continuation such as the maximum          reference spins along ±z, we rotate the down spins by π
+entropy method [36, 37] or stochastic analytic continua-        about the y axis. All reference spins then point along +z,
+tion [38–46]; in this work we employ SAC.                       and a bond of type ℓ becomes
+   For the isotropic model, we measure the imaginary-time
+correlator defined as                                                         Hij = − Jℓ S˜︁iz S˜︁jz
+                                                                                      Jℓ (︂ ˜︁+ ˜︁+ ˜︁− ˜︁− )︂          (13)
+                            ⟨︁ z
+                G(q, τ ) = 3 S−q (τ ) Sqz (0) .
+                                             ⟩︁
+                                                      (10)                          −         Si Sj + Si Sj ,
+                                                                                       2
+The prefactor 3 follows from the SU (2) spin-rotation           where tildes denote local spin components and ℓ = 1, 2
+symmetry of the system, and q denotes the transfer wave         labels intra-cube and inter-cube bonds.
+vector. The spin operator in momentum space is defined            The Holstein–Primakoff (HP) transformation intro-
+as                                                              duces bosons ai , whose occupation n̂i = a†i ai counts the
+                                                                reduction of the local spin projection from s = 1/2. On
+                             N
+                        1 ∑︂ −iq·ri z                           the physical subspace ni = 0, . . . , 2s, the exact represen-
+                 Sqz = √       e   Si .                 (11)    tation is
+                         N i=1
+                                                                                      S˜︁iz = s − n̂i ,
+Here ri is the microscopic coordinate of site i; this Fourier                                 √︁
+convention gives the extended-zone response.                                         S˜︁i+ = 2s − n̂i ai ,              (14)
+   The imaginary-time correlation function G(q, τ ) satis-                           S˜︁i− = a†i 2s − n̂i .
+                                                                                                √︁
+fies the following integral relation with the real-frequency
+dynamical spin structure factor S(q, ω):                        Expanding the HP square roots in Eq. (14) to the order
+                                                                required for the quartic Hamiltonian gives
+               1 ∞
+                 ∫︂               [︂                ]︂
+   G(q, τ ) =         dω S(q, ω) e−τ ω + e−(β−τ )ω . (12)                      S˜︁iz = s − n̂i ,
+               π 0
+                                                                                       √
+                                                                                            (︃                  )︃
+                                                                                 +                 n̂i ai
+Specifically, we adopt the equal-weight δ-function SAC                        Si = 2s ai −
+                                                                               ˜︁                          + ··· ,
+                                                                                                    4s                  (15)
+scheme reviewed in Ref. [47]. The sampling is performed                                     (︄                   )︄
+                                                                                       √             †
+for the spectrum proportional to (1 + e−βω )S(q, ω), nor-                        −               † a i n̂i
+malized by its integral. We represent this spectrum by                        S˜︁i = 2s ai −               + ··· .
+                                                                                                     4s
+equal-weight δ functions and sample their frequencies
+with probability proportional to exp[−χ2 /(2Θ)]. Here           Substitution into Eq. (13) yields H = Ecl + H2 + H4 + · · · ,
+χ2 measures the covariance-weighted deviation from the          where Ecl = − 32 N s2 (J1 + J2 ) is the classical reference
+imaginary-time data, and Θ is the sampling temperature.         energy. The quadratic and quartic contributions on each
+We average over the sampled spectra and restore the             bond are
+normalization of Eq. (12).                                                             (︂                           )︂
+   To reveal the structure of the magnetic excitation spec-                H2,ij = Jℓ s n̂i + n̂j − ai aj − a†i a†j     (16)
+trum, we calculate the dynamical spin structure factor
+S(q, ω) along high-symmetry momentum paths in the               and
+three-dimensional Brillouin zone. Specifically, we con-
+                                                                              H4,ij = − Jℓ n̂i n̂j
+sider the path Γ(0, 0, 0) → M (π, π, 0) → R(π, π, π) →
+Γ(0, 0, 0) → X(0, 0, π) → M (π, π, 0).                                                  Jℓ (︁
+                                                                                      +       n̂i ai aj + ai n̂j aj     (17)
+   In this work, all dynamical correlation functions are                                 4
+                                                                                      + a†i n̂i a†j + a†i a†j n̂j .
+                                                                                                                 )︁
+measured on periodic cubic lattices with Lx = Ly = Lz =
+L; for the spectra presented in Sec. III B, we use L = 16
+and inverse temperature β = L. To interpret these spectra          The quadratic and quartic terms are of orders s and s0 ,
+across both phases, we compare them with self-consistent        respectively. Thus H4 provides the leading interaction cor-
+spin-wave theory in Sec. II D on the ordered side and           rection of relative order 1/s to LSWT. LSWT retains only
+first-order triplon perturbation theory in Sec. III B on the    Ecl + H2 and neglects the magnon interactions contained
+disordered side.                                                in H4 .
+
+=== PAGE 5 ===
+                                                                                                                               5
+
+   Fourier transformation and Bogoliubov diagonalization                         A.   Quantum phase transition
+of H2 for the eight-site unit cell give
+                      √︂
+                                      2
+                                                                        We first discuss the ground-state phase diagram of the
+            ων (q) = s [3(J1 + J2 )] − λ2ν (q),     (18)             cubic-block Heisenberg model. At exactly g = J2 /J1 = 0,
+where ν = 1, . . . , 4 labels the four branches, each carrying       the inter-cube coupling vanishes and the system decom-
+a twofold mode degeneracy at generic momenta. The                    poses into independent eight-site cubic units. Each iso-
+quantities λν (q) are                                                lated cube has a nondegenerate singlet ground state, and
+                                                                     the lowest magnetic excitation is a triplet separated from
+                  λ1 (q) = |fx | + |fy | + |fz |,            (19)    the ground state by a finite gap, which can be obtained
+                  λ2 (q) = |fx | − |fy | − |fz |,            (20)    by exact diagonalization. Consequently, the many-body
+                  λ3 (q) = −|fx | + |fy | − |fz |,           (21)    ground state at g = 0 is a direct product of cube singlets
+                                                                     and has neither long-range magnetic order nor gapless
+                  λ4 (q) = −|fx | − |fy | + |fz |,           (22)    magnetic excitations.
+with                                                                    A weak but finite inter-cube coupling J2 hybridizes the
+           √︂                                                        local triplet excitations and allows them to propagate
+ |fµ | =     J12 + J22 + 2J1 J2 cos(2qµ ),      µ = x, y, z. (23)    between neighboring cubes. However, an infinitesimal J2
+                                                                     cannot close the finite excitation gap of the isolated cube
+Here q = (qx , qy , qz ) uses the microscopic momentum               immediately. The gapped state therefore remains stable
+coordinates of the path above, with the nearest-neighbor             over a finite interval 0 ≤ g < gc . We refer to this regime
+spacing set to unity.                                                as the cube-singlet quantum-paramagnetic, or quantum-
+   We treat the quartic terms using a self-consistent                disordered, phase. It is characterized by short-ranged
+Hartree–Fock decoupling [49]. Pairs of boson opera-                  spin correlations, a vanishing staggered magnetization
+tors are replaced by their expectation values, yielding              in the thermodynamic limit, and a finite spin gap. The
+quadratic corrections. For the present model, lattice sym-           spin-gap estimates in Fig. 1(c) are obtained from long-
+metry reduces the independent averages to the on-site                imaginary-time correlations at R = (π, π, π) using L = 16
+occupation n = ⟨a†i ai ⟩ and the bond-pair correlations              (β = 16); the fitting procedure and finite-size checks at
+mℓ = ⟨ai aj ⟩. The occupation reduces the local ordered              representative couplings are presented in Appendix A.
+moment to s − n, while m1 and m2 describe correlated                    In the opposite uniform limit, g = 1, one has J1 = J2 ,
+fluctuations on intra-cube and inter-cube bonds, respec-             and the model reduces to the standard spin-1/2 nearest-
+tively.                                                              neighbor Heisenberg antiferromagnet on the simple-cubic
+   Decoupling Eq. (17) preserves the quadratic bond struc-           lattice. Quantum Monte Carlo calculations have estab-
+ture of Eq. (16). The correction can therefore be incorpo-           lished long-range Néel order in this system, with a finite-
+rated through effective exchanges                                    temperature transition at TN = 0.946(1) belonging to the
+                               (︂    n mℓ )︂                         three-dimensional classical O(3) universality class [52].
+                   Jℓeff = Jℓ 1 − +            .              (24)   At zero temperature, the ordered phase has a finite stag-
+                                     s     s
+                                                                     gered magnetization and spin stiffness, while spontaneous
+Starting from the LSWT solution, we evaluate n and mℓ
+                                                                     breaking of continuous spin-rotation symmetry produces
+in the ground state of the renormalized Bogoliubov Hamil-
+                                                                     gapless Goldstone spin-wave modes.
+tonian and update Jℓeff until self-consistency is reached.
+                                                                        The distinct limits at g = 0 and g = 1 imply at least
+   The SCSW dispersions of the cubic-block Heisenberg
+                                                                     one quantum phase transition as g increases. Our results
+model follow directly from Eqs. (18)–(23) with Jℓ re-
+                                                                     identify a single continuous transition at gc = 0.17607(5),
+placed by Jℓeff . We then use these effective exchanges in
+                                                                     separating the gapped cube-singlet phase from the gapless
+SpinW [50] to calculate the one-magnon spectral intensi-
+                                                                     Néel-ordered phase. As g approaches gc from the ordered
+ties.
+                                                                     side, the spin stiffness vanishes continuously.
+   For the uniform model at g = 1, the two effective ex-
+changes are equal. We use the one-site crystallographic                 Figures 2(a) and 2(b) show the finite-size crossings
+unit cell of the simple-cubic lattice for the uniform dis-           of ρs L2 and R2 at β = L. As expected from Eqs. (6)
+persion discussed                                                    and (7), subleading corrections shift the crossing points
+                     √︂in Sec. III B. The SCSW dispersion            between system-size pairs (L, L + 8) systematically with
+                 eff
+is ω(q) = 6sJ           1 − γq2 , where J eff = J1eff = J2eff and    increasing L. Expanding the scaling functions around
+γq = (cos qx + cos qy + cos qz )/3.                                  g = gc yields the leading drift gcX (L) = gc +aX L−(1/ν+ωX )
+                                                                     for X = ρ or R2 , where ωX is an effective correction
+                                                                     exponent absorbing subleading and logarithmic effects [7,
+  III.     NUMERICAL RESULTS AND ANALYSIS                            51]. Figure 2(c) displays these crossing points against 1/L.
+                                                                     We fit the crossing drift over L = 8–64 with ν = 1/2 fixed.
+  We first establish the zero-temperature phase boundary             The joint extrapolation of the ρs L2 and R2 crossings gives
+and examine its critical behavior. We then analyze the               the thermodynamic estimate gc = 0.17607(5).
+evolution of the magnetic excitation spectra and finally                We next study the critical scaling of the spin stiffness
+discuss the finite-temperature response.                             directly. Because the staggered magnetization breaks
+
+=== PAGE 6 ===
+                                                                                                                                                                          6
+
+     1.4                                                     3                                                          0.178
+                                                                                                    L=32
+                                                                                                    L=40
+                                                                                                                                    R2 crossing
+     1.2           L=32
+                   L=40                                     2.8
+                                                                                                    L=48
+                                                                                                                                     s
+                                                                                                                                         L2 crossing
+                   L=48                                                                             L=56                0.177
+         1         L=56                                                                             L=64
+                   L=64
+                                                            2.6
+     0.8
+
+
+
+
+                                                                                                                gc(L)
+L2
+
+
+
+
+                                                       R2
+                                                                                                                        0.176
+ s
+
+
+
+
+     0.6
+                                                            2.4
+
+     0.4                                                                                                                0.175
+                                                            2.2
+     0.2
+                             (a)                                                  (b)                                                              (c)
+      0                                                      2                                                          0.174
+     0.1756        0.1758    0.176   0.1762   0.1764        0.1756       0.1758   0.176    0.1762     0.1764                    0           0.05             0.1   0.15
+                                 g                                                 g                                                                   1/L
+
+
+FIG. 2. Extraction of the quantum critical point gc . Panels (a) and (b) show the scaled spin stiffness ρs L2 and the Binder ratio
+R2 , respectively, at inverse temperature β = L, as functions of the coupling ratio g. Error bars are smaller than the symbol
+size. For clarity, panels (a) and (b) show only L = 32, 40, 48, 56, and 64. Crossings of curves for pairs of system sizes (L, L + 8)
+define finite-size estimates gcρ (L) and gcR2 (L), which are shown in panel (c). The crossing-point drift is fitted using the effective
+finite-size form gcX (L) = gc + aX L−(1/ν+ωX ) , where X = ρ, R2 [7, 51]. A common thermodynamic critical point is used, while
+the correction parameters are observable dependent. The exponent ν = 1/2 is fixed to its mean-field value at the upper critical
+dimension, and ωX is treated as an effective correction exponent. The joint extrapolation gives gc = 0.17607(5).
+
+
+                                                                                       standard deviation for L = 40–64. The fitted gc lies
+         1.4
+                                                                                       within the uncertainty of the crossing extrapolation, and
+         1.2
+                                                                                       the fitted exponent is consistent with the leading O(3)
+                                                                                       value ν = 1/2.
+             1
+
+         0.8                                                                                               B.      Magnetic excitations
+L2   s
+
+
+
+
+         0.6                                                      L=40                    Having established the ground-state phase boundary
+                                                                  L=44
+                                                                  L=48                 and quantum critical universality class, we now examine
+         0.4
+                                                                  L=52                 how the dynamical spin excitations evolve across gc . Fig-
+                                                                  L=56                 ure 4 shows the dynamical spin structure factor S(q, ω)
+         0.2                                                      L=60
+                                                                  L=64                 obtained from SSE-QMC combined with SAC along the
+             0                                                                         high-symmetry path defined in Sec. II C and illustrated
+             -10            -5            0            5                 10            in Fig. 1(b). To make weak spectral features visible, the
+                                                                                       color scale is capped at S(q, ω) = 3, so all larger values
+                                                                                       are shown in the same color.
+FIG. 3. Finite-size scaling collapse of the spin stiffness ρs L2                          We compare the QMC-SAC spectra with the SCSW
+for L = 40, 44, 48, 52, 56, 60, and 64. The horizontal axis is                         results of Sec. II D. In Fig. 4(a1), the white curve shows
+tL1/ν , with t = (g−gc )/gc . The collapse yields gc = 0.17603(1)                      the SCSW magnon dispersion of the uniform simple-cubic
+and ν = 0.505(9).
+                                                                                       antiferromagnet at g = 1, calculated using a one-site
+                                                                                       unit cell. The SCSW dispersions in panels (b1)–(g1) are
+                                                                                       calculated using the eight-site cubic cell.
+continuous spin-rotation symmetry spontaneously, the
+                                                                                          Within the Néel-ordered regime, reducing g from unity
+transition at z = 1 belongs to the (3+1)-dimensional O(3)
+                                                                                       makes the intra-cube and inter-cube bonds increasingly
+universality class [7, 29] at its upper critical dimension
+                                                                                       inequivalent and reconstructs the excitation spectrum.
+D = d + z = 4, where the leading correlation-length
+                                                                                       The acoustic branch remains gapless at R in the thermo-
+exponent is ν = 1/2. Neglecting the subleading terms
+                                                                                       dynamic limit, as required by the spontaneous breaking
+in Eq. (6) at fixed β/L = 1 and introducing the reduced
+                                                                                       of spin-rotation symmetry. With decreasing g, the weaker
+coupling t = (g − gc )/gc , we analyze the data for L = 40–
+                                                                                       coupling J2 reduces inter-cube propagation, while the
+64 using the leading scaling form
+                                                                                       internal cube excitation energies remain set primarily by
+                      (︂      )︂         g − gc                                        J1 . Consequently, the separation between the low- and
+           ρs L2 = F tL1/ν ,         t=         .      (25)                            high-energy modes becomes increasingly pronounced.
+                                           gc
+                                                                                          In panels (b1) and (c1) of Fig. 4, the SCSW dispersions
+Varying both gc and ν in the collapse in Fig. 3, we obtain                             follow the low-energy QMC-SAC branches near R at
+gc = 0.17603(1) and ν = 0.505(9). The uncertainty in                                   g = 0.7 and 0.6, and capture the overall energy scale near
+gc reflects the variation with the range of system sizes                               M . However, the high-energy QMC-SAC response near
+included in the fit. The uncertainty in ν is the bootstrap                             M is significantly broader than the sharp one-magnon
+
+=== PAGE 7 ===
+                                                                                                                                             7
+
+    5                              3     5                          3     5                           3     5                          3
+        (a1)           g=1.0                 (b1)       g=0.7                 (c1)        g=0.6                 (d1)       g=0.5
+                                   2.5                              2.5                               2.5                              2.5
+    4                                    4                                4                                 4
+                                   2                                2                                 2                                2
+    3                                    3                                3                                 3
+                                   1.5                              1.5                               1.5                              1.5
+    2                                    2                                2                                 2
+                                   1                                1                                 1                                1
+
+    1                              0.5   1                          0.5   1                           0.5   1                          0.5
+
+    0                              0     0                          0     0                           0     0                          0
+           M   R       X       M                M   R   X       M                M   R    X       M                M   R   X       M
+
+
+    5                              3     5                          3     5                           3     5                          3
+        (a2)          g=1.0                  (b2)       g=0.7                 (c2)        g=0.6                 (d2)       g=0.5
+    4                              2.5   4                          2.5   4                           2.5   4                          2.5
+
+                                   2                                2                                 2                                2
+    3                                    3                                3                                 3
+                                   1.5                              1.5                               1.5                              1.5
+    2                                    2                                2                                 2
+                                   1                                1                                 1                                1
+    1                              0.5   1                          0.5   1                           0.5   1                          0.5
+
+    0                              0     0                          0     0                           0     0                          0
+           M   R       X       M                M   R   X       M                M   R    X       M                M   R   X       M
+
+
+    5                              3     5                          3     5                           3     5                          3
+        (e1)           g=0.4                 (f1)       g=0.3                 (g1)        g=0.2                 (h1)       g=0.1
+                                   2.5                              2.5                               2.5                              2.5
+    4                                    4                                4                                 4
+                                   2                                2                                 2                                2
+    3                                    3                                3                                 3
+                                   1.5                              1.5                               1.5                              1.5
+    2                                    2                                2                                 2
+                                   1                                1                                 1                                1
+
+    1                              0.5   1                          0.5   1                           0.5   1                          0.5
+
+    0                              0     0                          0     0                           0     0                          0
+           M   R       X       M                M   R   X       M                M   R    X       M                M   R   X       M
+
+
+    5                              3     5                          3     5                           3     5                          3
+        (e2)          g=0.4                  (f2)       g=0.3                 (g2)        g=0.2                 (h2)       g=0.1
+    4                              2.5   4                          2.5   4                           2.5   4                          2.5
+
+                                   2                                2                                 2                                2
+    3                                    3                                3                                 3
+                                   1.5                              1.5                               1.5                              1.5
+    2                                    2                                2                                 2
+                                   1                                1                                 1                                1
+    1                              0.5   1                          0.5   1                           0.5   1                          0.5
+
+    0                              0     0                          0     0                           0     0                          0
+           M   R       X       M                M   R   X       M                M   R    X       M                M   R   X       M
+
+
+
+
+FIG. 4. Dynamic spin structure factor S(q, ω) of the three-dimensional cubic-block Heisenberg model along the high-symmetry
+path Γ → M → R → Γ → X → M . Panels (a1)–(h1) show the spectra obtained from SSE-QMC combined with SAC. The white
+curve in (a1) shows the SCSW magnon dispersion of the uniform simple-cubic model. The white curves in (b1)–(g1) show the
+SCSW dispersions calculated using the 2 × 2 × 2 unit cell. The yellow lines in panel (h1) show the inter-cube triplet dispersions
+obtained from first-order perturbation theory for T1 , T2 , and T3 . Panels (a2)–(g2) show the SCSW one-magnon spectra with
+Gaussian broadening of FWHM 0.25J1 . Panel (h2) shows LSWT about an assumed Néel state for comparison only. The panel
+pairs (a1,a2), (b1,b2), (c1,c2), (d1,d2), (e1,e2), (f1,f2), (g1,g2), and (h1,h2) correspond, respectively, to g = J2 /J1 = 1.0, 0.7, 0.6,
+0.5, 0.4, 0.3, 0.2, and 0.1. Energies are expressed in units of J1 .
+
+
+peaks in panels (b2) and (c2), reflecting multi-magnon                    separated from a nearly flat high-energy band. In the
+continuum contributions and strong quantum fluctuations                   cube-singlet phase at g = 0.1, Fig. 4(h1) shows a gapped
+that neither LSWT nor SCSW captures. In SCSW, the                         dispersive branch and a flat high-energy band. At this
+folding into the eight-site cubic cell already splits the low-            coupling, long-range Néel order is absent and the SCSW
+and high-energy branches as soon as g < 1; in the QMC-                    decoupling around a classical ordered state breaks down;
+SAC spectra, however, this separation becomes clearly                     therefore, Fig. 4(h2) shows unrenormalized LSWT about
+resolved only at smaller g because of the finite energy                   an assumed Néel state for comparison only, illustrating
+resolution of SAC at higher frequencies.                                  that spin-wave theory fails to capture the gapped triplon
+   Panels (d1)–(f1) of Fig. 4 show that the low-energy                    physics. Instead, the yellow curves overlaid on Fig. 4(h1)
+branch remains dispersive as g decreases from 0.5 to                      are the inter-cube triplon dispersions obtained from first-
+0.3. The high-energy feature becomes less dispersive and                  order perturbation theory in J2 starting from the exact
+separates from the low-energy branch, reflecting weaker                   eigenstates of an isolated cube, as summarized below (see
+propagation between cubes.                                                Appendix D for more details).
+   At g = 0.2, just inside the Néel-ordered phase, Fig. 4(g1)               To identify the triplon excitations, we start from the
+still displays a gapless low-energy branch near R, clearly                energy spectrum of an isolated cube. Figure 5 shows
+
+=== PAGE 8 ===
+                                                                                                                                                               8
+
+           8                                                                                       Table I shows that T1 , T2 , and T3 carry 98.72% of the
+                                                                                            (1 )
+                                                                                                   total weight. The higher triplet levels carry only 1.28%.
+           7                                                                  (3 )                 Because this weight is below the resolution limit of the
+                                                      (2 )
+           6        (1 )       (3 )
+                                                                                                   QMC-SAC method, they do not manifest as a distinct
+                                                      (6 )                    (3 )
+                               (3 )                                                                additional high-energy band in Fig. 4(h1), even though
+                    (2 )                              (1 )
+           5        (1 )       (4 )                   (2 )                    (1 )                 they are physically present. We therefore retain the three
+                               (3 )                                                                lowest triplet levels.
+ En − E0
+
+
+
+
+                               (3 )                   (2 )
+           4        (3 )       (2 )                   (6 )                                            To get the dispersions of triplon excitations of T1 , T2
+                    (1 )
+           3        (3 )
+                               (3 )                                                                and T3 , we use the first-order perturbation theory which
+                    (2 )       (( 33 ))               (1 )                                         is shown with detail in Appendix D. These dispersions
+           2
+                                                                                                   are shown below:
+           1                   (1 )                                                                   (1)                 [︁                              ]︁
+                                                                                                     ω1 (q) = ∆1 − 2j1 cos(2qx ) + cos(2qy ) + cos(2qz ) ,
+           0        (1 )                                                                                                                                     (28)
+                0          2                      6                      12            20
+                                                                                                      (1)                 [︁                              ]︁
+                                                             S2tot = S(S + 1)
+                                                                                                     ω2,x (q) = ∆2 + 2j2 cos(2qx ) − cos(2qy ) − cos(2qz ) ,
+                                                                                                                                                             (29)
+                                                                                                      (1)                 [︁                                  ]︁
+FIG. 5. Energy spectrum of the isolated spin-1/2 Heisenberg                                          ω3,x (q) = ∆3 + 2j3 − cos(2qx ) + cos(2qy ) + cos(2qz ) .
+cube in the Mz = 0 sector. Levels are grouped by total spin                                                                                                  (30)
+S. Numbers in parentheses give the multiplicity within this
+sector.                                                                                            Here Eqs. (29) and (30) give one representative (x) branch
+                                                                                                   of the threefold-degenerate T2 and T3 manifolds; the
+                                                                                                                                           (1)   (1)       (1)
+the levels obtained by exact diagonalization (ED) in the                                           other two branches of each manifold, ω2,y , ω2,z and ω3,y ,
+                                ∑︁8                                                                 (1)
+Mz = 0 sector, where Mz = i=1 Siz is the eigenvalue of                                             ω3,z , are obtained by cyclically permuting (qx , qy , qz )
+                                    z                                                              in Eqs. (29) and (30). The effective triplon hopping
+the total cube spin component Stot     . The singlet ground-
+state energy is E0 = −4.820089374375. We label the                                                 amplitudes are set by the transition weights in Ta-
+S = 1 triplet energy levels by Tλ in order of increasing                                           ble I via jλ = J2 IG→Tλ /(6dλ ), giving j1 = 0.4680J2 ,
+energy Eλ and define triplet gaps ∆λ = Eλ − E0 . The                                               j2 = 0.1184J2 , and j3 = 0.0546J2 . In Fig. 4(h1), the T1
+three lowest triplet gaps are ∆1 = 0.8201, ∆2 = 2.2021,                                            dispersion closely follows the gapped low-energy branch,
+and ∆3 = 2.3389. At fixed Mz = 0, T1 has only one state,                                           while the T2 and T3 dispersions fall within the energy
+whereas T2 and T3 each have three states, distinguished by                                         range of the flat high-energy band.
+their reflection parities. Appendix C gives the details of
+the diagonalization and the valence-bond representations.
+   To determine which isolated-cube levels contribute most                                                C.   Thermal transition and thermodynamic
+strongly to the dynamic spin structure factor, we calcu-                                                                  properties
+late the transition weights from the singlet ground state
+|G; 0, 0⟩. A single-site spin operator can excite this singlet                                       The isolated-cube spectrum provides a local excitation
+ground state only to states with total spin S = 1 (triplet                                         scale. We now examine how this scale appears in the
+states). We write these states as |Tλ,α ; 1, Mz ⟩, where the                                       thermodynamic properties alongside the Néel ordering
+last two labels give the total spin S and Mz . The in-                                             temperature.
+dex α = 1, . . . , dλ labels the distinct triplets at energy                                         For g < gc , heating thermally populates magnetic
+Eλ . The spin spectral weight summed over sites and spin                                           excitations above the gap. We find no stable finite-
+components is                                                                                      temperature crossing in the spin stiffness or Binder ratio
+                                                                                                   over the sizes and temperatures studied, consistent with
+                                              dλ
+                                            8 ∑︂
+                                           ∑︂
+                                                 ⃓⟨Tλ,α ; 1, 0|Sjz |G; 0, 0⟩⃓2 ,
+                                                 ⃓                          ⃓                      a smooth crossover to the paramagnet.
+               IG→Tλ = 3                                                                    (26)     Figure 6(a) shows the crossings of ρs L at g = 0.5. To
+                                           j=1 α=1
+                                                                                                   estimate the Néel temperature TN , we collapse the data
+where the factor of 3 accounts for the three equivalent                                            using the three-dimensional finite-temperature scaling
+spin components. Since |G; 0, 0⟩ has total spin S = 0, the                                         form
+operator Sjz maps it exclusively into the S = 1, Mz = 0                                                                     [︃            ]︃
+                                                                                                                               T − TN 1/ν
+subspace. By completeness of the S = 1, Mz = 0 states                                                              ρs L = f          L       ,           (31)
+and the spin-1/2 identity (Sjz )2 = 1/4, summing Eq. (26)                                                                        TN
+over all triplet manifolds λ yields the exact sum rule
+                                                                                                   where f is a scaling function, TN is the Néel temperature,
+                                           8                                                       and ν is the correlation-length critical exponent. For
+∑︂                                        ∑︂                                           1
+           IG→Tλ = 3                            ⟨G; 0, 0|(Sjz )2 |G; 0, 0⟩ = 3 × 8 ×     = 6.      L = 40–64, the collapse in Fig. 6(b) gives TN = 0.6323(2)
+                                          j=1
+                                                                                       4           and ν = 0.70(3). The exponent is close to the three-
+ λ
+                                                                                            (27)   dimensional classical O(3) value, ν = 0.7112(5) [53].
+
+=== PAGE 9 ===
+                                                                                                                                                                      9
+
+
+TABLE I. Isotropic local magnetic transition weights from the singlet ground state G to the triplet manifolds Tλ of the isolated
+eight-site cube. The weights are summed over all eight sites and all three spin components and are calculated using Eq. (26).
+Numerical values below 10−12 are reported as zero.
+  Transition process          G → T1 G → T2 G → T3 G → T4 G → T5 G → T6 G → T7 G → T8 G → T9 G → T10
+  ∆λ                          0.820089 2.202055 2.338895 3.202055 3.820089 4.131197 4.438123 4.820089 5.438123 5.990176
+  Isotropic transition weight 2.807740 2.131587 0.983668 0        0        0.025842 0.028439 0.022291 0        0.000432
+
+
+
+                                                                              1.4
+      0.7                                                                                                         TN
+                                                       L=32                         (a)                                                g = 0.1          g = 0.5
+              (a)                                                             1.2
+                                                       L=40                                           TN                               g = 0.176        g=1
+      0.6                                              L=48                                                                            g = 0.25
+                                                       L=56                    1
+      0.5                                              L=64
+                                                                              0.8
+      0.4
+
+
+
+
+                                                                        Cv
+                                                                              0.6
+
+      0.3                                                                            TN
+                                                                              0.4
+
+      0.2                                                                     0.2
+
+      0.1                                                                      0
+
+                                                                             -0.2
+        0                                                                           0.2         0.4       0.6   0.8    1       1.2     1.4       1.6    1.8       2
+              0.628      0.63   0.632    0.634        0.636                                                                T
+                                 T
+                                                                             0.12
+      0.7
+                                                                                    (b)                                                g = 0.1          g = 0.5
+                                                       L=40
+              (b)                                      L=44                   0.1                                                      g = 0.176        g=1
+      0.6                                                                                                                              g = 0.25
+                                                       L=48
+                                                       L=52
+      0.5                                              L=56                  0.08
+                                                       L=60
+      0.4                                              L=64
+                                                                             0.06
+                                                                        χu
+
+
+
+
+      0.3
+                                                                             0.04
+      0.2
+                                                                             0.02
+      0.1
+
+        0                                                                      0
+                                                                                          0.5         1         1.5    2         2.5         3         3.5        4
+         -3         -2     -1    0        1       2           3                                                            T
+
+
+FIG. 6. Procedure for determining the Néel temperature TN ,          FIG. 7. Thermodynamic response of the cubic-block Heisen-
+using g = 0.5 as an example. (a) Temperature dependence of            berg model at L = 32: (a) specific heat per spin Cv and (b)
+the scaled spin stiffness ρs L for system sizes L = 32, 40, 48, 56,   uniform susceptibility per spin χu as functions of tempera-
+and 64. (b) Data collapse of ρs L for the largest system sizes.       ture. Colors and marker shapes distinguish the coupling ratios
+The best-fitting critical exponent is ν = 0.70(3), and the            g = 0.1, 0.176, 0.25, 0.5, and 1. In (a), color-matched arrows
+resulting Néel temperature is TN = 0.6323(2).                        indicate the Néel temperatures TN determined from the spin
+                                                                      stiffness, and markers are displayed more densely near the
+                                                                      peaks and TN than elsewhere. In (b), markers are displayed
+                                                                      uniformly in temperature.
+   Furthermore, the Néel temperatures TN at different
+values of g are determined from the crossings of the scaled
+spin stiffness ρs L and plotted in Fig. 1(c). Representa-
+tive crossings for g = 0.3 and g = 1 are presented in                 evolve with the inter-cube coupling, Fig. 7 compares
+Appendix B. The finite-size crossing at g = 1 lies close to           specific heat Cv and uniform magnetic susceptibility
+the thermodynamic-limit value TN = 0.946(1) reported                  χu for representative coupling ratios on both sides of
+by Sandvik [52]. Near gc , the dependence of TN (g) on g              gc . For weak inter-cube coupling, Cv exhibits a broad
+agrees well with the leading (3+1)-dimensional mean-field             maximum near T ≃ 0.6, whose position changes little
+scaling relation TN ∝ (g − gc )νz = (g − gc )1/2 [7, 29].             from the quantum-disordered regime up to approximately
+   To reveal how the local and collective thermal scales              g = 0.3. This scale is close to the isolated-cube value
+
+=== PAGE 10 ===
+                                                                                                                      10
+
+  ∗
+Tcube  = 0.6148 obtained from exact diagonalization, in-       energy range of the flat high-energy band.
+dicating that the broad maximum is governed primarily            Near gc on the ordered side, the Néel temperature lies
+by short-range intra-cube correlations and the local cube      well below the broad specific-heat maximum associated
+excitation spectrum.                                           with intra-cube correlations. The two thermal features
+   On the magnetically ordered side of the quantum crit-       approach each other as the inter-cube exchange increases.
+ical point, as illustrated by g = 0.25, the specific heat      Together, the excitation spectra and the thermal response
+exhibits two distinct features reflecting different physical   show how the energy scales of an isolated cube persist
+scales: a sharp lower-temperature peak at TN marking           while coupling between cubes establishes long-range order.
+the onset of long-range Néel order, and a broad higher-       These results provide benchmarks for cold-atom exper-
+                                ∗                              iments in optical lattices, where varying the exchange
+temperature maximum near Tcube       driven by short-range
+intra-cube correlations. As g increases, TN (g) shifts up-     between cubes could test the predicted evolution of the
+ward toward the local cube scale, while the position of the    excitation spectrum and the Néel temperature.
+broad cube-related maximum remains nearly unchanged
+for weak inter-cube coupling. Around g ≃ 0.35, the two
+features begin to overlap and evolve into a single peak,                      ACKNOWLEDGMENTS
+which continuously approaches the specific-heat feature
+of the uniform simple-cubic antiferromagnet.                      We thank Xuyang Liang, Hexuan Zheng, Langye He,
+   The uniform susceptibility in Fig. 7(b) provides com-       and Muwei Wu for helpful discussions. This project is sup-
+plementary information about the thermal population            ported by NKRDPC-2022YFA1402802, NSFC-12474248,
+of magnetic excitations. At g = 0.1, χu is strongly sup-       NSFC-12494591, NSFC-92565303, Guangdong Provincial
+pressed at low temperature and increases upon heating,         Key Laboratory of Magnetoelectric Physics and Devices
+consistent with thermally activated magnetic excitations       (No. 2026B1212170049), Research Center for Magnetoelec-
+above a gapped cube-singlet ground state. The near-            tric Physics of Guangdong Province (2024B0303390001),
+critical curve at g = 0.176 shows a weaker suppression         and Guangdong Provincial Quantum Science Strategic
+over the displayed temperature range. For these weak           Initiative (GDZX2601002, GDZX2401010).
+couplings, the broad maximum in χu sits at a higher tem-
+perature than that in Cv because Cv reflects all thermal
+excitations including nonmagnetic singlets, whereas χu
+probes only magnetic multiplets weighted by Mz2 .
+   For g = 0.25 and 0.5, the uniform susceptibility varies
+weakly at low temperature and approaches a finite zero-
+temperature limit. In the Néel-ordered phase, sponta-
+neous breaking of SU (2) symmetry produces gapless spin-
+wave excitations and allows a uniform field to cant the
+staggered moments transversely, yielding a nonzero suscep-
+tibility as T → 0 [32]. At g = 1, the behavior is consistent
+with the simple-cubic results in Fig. 5 of Ref. [54].
+
+
+      IV.    CONCLUSIONS AND OUTLOOK
+
+   The cubic-block Heisenberg model undergoes a continu-
+ous quantum phase transition from the cube-singlet phase
+to the Néel-ordered phase as the inter-cube exchange in-
+creases. A joint extrapolation of the spin-stiffness and
+Binder-ratio crossings gives gc = 0.17607(5). The effec-
+tive correlation-length exponent ν = 0.505(9) is consistent
+with the leading mean-field value ν = 1/2 for (3 + 1)-
+dimensional O(3) criticality. On the ordered side, the
+finite-temperature scaling is consistent with the three-
+dimensional classical O(3) universality class.
+   In the Néel-ordered phase, SCSW describes the low-
+energy magnon dispersion. As the inter-cube exchange
+decreases, the high-energy spectral features become less
+dispersive. At weak coupling, the comparison with first-
+order triplon dispersions connects the gapped low-energy
+branch to the lowest triplet of the isolated cube. The
+dispersions from the next two triplet levels lie within the
+
+=== PAGE 11 ===
+                                                                                                                                                  11
+
+   Appendix A: Finite-size effects on the spin gap                   102
+
+                                                                              (a)
+  At low temperatures, the spectrum at R = (π, π, π)
+                                                                          1
+is dominated by transitions from the ground state.                   10
+  ∑︁ corresponding discrete spectrum is S(R, ω) ≃
+The
+π n>0 An δ(ω − ∆n ). Substituting this discrete spec-
+trum into Eq. (12) gives                                             100
+
+                ∑︂      [︂                 ]︂
+     G(R, τ ) ≃     An e−∆n τ + e−∆n (β−τ ) ,   (A1)
+                                                                    10-1                g=0.01          g=0.15
+                 n>0
+                                                                                        g=0.05          g=0.17
+                                                                                        g=0.1           g=0.1759
+where ∆n = En − E0 is an excitation energy and An is                                    g=0.13
+its spectral weight. Higher-energy contributions decay              10-2
+more rapidly with imaginary time. When the lowest                             0         1           2    3         4       5   6      7       8
+excitation with nonzero spin spectral weight dominates,
+the correlation function reduces to
+                       [︂                      ]︂                    0.60
+          G(R, τ ) ≃ A e−∆fit τ + e−∆fit (β−τ ) . (A2)                                                                               g = 0.10
+                                                                                  (b)                                                g = 0.15
+
+The second term accounts for propagation around the                  0.50
+finite imaginary-time interval and gives the symmetry
+G(R, τ ) = G(R, β − τ ).
+   For the L = 16 data in Fig. 8(a), we fit Eq. (A2) over            0.40
+2 ≤ τ J1 ≤ 5, with A and ∆fit as free parameters and
+weights set by the inverse squared standard errors.
+   Figure 8(b) examines the size dependence at g = 0.10              0.30
+and 0.15, using L = 8, 16, 24, 32, 40, and 48. The shift at
+L = 8 is most pronounced for g = 0.15. For this coupling,
+we follow Lohöfer and Wessel [26] and fit the inverse gap           0.20
+                                                                              0             0.025       0.05           0.075   0.1        0.125
+to
+                  1      1
+                      =    + Be−L/ℓ ,                 (A3)
+                 ∆(L)   ∆∞                                     FIG. 8.     Spin-gap extraction and finite-size effects. (a)
+                                                               Imaginary-time spin correlations at R = (π, π, π) for L = 16
+where ℓ is the decay length and B is the amplitude. An         and β = 16 at different coupling ratios. Dashed curves are fits
+equal-weight fit for L ≥ 16 gives ∆∞ ≃ 0.2688. Including       to Eq. (A2) over 2 ≤ τ J1 ≤ 5. (b) Size dependence of the gap
+L = 8 changes the estimate by less than 10−5 J1 .              at g = 0.10 and 0.15. For L ≥ 16, the blue line gives the mean
+  At g = 0.10, the gaps for L ≥ 16 vary too little to          gap at g = 0.10 and the red curve gives the gap at g = 0.15
+constrain the decay length. Their mean gives ∆ ≃ 0.4986.       obtained by fitting 1/∆ to Eq. (A3).
+As a check, fitting the inverse gap over all six sizes gives
+∆∞ ≃ 0.49858. At both couplings, the L = 16 gaps lie
+within 0.3% of these estimates.
+
+=== PAGE 12 ===
+                                                                                                                                                 12
+
+ Appendix B: Néel temperature from spin-stiffness                              The isolated-cube Hamiltonian is
+                     crossings                                                                           ∑︂
+                                                                                             Hcube = J1       Si · Sj ,                         (C1)
+                                                                                                               ⟨ij⟩edge
+
+
+                                                                              where the sum runs over the twelve cube edges.
+                                                      L=18           L=30
+                                                                                 We exploit the U (1) spin symmetry by working in the
+       0.24                                           L=22           L=34     Mz = 0 sector, which contains C48 = 70 spin-product
+                                                      L=26           L=38
+       0.22
+                                                                              basis states. The cube Hamiltonian also commutes with
+                                                                              the three mirror-reflection operators σ̂x , σ̂y , and σ̂z . We
+        0.2                                                                   therefore decompose the Mz = 0 Hilbert space into mirror-
+       0.18                                                                   parity sectors η = (ηx , ηy , ηz ), with ηµ = ±1, and diag-
+                                                                              onalize the Hamiltonian independently within each sec-
+       0.16                                                                   tor. Since all states discussed below are restricted to
+       0.14                                                                   Mz = 0, we label each state by (S; ηx , ηy , ηz ), where S is
+              (a)                                                             the total spin. The ground state G has quantum num-
+       0.12
+                                                                              bers (0; +, +, +), while T1 has (1; −, −, −). The three
+          0.402     0.403   0.404   0.405   0.406   0.407    0.408    0.409   spatially degenerate components of T2 have (1; +, −, −),
+                                                                              (1; −, +, −), and (1; −, −, +), whereas those of T3 have
+                                                                              (1; +, +, −), (1; +, −, +), and (1; −, +, +).
+                                                                                 To illustrate the wave functions, we reexpress the singlet
+       0.55                                           L=18           L=30     ground state and triplet eigenstates in a VB representa-
+                                                      L=22
+                                                      L=26
+                                                                     L=34
+                                                                     L=38
+                                                                              tion [55]. For sites i < j, we define the singlet bond |sij ⟩
+        0.5                                                                   and the triplet bond |t0ij ⟩ with two-spin magnetization
+                                                                              m = 0 as
+       0.45
+                                                                                                           | ↑i ↓j ⟩ − | ↓i ↑j ⟩
+        0.4                                                                                      |sij ⟩ =           √            ,
+                                                                                                                      2
+                                                                                                                                                (C2)
+       0.35                                                                                                | ↑i ↓j ⟩ + | ↓i ↑j ⟩
+                                                                                                 |t0ij ⟩ =          √            .
+                                                                                                                      2
+        0.3   (b)
+                                                                              To construct the real-space VB representations shown in
+          0.941     0.942   0.943   0.944   0.945   0.946    0.947    0.948
+                                                                              Fig. 10, we follow the Rumer noncrossing principle [56]
+                                                                              to eliminate redundant singlet pairings. We enumerate
+                                                                              all coverings that pair the eight cube vertices into four
+FIG. 9. Scaled spin stiffness ρs L near the Néel temperature                 disjoint bonds along cube edges or face diagonals, and
+at (a) g = 0.3 and (b) g = 1. The lines connect the sampled                   retain only those without intersecting bond segments.
+temperatures as guides to the eye.                                            This leaves 45 noncrossing coverings.
+                                                                                 Let Cν denote the set of four bonds in the νth covering.
+   Figure 9 shows ρs L for L = 18, 22, 26, 30, 34, and 38.                    We define the corresponding all-singlet and one-triplet
+For L = 34 and 38, the crossings give T× /J1 = 0.406(1)                       valence-bond basis states as
+at g = 0.3 and 0.944(1) at g = 1. We read the crossings                                            ⨂︂
+off the plots to the precision of the sampled temperature                                 |ϕsν ⟩ =      |sij ⟩,
+grid and assign one temperature step, δT = 0.001, as                                                (ij)∈Cν
+the uncertainty in each estimate. This resolution suffices                                                                                      (C3)
+                                                                                                               ⎛                         ⎞
+                                                                                                                        ⨂︂
+to locate the phase boundary in Fig. 1(c). A more pre-                                   |ϕtν,b ⟩ = |t0ib jb ⟩ ⊗ ⎝                  |sij ⟩⎠ .
+cise thermodynamic-limit estimate would require finer                                                                (ij)∈Cν \{b}
+temperature sampling and a finite-size extrapolation.
+                                                                              Here, b = (ib , jb ) ∈ Cν denotes the bond whose singlet is
+                                                                              replaced by an m = 0 triplet.
+                                                                                 These states have (S, Mz ) = (0, 0) and (1, 0), respec-
+Appendix C: Exact diagonalization and valence-bond                            tively. The 45 coverings generate 45 × 4 = 180 triplet
+            states of the isolated cube
+                                                                              excited configurations. To determine the number of lin-
+                                                                              early independent states, we expand these configurations
+   We describe how we diagonalize the isolated cube and                       in the 70-dimensional Mz = 0 spin-product basis and form
+express its low-lying eigenstates in a valence-bond (VB)                      the corresponding coefficient matrices. Their ranks are
+basis. Earlier VB treatments of the Heisenberg cube used                      14 and 28 for the all-singlet and triplet sets, respectively.
+singlet and triplet coverings [22, 23].                                       These values agree with the dimensions of the S = 0 and
+
+=== PAGE 13 ===
+                                                                                                                                                  13
+
+
+
+
+FIG. 10. Valence-bond representations of the isolated-cube ground state G and representative Mz = 0 states from the three
+lowest triplet levels. The reflection parities are (+, +, +) for G, (−, −, −) for T1 , (+, −, −) for T2,1 , and (+, +, −) for T3,1 . The
+last two states correspond to T2,x and T3,z in the dispersion calculation. Blue bonds denote singlets and yellow bonds denote
+m = 0 triplet bonds. Each covering represents the normalized reflection-projected state in Eq. (C4).
+
+
+S = 1 sectors, C48 − C38 = 14 and C38 − C28 = 28, respec-                         expand each ED eigenstate in the selected set of d linearly
+tively. Therefore, the two VB sets span the complete                              independent projected VB states {|Φηrk ⟩}dk=1 as
+S = 0 and S = 1 subspaces within the Mz = 0 sector.
+                                                                                                                   d
+   The three mirror reflections generate the eight symme-                                                         ∑︂
+try operations I, σ̂x , σ̂y , σ̂z , σ̂x σ̂y , σ̂x σ̂z , σ̂y σ̂z , σ̂x σ̂y σ̂z .                       |ψ ED ⟩ =         ck |Φηrk ⟩.              (C5)
+Applying these operations to each singlet covering and                                                            k=1
+
+triplet excited configuration, we group configurations that                       Projecting Eq. (C5) onto the 70 orthonormal Mz = 0
+can be transformed into one another into the same re-                             spin-product basis states yields an overdetermined linear
+flection orbit. In this way, the 45 singlet coverings and                         system that uniquely determines c1 , . . . , cd for a fixed basis
+180 triplet configurations are reduced to 15 and 33 reflec-                       choice and eigenvector phase, with residual norm below
+tion orbits, respectively. In either set, let |ϕr ⟩ denote a                      10−14 for the ground state and all seven triplets considered
+representative of the rth orbit.                                                  here. Because the projected VB states are nonorthogonal,
+   For a target state with mirror parities η, we construct                        the numbers in Fig. 10 represent expansion coefficients
+the projector and normalized orbit state                                          rather than orthogonal amplitudes; exact forms are shown
+                               1 ∏︂                                               for T1 and T2,1 , and four-decimal values for G and T3,1 .
+                      Pη =               (I + ηµ σ̂µ ),
+                               8 µ=x,y,z
+                                                                        (C4)
+                                Pη |ϕr ⟩                                          Appendix D: First-order perturbation theory for the
+                    |Φηr ⟩ =              ,                                                       triplon dispersions
+                               ∥Pη |ϕr ⟩∥
+where I is the identity operator and vanishing projec-                              At small g = J2 /J1 , we treat the inter-cube coupling J2
+tions are discarded. The reflections act on the complete                          as a perturbation to the isolated cubes [18–20]. Labeling
+bond configuration, including the triplet bond, with the                          the Nc = (L/2)3 cubic unit cells by their positions R,
+signs from singlet-bond reorientation retained. The pro-                          we write the unperturbed ground state and the localized
+jected orbit states are generally linearly dependent. By                          one-triplon excited state on cube R as
+expanding them in the Mz = 0 spin-product basis and                                                  ⨂︂
+evaluating the corresponding matrix ranks, we obtain                                         |ψg ⟩ =      |G; 0, 0⟩R ,                   (D1)
+7 linearly independent states in the ground-state sector                                                R
+ηG = (+, +, +) and 4 in each triplet sector. For the
+                                                                                                                         ⨂︂
+                                                                                        |ψe,α (R)⟩ = |Tλ,α ; 1, 0⟩R              |G; 0, 0⟩R′ ,   (D2)
+real-space VB representations shown in Fig. 10, we use                                                                  R′ ̸=R
+the (−, −, −) component of T1 , the (+, −, −) component
+of T2 , and the (+, +, −) component of T3 .                                       for each retained triplet manifold Tλ with λ = 1, 2, 3.
+   To obtain the expansion coefficients in Fig. 10, we                            Here we work in the Mz = 0 sector, since the Mz = ±1
+
+=== PAGE 14 ===
+                                                                                                                                14
+
+sectors are degenerate by SU (2) symmetry, and use the              spacing is unity. Across the four shared-face bonds Bµ
+mirror-parity eigenstates |Tλ,α ; 1, 0⟩ (α = 1, . . . , dλ ) with   linking local vertex i on cube R to vertex j on cube
+parities ηλα,µ = ±1 along µ = x, y, z. Taking the Fourier           R + 2êµ , the transverse terms Si+ Sj− and Si− Sj+ vanish
+transform gives the momentum-space excited state                    for Mz = 0, leaving
+                                                                                                        ∑︂
+               q       1 ∑︂ iq·R                                      ⟨ψe,α (R+2êµ )|H|ψe,α (R)⟩ = J2       u∗λα,i uλα,j , (D5)
+             |ψe,α ⟩= √      e   |ψe,α (R)⟩.               (D3)
+                        Nc R                                                                              (i,j)∈Bµ
+
+
+By mirror symmetry perpendicular to each inter-cube                 where uλα,i = ⟨Tλ,α ; 1, 0|Siz |G; 0, 0⟩. Since |G; 0, 0⟩ is
+bond direction, distinct parity branches α ̸= α′ of T2 or           mirror-even and vertex j on the −µ face is the mirror im-
+T3 do not mix to first order, so each branch has dispersion         age of vertex i on the +µ face, we have uλα,j = ηλα,µ uλα,i .
+                                                                    Cubic symmetry further requires |uλα,i | = |uλ |, so
+            (1)        q       q                                    Eq. (D5) evaluates to ηλα,µ jλ with jλ = 4J2 |uλ |2 . From
+          ωλ,α (q) = ⟨ψe,α |H|ψe,α ⟩ − ⟨ψg |H|ψg ⟩.        (D4)     Eq. (26), IG→Tλ = 24dλ |uλ |2 with (d1 , d2 , d3 ) = (1, 3, 3),
+                                                                    giving jλ = J2 IG→Tλ /(6dλ ). Substituting this result and
+   Because |G; 0, 0⟩ is a spin singlet, ⟨G; 0, 0|Si |G; 0, 0⟩ =     the equal −2êµ contribution into Eq. (D4) yields
+0, so the inter-cube bonds vanish in |ψg ⟩ and ⟨ψg |H|ψg ⟩ =
+              q       q                                                     (1)
+                                                                                                 ∑︂
+Nc E0 . In ⟨ψe,α |H|ψe,α ⟩, the intra-cube sum gives (Nc −                ωλ,α (q) = ∆λ + 2jλ          ηλα,µ cos(2qµ ).      (D6)
+1)E0 + Eλ , which leaves ∆λ = Eλ − E0 after subtracting                                         µ=x,y,z
+⟨ψg |H|ψg ⟩. For the inter-cube sum, only nearest-neighbor
+cube displacements ±2êµ contribute, where êµ is the               Inserting the parities (−, −, −) for T1 , (+, −, −) for T2,x ,
+unit vector along µ = x, y, z and the microscopic lattice           and (−, +, +) for T3,x gives Eqs. (28)–(30).
+
+
+
+
+ [1] S. L. Sondhi, S. M. Girvin, J. P. Carini, and D. Shahar,       [12] P. N. Jepsen, J. Amato-Grill, I. Dimitrova, W. W. Ho,
+     Continuous quantum phase transitions, Rev. Mod. Phys.               E. Demler, and W. Ketterle, Spin transport in a tunable
+     69, 315 (1997).                                                     Heisenberg model realized with ultracold atoms, Nature
+ [2] S. Sachdev, Quantum phase transitions, Phys. World 12,              588, 403 (2020).
+     33 (1999).                                                     [13] S. Nascimbène, Y.-A. Chen, M. Atala, M. Aidelsburger,
+ [3] T. Giamarchi, Quantum Physics in One Dimension (Ox-                 S. Trotzky, B. Paredes, and I. Bloch, Experimental real-
+     ford University Press, Oxford, 2003).                               ization of plaquette resonating valence-bond states with
+ [4] B. Lake, D. A. Tennant, C. D. Frost, and S. E. Nagler,              ultracold atoms in optical superlattices, Phys. Rev. Lett.
+     Quantum criticality and universal scaling of a quantum              108, 205301 (2012).
+     antiferromagnet, Nat. Mater. 4, 329 (2005).                    [14] T. Chalopin, P. Bojović, D. Bourgund, S. Wang, T. Franz,
+ [5] M. B. Stone, I. A. Zaliznyak, T. Hong, C. L. Broholm,               I. Bloch, and T. Hilker, Optical superlattice for engineer-
+     and D. H. Reich, Quasiparticle breakdown in a quantum               ing Hubbard couplings in quantum simulation, Phys. Rev.
+     spin liquid, Nature 440, 187 (2006).                                Lett. 134, 053402 (2025).
+ [6] S. Jin and A. W. Sandvik, Universal Néel temperature in       [15] H.-J. Shao, Y.-X. Wang, D.-Z. Zhu, Y.-S. Zhu, H.-N.
+     three-dimensional quantum antiferromagnets, Phys. Rev.              Sun, S.-Y. Chen, C. Zhang, Z.-J. Fan, Y. Deng, X.-C.
+     B 85, 020409(R) (2012).                                             Yao, et al., Antiferromagnetic phase transition in a 3D
+ [7] Y. Q. Qin, B. Normand, A. W. Sandvik, and Z. Y. Meng,               fermionic Hubbard model, Nature 632, 267 (2024).
+     Multiplicative logarithmic corrections to quantum criti-       [16] Y.-F. Song, Y. Deng, and Y.-Y. He, Magnetic, thermody-
+     cality in three-dimensional dimerized antiferromagnets,             namic, and dynamical properties of the three-dimensional
+     Phys. Rev. B 92, 214401 (2015).                                     fermionic Hubbard model: A comprehensive Monte Carlo
+ [8] D.-R. Tan, C.-D. Li, and F.-J. Jiang, Classification for the        study, Phys. Rev. B 111, 035123 (2025).
+     universal scaling of Néel temperature and staggered mag-      [17] C. Gross and I. Bloch, Quantum simulations with ultra-
+     netization density of three-dimensional dimerized spin-1/2          cold atoms in optical lattices, Science 357, 995 (2017).
+     antiferromagnets, Phys. Rev. B 97, 094405 (2018).              [18] Y.-Y. Chang, J.-Q. Cheng, H. Shao, D.-X. Yao, and H.-
+ [9] D.-R. Tan and F.-J. Jiang, Universal scaling of three-              Q. Wu, Magnon, doublon and quarton excitations in 2D
+     dimensional dimerized quantum antiferromagnets on bi-               S = 1/2 trimerized Heisenberg models, Front. Phys. 19,
+     partite lattices, Phys. Rev. B 101, 054420 (2020).                  63202 (2024).
+[10] S. Trotzky, P. Cheinet, S. Fölling, M. Feld, U. Schnor-       [19] J.-Q. Cheng, J. Li, Z. Xiong, H.-Q. Wu, A. W. Sandvik,
+     rberger, A. M. Rey, A. Polkovnikov, E. A. Demler, M. D.             and D.-X. Yao, Fractional and composite excitations of
+     Lukin, and I. Bloch, Time-resolved observation and con-             antiferromagnetic quantum spin trimer chains, npj Quan-
+     trol of superexchange interactions with ultracold atoms             tum Mater. 7, 3 (2022).
+     in optical lattices, Science 319, 295 (2008).                  [20] X. Liang and D.-X. Yao, Magnetization plateaus in the
+[11] S. Hild, T. Fukuhara, P. Schauß, J. Zeiher, M. Knap,                two-dimensional S = 1/2 Heisenberg model with a 3 × 3
+     E. Demler, I. Bloch, and C. Gross, Far-from-equilibrium             checkerboard structure, Phys. Rev. B 111, 104426 (2025).
+     spin transport in Heisenberg quantum magnets, Phys.            [21] G. Dresselhaus, Ferro- and antiferromagnetism in a cubic
+     Rev. Lett. 113, 147205 (2014).                                      cluster of spins, Phys. Rev. 126, 1664 (1962).
+
+=== PAGE 15 ===
+                                                                                                                                 15
+
+[22] P. Iske and W. Caspers, Elementary excitations in anti-           as a special limit of stochastic analytic continuation
+     ferromagnetic Heisenberg systems, Physica A 146, 151              (2004), arXiv:cond-mat/0403055.
+     (1987).                                                      [41] K. Vafayi and O. Gunnarsson, Analytical continuation of
+[23] P. Moustanis and S. Thanos, The antiferromagnetic                 spectral data from imaginary time axis to real frequency
+     Heisenberg cube, Physica B 202, 65 (1994).                        axis using statistical sampling, Phys. Rev. B 76, 035115
+[24] J. Strečka and J. Čisárová, Magnetization process and         (2007).
+     adiabatic demagnetization of the antiferromagnetic spin-     [42] D. R. Reichman and E. Rabani, Analytic continuation
+     1/2 Heisenberg cubic cluster, Acta Phys. Pol. A 125, 26           average spectrum method for quantum liquids, J. Chem.
+     (2014).                                                           Phys. 131, 054502 (2009).
+[25] S. Ghassemi Tabrizi and T. D. Kühne, Analytical solutions   [43] O. F. Syljuåsen, Using the average spectrum method to
+     of symmetric isotropic spin clusters using spin and point         extract dynamics from quantum Monte Carlo simulations,
+     group projectors, Magnetism 4, 183 (2024).                        Phys. Rev. B 78, 174429 (2008).
+[26] M. Lohöfer and S. Wessel, Excitation-gap scaling near       [44] S. Fuchs, T. Pruschke, and M. Jarrell, Analytic continua-
+     quantum critical three-dimensional antiferromagnets,              tion of quantum Monte Carlo data by stochastic analytical
+     Phys. Rev. Lett. 118, 147206 (2017).                              inference, Phys. Rev. E 81, 056701 (2010).
+[27] Y. Q. Qin, B. Normand, A. W. Sandvik, and Z. Y. Meng,        [45] K. Ghanem and E. Koch, Average spectrum method for
+     Amplitude mode in three-dimensional dimerized antifer-            analytic continuation: Efficient blocked-mode sampling
+     romagnets, Phys. Rev. Lett. 118, 147207 (2017).                   and dependence on the discretization grid, Phys. Rev. B
+[28] H. D. Scammell, Y. Kharkov, Y. Q. Qin, Z. Y. Meng,                101, 085111 (2020).
+     B. Normand, and O. P. Sushkov, Unifying static and           [46] K. Ghanem and E. Koch, Extending the average spectrum
+     dynamic properties in three-dimensional quantum anti-             method: Grid point sampling and density averaging, Phys.
+     ferromagnets, Phys. Rev. B 96, 174414 (2017).                     Rev. B 102, 035114 (2020).
+[29] S. Sachdev, Quantum Phase Transitions, 2nd ed. (Cam-         [47] H. Shao and A. W. Sandvik, Progress on stochastic ana-
+     bridge University Press, Cambridge, 2011).                        lytic continuation of quantum Monte Carlo data, Phys.
+[30] O. F. Syljuåsen and A. W. Sandvik, Quantum Monte                 Rep. 1003, 1 (2023).
+     Carlo with directed loops, Phys. Rev. E 66, 046701 (2002).   [48] T. Oguchi, Theory of spin-wave interactions in ferro- and
+[31] A. W. Sandvik, Stochastic series expansion method with            antiferromagnetism, Phys. Rev. 117, 117 (1960).
+     operator-loop update, Phys. Rev. B 59, R14157 (1999).        [49] K. Liu and F. Wang, Schwinger boson symmetric spin
+[32] A. W. Sandvik, Computational studies of quantum spin              liquids of Shastry-Sutherland model, Phys. Rev. B 109,
+     systems, in AIP Conf. Proc., Vol. 1297 (American Insti-           134409 (2024).
+     tute of Physics, 2010) pp. 135–338.                          [50] S. Toth and B. Lake, Linear spin wave theory for single-q
+[33] K. Binder, Critical properties from Monte Carlo coarse            incommensurate magnetic structures, J. Phys.: Condens.
+     graining and renormalization, Phys. Rev. Lett. 47, 693            Matter 27, 166002 (2015).
+     (1981).                                                      [51] K. S. D. Beach, L. Wang, and A. W. Sandvik, Data
+[34] A. W. Sandvik, Finite-size scaling of the ground-state pa-        collapse in the critical region using finite-size scaling with
+     rameters of the two-dimensional Heisenberg model, Phys.           subleading corrections (2005), arXiv:cond-mat/0505194
+     Rev. B 56, 11678 (1997).                                          [cond-mat.stat-mech].
+[35] E. L. Pollock and D. M. Ceperley, Path-integral com-         [52] A. W. Sandvik, Critical temperature and the transition
+     putation of superfluid densities, Phys. Rev. B 36, 8343           from quantum to classical order parameter fluctuations in
+     (1987).                                                           the three-dimensional Heisenberg antiferromagnet, Phys.
+[36] S. F. Gull and J. Skilling, Maximum entropy method in             Rev. Lett. 80, 5196 (1998).
+     image processing, IEE Proc. F 131, 646 (1984).               [53] M. Campostrini, M. Hasenbusch, A. Pelissetto, P. Rossi,
+[37] D. Bergeron and A.-M. S. Tremblay, Algorithms for opti-           and E. Vicari, Critical exponents and equation of state of
+     mized maximum entropy and diagnostic tools for analytic           the three-dimensional Heisenberg universality class, Phys.
+     continuation, Phys. Rev. E 94, 023303 (2016).                     Rev. B 65, 144520 (2002).
+[38] A. W. Sandvik, Stochastic method for analytic continu-       [54] U. Löw, Properties of the two-dimensional spin-1/2
+     ation of quantum Monte Carlo data, Phys. Rev. B 57,               Heisenberg model on a honeycomb lattice with interlayer
+     10287 (1998).                                                     coupling, Condens. Matter Phys. 12, 497 (2009).
+[39] A. W. Sandvik, Constrained sampling method for analytic      [55] P. Anderson, Resonating valence bonds: A new kind of
+     continuation, Phys. Rev. E 94, 063308 (2016).                     insulator?, Mater. Res. Bull. 8, 153 (1973).
+[40] K. S. D. Beach, Identifying the maximum entropy method       [56] G. Rumer, Zur theorie der spinvalenz, Nachr. Ges. Wiss.
+                                                                       Göttingen, Math.-Phys. Kl. 1932, 337 (1932).
+
+=== PAGE 16 ===

@@ -1,0 +1,1810 @@
+=== PAGE 1 ===
+                                            Subspace Enrichment for Distributed-Memory Real-Space
+                                            Parallel DMRG
+                                            Matthew Blomquista,∗ , Gregor Daißb,c , Alec Dektord , Elijah Pelofskeb,e , Philip Facklerf ,
+                                            William Godoyf , Abhijith Jayakumarb,g , Katherine Klymkoa , Neil Mehtaa ,
+                                            Pedro Valero-Laraf , Patrick Diehlb,c,e and Ermal Rrapaja
+                                            a National Energy Research Scientific Computing Center, Lawrence Berkeley National Laboratory, 1 Cyclotron
+
+                                            Road, Berkeley, 94720, CA, USA
+                                            b Center for Quantum Computing, Los Alamos National Laboratory, Trinity Drive, Los Alamos, 87545, NM, USA
+                                            c Computing, Algorithms, and Inference (CAI) division, Applied Computer Science, Los Alamos National Laboratory, Bikini Atoll Rd, Los
+arXiv:2612.23537v1 [quant-ph] 15 Dec 2026
+
+
+
+
+                                            Alamos, 87545, NM, USA
+                                            d Applied Math and Computational Research, Lawrence Berkeley National Laboratory, 1 Cyclotron Road, Berkeley, 94720, CA, USA
+                                            e Theoretical Division, Quantum & Condensed Matter Physics, Los Alamos National Laboratory, Bikini Atoll Rd, Los
+
+                                            Alamos, 87545, NM, USA
+                                            f Computer Science and Mathematics Division, Oak Ridge National Laboratory, 1 Bethel Valley Road, Oak Ridge, 37831, TN, USA
+                                            g Theoretical Division, Applied Mathematics & Plasma Physics, Los Alamos National Laboratory, Bikini Atoll Rd, Los
+
+                                            Alamos, 87545, NM, USA
+
+
+                                            ARTICLE INFO                                     ABSTRACT
+                                            Keywords:                                        The density-matrix renormalization group (DMRG) is a leading numerical method for
+                                            density matrix renormalization group             computing ground states of strongly correlated quantum systems, but its inherently sequential
+                                            (DMRG)                                           sweep structure limits the system sizes and bond dimensions accessible in practice. Real-
+                                            distributed                                      space parallel DMRG alleviates this bottleneck by partitioning the matrix product state across
+                                            real–space parallel                              processors and updating partitions concurrently, distributing both computation and memory.
+                                            subspace enrichment                              However, increasing the number of partitions slows per-sweep convergence relative to serial
+                                            AMEn                                             DMRG and, in systems with periodic or long-range couplings, two-site updates can stall in
+                                                                                             local minima. In this work, we extend real-space parallel DMRG with subspace-enrichment
+                                                                                             methods–including single-site DMRG with density-matrix correction (DMRG1c), strictly
+                                                                                             single-site DMRG (DMRG3s), controlled bond expansion (CBE), and alternating minimum
+                                                                                             energy (AMEn)–as well as hybrid variants. We benchmark these algorithms on a 100-site
+                                                                                             periodic spin-1 Heisenberg chain and a frustrated 12 × 12 triangular-lattice Heisenberg
+                                                                                             cylinder up to a bond dimension of 7,516, examining stability, per-sweep convergence,
+                                                                                             and strong scaling. While local subspace enrichment improves convergence in serial and
+                                                                                             low-rank runs, global-residual methods such as AMEn can oscillate or stagnate at higher
+                                                                                             partition counts. To mitigate rank dependent convergence degradation on periodic systems,
+                                                                                             we introduce a global Ritz correction that fits a low-rank approximation of the global residual
+                                                                                             and combines it with the distributed state via a Rayleigh–Ritz step. Overall, we find the single-
+                                                                                             site methods with subspace enrichment, particularly DMRG1c, DMRG3s, and CBE, deliver
+                                                                                             a substantially better mix of parallel scalability and convergence behavior than the distributed
+                                                                                             two-site DMRG and that our global Ritz correction approach achieves the lowest, nearly rank-
+                                                                                             independent, error on the periodic chain.
+
+
+
+                                            1. Introduction                                                           DMRG is commonly formulated as variational opti-
+                                                                                                                      mization over matrix product states (MPS), a tensor-
+                                                Introduced by White in 1992 [1, 2], the density-
+                                                                                                                      network representation whose bond dimension controls
+                                            matrix renormalization group (DMRG) has become                            how much entanglement can be represented [6, 7]. Al-
+                                            one of the most powerful numerical methods for study-                     though particularly effective for ground states of one-
+                                            ing one-dimensional quantum lattice systems [3, 4, 5].                    dimensional systems, DMRG and related MPS meth-
+                                                ∗ Corresponding author                                                ods have been applied to higher-dimensional quantum
+                                                    MBlomquist@lbl.gov (M. Blomquist)                                 lattices [8], finite-temperature and dynamical calcula-
+                                                 ORCID (s): 0000-0002-0639-7251 (M. Blomquist);                       tions [9, 10, 11, 12], as well as problems in quantum
+                                            0000-0002-0989-5985 (G. Daiß); 0000-0003-4496-6870 (A. Dektor);
+                                            0000-0003-2673-796X (E. Pelofske); 0000-0003-4837-6181 (P. Fackler);
+                                                                                                                      chemistry [13] and nuclear physics [14, 15, 16, 17].
+                                            0000-0002-2590-5178 (W. Godoy); 0000-0001-5297-8033 (A.                        Despite this broad applicability, challenging sys-
+                                            Jayakumar); 0000-0002-4158-5776 (K. Klymko); 0009-0009-7181-7433          tems can require large MPS bond dimensions that place
+                                            (N. Mehta); 0000-0002-1479-4310 (P. Valero-Lara);                         substantial demands on both memory and compute.
+                                            0000-0003-3922-8419 (P. Diehl); 0000-0002-3222-7010 (E. Rrapaj)
+                                                                                                                      For example, representing a two-dimensional lattice
+
+                                            M. Blomquist et al.                                                                                                              Page 1 of 24
+
+=== PAGE 2 ===
+as an MPS requires ordering its sites along a one-             • Comparison of convergence and partition-count
+dimensional chain, and the bond dimension needed to              sensitivity, together with sweep-time and memory-
+capture its entanglement can grow rapidly with lat-              limit trade-offs. This includes a 144-site triangular-
+tice width. Both MPS storage and the cost of local               cylinder stress test with a scheduled bond dimen-
+DMRG updates increase with the bond dimension 𝜒                  sion up to 𝜒 = 7, 516.
+(see Table 1), limiting the problems that can be solved
+                                                               • A global Ritz correction that fits a distributed
+efficiently on a single computing node. Distributed-
+                                                                 residual after the local sweeps. We demonstrate
+memory algorithms offer a natural remedy to these
+                                                                 its ability to reduce partition-dependent con-
+challenges by spreading the calculation across multiple
+                                                                 vergence difficulties and quantify its additional
+nodes, motivating the parallel methods studied here.
+                                                                 computational cost.
+     There are a number of approaches for perform-
+ing distributed and parallel updates in DMRG. For               The remainder of this manuscript is organized as
+example, the tensors and contractions within a local        follows. Section 2 reviews one- and two-site DMRG
+update can be distributed across processors [18], while     and the subspace-enrichment methods considered here.
+ab initio DMRG implementations can distribute work          Section 3 describes the real-space parallel framework
+over Hamiltonian contributions, operators, and sym-         of Stoudenmire and White [20], our distributed imple-
+metry sectors [19]. An alternative and complementary        mentations, the global Ritz correction, and their per-
+approach is to parallelize the DMRG algorithm itself        formance considerations. Section 4 presents results for
+as done in the real-space parallelism framework of          a periodic one-dimensional chain previously studied
+Stoudenmire and White [20]. This parallelism-over-          in the context of subspace enrichment [21, 22] and a
+sites approach uses a domain decomposition style tech-      frustrated two-dimensional triangular lattice. Section 5
+nique to break the one-dimensional chain topology           summarizes our findings and provides an outlook.
+into multiple partitions that are updated independently
+with a boundary synchronization operation between           2. Background
+partitions. This isolates the communication between
+independently updated partitions to boundary updates        2.1. One- and two-site DMRG
+and is the framework that we build our methods from.           DMRG minimizes the Rayleigh quotient used to
+     In this work, we extend the real-space parallel        compute the energy, 𝐸 = ⟨𝜓|𝐻|𝜓⟩∕⟨𝜓|𝜓⟩, within the
+framework to one- and two-site DMRG with several            space of MPS. For a chain of 𝑁 sites, the wave-function
+subspace-enrichment strategies. We focus on their con-      coefficients are written as
+struction in the distributed setting and compare their            𝑐𝑠1 ⋯𝑠𝑁 = 𝐴[1]𝑠1 𝐴[2]𝑠2 ⋯ 𝐴[𝑁]𝑠𝑁 ,              (1)
+computational and memory costs, stability, and conver-
+                                                            where 𝑠𝑖 is a physical index of dimension 𝑑 and the
+gence as the number of partitions increases. In some of
+                                                            dimensions of the contracted bond indices are bounded
+the examples considered here, distributed enrichment
+                                                            by 𝜒. The Hamiltonian is represented as a matrix
+behaves differently from its serial counterpart and ex-
+                                                            product operator (MPO) with bond dimension 𝑤. We
+hibits oscillatory or partition-dependent convergence.
+                                                            use 𝜓 for the full MPS, 𝐴[𝑖] for a generic site tensor, 𝜙𝑖
+These observations motivate a global Ritz correction
+                                                            for the current one-site center tensor, and Φ𝑖,𝑖+1 for a
+that fits a low-rank distributed residual and combines it
+                                                            two-site supercore.
+with the current MPS through a Rayleigh–Ritz projec-
+                                                                 In one-site DMRG, a mixed-canonical gauge iden-
+tion. Our main contributions are:
+                                                            tifies a center tensor 𝜙𝑖 and orthonormal left and right
+   • Comparison of established and hybrid subspace-         block bases. Projecting 𝐻 into the space spanned by
+     enrichment methods on three Heisenberg-model           these bases and site 𝑖 gives a one-site effective Hamil-
+     benchmarks in the serial setting, providing base-      tonian. Its lowest eigenvector updates 𝜙𝑖 , and a QR
+     lines for the distributed study.                       factorization moves the orthogonality center to the
+                                                            next site. Because the surrounding block bases are
+   • Real-space parallel implementations of these           fixed during this local optimization, a conventional
+     methods, including method-specific partition-          one-site update cannot introduce missing bond-space
+     boundary updates and practical strategies for          directions.
+     load balancing, symmetric boundary communi-                 Two-site DMRG instead optimizes a supercore
+     cation, and controlling inner sweeps.                  Φ𝑖,𝑖+1 formed from neighboring tensors. An SVD splits
+                                                            the optimized supercore, retaining at most 𝜒 singular
+                                                            directions on the intervening bond. This allows that
+                                                            bond space to change during a sweep, at the cost of
+                                                            a larger local eigenproblem.
+
+M. Blomquist et al.                                                                                     Page 2 of 24
+
+=== PAGE 3 ===
+Table 1
+Principal computational costs per updated site in a half-sweep and basis-growth mechanisms. Here 𝜒 is the bond
+dimension, 𝑑 the physical dimension, 𝑤 the MPO bond dimension, and 𝑘 the number of effective-Hamiltonian
+applications per local solve. For CBE, 𝜒exp = 𝜒 + Δ, where Δ is the number of bond states temporarily added before
+the solve. For AMEn, 𝑟𝑧 is the bond dimension of the residual MPS 𝑧. Cost entries are schematic scaling estimates
+with numerical prefactors suppressed.
+
+     Method           Local eigensolve Factorization           Enrichment / expansion Basis-growth mechanism
+                         3 2             3 3
+     DMRG2 [1]   𝑘𝜒 𝑑 𝑤                 𝜒 𝑑                    —                         Two-site optimization
+     DMRG1c [21] 𝑘𝜒 3 𝑑𝑤                𝜒 3𝑑3                  𝜒 3𝑑2𝑤                    Density-matrix perturbation
+     DMRG3s [23] 𝑘𝜒 3 𝑑𝑤                𝜒 3𝑑3                  𝜒 3𝑑2𝑤                    Local subspace expansion
+     AMEn [22]   𝑘𝜒 3 𝑑𝑤                𝜒𝑑(𝜒 + 𝑟𝑧 )2 + 𝑟3𝑧 𝑑   (𝜒 2 𝑟𝑧 + 𝜒𝑟2𝑧 )𝑑𝑤        Residual subspace expansion
+     CBE [24]    𝑘𝜒 3 𝑑𝑤(𝜒exp ∕𝜒)2            2
+                                        𝜒𝑑 𝜒exp                𝑐𝜒 3 𝑑𝑤                   Pre-solve bond expansion
+The CBE enrichment/expansion term summarizes selection and expanded-environment work, where 𝑐 is implementation-
+dependent.
+
+
+2.2. Subspace Enrichment                                          2.2.2. Alternating Minimum Energy (AMEn)
+    The primary goal of subspace enrichment is to                      Alternating minimum energy (AMEn), introduced
+enlarge the local variational space of one-site DMRG              by Dolgov and Savostyanov [25, 22], enriches the local
+without necessarily incurring the cost of a full two-site         bond space using a low-rank residual MPS 𝑧 ≈ (𝐻 −
+optimization (see Table 1). Methods differ in how they            𝐸) 𝜓, where 𝐸 is the Rayleigh quotient of 𝜓. The exact
+select the added directions and in whether expansion              residual gives an energy-gradient direction and van-
+occurs before or after local optimization. We briefly             ishes when 𝜓 is an eigenvector of 𝐻. Residual-based
+review the methods used in this work before describing            enrichment therefore has a natural scale that decreases
+their distributed implementations. Enrichment tensors             as the state converges, rather than requiring a density-
+are denoted by 𝜂𝑖 or 𝜂𝑖,𝑖+1 . We reserve 𝑃 for the number         matrix mixing parameter such as 𝛼𝜌 in DMRG1c. The
+of distributed partitions and 𝑝 for a partition index.            fitted 𝑧 need not vanish exactly, but maintaining it at
+                                                                  low rank avoids forming the full residual at every local
+2.2.1. Density Matrix Perturbation                                update.
+    White’s corrected one-site DMRG (DMRG1c) [21]                      Mixed Hamiltonian environments 𝑍𝐿 , 𝑍𝑅 and over-
+uses a density-matrix perturbation to introduce new               lap environments 𝑍𝑋𝐿 , 𝑍𝑋𝑅 couple 𝑧 to 𝜓. During a
+directions into the local bond space. During a rightward          one-site sweep, a projected residual tensor is formed
+sweep, after optimizing the one-site tensor 𝜙𝑖 , it forms         and compressed to update 𝑧. After optimizing the site
+the operator-generated tensor 𝑀𝑖 = 𝐿𝑖 𝐻𝑖 𝜙𝑖 from                  tensor 𝜙𝑖 , a rightward update forms an enrichment
+the left Hamiltonian environment and the local MPO                tensor of the schematic form
+tensor. In addition to the usual reduced density matrix
+𝜌𝑖 formed from 𝜙𝑖 , the outgoing bond space is selected                   𝜂𝑖 = 𝐿𝑖 𝐻𝑖 𝜙𝑖 𝑍𝑅,𝑖+1 − 𝐸 𝜙𝑖 𝑍𝑋𝑅,𝑖+1 .        (3)
+from
+                                                                  Here the mixed right environments project the operator
+      𝜌̃𝑖 = 𝜌𝑖 + 𝛼𝜌 Tr aux (𝑀𝑖 𝑀𝑖† ).                   (2)       and overlap terms onto the residual bond space. The
+                                                                  enrichment is appended along the outgoing bond, while
+Here 𝜌𝑖 acts on the space retained when selecting the             the neighboring tensor is zero-padded:
+outgoing bond, and Tr aux contracts the other indices
+                                                                                                    [ [𝑖+1] ]
+of 𝑀𝑖 . The parameter 𝛼𝜌 controls the density-matrix                         [       ]               𝐴
+correction. If 𝑀𝑖 has already been matricized with
+                                                                         ̃
+                                                                        𝜙𝑖 = 𝜙𝑖 𝜂 𝑖 , 𝐴    ̃[𝑖+1]
+                                                                                                  =           .      (4)
+                                                                                                       0
+retained indices as rows, this correction is 𝑀𝑖 𝑀𝑖† , with
+no further trace. Diagonalizing and truncating 𝜌̃𝑖 can            Before truncation, these two tensors represent the same
+retain directions absent from 𝜌𝑖 alone, allowing the              wave function as before the expansion. The added
+bond dimension to grow during a one-site sweep. The               directions instead become available to the subsequent
+correction is often referred to as perturbative noise,            local optimization.
+although its directions are generated from the Hamil-                 AMEn is attractive because it introduces residual
+tonian rather than chosen randomly. A corresponding               information without enlarging the one-site eigensolver
+perturbation can also be used to select the retained              to a two-site problem. Originally developed for linear
+space after a two-site optimization. That variant retains         systems in the tensor-train format [25], it can often
+the cost of the two-site eigensolver.                             use a residual MPS with bond dimension 𝑟𝑧 much
+
+M. Blomquist et al.                                                                                          Page 3 of 24
+
+=== PAGE 4 ===
+smaller than the target bond dimension 𝜒. In our two-       expanded,
+dimensional lattice calculations, however, a small 𝑟𝑧                                         [ [𝑖+1] ]
+can become less effective when the target bond dimen-                  [       ]               𝐴
+                                                                  𝜙̂𝑖 = 𝜙𝑖    0 ,    ̂
+                                                                                     𝐴[𝑖+1]
+                                                                                            =           .          (7)
+sion increases geometrically between sweeps. Keeping                                            𝐵tr
+pace with these large increases may require a sub-
+stantially larger residual rank, reducing AMEn’s cost       This leaves the represented state unchanged at the point
+advantage. We examine this rank-schedule dependence         of expansion. After updating the right environment, a
+in Section 4.                                               one-site eigensolver optimizes the center tensor in the
+                                                            enlarged space. An SVD then moves the orthogonality
+2.2.3. Strictly Single Site (DMRG3s)                        center and truncates the bond to the target dimension.
+    Maintaining the residual MPS 𝑧 and its mixed en-        CBE requires no mixing parameter, because the new
+vironments adds memory and bookkeeping to AMEn.             directions participate directly in the variational opti-
+Hubig et al. introduced strictly single-site DMRG           mization. The subsequent truncation, however, need
+(DMRG3s) [23], which uses an explicit subspace ex-          not decrease the energy.
+pansion without an auxiliary residual MPS. On a                 Because the selected directions are drawn from a
+rightward sweep, it forms an enrichment tensor from         local two-site construction, their effectiveness depends
+the left-projected action of the Hamiltonian on the         on the problem. In the long-range-interaction examples
+optimized site tensor 𝜙𝑖 ,                                  studied here, we find cases where CBE and two-site
+                                                            DMRG stagnate while operator-generated or residual-
+      𝑀𝑖 = 𝐿𝑖 𝐻𝑖 𝜙𝑖 ,      𝜂𝑖 = 𝛼s 𝑀𝑖 .              (5)    based enrichment continues to converge. Conversely,
+                                                            when two-site DMRG converges well, CBE often per-
+The parameter 𝛼s controls the amplitude of the ap-          forms similarly while using a less expensive one-site
+pended directions during truncation. The unweighted         local eigensolver. We return to this behavior in Sec-
+tensor 𝑀𝑖 is the operator-generated candidate used in       tion 4.
+DMRG1c. DMRG3s instead scales, reshapes, and ap-
+pends it directly to the MPS. Combining the unmatched       2.2.5. Hybrid Enrichment Methods
+MPO and outgoing MPS indices into an expansion                   Given the limitations of DMRG2 and CBE in re-
+bond gives the reshaped tensor 𝜂̃𝑖 . As in AMEn, this       solving long-range interactions, we can naturally in-
+tensor is appended to the optimized site tensor while       corporate global residual enrichment using AMEn. In
+the neighboring tensor is zero-padded,                      both DMRG2 and CBE, the local optimization and the
+                                 [ [𝑖+1] ]                  bond expansion only see the Hamiltonian through the
+             [        ]            𝐴                        environment blocks 𝐿 and 𝑅, which are built from the
+      𝜙̂𝑖 = 𝜙𝑖 𝜂̃𝑖 , 𝐴̂[𝑖+1] =             .       (6)
+                                      0                     current MPS. Consequently, some directions relevant
+                                                            to distant interactions may be poorly represented in the
+The represented state is unchanged before truncation.       current local projected problem. Residual enrichment
+An SVD of 𝜙̂𝑖 then selects the outgoing bond space          provides an additional route for introducing such direc-
+without a perturbed density-matrix eigendecomposi-          tions. AMEn addresses exactly this gap. It maintains
+tion. Thus DMRG3s replaces AMEn’s fitted residual           a low-rank approximation of the global residual and
+with a local operator-generated expansion, while re-        uses it to inject directions that the local subspace cannot
+taining a one-site local eigensolver.                       generate on its own. In these hybrid methods, such as
+                                                            DMRG2+AMEn and CBE+AMEn, the bond growth is
+2.2.4. Controlled Bond Expansion (CBE)                      left to the two-site subspace or to the CBE expansion,
+    Controlled bond expansion (CBE), introduced by          so the residual rank 𝑟𝑧 only needs to be large enough to
+Gleis et al. [24], aims to recover useful directions from   carry the missing non-local information rather than to
+the two-site variational space while retaining a one-site   drive the growth of 𝜒.
+local eigensolver. Its “shrewd selection” procedure uses         In DMRG2+AMEn, each step of a right sweep
+a two-step SVD to identify a limited set of directions      begins with the standard two-site update. The super-
+outside the current one-site bond space that are relevant   core Φ𝑖,𝑖+1 is formed and optimized with the two-site
+to the action of 𝐻 on 𝜓. These directions form a            effective Hamiltonian, giving an energy 𝐸. In the serial
+truncated expansion basis 𝐵tr .                             mixed-canonical gauge, this local eigenvalue equals
+    Unlike AMEn and DMRG3s, which append direc-             the Rayleigh quotient of the optimized MPS before
+tions after the local optimization, CBE expands the         truncation. We then update the residual MPS at the
+bond before the local eigensolve. During a rightward        same two sites by projecting (𝐻 −𝐸)𝜓 onto the left and
+sweep, the center tensor is zero-padded and the incom-      right interfaces of 𝑧 and truncating the result to rank
+ing bond of the neighboring right-isometric tensor is       𝑟𝑧 with an SVD. Next, we form an enrichment tensor
+
+M. Blomquist et al.                                                                                      Page 4 of 24
+
+=== PAGE 5 ===
+𝜂𝑖,𝑖+1 by applying the same residual operator to Φ𝑖,𝑖+1 ,    DMRG sweep, a single orthogonality center moves se-
+but with the left interface taken from 𝜓 and the right       quentially along the MPS chain. Real-space parallelism
+interface taken from 𝑧. This makes 𝜂𝑖,𝑖+1 compatible         instead divides the chain into 𝑃 contiguous partitions
+with Φ𝑖,𝑖+1 on its left and physical legs, while its right   and uses a mixed-canonical representation that permits
+leg spans the residual directions beyond site 𝑖 + 1.         local sweeps in different partitions to proceed concur-
+The enrichment is stacked onto the supercore along the       rently.
+bond between sites 𝑖 + 1 and 𝑖 + 2,                              Consider a boundary between neighboring parti-
+       [              ]                                      tions, with boundary site tensors 𝐴𝐿 and 𝐴𝑅 . Denote
+        Φ𝑖,𝑖+1 𝜂𝑖,𝑖+1                                  (8)   their two-site boundary tensor by Φ𝜕 , and write its
+and the next tensor is padded with zeros,                    truncated SVD as Φ𝜕 ≃ 𝑈 Λ𝑊 . Let 𝑉 invert the
+      [ [𝑖+2] ]                                              retained, nonzero singular values, so that Λ𝑉 = 𝐼 on
+       𝐴                                                     the retained subspace. Absorbing Λ into both boundary
+                ,                                     (9)    tensors gives
+          0
+so that the represented state is unchanged. Finally, the           Φ𝜕 ≃ 𝑈 Λ𝑊 = (𝑈 Λ)𝑉 (Λ𝑊 ) = 𝐴𝐿 𝑉 𝐴𝑅 ,
+enriched supercore is reshaped across the 𝑖 ∣ 𝑖 + 1 bond                               𝐴𝐿 = 𝑈 Λ,   𝐴𝑅 = Λ𝑊 . (10)
+and truncated by SVD to produce the new site tensors at
+bond dimension 𝜒. The residual information influences        The approximation allows for truncation in the SVD.
+the central bond through the SVD, and it enters the far      Without truncation, the equality to the original Φ𝜕 is
+bond through the zero-padded tensor, which the next          exact, but potentially numerically unstable. The inverse
+two-site update will optimize. The left sweep is the         singular-value matrix 𝑉 acts as a shared glue matrix
+mirror image, with the enrichment stacked along the          between partitions. This representation allows each
+bond between sites 𝑖 − 1 and 𝑖. At the exterior edges        partition to maintain its own local orthogonality center
+of the chain, where no two-site supercore is available,      while remaining part of a single distributed MPS.
+a standard one-site AMEn step is used.                            The partitions perform staggered local sweeps. In
+    CBE+AMEn is constructed by using CBE as a                the first half-sweep, even-numbered MPI ranks sweep
+drop-in replacement for the one-site DMRG in the stan-       to the right and odd-numbered ranks sweep to the
+dard AMEn formulation. At each step, the CBE bond            left. In the second half-sweep, the sweeps on each
+expansion is carried out exactly as described above in       partition reverse direction. Interior updates follow the
+Section 2.2.4. Then, the one-site optimization of the        corresponding serial DMRG method. When neighbor-
+local tensor is performed using the expanded basis. Fi-      ing ranks meet at a shared boundary, they combine
+nally, this optimized tensor is used to update the resid-    their updated boundary tensors using the glue matrix
+ual MPS and the residual enrichment is placed onto the       retained from the preceding boundary split,
+optimized tensor. In contrast to DMRG2+AMEn, both
+the CBE expansion and the AMEn enrichment act on                   Φ′𝜕 = 𝐴′𝐿 𝑉 𝐴′𝑅 .                            (11)
+the same bond, the one the sweep is about to cross. Both
+the eigensolver and the SVD retain the one-site cost of      This supercore serves as the initial guess for the two-
+CBE.                                                         site optimization. We denote the optimized result by
+    In both DMRG2+AMEn and CBE+AMEn, the                     Φ𝜕 . The optimized tensor is then split again as in
+residual rank 𝑟𝑧 can be kept much lower than in stan-        Eq. (10), producing updated boundary tensors and
+dalone AMEn, where the enrichment is also respon-            a new glue matrix. Because the neighboring parti-
+sible for growing the bond dimension. In practice,           tions have evolved independently since the previous
+we have found that 𝑟𝑧 = 25 is usually sufficient for         boundary update, the effectiveness of this initial guess
+DMRG2 and CBE to recover the per-sweep conver-               depends on how much their shared bond space has
+gence of DMRG1c, AMEn, and DMRG3s. In Sec-                   changed.
+tion 4.1, we demonstrate this on a benchmark in which            Each partition also holds Hamiltonian boundary
+DMRG2 typically becomes trapped in a local mini-             environments 𝐿𝑒 and 𝑅𝑒 , which encode the portions of
+mum.                                                         the chain outside its local block. These environments
+                                                             are refreshed through the shared-boundary updates but
+                                                             can become stale while neighboring ranks sweep con-
+3. Distributed Implementation                                currently. Their construction and communication are
+3.1. Real-Space Parallelism                                  therefore important parts of the distributed algorithm.
+    To parallelize DMRG across distributed-memory            For MPS bond dimension 𝜒 and MPO bond dimen-
+systems, we build on the real-space parallel formula-        sion 𝑤, a Hamiltonian boundary environment contains
+tion of Stoudenmire and White [20]. In a conventional        (𝜒 2 𝑤) entries.
+
+M. Blomquist et al.                                                                                     Page 5 of 24
+
+=== PAGE 6 ===
+3.2. Distributed Subspace Enrichment                        explicitly after a one-site optimization, whereas the
+     Methods                                                latter incorporates correction terms into the density
+     Real-space parallelism divides the MPS into con-       matrix before truncation.
+tiguous partitions, with neighboring blocks connected            This choice also permits the boundary correction
+by shared glue matrices. Within each partition, an          to use information from both sides of the cut. A direct
+enrichment method uses its usual serial update, subject     application of the usual one-site DMRG3s expansion
+to the boundary environments 𝐿𝑒 and 𝑅𝑒 . Its distributed    at the meeting point of two independently sweeping
+implementation is therefore determined primarily by         partitions would require choosing which side supplies
+the method’s treatment of the cuts. A boundary update       the expansion direction. The two-sided density-matrix
+must combine tensors from neighboring ranks, opti-          correction avoids that directional choice in the con-
+mize across the shared glue matrix, and return tensors      struction of the boundary perturbation. Thus DMRG3s
+and environments consistent on both sides. The meth-        expansion is used on interior bonds, while partition cuts
+ods below share this real-space boundary structure, but     use a perturbative two-site update.
+differ in how they enrich the retained bond space.
+                                                            Distributed Controlled Bond Expansion
+Perturbation Techniques                                         Distributed CBE uses the serial CBE update on
+    Distributed DMRG2 with noise and DMRG1c use             eligible interior bonds and the standard two-site solve
+the same two-site boundary construction. At a cut           at partition cuts. We do not perform CBE shrewd
+between partitions 𝑝 and 𝑝 + 1, partition 𝑝 forms the       selection at a cut as the boundary problem is already
+supercore Φ′𝜕 = 𝐴′𝐿 𝑉 𝐴′𝑅 from its last site tensor, the    represented by the boundary supercore formed from
+shared glue matrix, and the first site tensor received      𝐴𝐿 𝑉 𝐴𝑅 in the real-space parallelism framework. We
+from partition 𝑝 + 1, as in (11). This supercore is         also omit CBE expansion on the first and last interior
+then used as the initial guess for a standard two-site      bonds of each partition. At these bonds, shrewd se-
+optimization using the effective Hamiltonian formed         lection would depend directly on 𝐿𝑒 or 𝑅𝑒 , which are
+from the environments on either side of the cut.            refreshed at boundary updates rather than continuously
+    The boundary enrichment is expressed as a density-      during the interior sweep. We therefore use a one-site
+matrix perturbation of the optimized supercore. We          optimization on these bonds and apply CBE expansion
+diagonalize the perturbed density matrix and collect        inside the partition.
+its retained eigenvectors in 𝑄. Projecting onto this            We do note that the density matrix perturbation
+subspace gives                                              technique can be applied at the boundary similar to
+                                                            what is done in DMRG2 with noise, DMRG1c, and
+      ̃ 𝜕 = 𝑄𝑄† Φ𝜕 .
+      Φ                                             (12)    DMRG3s above. By default we do not add this pertur-
+                                                            bation to the distributed algorithm. In Section 4.1, we
+We then apply the inverse-SVD boundary split of             consider a configuration with density-matrix perturba-
+Eq. (10) to Φ ̃ 𝜕 , obtaining the boundary tensors and      tions in both the interior and boundary updates.
+updated glue matrix in the distributed mixed-canonical
+gauge. Thus, although DMRG2 with noise and DMRG1c           Distributed AMEn
+differ in their interior updates, both use a perturbed          AMEn differs from the preceding methods because
+two-site update at partition boundaries. In the sym-        its enrichment direction is represented by a residual
+metric boundary implementation, the density-matrix          MPS 𝑧. We partition 𝑧 at the same cuts as 𝜓, but
+correction includes contributions constructed from          factor it independently, giving it a separate residual
+both the left and right environments.                       glue matrix 𝑉 (𝑧) at each cut. The mixed Hamiltonian
+                                                            and overlap environments, associated with ⟨𝑧|𝐻|𝜓⟩
+Distributed Strictly Single Site                            and ⟨𝑧|𝜓⟩, cross each cut through 𝑉 on the 𝜓 side
+    Within each partition, distributed DMRG3s uses          and (𝑉 (𝑧) )† on the residual side. Each rank can then
+the serial one-site subspace-expansion update of Sec-       update its block of 𝑧 alongside its local AMEn sweep.
+tion 2.2.3. At a partition cut, we form the merged super-   For this method, 𝜓 and 𝑧 are obtained from a serial
+core 𝐴𝐿 𝑉 𝐴𝑅 , optimize it, and denote the result by Φ𝜕 .   AMEn warmup before distribution.
+Its retained cut space is selected using the perturbed          The AMEn boundary update starts by optimizing
+density-matrix procedure described above. DMRG3s            the merged boundary tensor 𝐴𝐿 𝑉 𝐴𝑅 , yielding Φ𝜕 .
+subspace expansion and density-matrix perturbation          In place of a one-site AMEn enrichment, we form
+serve a closely related purpose. Both supply directions     a projected two-site residual direction 𝜂𝜕 using the
+that may be missing from a one-site variational space.      optimized supercore and the mixed environments on
+They need not, however, produce identical retained          either side of the cut. We append this direction to the
+subspaces. The former appends expansion directions
+
+M. Blomquist et al.                                                                                     Page 6 of 24
+
+=== PAGE 7 ===
+boundary supercore and factor the enriched tensor with       coarse-space Rayleigh–Ritz minimization by Grigori
+the inverse SVD. We use the enriched tensor to select        and Hassan [26]. As summarized in Algorithm 1, our
+the retained cut space, but form the updated wave func-      global Ritz correction consists of a distributed residual
+tion by projecting the unenriched optimized supercore        construction followed by a two-dimensional Ritz pro-
+into that space. Zero-padding the neighboring tensor         jection over span{𝜓, 𝑧}.
+makes the enlarged representation consistent across the
+cut without adding 𝜂𝜕 directly to the physical state.        Algorithm 1 Global Ritz correction after a parallel
+The boundary environment is rebuilt from the resulting       DMRG1c sweep.
+projection of the unenriched supercore.                       1: Input: Distributed 𝜓, 𝑧, 𝐻; cut glues 𝑉 , 𝑉 (𝑧) ; target rank 𝜒;
+    We also update 𝑧 across the cut. A two-site resid-           baseline residual rank 𝑟𝑧 .
+ual block formed from the unenriched supercore and            2: Compute the global energy 𝐸 = ⟨𝜓|𝐻|𝜓⟩∕‖𝜓‖2 .
+                                                              3: Build right residual environments across the ranks.
+mixed environments is factored with an inverse SVD            4: for 𝑝 = 0, … , 𝑃 − 1 (left to right) do
+truncated to residual rank 𝑟𝑧 . This yields new residual      5: Update projected two-site residual blocks.
+tensors and a new 𝑉 (𝑧) . The mixed cut environments          6: Apply bond-dependent rank caps and update 𝑉 (𝑧) at the right
+are then refreshed through the updated 𝑉 and 𝑉 (𝑧) . The         cut.
+same distributed residual and boundary construction           7: end for
+                                                              8: Form normalized Ritz matrices 𝐻,  ̃ 𝑁 ̃ from distributed
+is used for DMRG2+AMEn, with the two-site interior               contractions.
+update of Section 2.2.5 in place of the one-site AMEn         9: if 𝜆min (𝑁)
+                                                                           ̃ ≤ 𝜖cond then
+update.                                                      10: return the pre-correction state.
+    Although the cut update keeps 𝑧 consistent across        11: end if
+partitions, it does not make its local evolution equiv-      12: Solve 𝐻𝑐̃ = 𝜃 𝑁𝑐̃ for the lowest Ritz pair.
+                                                             13: Set 𝑎 = 𝑐𝜓 ∕‖𝜓‖ and 𝑏 = 𝑐𝑧 ∕‖𝑧‖.
+alent to serial AMEn. Concurrent interior sweeps use
+                                                             14: Form 𝜓 ̂ = 𝑎𝜓 + 𝑏𝑧 by direct sums, with 𝑉̂ = 𝑉 ⊕ 𝑉 (𝑧) .
+mixed boundary environments last refreshed at a cut          15: Round 𝜓  ̂ to 𝜒; restore the gauge and rebuild the boundary
+update. Moreover, as Stoudenmire and White note for              environments.
+real-space parallel DMRG [20], the energy estimates          16: Evaluate the rounded energy 𝐸round .
+associated with different partitions need not agree dur-     17: if 𝐸round ≤ 𝐸 + 𝜖accept max(1, |𝐸|) then
+ing the parallel sweep. In distributed AMEn, these           18: return the rounded state and its environments.
+                                                             19: else
+differing estimates also enter the local residual updates.   20: return the pre-correction state and its environments.
+As the number of partitions grows, these effects intro-      21: end if
+duce more places where the enrichment direction can
+depart from one fitted against a single, current global
+                                                                 Let 𝜓 be the distributed state after the partition-
+state and energy. We examine the partition dependence
+                                                             local sweeps, and let 𝐸 = ⟨𝜓|𝐻|𝜓⟩∕⟨𝜓|𝜓⟩. Starting
+of this construction in Section 4.
+                                                             from the distributed residual state 𝑧 retained from the
+                                                             previous correction, we fit 𝑧 ≈ (𝐻 − 𝐸)𝜓 using
+3.3. Global Ritz correction
+                                                             projected two-site residual updates. A right-to-left pass
+    The partition dependence of residual-based enrich-
+                                                             constructs the residual Hamiltonian and overlap en-
+ment motivates a correction performed after, rather
+                                                             vironments. A subsequent left-to-right pass updates
+than during, the concurrent local sweeps. In partic-
+                                                             the residual tensors, including the shared boundary
+ular, partition-local AMEn evolves its residual using
+                                                             residual glue matrices 𝑉 (𝑧) at MPI cuts. For an interior
+boundary environments and energy estimates that can
+                                                             pair of sites, the projected tensor has the form
+differ across ranks. We therefore introduce a global Ritz
+correction that fits one distributed residual direction              𝑧loc   =𝑍𝐿,𝑖 𝐻𝑖 𝐻𝑖+1 Φ𝑖,𝑖+1 𝑍𝑅,𝑖+2
+against the wave function produced by the completed                   𝑖,𝑖+1
+
+parallel sweep. This does not eliminate the residual                           − 𝐸 𝑍𝑋𝐿,𝑖 Φ𝑖,𝑖+1 𝑍𝑋𝑅,𝑖+2 ,                  (13)
+glue matrices or their truncation. Its distinguishing
+feature is that the residual fit and subsequent coarse-      where
+space update use a single current state and global
+                                                                     Φ𝑖,𝑖+1 = 𝐴[𝑖] 𝐴[𝑖+1] .                                (14)
+energy across the full chain. In the cases studied here,
+particularly the periodic chain example in Section 4.1,      At a partition boundary, Φ𝑖,𝑖+1 also includes the shared
+this correction suppresses the partition-dependent con-      glue matrix connecting the two local blocks. SVD-
+vergence difficulties observed with local residual en-       based updates limit the residual bond dimensions with-
+richment.                                                    out explicitly constructing the full residual at ev-
+    Our construction combines ideas from the global          ery correction. In the implementation used here, one
+residual enrichment in ALS(SD) [25, 22] and the global       global fitting pass is performed per correction. The
+
+M. Blomquist et al.                                                                                              Page 7 of 24
+
+=== PAGE 8 ===
+requested residual rank 𝑟𝑧 sets a baseline, while indi-      3.4. Performance Considerations
+vidual bond caps may increase with the available sweep          In the original real-space parallel DMRG formula-
+bond dimension. MPI-cut updates also apply a relative       tion [20], the 𝑁-site lattice is divided into 𝑃 equal-
+singular-value threshold. On a fresh run, the initial       length blocks. For 𝑃 = 2 this split is balanced by
+𝑧 is obtained separately by forming and truncating          reflection symmetry. For 𝑃 > 2, however, the two
+(𝐻 − 𝐸)𝜓 after the serial warmup.                           outermost ranks hold the small tensors of the bond-
+    We then evaluate the distributed Hamiltonian and        dimension ramp-up near the chain ends, while the inte-
+overlap matrix elements                                     rior ranks are saturated at 𝜒max throughout. The outer
+                                                            ranks therefore finish their local sweeps early and sit
+       ℎ𝛼𝛽 = ⟨𝛼|𝐻|𝛽⟩,          𝑛𝛼𝛽 = ⟨𝛼|𝛽⟩,                 idle at the synchronization barriers, an imbalance that
+                        𝛼, 𝛽 ∈ {𝜓, 𝑧}.                 (15) grows with 𝜒 and 𝑃 . Rather than shifting boundaries
+                                                            dynamically, e.g., [27, 19], we use a static heuristic
+Writing ̃ ℎ𝛼𝛽 = ℎ𝛼𝛽 ∕(‖𝛼‖‖𝛽‖) and 𝑛̃𝜓𝑧 = 𝑛𝜓𝑧 ∕(‖𝜓‖‖𝑧‖), based on the saturated MPS at 𝜒max . We precompute
+the lowest Ritz pair satisfies                              the maximum size of each site tensor, 𝜒𝑖−1 𝑑𝜒𝑖 , and
+                                                            place the partition boundaries so that each rank receives
+       [             ][ ]        [           ][ ]
+         ̃
+         ℎ𝜓𝜓 ̃   ℎ𝜓𝑧 𝑐𝜓             1 𝑛̃𝜓𝑧 𝑐𝜓               an approximately equal share of the cumulative tensor
+         ̃                   =𝜃                      .      volume, subject to a minimum number of sites per
+         ℎ𝜓𝑧 ̃   ℎ𝑧𝑧 𝑐𝑧           𝑛̃𝜓𝑧    1     𝑐𝑧
+                                                       (16) rank1 . For DMRG2, this reduces the final-sweep time
+                                                            by 3–6% relative to even partitioning (see e.g., Table 2).
+Here 𝜃 is the Ritz energy (the generalized eigenvalue),     This heuristic works well for the systems studied here,
+and 𝑐 = (𝑐𝜓 , 𝑐𝑧 )𝖳 is its corresponding coefficient vec-   though dynamic boundaries could be explored in future
+tor. We select the pair with the lowest 𝜃. The correction   work.
+is skipped if the smallest eigenvalue of the normalized         In the formulation of Stoudenmire and White [20],
+overlap matrix is no greater than 𝜖cond . Otherwise, the    neighboring ranks update their shared boundary by
+lowest generalized eigenvector gives 𝑎 = 𝑐𝜓 ∕‖𝜓‖ and        solving the two-site eigenvalue problem and perform-
+𝑏 = 𝑐𝑧 ∕‖𝑧‖, and hence the minimum-energy state in          ing the factorization on the left rank. The updated right
+span{𝜓, 𝑧} before rounding.                                 site tensor and glue matrix 𝑉 are then sent back to the
+     We form the exact distributed combination 𝜓       ̂ =  right rank, and each rank rebuilds its own environment.
+𝑎𝜓 + 𝑏𝑧 by direct sums of the site tensors. The coeffi-     In this asymmetric pattern, the right rank is idle during
+cients are absorbed into the first site on rank 0; interior the boundary optimization, and the resulting load im-
+site tensors are block diagonal, while the first and last   balance may become more pronounced as the number
+global sites provide the corresponding row and column       of partitions increases or as the boundary work grows,
+blocks. At each MPI cut, the glue matrix is expanded        e.g., at large bond dimensions or when using subspace
+consistently:                                               enrichment. To remove this imbalance, we introduce a
+                                                            symmetric protocol in which both ranks exchange their
+       𝑉̂ = 𝑉 ⊕ 𝑉 (𝑧) .                                (17) boundary site tensors, glue matrices, and environments
+                                                            in a single MPI_Sendrecv call and then solve the same
+Thus no gathering of the full wave function is needed.      boundary eigenvalue problem and SVD independently,
+The bond dimension of 𝜓    ̂ is bounded by the sum of the   see Figure 1. This eliminates the second communi-
+actual bond dimensions of 𝜓 and 𝑧.                          cation round and the associated idle time at the cost
+     Finally, distributed QR/SVD passes round 𝜓    ̂ to the of duplicated boundary work2 . The reduction in final-
+target bond dimension 𝜒 and restore the alternating         sweep time is 4–8% for 𝑃 ≤ 8 and rises to 14–15% at
+block mixed-canonical gauge required by the next local      𝑃 = 16 and 32 as shows in Table 2, consistent with
+sweep. We rebuild the Hamiltonian boundary environ-         the boundary update accounting for a larger share of
+ments and evaluate the rounded energy 𝐸round . Because      each rank’s sweep as the blocks shrink. Combined with
+rounding can increase the energy, the candidate is          balanced partitions, the final-sweep time is reduced by
+accepted only if                                                1   This floor is somewhat arbitrary. A larger floor can reduce the
+                                                             relative cost of boundary communication, at the expense of a less
+      𝐸round ≤ 𝐸 + 𝜖accept max(1, |𝐸|).              (18)    even distribution of the tensor volume. For the work presented herein,
+                                                             we set the floor to 2 sites.
+Otherwise, the pre-correction wave function and its               2 This assumes both ranks produce identical results from iden-
+
+boundary environments are retained. The fitted residual      tical inputs. Non-deterministic operations (e.g., multithreaded re-
+state remains available as the starting point for the next   ductions, randomized eigensolver initial vectors, or SVD sign am-
+                                                             biguities) could cause the two copies to diverge. In all of the tests
+correction. Unless otherwise stated, we round to 𝜒.          performed herein, both ranks yielded identical results.
+
+
+M. Blomquist et al.                                                                                                Page 8 of 24
+
+=== PAGE 9 ===
+Table 2
+Effect of the partitioning strategy and boundary communication protocol for the two-site DMRG algorithm (DMRG2)
+on the wall-clock time for the cylindrical Heisenberg model in Appendix A at the final sweep iteration (𝜒 = 2000).
+Times are normalized to the 𝑃 = 2 run with asymmetric communication. Improvements are the relative reduction in
+time, and Total compares even partitions with asymmetric communication against balanced partitions with symmetric
+communication. At 𝑃 = 2 the even partition is already balanced by reflection symmetry. All runs use one MPI rank
+(partition) per Perlmutter CPU node with 128 BLAS threads per rank.
+
+                                   Partitioning                       Communication                 Total
+                    𝑃    Even     Balanced     Impr. (%)      Asym.      Sym.     Impr. (%)      Impr. (%)
+                    2    1.000      1.000         0.0         1.000     0.931         7.3            7.3
+                    4    0.611      0.590         3.3         0.590     0.567         3.9            7.1
+                    8    0.355      0.335         5.7         0.335     0.312         6.7           12.0
+                   16    0.211      0.201         4.9         0.201     0.174        13.6           17.8
+                   32    0.138      0.133         4.1         0.133     0.113        14.6           18.1
+
+
+
+
+       Figure 1: Comparison of the asymmetric and symmetric inter-rank boundary communication protocols.
+
+
+
+18% at 𝑃 = 16 and 32. As both ranks hold the full               user-specified maximum number of iterations. For the
+two-site boundary tensor, the symmetric protocol also           work herein, we use a tolerance of 𝜖norm = 10−3 and set
+simplifies the implementation of two-sided boundary             the maximum number of iterations to 5. This adaptive
+subspace enrichment.                                            mechanism is particularly important for the stability of
+     The final modification we implement is adaptive            the periodic chain in Section 4.1. For the Heisenberg
+control of the number of inner sweeps. Independent up-          lattice problems in Section 4.2 and in Appendix A, the
+dates on each partition break the strict variational struc-     additional sweeps are typically triggered only during
+ture of serial DMRG, which can cause non-monotonic              the first few sweeps, and only at larger numbers of
+convergence and numerical instabilities as 𝑃 grows.             partitions.
+Because each glue matrix 𝑉 contains the inverse singu-
+lar values of its boundary bond, any mismatch between
+the independently rotated bases of neighboring blocks           4. Results and discussion
+is amplified, particularly through the smallest singular            All simulations were performed on NERSC’s Perl-
+values, and the distributed MPS becomes a poor rep-             mutter supercomputer,3 an HPE Cray EX system. Perl-
+resentation of the true canonical form. The standard            mutter provides both CPU-only and GPU-accelerated
+remedy [20, 19, 28] is to perform additional sweeps             partitions, the latter equipped with NVIDIA A100
+at fixed bond dimension, allowing neighboring blocks            GPUs. As GPU support is left for future work, all simu-
+to relax into mutually consistent bases. Rather than            lations in this study used the CPU-only partition. Each
+prescribing a fixed number of inner sweeps, we repeat           compute node contains two 64-core AMD EPYC 7763
+                            |          |
+the sweep at fixed 𝜒 until | ‖𝜓‖ − 1| < 𝜖norm , up to a               3 https://docs.nersc.gov/systems/perlmutter/architecture/
+                            |          |
+
+M. Blomquist et al.                                                                                                Page 9 of 24
+
+=== PAGE 10 ===
+                                                                               (b)
+           (a)
+
+
+
+
+Figure 2: Schematics of the two quantum Hamiltonians that we evaluate our distributed DMRG methods on.
+Panel a is the simplest case, a 1D isotropic antiferromagnetic Heisenberg model with 20 spins (we use 100 spins in the
+reported computations). Panel b renders the triangle J1-J2 Heisenberg model (12×12 sites) with cylindrical boundaries.
+Blue encodes 𝐽2 weak antiferromagnetic next-nearest-neighbor coupling (which we set to 0.125) and red denotes strong
+nearest neighbor antiferromagnetic coupling (𝐽1 = 1). In both panels the nodes represent a single spin 𝐒𝑖 = (𝑆𝑖𝑥 , 𝑆𝑖𝑦 , 𝑆𝑖𝑧 ).
+In panel (a) the staggered spins schematically represent the expected typical, low-temperature, ordering due to the
+antiferromagnetic coupling between neighboring spins.
+
+
+
+processors (128 cores total) @ 2.45 GHz and 512 GB                bond dimension is increased every four sweeps using
+of DDR4 memory. The nodes are interconnected with                 the sequence 𝜒 ∈ {50, 100, 200, 300, 400, 600}. In
+HPE Slingshot 11. In the following sections we report             addition to the max bond dimension truncation, we also
+extensive DMRG calculations on various quantum                    set a truncation cutoff 𝜖 = 10−16 . For the AMEn-based
+Hamiltonian models, which are summarized in Fig. 2.               methods, we set the maximum bond dimension of the
+                                                                  residual MPS to 𝑟𝑧 = 25 and note that this deviates
+4.1. 1D Periodic Chain                                            from the procedure of Dolgov and Savostyanov [22].
+    We begin our discussion with the one-dimensional              However, even though we use a smaller residual for this
+periodic 𝑆 = 1 Heisenberg chain used by White [21]                example, we do see good agreement in the convergence
+and later by Dolgov and Savostyanov [22]. The purpose             behavior and timing for AMEn compared with the re-
+of this example is to explore convergence behavior and            sults of Dolgov and Savostyanov as shown in Figure 3.
+how the various subspace enrichment methods behave                For the distributed implementations, we use 5 warm
+when a long-range interaction causes standard two-site            up sweeps with the serial DMRG2 algorithm or using
+DMRG to exhibit prolonged plateaus. Following White               AMEn for the distributed AMEn-based methods4 and
+[21], we consider a chain of 𝑁 = 100 spin-1 sites                 set the pseudo-inverse cutoff to 𝜈 = 10−12 . Finally, we
+(𝑑 = 3) governed by the Hamiltonian                               use 64 BLAS threads per node and assign a single MPI
+                                                                  rank for each partition, 𝑃 , and use a single compute
+             ∑
+             𝑁
+                                                                  node per MPI rank for the distributed algorithms.
+       𝐻=          𝐒𝑗 ⋅ 𝐒𝑗+1                            (19)
+             𝑗=1
+                                                                       In Figure 3, we show the per-sweep convergence
+                                                                  for this example using the standard methods (DMRG2,
+where 𝐒𝑁+1 ≡ 𝐒1 enforces periodic boundary con-                   DMRG1c, AMEn, DMRG3s, and CBE) and also the
+ditions. Rather than folding the ring into a two-leg              hybrid variations of these algorithms (DMRG2+Noise,
+ladder, we retain a standard open MPS topology and                DMRG2+AMEn, and CBE+AMEn). In Figure 4 we
+implement the periodic link directly as a long-range              report the corresponding wall-clock for each of the se-
+coupling between the first and last sites. Because the            rial algorithms. The performance of DMRG2, DMRG1c,
+periodic bond connects the two ends of the open MPS               and AMEn closely follow the results presented by
+ordering, the initial state and local updates may fail            White [21] and Dolgov and Savostyanov [22]. DMRG2
+to develop its associated correlations, leading to con-           exhibits prolonged plateaus at each bond dimension
+vergence plateaus at lower bond dimension. For this               step, whereas DMRG1c and AMEn continue lowering
+problem, we do not enforce explicit quantum number                the energy from sweep to sweep. The DMRG3s and
+conservation on the MPS tensors and initialize the wave           CBE algorithms yield the expected behavior with
+function as a random MPS of bond dimension 𝜒0 = 50                     4 This choice changes the starting MPS and energy for the
+seeded around a staggered Néel state.                             AMEn-based distributed algorithms, but it allows use to directly use
+    We run the algorithms for 24 sweeps following                 the residual from the warm up rather than re-computing it.
+the rank schedule of White [21], where the maximum
+
+M. Blomquist et al.                                                                                                  Page 10 of 24
+
+=== PAGE 11 ===
+                                                    (a)                                                                     (b)
+
+                100                                                        DMRG2           100                                              DMRG2+Noise
+                                                                           DMRG1c                                                           DMRG2+AMEn
+               10   −1                                                     AMEn           10   −1                                           CBE+AMEn
+                                                                           DMRG3s
+                                                                           CBE
+               10−2                                                                       10−2
+  |λ − λ * |
+
+
+
+
+               10−3                                                                       10−3
+
+               10−4                                                                       10−4
+
+               10−5                                                                       10−5
+
+
+                          2    4   6   8     10    12     14   16   18     20   22   24             2   4   6   8     10   12     14   16    18   20   22   24
+                                                   Sweep                                                                   Sweep
+
+Figure 3: Per-sweep convergence comparison of the standard serial methods (DMRG2, DMRG1c, AMEn, DMRG3s,
+and CBE) and the hybrid serial methods (DMRG2+Noise, DMRG2+AMEn, and CBE+AMEn) for the 1D 𝑆 = 1
+Heisenberg spin chain (𝑁 = 100) with periodic boundary conditions, replicating the benchmark from White [21] and
+Dolgov and Savostyanov [22]. Here, 𝜆∗ = −140.148 403 903 92 is the reference value from White [21].
+
+
+                                                    (a)                                                                     (b)
+
+                100                                                         DMRG2          100                                              DMRG2+Noise
+                                                                            DMRG1c                                                          DMRG2+AMEn
+               10−1                                                         AMEn          10−1                                              CBE+AMEn
+                                                                            DMRG3s
+               10−2                                                         CBE           10−2
+  |λ − λ * |
+
+
+
+
+               10−3                                                                       10−3
+
+               10−4                                                                       10−4
+
+               10−5                                                                       10−5
+
+
+                         101                 102                     103                                            102                       103
+                                           Wall-clock time (s)                                                      Wall-clock time (s)
+
+Figure 4: Timing comparison of the standard serial methods (DMRG2, DMRG1c, AMEn, DMRG3s, and CBE) and the
+hybrid serial methods (DMRG2+Noise, DMRG2+AMEn, and CBE+AMEn) for the 1D 𝑆 = 1 Heisenberg spin chain
+(𝑁 = 100) with periodic boundary conditions, replicating the benchmark from White [21] and Dolgov and Savostyanov
+[22]. Here, 𝜆∗ = −140.148 403 903 92 is the reference value from White [21].
+
+
+
+DMRG3s closely following DMRG1c and CBE fol-                                              parallel framework. In Figure 5, we present the per-
+lowing DMRG2. Both DMRG3s and CBE show a                                                  sweep convergence results for each of the distributed
+noticeable decrease in the wall-clock time relative to                                    implementations. In the top two rows of Figure 5, we
+DMRG2. For the hybrid variants, we see the DMRG2                                          compare the convergence results of the non-AMEn
+with noise, DMRG2 with AMEn, and CBE with AMEn                                            methods. Starting with DMRG2, we see similar be-
+all converge to slightly lower energies than their coun-                                  havior as the serial version with the method exhibiting
+terparts over the fixed rank schedule, but this comes at                                  extended convergence plateaus. The distributed algo-
+a higher cost than the standard one-site methods.                                         rithm, however, takes longer to break out of these
+     Next, we turn to the distributed implementations                                     plateaus after the max bond dimension is increased.
+of these algorithms and partition the periodic chain                                      This is somewhat expected and consistent with slower
+across 𝑃 ∈ {2, 4, 8} MPI ranks using the real-space                                       propagation of updates across partition boundaries.
+                                                                                          When the density matrix perturbation is added to the
+
+
+M. Blomquist et al.                                                                                                                               Page 11 of 24
+
+=== PAGE 12 ===
+                                            DMRG2                                                                             DMRG2+noise                                                                            DMRG1c
+
+                                                                      Serial                                                                                 Serial                                                                             Serial
+              100                                                     2 ranks                      100                                                       2 ranks                      100                                                   2 ranks
+                                                                      4 ranks                                                                                4 ranks                                                                            4 ranks
+             10−1                                                     8 ranks                     10−1                                                       8 ranks                     10−1                                                   8 ranks
+
+                  −2                                                                                   −2
+             10                                                                                   10                                                                                     10−2
+|λ − λ * |
+
+
+
+
+                                                                                     |λ − λ * |
+
+
+
+
+                                                                                                                                                                            |λ − λ * |
+             10−3                                                                                 10−3                                                                                   10−3
+
+                  −4                                                                                   −4
+             10                                                                                   10                                                                                     10−4
+
+                  −5                                                                                   −5
+             10                                                                                   10                                                                                     10−5
+
+
+             10−6                                                                                 10−6                                                                                   10−6
+                       2   4   6   8   10    12   14   16   18   20    22       24                          2   4     6   8   10   12    14   16   18   20    22       24                       2   4   6   8   10    12   14    16   18   20    22       24
+                                            Sweep                                                                                  Sweep                                                                             Sweep
+                                            DMRG3s                                                                                 CBE                                                                           CBE+noise
+
+                                                                      Serial                                                                                                                                                                    Serial
+              100                                                     2 ranks                      100                                                                                    100                                                   2 ranks
+                                                                      4 ranks                                                                                                                                                                   4 ranks
+             10−1                                                     8 ranks                     10−1                                                                                   10−1                                                   8 ranks
+
+                  −2                                                                                   −2
+             10                                                                                   10                                                                                     10−2
+|λ − λ * |
+
+
+
+
+                                                                                     |λ − λ * |
+
+
+
+
+                                                                                                                                                                            |λ − λ * |
+             10−3                                                                                 10−3                                                                                   10−3
+
+                  −4                                                                                   −4
+             10                                                                                   10                                                                                     10−4
+                                                                                                                Serial
+             10   −5
+                                                                                                  10   −5       2 ranks                                                                  10−5
+                                                                                                                4 ranks
+                                                                                                                8 ranks
+             10−6                                                                                 10−6                                                                                   10−6
+                       2   4   6   8   10    12   14   16   18   20    22       24                          2   4     6   8   10   12    14   16   18   20    22       24                       2   4   6   8   10    12   14    16   18   20    22       24
+                                            Sweep                                                                                  Sweep                                                                             Sweep
+                                            AMEn                                                                              DMRG2+AMEn                                                                         CBE+AMEn
+
+                                                                      Serial                                                                                                                                                                    Serial
+              100                                                     2 ranks                      100                                                                                    100                                                   2 ranks
+                                                                      4 ranks                                                                                                                                                                   4 ranks
+             10−1                                                     8 ranks                     10−1                                                                                   10−1                                                   8 ranks
+
+                  −2                                                                                   −2
+             10                                                                                   10                                                                                     10−2
+|λ − λ * |
+
+
+
+
+                                                                                     |λ − λ * |
+
+
+
+
+                                                                                                                                                                            |λ − λ * |
+             10−3                                                                                 10−3                                                                                   10−3
+
+                  −4                                                                                   −4
+             10                                                                                   10                                                                                     10−4
+                                                                                                                Serial
+             10−5                                                                                 10−5          2 ranks                                                                  10−5
+                                                                                                                4 ranks
+                                                                                                                8 ranks
+             10−6                                                                                 10−6                                                                                   10−6
+                       2   4   6   8   10    12   14   16   18   20    22       24                          2   4     6   8   10   12    14   16   18   20    22       24                       2   4   6   8   10    12   14    16   18   20    22       24
+                                            Sweep                                                                                  Sweep                                                                             Sweep
+
+
+ Figure 5: Convergence per sweep of the ground-state energy for the 1D 𝑆 = 1 Heisenberg chain (𝑁 = 100) with
+ periodic boundary conditions across the serial baseline and distributed runs with 𝑃 ∈ {2, 4, 8} MPI ranks. Panels show,
+ from left to right and top to bottom: DMRG2, DMRG2+Noise, DMRG1c [21], DMRG3s [23], CBE [24], CBE+Noise,
+ AMEn [22], DMRG2+AMEn, and CBE+AMEn. Here, 𝜆∗ = −140.148 403 903 92 is the reference value from White
+ [21]. Note, AMEn-based methods use AMEn for the serial warm up resulting in a lower starting energy.
+
+
+
+ algorithm (DMRG2+noise), we see highly oscillatory                                                                                     With 𝑃 = 2, we see good agreement between the dis-
+ behavior as the number of ranks increase in the per-                                                                                   tributed and serial algorithms. However, as the number
+ sweep convergence. A similar effect is apparent for                                                                                    of partitions increases, the AMEn-based methods lose
+ DMRG1c, DMRG3s, and CBE+noise as these meth-                                                                                           much of their effectiveness. Indeed, for DMRG2+AMEn,
+ ods all introduce additional variational directions, al-                                                                               the 8-rank convergence is worse than that of the stan-
+ though their enrichment mechanisms differ. We note                                                                                     dard, non-enriched algorithm. This suggests that the
+ that during our testing, adjusting the truncation thresh-                                                                              distributed AMEn-based enrichment, as implemented
+ olds for the SVD and the pseudo-inverse can stabilize                                                                                  here, can degrade convergence as partition count in-
+ these oscillations somewhat. However, increasing the                                                                                   creases. This is the primary motivation for the global
+ threshold does limit the impact of the perturbative                                                                                    Ritz correction. In Figure 6, we present the per-sweep
+ noise on convergence. In exploratory tests, increasing                                                                                 convergence of the global Ritz correction using serial
+ the pseudo-inverse cutoff to 𝜈 = 10−6 suppressed the                                                                                   DMRG2+noise and DMRG1c as baselines, showing
+ oscillations but also led several perturbatively enriched                                                                              that it substantially reduces the partition-dependent
+ runs to stagnate. Given this tradeoff, a possible solution                                                                             degradation and restores comparatively smooth conver-
+ is to apply an adaptive truncation strategy. However,                                                                                  gence.
+ this idea was not sufficiently explored herein.                                                                                            While the global Ritz correction serves as an ef-
+     In the bottom row of Figure 5, we compare the per-                                                                                 fective fix for AMEn-style steepest-descent enrichment
+ sweep convergence of the AMEn-based approaches.                                                                                        in the distributed setting, it does incur non-negligible
+
+ M. Blomquist et al.                                                                                                                                                                                                            Page 12 of 24
+
+=== PAGE 13 ===
+                                        DMRG2+GRC                                                                         DMRG1+GRC
+
+                                                  Serial (DMRG2+Noise, no GRC)                                                           Serial (DMRG1c, no GRC)
+              100                                 2 ranks                                           100                                  2 ranks
+                                                  4 ranks                                                                                4 ranks
+             10−1                                 8 ranks                                          10−1                                  8 ranks
+
+
+             10−2                                                                                  10−2
+|λ − λ * |
+
+
+
+
+                                                                                      |λ − λ * |
+             10−3                                                                                  10−3
+
+
+             10−4                                                                                  10−4
+
+
+             10−5                                                                                  10−5
+
+
+             10−6                                                                                  10−6
+                    2   4     6     8   10   12    14       16   18   20   22    24                       2   4   6   8   10   12   14    16       18   20   22    24
+                                             Sweep                                                                             Sweep
+
+ Figure 6: Convergence per sweep of the ground-state energy for the 1D 𝑆 = 1 Heisenberg chain (𝑁 = 100) with
+ periodic boundary conditions using distributed DMRG2 (left) and DMRG1 (right) with the global Ritz correction
+ across 𝑃 ∈ {2, 4, 8} MPI ranks. Serial baselines correspond to DMRG2+Noise for DMRG2+GRC and DMRG1c for
+ DMRG1+GRC.
+
+
+
+ computational overhead. In Figure 7, we compare the                                  where ⟨𝑖, 𝑗⟩ and ⟨⟨𝑖, 𝑗⟩⟩ denote nearest-neighbor of
+ relative wall-clock times of the global Ritz correc-                                 distance 1 in lattice
+                                                                                                       √     units, and next-nearest-neighbor
+ tion against their standard distributed counterparts. We                             with distance 3, respectively, evaluated using the
+ note that this particular example is capped at a rela-                               minimum-image convention around the cylinder cir-
+ tively small bond dimension (𝜒 = 600), where the                                     cumference. This geometry produces 𝑁𝑦 (3𝑁𝑥 − 2)
+ entire problem can easily be simulated on a single                                   nearest-neighbor bonds with coupling 𝐽1 = 1 and
+ Perlmutter compute node and we do not expect ideal                                   𝑁𝑦 (3𝑁𝑥 − 4) next-nearest-neighbor bonds with cou-
+ strong-scaling behavior. Nevertheless, we observe a                                  pling 𝐽2 = 0.125, which lies in the strongly frus-
+ clear tapering of the achievable speedup when us-                                    trated regime with intriguing spin liquid-like properties
+ ing the global Ritz correction, consistent with the se-                              which are actively being studied [29].
+ rial global-correction step. Consequently, although the                                   We study a 12 × 12 cylinder (𝑁 = 144). We map
+ global Ritz correction substantially suppresses the dis-                             the two-dimensional coordinates to a one-dimensional
+ tributed AMEn-like convergence degradation in this                                   chain in column-major order, conserve total 𝑆 𝑧 , and
+ benchmark, its practical utility is currently constrained                            initialize each calculation from a random MPS of
+ by this overhead. In principle, the cost may be better                               bond dimension 𝜒0 = 10 seeded on a staggered spin
+ amortized by keeping the Ritz rank small relative to                                 state. The distributed calculations begin with 5 serial
+ MPS bond dimensions, or by applying the correction                                   warmup sweeps at 𝜒0 = 10. All calculations use
+ selectively rather than at every sweep. We have not                                  a truncation cutoff of 𝜖 = 10−12 and impose the
+ systematically explored these strategies here and leave                              same maximum bond dimension schedule, a 22-point
+ further optimization of the global Ritz correction to                                logarithmic ramp from 𝜒 = 10 to 𝜒 = 7,516. We
+ future work.                                                                         then allow the methods to saturate at 𝜒 = 7,516 for
+                                                                                      2 additional sweeps. Each serial run executes on a
+ 4.2. Triangular-Lattice Heisenberg Model                                             single Perlmutter CPU node until it either completes
+     Next, we consider the 𝑆 = 1∕2 𝐽1 –𝐽2 Heisen-                                     the schedule or exhausts the node’s memory. Both the
+ berg model on a triangular lattice. This example is a                                serial and distributed runs use 128 BLAS threads per
+ stress test of the distributed algorithms on a geomet-                               rank. For distributed examples, we subject each method
+ rically frustrated system with competing interactions                                to a wall-clock limit of 24 hours.
+ and more rapid entanglement growth compared to the                                        The bond dimension schedule for this problem is
+ periodic 1D chain. We define the model on an 𝑁𝑥 × 𝑁𝑦                                 chosen to extend beyond what a single node can hold in
+ triangular lattice wrapped on a cylinder, periodic along                             memory. This example probes the regime in which dis-
+ 𝑦 and open along 𝑥, with Hamiltonian                                                 tributed calculations are needed. At these limits none
+                 ∑                ∑                                                   of the methods are converged, and we use this example
+        𝐻 = 𝐽1       𝐒𝑖 ⋅ 𝐒𝑗 + 𝐽2      𝐒𝑖 ⋅ 𝐒𝑗 ,     (20)
+                                                                                      as a stress test to compare their behavior rather than to
+                            ⟨𝑖,𝑗⟩                 ⟨⟨𝑖,𝑗⟩⟩
+                                                                                      assess final accuracy. We measure energies against the
+
+ M. Blomquist et al.                                                                                                                               Page 13 of 24
+
+=== PAGE 14 ===
+                                                               DMRG2                                                   DMRG1
+
+                                     Serial DMRG2+noise (2805 s)                              Serial DMRG1c (1604 s)
+                               1.0
+                                                                             DMRG2+noise                                            DMRG1c
+                                                                             DMRG2+GRC                                              DMRG1+GRC
+  Wall-clock time (relative)
+
+
+
+
+                               0.8
+
+
+                               0.6
+
+
+                               0.4
+
+
+                               0.2
+
+
+                               0.0
+                                            2 ranks                4 ranks    8 ranks                2 ranks           4 ranks       8 ranks
+
+Figure 7: Relative total wall-clock time excluding the serial warm-up and first sweep (JIT compilation) for the periodic
+1D 𝑆 = 1 Heisenberg chain (𝑁 = 100) across 𝑃 ∈ {2, 4, 8} MPI ranks, comparing distributed DMRG2+noise (left)
+and DMRG1C (right) (solid bars) against the global Ritz correction counterparts. Times in each panel are normalized
+to the respective serial baseline (dashed line).
+
+
+
+infinite-lattice PEPS estimate of Ma et al. [30]. Because                                  Table 3
+the systems differ in size and boundary conditions, their                                  Termination of the serial runs on the 12 × 12 triangular
+energy difference need not vanish even if the finite-                                      cylinder. Sweep is the final completed sweep before
+cylinder calculation is converged.                                                         termination as a result of an out-of-memory (OOM) error
+     Beginning with the serial methods, Table 3 reports                                    during the following sweep. The Max Bond is the largest
+the maximum bond dimension reached for each of                                             bond dimension the MPS attained (prior to OOM). Here,
+the methods before encountering an Out-Of-Memory                                           AMEn∗ represents AMEn where the maximum kickrank
+                                                                                           allowed is 500, which slows the per-sweep rank growth of
+(OOM) error. DMRG1c, DMRG3s, and CBE reached
+                                                                                           the method, but reduces the size of the residual MPS.
+the largest max bond dimension, consistent with scal-
+ing arguments by White [21], Hubig et al. [23], and                                                 Method                Sweep   Max Bond
+Gleis et al. [24]. For serial AMEn, residual-MPS rank                                               DMRG2                  20       4000
+                                                                                                    DMRG1c                 21       5483
+is the primary mechanism for growing the state’s bond
+                                                                                                    DMRG3s                 21       5483
+dimension. With 𝑟𝑧 chosen to reach each scheduled cap,
+                                                                                                    CBE                    20       5483
+AMEn completes sweep 20 before encountering OOM                                                     AMEn                   20       4000
+during the next sweep, similar to DMRG2. Capping 𝑟𝑧                                                 AMEn∗                  20       4918
+at 500 reduces residual-MPS memory use and permits                                                  DMRG2+Noise            20       4000
+an attained MPS bond dimension of 4,918, but also                                                   DMRG2+AMEn             20       4000
+changes the rank-growth trajectory. Thus, this memory                                               CBE+AMEn               21       4561
+comparison depends on the chosen enrichment param-
+eters.
+     In Figure 8, we show the per-sweep convergence for                                    and competing correlations, rather than recovery of a
+each of the serial (left) and hybrid methods (right). For                                  relatively specific missing correlation. Under a limited
+this example, we see that the methods generally follow                                     bond dimension, directions generated from an approx-
+the same per-sweep convergence behavior with some                                          imate residual need not be the most effective allocation
+small deviations present for CBE between sweeps 4 and                                      of additional rank. Two-site DMRG instead optimizes
+16. However, by sweep 20, the per-site energy for CBE                                      a local two-site tensor before truncation. Other en-
+is approximately the same as the other methods tested.                                     richment methods introduce additional directions by
+In Figure 9, we show the corresponding wall-clock time                                     different approximations. The present energy curves
+for each of the methods.                                                                   are consistent with this explanation but do not directly
+     Serial AMEn remains competitive on this cylinder,                                     resolve which Schmidt directions each method selects.
+but does not exhibit the clear advantage it has on                                             Next, we focus on the distributed implementations
+the periodic chain. One possible explanation is that                                       of the algorithms and restrict our study to a subset of
+the cylinder requires rank growth across many cuts                                         the methods. In particular, we compare the per-sweep
+
+M. Blomquist et al.                                                                                                                   Page 14 of 24
+
+=== PAGE 15 ===
+                                                      (a)                                                                    (b)
+
+                    −0.44                                                    DMRG2       −0.44                                               DMRG2+Noise
+                                                                             DMRG1c                                                          DMRG2+AMEn
+                    −0.45                                                    AMEn        −0.45                                               CBE+AMEn
+                                                                             DMRG3s                                                          Reference
+                    −0.46                                                                −0.46
+  Energy per site
+
+
+
+
+                                                                             CBE
+                    −0.47                                                    Reference   −0.47
+
+                    −0.48                                                                −0.48
+
+                    −0.49                                                                −0.49
+
+                    −0.50                                                                −0.50
+
+                    −0.51                                                                −0.51
+                             2    4   6      8   10         12   14     16    18   20             2     4     6    8    10         12   14    16     18   20
+                                                  Sweep                                                                  Sweep
+
+Figure 8: Per-sweep convergence comparison of the standard serial methods (DMRG2, DMRG1c, AMEn, DMRG3s,
+and CBE) and the hybrid serial methods (DMRG2+Noise, DMRG2+AMEn, and CBE+AMEn) for the 12×12 triangular
+lattice. Here, the reference value is taken from the infinite-lattice PEPS estimate of Ma et al. [30] and the difference
+between the plotted finite-cylinder energy and the thermodynamic-limit PEPS reference need not vanish.
+
+
+                                                      (a)                                                                    (b)
+
+                    −0.44                                                    DMRG2       −0.44                                               DMRG2+Noise
+                                                                             DMRG1c                                                          DMRG2+AMEn
+                    −0.45                                                    AMEn        −0.45                                               CBE+AMEn
+                                                                             DMRG3s                                                          Reference
+                    −0.46                                                                −0.46
+  Energy per site
+
+
+
+
+                                                                             CBE
+                    −0.47                                                    Reference   −0.47
+
+                    −0.48                                                                −0.48
+
+                    −0.49                                                                −0.49
+
+                    −0.50                                                                −0.50
+
+                    −0.51                                                                −0.51
+                            101       102          103                104          105                      102           103                 104
+                                            Wall-clock time (s)                                                   Wall-clock time (s)
+
+Figure 9: Timing comparison of the standard serial methods (DMRG2, DMRG1c, AMEn, DMRG3s, and CBE) and the
+hybrid serial methods (DMRG2+Noise, DMRG2+AMEn, and CBE+AMEn) for the 12 × 12 triangular lattice. Here,
+the reference value is taken from the infinite-lattice PEPS estimate of Ma et al. [30] and the difference between the
+plotted finite-cylinder energy and the thermodynamic-limit PEPS reference need not vanish.
+
+
+
+convergence of DMRG2, DMRG1c, DMRG3s, CBE,                                               at a scheduled maximum bond dimension of 𝜒max =
+AMEn, and DMRG1+GRC in Figure 10. The per-                                               5, 483.5 DMRG2, DMRG1c, and DMRG3s exhibit
+sweep convergence of DMRG2, DMRG1c, and CBE                                              broadly similar scaling from 𝑃 = 2 to 𝑃 = 16 and
+are nearly indistinguishable from their serial counter-                                  have comparable sweep times at 𝑃 = 16. AMEn
+parts. For DMRG3s, the distributed version yields a                                      achieves nearly ideal strong scaling over the same
+small difference in early sweeps, but closely follows                                    range, but its erratic convergence at larger MPI rank
+the serial behavior at later sweeps. As for the peri-                                    counts limits its robustness in the present implementa-
+odic chain, AMEn is strongly partition-dependent. The                                    tion. CBE likewise achieves nearly ideal strong scaling.
+DMRG1+GRC method is much smoother than AMEn,                                                 5 We consider these timings preliminary because the primary fo-
+but has a late-sweep convergence gap.                                                    cus of this manuscript is algorithmic convergence. Beyond ensuring
+    Table 4 presents a preliminary comparison of sweep                                   appropriate contraction ordering, we have not extensively profiled or
+times and strong scaling for the distributed methods                                     optimized each distributed implementation. We plan a more detailed
+                                                                                         performance analysis as part of a GPU extension of this work.
+
+
+M. Blomquist et al.                                                                                                                                Page 15 of 24
+
+=== PAGE 16 ===
+                                                        DMRG2                                                                                               DMRG1c                                                                                 DMRG3s
+
+                                                                                            Serial                             −0.44                                               Serial                                                                                    Serial
+                                                                                                                                                                                                                      −0.44
+                  −0.45                                                                     2 ranks                                                                                2 ranks                                                                                   2 ranks
+                                                                                            4 ranks                            −0.45                                               4 ranks                            −0.45                                                  4 ranks
+                                                                                            8 ranks                                                                                8 ranks                                                                                   8 ranks
+                  −0.46
+                                                                                            16 ranks                           −0.46                                               16 ranks                           −0.46                                                  16 ranks
+Energy per site
+
+
+
+
+                                                                                                             Energy per site
+
+
+
+
+                                                                                                                                                                                                    Energy per site
+                                                                                            Reference                                                                              Reference                                                                                 Reference
+                  −0.47
+                                                                                                                               −0.47                                                                                  −0.47
+
+                  −0.48
+                                                                                                                               −0.48                                                                                  −0.48
+
+                  −0.49                                                                                                        −0.49                                                                                  −0.49
+
+                  −0.50                                                                                                        −0.50                                                                                  −0.50
+
+                  −0.51                                                                                                        −0.51                                                                                  −0.51
+                          2   4   6       8       10        12        14    16    18   20       22      24                             2   4   6   8   10    12    14   16   18   20   22      24                             2   4   6   8   10    12    14    16    18   20    22      24
+                                                            Sweep                                                                                           Sweep                                                                                   Sweep
+                                                            CBE                                                                                             AMEn                                                                              DMRG1+GRC
+                  −0.44                                                                     Serial                                                                                 Serial                             −0.44                                    Serial (DMRG1c, no GRC)
+                                                                                                                               −0.40
+                                                                                            2 ranks                                                                                2 ranks                                                                     2 ranks
+                  −0.45                                                                     4 ranks                                                                                4 ranks                            −0.45                                    4 ranks
+                                                                                            8 ranks                            −0.42                                               8 ranks                                                                     8 ranks
+                  −0.46                                                                     16 ranks                                                                               16 ranks                           −0.46                                    16 ranks
+Energy per site
+
+
+
+
+                                                                                                             Energy per site
+
+
+
+
+                                                                                                                                                                                                    Energy per site
+                                                                                            Reference                                                                              Reference                                                                   Reference
+                                                                                                                               −0.44
+                  −0.47                                                                                                                                                                                               −0.47
+
+                  −0.48                                                                                                        −0.46                                                                                  −0.48
+
+                  −0.49                                                                                                        −0.48                                                                                  −0.49
+
+                  −0.50                                                                                                                                                                                               −0.50
+                                                                                                                               −0.50
+                  −0.51                                                                                                                                                                                               −0.51
+                          2   4       6       8        10        12        14    16    18      20       22                             2   4   6   8   10    12    14   16   18   20   22      24                             2   4   6   8   10    12    14    16    18   20    22      24
+                                                            Sweep                                                                                           Sweep                                                                                   Sweep
+
+
+ Figure 10: Convergence per sweep of the ground-state energy for the triangular Heisenberg model on a 12 × 12 lattice
+ across the serial baseline and distributed runs with 𝑃 ∈ {2, 4, 8, 16} MPI ranks. Panels show, from left to right and top
+ to bottom: DMRG2, DMRG1c [21], DMRG3s [23], CBE [24], AMEn [22], and DMRG1+GRC. Here, the reference value
+ is taken from the infinite-lattice PEPS estimate of Ma et al. [30] and the difference between the plotted finite-cylinder
+ energy and the thermodynamic-limit PEPS reference need not vanish.
+
+
+ Table 4
+ Relative sweep timing and strong scaling for the 2D triangular lattice at bond dimension 𝜒 = 5483. Sweep timings are
+ reported at a common attained maximum MPS bond dimension of 𝜒 = 5,483, the largest bond-dimension threshold
+ reached by every method at every MPI-rank count considered (𝑃 = 2, 4, 8, 16). Times are normalized using the 𝑃 = 2
+ DMRG2 baseline 𝑇DMRG2 (2) = 25,657.16 s. Here, 𝑆𝑃 →2𝑃 = 𝑇method (𝑃 )∕𝑇method (2𝑃 ), and 𝑆2→16 = 𝑇method (2)∕𝑇method (16).
+ AMEn∗ represents AMEn were the maximum kickrank allowed is 500. Similarly, DMRG1+GRC∗ uses a maximum
+ residual rank of 𝑟𝑧 = 500. For both methods, this slows the per-sweep rank growth, but reduces the size of the residual
+ MPS allowing for the method to better fit within the memory of a compute node.
+
+                                                                                 𝑃 =2                                                  𝑃 =4                                  𝑃 =8                                                 𝑃 = 16                        Overall
+                          Method                                       Relative time Relative time 𝑆2→4 Relative time 𝑆4→8 Relative time 𝑆8→16                                                                                                                    𝑆2→16
+                          DMRG2                                                  1.000                                         0.512               1.95                 0.333                1.54                             0.181                1.84              5.52
+                          DMRG1c                                                 0.700                                         0.391               1.79                 0.227                1.73                             0.154                1.48              4.56
+                          AMEn∗                                                  0.529                                         0.275               1.93                 0.138                1.99                             0.066                2.10              8.02
+                          DMRG3s                                                 0.825                                         0.507               1.63                 0.294                1.73                             0.198                1.48              4.16
+                          CBE                                                    1.056                                         0.602               1.75                 0.293                2.05                             0.129                2.28              8.20
+                          DMRG1+GRC∗                                             0.713                                         0.504               1.41                 0.344                1.46                             0.204                1.69              3.50
+
+
+ Unlike AMEn, CBE also reaches approximately the                                                                                                                  advantage over the other methods, while distributed
+ same energy per site across the partitions considered.                                                                                                           AMEn becomes increasingly sensitive to the number
+ DMRG1+GRC exhibits the poorest scaling, consistent                                                                                                               of partitions. The global Ritz correction largely sup-
+ with its serial global-correction bottleneck. We also                                                                                                            presses the latter behavior, although DMRG1+GRC
+ explicitly note that Table 4 is a sweep-cost comparison,                                                                                                         still converges more slowly per sweep than DMRG1c
+ not a comparison to a specific target energy.                                                                                                                    at later sweeps in Figure 10. One possible explanation,
+     Recall that rank growth in DMRG1 with the global                                                                                                             consistent with the serial comparison, is that residual-
+ Ritz correction is primarily driven by residual-based                                                                                                            based rank growth is less effective when a limited
+ enrichment. On the triangular cylinder, serial AMEn is                                                                                                           bond dimension must accommodate many competing
+ competitive but offers no clear per-sweep convergence
+
+ M. Blomquist et al.                                                                                                                                                                                                                                        Page 16 of 24
+
+=== PAGE 17 ===
+correlations across each cut than when it must re-           slowly per sweep than DMRG1c at later sweeps and
+cover a relatively specific missing correlation, as in       shows weaker strong scaling in the present implemen-
+the periodic chain. Together with the comparatively          tation. The nonfrustrated 24 × 8 square-lattice cylinder
+poor scaling of the present GRC implementation, these        in Appendix A likewise exhibits partition-sensitive
+results favor using the correction selectively rather than   convergence for distributed AMEn. This sensitivity is
+as the primary mechanism for bond-dimension growth           therefore not unique to either the frustrated triangular
+on this benchmark. Similar partition-count sensitivity       lattice or the periodic chain.
+of distributed AMEn is observed on the nonfrustrated              Taken together, these results show that the effec-
+24 × 8 square-lattice cylinder (see Appendix A). Thus,       tiveness of subspace enrichment in real-space par-
+the observed distributed degradation is not unique to        allel DMRG depends on both how new variational
+the frustrated triangular-lattice Hamiltonian.               directions are generated and how their cost and con-
+                                                             vergence change with partition count. Residual-based
+                                                             enrichment is valuable for overcoming the pronounced
+5. Conclusions                                               plateau in the periodic chain, but its favorable serial
+     We have developed real-space parallel implementa-       behavior does not guarantee robust distributed con-
+tions of several DMRG subspace-enrichment strategies         vergence or an advantage on wider cylinders. For the
+and their hybrid variants, extending the set of enrich-      cylinders studied here, DMRG1c and CBE provide
+ment methods available within this parallel framework.       competitive routes to bond-dimension growth, while
+We described how the local updates and enrichment            GRC is most promising as a selective correction when
+steps are incorporated into the distributed sweep, and       partition-dependent convergence becomes problem-
+compared the resulting algorithms with their serial          atic. Reducing the cost of that correction and directly
+counterparts on three Heisenberg-model benchmarks.           comparing the subspaces retained by the different
+We also introduced a global Ritz correction (GRC)            enrichment methods are important next steps.
+as a means of suppressing residual-based enrichment               Future work will extend this code base with acceler-
+sensitivity to parallel updates.                             ator support and parallelism through the performance-
+     The periodic chain illustrates both the promise and     portable JACC framework. We plan to evaluate the
+the difficulty of distributed enrichment. With the pe-       resulting implementation on GPU-accelerated systems
+riodic bond represented as a long-range interaction          from multiple vendors, including NVIDIA and AMD,
+in the open MPS ordering, standard two-site DMRG             and to release the code as open source. Further de-
+exhibits prolonged convergence plateaus. Several en-         velopment will explore tensor sharding and additional
+richment methods make more consistent progress in            symmetry support to increase the accessible system
+the serial setting, but some develop oscillatory, non-       sizes and bond dimensions. These extensions will also
+monotonic energy trajectories as the number of dis-          provide an opportunity to profile the global Ritz cor-
+tributed partitions increases. The global Ritz correc-       rection and investigate whether applying it selectively
+tion substantially suppresses these oscillations and re-     can reduce its cost without sacrificing convergence
+duces the partition-dependent degradation of residual-       robustness.
+based enrichment. This improvement, however, comes
+with additional computational overhead that limits the       Acknowledgments
+achievable speedup.
+                                                                 This work was supported by the U.S. Department
+     The frustrated triangular-lattice cylinder provides
+                                                             of Energy through the Los Alamos National Labo-
+a contrasting setting in which distributed two-site
+                                                             ratory. Los Alamos National Laboratory is operated
+DMRG performs particularly well. In the serial cal-
+                                                             by Triad National Security, LLC, for the National
+culations, the subspace-enrichment methods, including
+                                                             Nuclear Security Administration of U.S. Department
+AMEn, remain competitive but offer no comparably
+                                                             of Energy (Contract No. 89233218CNA000001). This
+large convergence advantage over DMRG2. In the dis-
+                                                             manuscript has been authored in part by UT-Battelle
+tributed calculations, DMRG2, DMRG1c, DMRG3s,
+                                                             LLC under contract DE-AC05-00OR22725 with the
+and CBE largely preserve their serial per-sweep con-
+                                                             US Department of Energy (DOE). The publisher, by
+vergence behavior. CBE also exhibits nearly ideal
+                                                             accepting the article for publication, acknowledges that
+strong scaling in the sweep-time comparison at a bond-
+                                                             the US Government retains a non-exclusive, paid up,
+dimension of 𝜒 = 5, 483. AMEn achieves similarly
+                                                             irrevocable, world-wide license to publish or reproduce
+good sweep-time scaling, but its convergence becomes
+                                                             the published form of the manuscript, or allow others
+markedly dependent on the number of partitions. The
+                                                             to do so, for US Government purposes. The DOE
+global Ritz correction suppresses much of this insta-
+                                                             will provide public access to these results per the
+bility. Nevertheless, DMRG1+GRC converges more
+                                                             DOE Public Access Plan (https://www.energy.gov
+
+M. Blomquist et al.                                                                                    Page 17 of 24
+
+=== PAGE 18 ===
+/doe- public- access- plan). E.P. was supported by           Mehta: Writing - Review & Editing, Project adminis-
+the Laboratory Directed Research and Development             tration. Pedro Valero-Lara: Software, Writing - Orig-
+program of Los Alamos National Laboratory under              inal Draft, Writing - Review & Editing. Patrick Diehl:
+project number 20240032DR. This research used re-            Conceptualization, Methodology, Software, Writing -
+sources of the National Energy Research Scientific           Original Draft, Writing - Review & Editing, Supervi-
+Computing Center (NERSC), a Department of Energy             sion, Project administration, Funding acquisition. Er-
+User Facility using NERSC award DDR NESAP -                  mal Rrapaj: Conceptualization, Software, Methodol-
+ERCAP 0038459. Awarded under Schrödinger’s                   ogy, Writing - Original Draft, Writing - Review &
+Devs with PI Patrick Diehl from Los Alamos National          Editing, Supervision, Project administration.
+Laboratory. Approved by LANL as LA-UR-26-30075.
+                                                             A. Cylindrical Heisenberg Model
+Software and data availability                                   We consider the 𝑆 = 1∕2 Heisenberg model on a
+    The authors plan to release the Julia package as         𝑁𝑥 × 𝑁𝑦 = 24 × 8 (𝑁 = 192) cylinder, rendered in
+open-source software on GitHub following publication         Fig. 11, which was originally used by Stoudenmire and
+of a second paper describing GPU support. Researchers        White [20] to benchmark the parallel scaling of real-
+interested in accessing the code or collaborating are        space parallel DMRG. Using the Hamiltonian
+encouraged to contact Matthew Blomquist. The data                                 ∑
+                                                                             𝐻=       𝐒𝑖 ⋅ 𝐒𝑗 =
+and scripts used to generate the figures presented in this
+                                                                                    ⟨𝑖,𝑗⟩
+paper will be available on Zenodo.                                 ∑(                  (                  ))
+                                                                                     1
+                                                                           𝑆𝑖𝑧 𝑆𝑗𝑧 +     𝑆𝑖+ 𝑆𝑗− + 𝑆𝑖− 𝑆𝑗+ ,      (21)
+                                                                   ⟨𝑖,𝑗⟩
+                                                                                     2
+Generative Language Model Usage
+Disclaimer                                                   we impose periodic boundary conditions along the
+                                                             shorter 𝑦 direction (𝑁𝑦 = 8) and open boundary con-
+    ChatGPT 5.6 Terra (High) was used solely to assist
+                                                             ditions along the 𝑥 direction (𝑁𝑥 = 24). Because the
+with identifying additional literature for the survey. The
+                                                             cylindrical wrap introduces longer-range 1D couplings
+authors independently reviewed and verified all cited
+                                                             across each 8-site column while maintaining reflection
+references. Google Gemini 4 Argon was used to create
+                                                             symmetry along the length of the cylinder, this problem
+automated plotting scripts for the figures herein based
+                                                             is particularly useful for directly comparing our parallel
+on author provided examples and to organize data for
+                                                             scaling, load-balancing, and communication protocols
+preparation for Zenodo. Claude Opus 4.5 was used
+                                                             against the reference real-space parallel DMRG.
+with Claude Code CLI for general debugging (e.g.,
+                                                                 Following Stoudenmire and White [20], we run the
+reconciling ITensors.jl and ITensorsMPS.jl tagging and
+                                                             algorithms for 10 sweeps using the rank schedule 𝜒 ∈
+checking for compute/memory efficient contraction or-
+                                                             100, 200, 400, 600, 800, 1000, 1200, 1600, 2000, 2000.
+dering of tensors).
+                                                             In addition to the max bond dimension truncation, we
+                                                             also set a truncation cutoff 𝜖 = 10−12 . We continue to
+CRediT authorship contribution                               set the maximum residual bond dimension to 𝑟𝑧 = 25
+statement                                                    for DMRG2+AMEn and CBE+AMEn. For the AMEn
+                                                             algorithm, however, the residual MPS is the primary
+    Matthew Blomquist: Conceptualization, Method-            mode for rank growth and we use the kickrank schedule
+ology, Software, Validation, Writing - Original Draft,       𝑟𝑧 ∈ 100, 200, 200, 200, 200, 200, 200, 400, 400, 100
+Writing - Review & Editing. Gregor Daiß: Software,           in order to reach the specified maximum bond di-
+Writing - Original Draft, Writing - Review & Editing.        mension at each sweep. For the distributed imple-
+Alec Dektor: Conceptualization, Methodology, Writ-           mentations, we use 5 warm up sweeps at MPS bond
+ing - Review & Editing. Elijah Pelofske: Methodol-           dimension 𝜒 = 10 with the serial DMRG2 algorithm or
+ogy, Conceptualization, Visualization, Writing - Orig-       use AMEn for the distributed AMEn implementation.
+inal Draft, Writing - Review & Editing, Funding ac-          Similar to the previous example, we set the pseudo-
+quisition. Philip Fackler: Software, Writing - Original      inverse cutoff to 𝜈 = 10−12 and use 64 BLAS threads
+Draft, Writing - Review & Editing. William Godoy:            per node.
+Software, Writing - Original Draft, Writing - Review             In Figure 12, we show the per-sweep convergence
+& Editing. Abhijith Jayakumar: Conceptualization,            for this example using the standard methods (DMRG2,
+Methodology, Software, Writing - Review & Edit-              DMRG1c, AMEn, DMRG3s, and CBE) and also the
+ing. Katherine Klymko: Conceptualization, Method-            hybrid variations of these algorithms (DMRG2+Noise,
+ology, Writing - Review & Editing, Supervision. Neil         DMRG2+AMEn, and CBE+AMEn). In Figure 13 we
+
+M. Blomquist et al.                                                                                      Page 18 of 24
+
+=== PAGE 19 ===
+Figure 11: Schematic of the 2D Heisenberg quantum Hamiltonian which we also run the distributed DMRG calculations
+on. This is specifically a 2D grid antiferromagnetic 24 × 8 Heisenberg model with periodic boundaries along the 8-site
+y axis. The nodes represent a single spin 𝐒𝑖 = (𝑆𝑖𝑥 , 𝑆𝑖𝑦 , 𝑆𝑖𝑧 ). The staggered spins represent the expected typical ordering
+due to the isotropic antiferromagnetic coupling interactions between neighboring spins.
+
+
+                                                 (a)                                                            (b)
+
+                                                                   DMRG2                                                      DMRG2+Noise
+                                                                   DMRG1c                                                     DMRG2+AMEn
+                                                                   AMEn                                                       CBE+AMEn
+                      10−2                                         DMRG3s        10−2
+                                                                   CBE
+  |λ − λ * |/|λ * |
+
+
+
+
+                      10−3                                                       10−3
+
+
+
+
+                      10−4                                                       10−4
+
+                             1   2   3   4   5         6   7   8     9      10          1   2   3     4     5         6   7      8      9    10
+                                             Sweep                                                          Sweep
+
+Figure 12: Per-sweep convergence comparison of the standard serial methods (DMRG2, DMRG1c, AMEn, DMRG3s,
+and CBE) and the hybrid serial methods (DMRG2+Noise, DMRG2+AMEn, and CBE+AMEn) for the 24 × 8 square-
+cylindrical lattice. Here, 𝜆∗ = −127.194 836 338 is a numerical reference obtained from a DMRG2 calculation with
+maximum bond dimension 𝜒 = 4000.
+
+
+
+report the corresponding wall-clock for each of the                              DMRG1c, DMRG3s, AMEn, and CBE. In Figure 14,
+serial algorithms. Here we can clearly see that the                              we show the per-sweep convergence of the distributed
+standard DMRG2 is an exceptionally strong method as                              methods for 𝑃 ∈ {2, 4, 8, 16, 32} MPI ranks. Here, we
+it converges the best per-sweep while remaining quite                            see some initial discrepancies from a deliberately low-
+competitive with the one-site variations. Furthermore,                           rank warmup. Initial differences associated with the
+the hybrid algorithms, for this example, do not improve                          low-rank warmup diminish after the first few sweeps
+the rate of convergence in any appreciable way. That                             for most methods. Nevertheless, several non-AMEn
+being said, there is a slight improvement using the                              methods show a modest increase in the final energy dif-
+wall-clock time using the AMEn method. However,                                  ference as 𝑃 increases. AMEn displays a much stronger
+the advantages shown here are much more modest                                   partition-count dependence, including poor late-sweep
+than for the periodic chain example. Nevertheless, this                          convergence at the largest 𝑃 . Since this square-lattice
+example demonstrates strong performance using the                                model has no 𝐽2 frustration, the analogous behavior on
+serial DMRG2 method.                                                             the triangular cylinder is not specific to that interaction.
+    Moving to the distributed implementations, we                                    To give a general sense of the relative run times of
+focus our attention on a subset of the algorithms.                               the distributed methods and their serial counterparts,
+We specifically compare the DMRG2, DMRG2+noise,                                  Figure 15 (𝑎) reports the strong scaling of each method.
+
+
+M. Blomquist et al.                                                                                                                  Page 19 of 24
+
+=== PAGE 20 ===
+                                                                               (a)                                                                                                                                    (b)
+
+                                                                                                                              DMRG2                                                                                                       DMRG2+Noise
+                                                                                                                              DMRG1c                                                                                                      DMRG2+AMEn
+                                                                                                                              AMEn                                                                                                        CBE+AMEn
+                                        10−2                                                                                  DMRG3s             10−2
+                                                                                                                              CBE
+                    |λ − λ * |/|λ * |
+
+
+
+
+                                        10−3                                                                                                     10−3
+
+
+
+
+                                        10−4                                                                                                     10−4
+
+
+                                                                102                                103                                  104                           102                                                       103                       104
+                                                                    Wall-clock time (s)                                                                                                         Wall-clock time (s)
+
+  Figure 13: Timing comparison of the standard serial methods (DMRG2, DMRG1c, AMEn, DMRG3s, and CBE)
+  and the hybrid serial methods (DMRG2+Noise, DMRG2+AMEn, and CBE+AMEn) for the 24 × 8 square-cylindrical
+  lattice. Here, 𝜆∗ = −127.194 836 338 is a numerical reference obtained from a DMRG2 calculation with maximum bond
+  dimension 𝜒 = 4000.
+
+                                                       DMRG2                                                                            DMRG2+Noise                                                                                   DMRG1c
+
+                                                                          Serial                                                                                Serial                                                                                        Serial
+                                                                                                                                                                                                         −2
+                                                                          2 ranks                                                                               2 ranks                             10                                                        2 ranks
+                         −1                                               4 ranks                             10−2                                              4 ranks                                                                                       4 ranks
+                    10
+                                                                          8 ranks                                                                               8 ranks                                                                                       8 ranks
+                                                                          16 ranks                                                                              16 ranks                                                                                      16 ranks
+                                                                          32 ranks                                                                              32 ranks                                                                                      32 ranks
+|λ − λ * |/|λ * |
+
+
+
+
+                                                                                          |λ − λ * |/|λ * |
+
+
+
+
+                                                                                                                                                                                |λ − λ * |/|λ * |
+                    10−2
+                                                                                                              10−3                                                                                  10−3
+
+
+                         −3
+                    10
+
+
+
+                                                                                                              10−4
+                    10−4                                                                                                                                                                            10−4
+
+                              1          2     3   4   5   6    7     8    9         10                              1   2      3   4     5       6     7   8    9         10                                 1   2         3     4   5         6     7   8     9        10
+                                                       Sweep                                                                                  Sweep                                                                                   Sweep
+                                                       DMRG3s                                                                                 AMEn                                                                                        CBE
+                    10−1                                                  Serial                                                                                                                                                                              Serial
+                                                                                                                                                                                                    10−2
+                                                                          2 ranks                                                                                                                                                                             2 ranks
+                                                                          4 ranks                             10−1                                                                                                                                            4 ranks
+                                                                          8 ranks                                                                                                                                                                             8 ranks
+                                                                          16 ranks                                                                                                                                                                            16 ranks
+                    10−2
+                                                                          32 ranks                                                                                                                                                                            32 ranks
+|λ − λ * |/|λ * |
+
+
+
+
+                                                                                          |λ − λ * |/|λ * |
+
+
+
+
+                                                                                                                                                                                |λ − λ * |/|λ * |
+
+
+
+
+                                                                                                              10−2
+                                                                                                                                                                                                    10−3
+
+
+                    10   −3                                                                                              Serial
+                                                                                                              10−3       2 ranks
+                                                                                                                         4 ranks
+                                                                                                                         8 ranks
+                                                                                                                         16 ranks                                                                   10−4
+                    10−4                                                                                      10−4
+                                                                                                                         32 ranks
+
+                              1          2     3   4   5   6    7     8    9         10                              1   2      3   4     5       6     7   8    9         10                                 1   2         3     4   5         6     7   8     9        10
+                                                       Sweep                                                                                  Sweep                                                                                   Sweep
+
+
+  Figure 14: Convergence per sweep of the ground-state energy for the cylindrical Heisenberg model on a 24 × 8
+  lattice across the serial baseline and distributed runs with 𝑃 ∈ {2, 4, 8, 16, 32} MPI ranks. Panels show, from left to
+  right and top to bottom: DMRG2, DMRG2+Noise, DMRG1c [21], DMRG3s [23], AMEn [22], and CBE [24]. Here,
+  𝜆∗ = −127.194 836 338 is a numerical reference obtained from a DMRG2 calculation with maximum bond dimension
+  𝜒 = 4000.
+
+
+
+  Following [20], we measure the wall-clock time of                                                                                             work. Furthermore, as seen in Figure 14, the meth-
+  the final sweep and normalize it by the correspond-                                                                                           ods themselves are not converging at the same final
+  ing serial run. These results should be regarded as                                                                                           energy. With these limitations in mind, DMRG1c and
+  preliminary. Our implementations have not yet un-                                                                                             DMRG3s scale best, exceeding the ideal speedup at
+  dergone detailed performance analysis or optimiza-                                                                                            small rank counts and remaining close to it at larger
+  tion, and we defer this to the GPU extension of this                                                                                          rank counts. This superlinear behavior should be inter-
+                                                                                                                                                preted with care. Although the serial and distributed
+
+  M. Blomquist et al.                                                                                                                                                                                                                               Page 20 of 24
+
+=== PAGE 21 ===
+                                        (a)                                                                                (b)
+
+             32       Ideal                                                               32
+                      DMRG2
+                      DMRG2+Noise
+             16       DMRG3s                                                              16
+
+
+
+
+                                                             Speed Up relative to DMRG2
+                      CBE
+                      DMRG1c
+             8                                                                            8
+  Speed Up
+
+
+
+
+             4                                                                            4
+
+
+
+             2                                                                            2
+
+
+
+             1                                                                            1
+
+                  1           2     4         8   16    32                                       1          2         4            8         16         32
+                                    MPI ranks N                                                                        MPI ranks N
+
+Figure 15: Strong scaling of DMRG2, DMRG2+Noise, DMRG1c [21], DMRG3s [23], and CBE [24] for the Heisenberg
+model on a 24 × 8 cylinder. All methods use the same maximum bond dimension 𝜒max = 2, 000, and, following
+Stoudenmire and White [20], timings are the wall-clock time of the final sweep. (a) Speed up of each method relative
+to its own single-rank run. (b) Speed up relative to single-rank DMRG2, which combines per-sweep method cost and
+parallel scaling. The dashed line indicates ideal linear scaling, which in panel (b) applies to DMRG2.
+
+
+
+runs share the same maximum bond dimension, the                                    simulations and do not necessarily represent the maxi-
+bond dimensions across the chain in the final sweep                                mum model size or bond dimension supported by each
+are not identical, so the final-sweep timings do not                               tool. Table 6 surveys available open-source software
+correspond to exactly equal amounts of work or for                                 and compares the features provided by each package.
+each algorithm to achieve a given accuracy. DMRG2
+and DMRG2+Noise scale similarly to each other but                                  B.1. Applications
+well below ideal, with DMRG2+Noise leveling off at                                     Stoudenmire et al. [20] simulated 2D spin systems
+the largest rank count. In (𝑏) of Figure 15, we show the                           with 200 sites on up to 10 nodes using real-space
+speedup for each method with the standard DMRG2                                    parallelism. Details about hardware was not reported.
+set as the baseline method. This allows us to quickly                              Kantian et al. [31] simulated U-V Hubbard model
+see the potential speedup for the subspace enrichment                              with 512 sites on up to several hundreds nodes us-
+methods and, in particular, the potential benefits of one-                         ing MPO/block parallelism. Simulations were ran on
+site methods.                                                                      CSCC’s Piz Daint with two Intel® Xeon® E5-2695 v4
+    We conclude by showing the performance of the                                  @ 2.10GHz and 128 GB memory per node14 . Brabec
+one-site DMRG method using the global Ritz correc-                                 et al. [32] simulated dense QC models with maximal
+tion in Figure 16. For this implementation, we use                                 76 sites on up to 2000 cores using operator and sym-
+a maximum Ritz rank of 𝑟𝑧 = 50 at each sweep                                       metry parallelism. The calculations were executed on
+and compare the performance of this method with                                    the Salomon supercomputer15 at the Czech National
+DMRG1c. On the left of Figure 16 we see the per-                                   Supercomputing center with two Intel Xeon E5-2680v3
+sweep convergence behavior and on the right, we see                                @ 2.5 GHz with 24 cores each and 128 GB memory per
+the wall-clock solution time of the method compared                                node. Levy et al. [18] simulated 2D 𝐽1 -𝐽2 up to 200
+with DMRG1c. Here, we see a late-sweep convergence                                 sites up to 256 nodes using tensor distribution as par-
+gap as the number of ranks increases similar to the                                allelism. Some simulations were executed on NCSA’s
+triangular lattice example.                                                                    6 https://block2.readthedocs.io/en/stable/
+                                                                                               7 https://github.com/SebWouters/CheMPS2
+                                                                                               8 https://github.com/ITensor/ITensorMPS.jl
+B. Related work                                                                                9 https://github.com/MGYamada/SUNDMRG.jl
+                                                                                               10 https://github.com/Phy-Ren/UltraDMRG/
+    The related-work discussion considers two com-                                             11 https://github.com/dmrgpp-project/dmrgpp
+plementary aspects. Table 5 focuses on applications,                                           12 https://github.com/tenpy/tenpy
+
+reporting the largest model size and bond dimension                                            13 https://github.com/qcscine/qcmaquis
+                                                                                               14 https://www.cscs.ch/computers/piz-daint
+simulated, together with details about computational                                           15 https://www.it4i.cz/en/infrastructure/salomon
+scale and parallelism. These values reflect the reported
+
+M. Blomquist et al.                                                                                                                               Page 21 of 24
+
+=== PAGE 22 ===
+                                                        DMRG1+GRC
+                                                                                                                                Serial DMRG1c (5679 s)
+                         −2
+                    10                                                                                                    1.0
+                                                                                                                                                                                DMRG1c
+                                                                                                                                                                                DMRG1+GRC
+
+
+
+
+                                                                                             Wall-clock time (relative)
+                                                                                                                          0.8
+|λ − λ * |/|λ * |
+
+
+
+
+                                                                                                                          0.6
+                    10−3
+
+                                    Serial (DMRG1c, no GRC)                                                               0.4
+                                    2 ranks
+                                    4 ranks
+                                    8 ranks                                                                               0.2
+                                    16 ranks
+                    10−4
+                                    32 ranks
+                                                                                                                          0.0
+                              1    2          3     4     5    6    7    8       9    10                                              2              4            8      16           32
+                                                          Sweep                                                                                              MPI ranks
+
+  Figure 16: Per-sweep convergence (left) and scaling comparison (right) of the DMRG1+GRC method for the cylindrical
+  Heisenberg model on a 24 × 8 lattice across 𝑃 ∈ {1, 2, 4, 8, 16, 32} MPI ranks. Serial baseline for the wall-clock timing is
+  taken from DRMG1c. Here, the reference 𝜆∗ = −127.194 836 338 is the ground state energy computed using DMRG2
+  with bond dimension 𝜒 = 4000.
+
+
+  Table 5
+  Comparison of distributed and parallel DMRG implementations. Largest model and maximum bond dimension may
+  correspond to different calculations within each work. For the chemistry models, each site corresponds to a 4 dimensional
+  Hilbert space.
+             Ref              Arch.    Scale       Mem          Parallelism       Sym.          Largest model        Max. 𝐷∕𝑀 Geometry and model
+             [20]             CPU    10 nodes       NR          Real-space        U(1)        20 × 10 (200 sites)      5,000        2D, Spin
+             [31]             CPU O(100) nodes      NR         MPO/block          U(1)         40 × 8 (320 sites)     18,000   2D, 𝑈 -𝑉 Hubbard
+             [32]             CPU   ∼2k cores  128 GB/node Operator + symmetry     QC      CAS(113e,76o) (76 sites)    6,000      Dense, QC
+             [18]             CPU   256 nodes  128 GB/node    Tensor distrib.     U(1)        20 × 10 (200 sites)     32,768       2D, 𝐽1 -𝐽2
+             [33]             TPU 1,024 cores   16 GB/core   Tensor sharding      None        20 × 20 (400 sites)     65,536        2D, Ising
+             [34]             GPU    48 A100    80 GB/GPU   Operator + batch     Abelian   CAS(114e,73o) (73 sites)   14,000       dense, QC
+             [19]             CPU 2,800 cores 384 GB/node       Multi-level    U(1)/ SU(2) CAS(30e,108o) (108 sites)  ∼6,200       dense, QC
+
+
+
+  Blue Waters16 with two AMD Opteron 6276 processors                                        and 96 GB of DDR4 memory per node. Ganahl et
+  @ 2.3 GHz, with 16 cores each (32 cores per node),                                        al. [33] simulated 2D ising models with 400 sites up
+  and 64 GB of memory per node. others were executed                                        to 1,024 Tensor Processing Units (TPU) cores using
+  on TACC’s Stampede2 with one Intel Xeon Phi 7250                                          tensor sharding. In this work, we focus on Google’s
+  “Knights Landing” processor at 1.4 GHz, with 68 cores                                     third-generation Tensor Processing Units (TPU v3).
+     16 https://www.ncsa.illinois.edu/research/project-highlights/
+                                                                                            Each TPU v3 board comprises eight TPU cores, and
+  blue-waters/
+                                                                                            up to 256 boards can be interconnected to form a TPU
+
+
+
+  Table 6
+  Open-source software packages supporting DMRG.
+       Package                                    Shared memory         Distributed                                  GPU                             Language             Reference
+                                                                         memory
+       block26                                    OpenMP/BLAS                ✓                   ✗                                                  C++/Python                 [28]
+       CheMPS27                                     OpenMP                   ✓                   ✗                                                  C++/Python                 [35]
+       ITensorMPS.jl8                              CPU threads               ✗             NVIDIA, AMD,                                                   Julia                [36]
+                                                                                               Apple
+       SUNDMRG.jl9                                 CPU threads      CUDA-aware MPI            NVIDIA                                                      Julia                [37]
+       UltraDMRG10                                 CPU threads            ✓                   NVIDIA                                                      C++                   —
+       DMRG++11                                     OpenMP                ✓                NVIDIA, AMD,                                                   C++                  [38]
+                                                                                               Intel
+       TeNPy12                                          BLAS                 ✗                   ✗                                                       Python                [39]
+       QCMaquis13                                       BLAS                 ✓                   ✗                                                        C++                  [40]
+
+  M. Blomquist et al.                                                                                                                                                         Page 22 of 24
+
+=== PAGE 23 ===
+v3 pod with 2,048 cores. Xiang et al. [34] simulated                      0766432.
+dense QC with 73 sites on up to 40 NVIDIA A100                            URL https://doi.org/10.1080/00018730600766432
+GPUS using operator and batch parallelism. They used                  [5] F. Verstraete, T. Nishino, U. Schollwöck, M. C. Bañuls, G. K.
+                                                                          Chan, M. E. Stoudenmire, Density matrix renormalization
+two different systems: 1) 2 ARM Huawei Kunpeng 920                        group, 30 years on, Nature Reviews Physics 5 (5) (2023) 273–
+CPUs @ 3 Ghz with 64 cores each, 250 GB memory,                           276. doi:10.1038/s42254-023-00572-5.
+and one NVIDIA A100 with 40 GB memory and 2)                              URL https://doi.org/10.1038/s42254-023-00572-5
+Intel Xeon Gold 8358 @ 2.6 GHz with 32 cores each,                    [6] M. Fannes, B. Nachtergaele, R. F. Werner, Finitely correlated
+1.5 TB memory, and one NVIDIA A100 with 80 GB                             states on quantum spin chains, Communications in Mathemat-
+                                                                          ical Physics 144 (3) (1992) 443–490. doi:10.1007/BF02099178.
+memory. All details are summarized in Table 5.                            URL https://doi.org/10.1007/BF02099178
+                                                                      [7] J. Eisert, M. Cramer, M. B. Plenio, Colloquium: Area laws for
+B.2. Available software packages                                          the entanglement entropy, Rev. Mod. Phys. 82 (2010) 277–306.
+    A detailed survey, including 37 DMRG software                         doi:10.1103/RevModPhys.82.277.
+packages, was conducted in [41]. We will refer the in-                    URL https://link.aps.org/doi/10.1103/RevModPhys.82.277
+                                                                      [8] E. M. Stoudenmire, S. R. White, Studying two-dimensional
+terested reader to that survey for a full overview. Since                 systems with the density matrix renormalization group, Annu.
+this paper focuses on distributed memory DMRG,                            Rev. Condens. Matter Phys. 3 (1) (2012) 111–128.
+we restrict ourselves to software packages with ei-                   [9] F. Verstraete, J. J. García-Ripoll, J. I. Cirac, Matrix Product
+ther distributed memory capabilities or GPU acceler-                      Density Operators: Simulation of Finite-Temperature and Dis-
+ation. Table 6 lists these packages. block2 [28] uses                     sipative Systems, Phys. Rev. Lett. 93 (2004) 207204. doi:
+                                                                          10.1103/PhysRevLett.93.207204.
+OpenMP/BLAS for node parallelism and the Message                          URL https://link.aps.org/doi/10.1103/PhysRevLett.93.2072
+Passing Interface (MPI) for distributed computations                      04
+and is written in C++/Python. Its main application                   [10] A. E. Feiguin, S. R. White, Finite-temperature density matrix
+is quantum chemistry.CheMPS2 [35] uses OpenMP                             renormalization using an enlarged Hilbert space, Phys. Rev. B
+for parallelism and MPI for distributed memory and                        72 (2005) 220401(R). doi:10.1103/PhysRevB.72.220401.
+                                                                          URL https://link.aps.org/doi/10.1103/PhysRevB.72.220401
+is written in C++/Python. The main application is                    [11] S. R. White, A. E. Feiguin, Real-Time Evolution Using the
+spin-adapted chemistry. ITensorMPS.jl [36] uses CPU                       Density Matrix Renormalization Group, Phys. Rev. Lett. 93
+threads for parallelism, has no distributed capabili-                     (2004) 076401. doi:10.1103/PhysRevLett.93.076401.
+ties, and provides support for NVIDIA, AMD, and                           URL https://link.aps.org/doi/10.1103/PhysRevLett.93.0764
+Apple Silicon acceleration cards. It is written in Julia                  01
+                                                                     [12] G. Vidal, Efficient Simulation of One-Dimensional Quantum
+and provides flexible DMRG and TDVP applications.                         Many-Body Systems, Phys. Rev. Lett. 93 (2004) 040502. doi:
+SUNDMRG.jl uses CPU threads and CUDA-aware                                10.1103/PhysRevLett.93.040502.
+MPI and is written in Julia and simulates SU(N)                           URL https://link.aps.org/doi/10.1103/PhysRevLett.93.0405
+models. UltraDMRG uses CPU threads and supports                           02
+NVIDIA GPUs for large lattice calculations. DMRG++                   [13] A. Baiardi, M. Reiher, The density matrix renormalization
+                                                                          group in chemistry and molecular physics: Recent develop-
+used Kokkos to support OpenMP and NVIDIA, AMD,                            ments and new challenges, The Journal of Chemical Physics
+and Intel GPUs. QCMaquis is written in C++ and                            152 (4) (2020) 040903. doi:10.1063/1.5129672.
+provides a DMRG algorithm for quantum chemical                            URL https://doi.org/10.1063/1.5129672
+Hamiltonians in its matrix product state-matrix product              [14] J. Dukelsky, S. Pittel, New approach to large-scale nuclear
+operator (MPS-MPO) formulation.                                           structure calculations, Phys. Rev. C 63 (2001) 061303(R). doi:
+                                                                          10.1103/PhysRevC.63.061303.
+                                                                          URL https://link.aps.org/doi/10.1103/PhysRevC.63.061303
+                                                                     [15] B. Thakur, S. Pittel, N. Sandulescu, Density matrix renormal-
+References                                                                ization group study of 48 Cr and 56 Ni, Phys. Rev. C 78 (2008)
+ [1] S. R. White, Density matrix formulation for quantum renor-           041303(R). doi:10.1103/PhysRevC.78.041303.
+     malization groups, Phys. Rev. Lett. 69 (1992) 2863–2866. doi:        URL https://link.aps.org/doi/10.1103/PhysRevC.78.041303
+     10.1103/PhysRevLett.69.2863.                                    [16] G. Papadimitriou, J. Rotureau, N. Michel, M. Płoszajczak, B. R.
+     URL https://link.aps.org/doi/10.1103/PhysRevLett.69.2863             Barrett, Ab initio no-core gamow shell model calculations with
+ [2] S. R. White, Density-matrix algorithms for quantum renormal-         realistic interactions, Phys. Rev. C 88 (2013) 044318. doi:
+     ization groups, Phys. Rev. B 48 (1993) 10345–10356. doi:             10.1103/PhysRevC.88.044318.
+     10.1103/PhysRevB.48.10345.                                           URL https://link.aps.org/doi/10.1103/PhysRevC.88.044318
+     URL https://link.aps.org/doi/10.1103/PhysRevB.48.10345          [17] J. Gibbs, L. Cincio, C. Sarma, Z. Holmes, P. Stevenson, Low
+ [3] U. Schollwöck, The density-matrix renormalization group,             𝑡-count preparation of nuclear eigenstates with tensor networks
+     Rev. Mod. Phys. 77 (2005) 259–315. doi:10.1103/RevModPh              (2026). arXiv:2603.11156.
+     ys.77.259.                                                           URL https://arxiv.org/abs/2603.11156
+     URL https://link.aps.org/doi/10.1103/RevModPhys.77.259          [18] R. Levy, E. Solomonik, B. K. Clark, Distributed-Memory
+ [4] K. A. Hallberg, New trends in density matrix renormalization,        DMRG via Sparse and Dense Parallel Tensor Contractions, in:
+     Advances in Physics 55 (5-6) (2006) 477–526. arXiv:https:            SC20: International Conference for High Performance Com-
+     //doi.org/10.1080/00018730600766432, doi:10.1080/0001873060          puting, Networking, Storage and Analysis, IEEE, 2020, pp.
+                                                                          319–332. arXiv:2007.05540, doi:10.1109/SC41405.2020.00028.
+
+
+M. Blomquist et al.                                                                                                     Page 23 of 24
+
+=== PAGE 24 ===
+[19] H. Zhai, G. K.-L. Chan, Low communication high performance                  with Tensor Processing Units, PRX Quantum 4 (1) (2023)
+     ab initio density matrix renormalization group algorithms, The              010317. doi:10.1103/PRXQuantum.4.010317.
+     Journal of Chemical Physics 154 (22) (2021) 224116. doi:               [34] C. Xiang, W. Jia, W.-H. Fang, Z. Li, Distributed multi-gpu ab
+     10.1063/5.0050902.                                                          initio density matrix renormalization group algorithm with ap-
+     URL https://doi.org/10.1063/5.0050902                                       plications to the p-cluster of nitrogenase, Journal of Chemical
+[20] E. M. Stoudenmire, S. R. White, Real-Space Parallel Density                 Theory and Computation 20 (2) (2024) 775–786.
+     Matrix Renormalization Group, Physical Review B 87 (15)                [35] S. Wouters, W. Poelmans, P. W. Ayers, D. Van Neck,
+     (2013) 155137. doi:10.1103/PhysRevB.87.155137.                              CheMPS2: a free open-source spin-adapted implementation of
+[21] S. R. White, Density matrix renormalization group algorithms                the density matrix renormalization group for ab initio quantum
+     with a single center site, Physical Review B—Condensed Mat-                 chemistry, Computer Physics Communications 185 (6) (2014)
+     ter and Materials Physics 72 (18) (2005) 180403.                            1501–1514. doi:10.1016/j.cpc.2014.01.019.
+[22] S. V. Dolgov, D. V. Savostyanov, Corrected one-site den-               [36] M. Fishman, S. White, E. M. Stoudenmire, The ITensor Soft-
+     sity matrix renormalization group and alternating minimal                   ware Library for Tensor Network Calculations, SciPost Phys.
+     energy algorithm, in: Numerical Mathematics and Advanced                    Codebases (2022) 4doi:10.21468/SciPostPhysCodeb.4.
+     Applications-ENUMATH 2013: Proceedings of ENUMATH                           URL https://scipost.org/10.21468/SciPostPhysCodeb.4
+     2013, the 10th European Conference on Numerical Mathe-                 [37] M. G. Yamada, Gapped topological spin-orbital liquid on the
+     matics and Advanced Applications, Lausanne, August 2013,                    honeycomb lattice (2026). arXiv:2601.06549.
+     Springer, 2014, pp. 335–343.                                                URL https://arxiv.org/abs/2601.06549
+[23] C. Hubig, I. P. McCulloch, U. Schollwöck, F. A. Wolf, Strictly         [38] G. Alvarez, The density matrix renormalization group for
+     single-site DMRG algorithm with subspace expansion, Physi-                  strongly correlated electron systems: A generic implementa-
+     cal Review B 91 (15) (2015) 155115.                                         tion, Computer Physics Communications 180 (9) (2009) 1572–
+[24] A. Gleis, J.-W. Li, J. von Delft, Controlled Bond Expansion for             1578. doi:10.1016/j.cpc.2009.02.016.
+     Density Matrix Renormalization Group Ground State Search               [39] J. Hauschild, J. Unfried, S. Anand, B. Andrews, M. Bintz,
+     at Single-Site Costs, Phys. Rev. Lett. 130 (2023) 246402. doi:              U. Borla, S. Divic, M. Drescher, J. Geiger, M. Hefel,
+     10.1103/PhysRevLett.130.246402.                                             K. Hémery, W. Kadow, J. Kemp, N. Kirchner, V. S. Liu,
+     URL https://link.aps.org/doi/10.1103/PhysRevLett.130.246                    G. Möller, D. Parker, M. Rader, A. Romen, S. Scalet,
+      402                                                                        L. Schoonderwoerd, M. Schulz, T. Soejima, P. Thoma, Y. Wu,
+[25] S. V. Dolgov, D. V. Savostyanov, Alternating Minimal Energy                 P. Zechmann, L. Zweng, R. S. K. Mong, M. P. Zaletel, F. Poll-
+     Methods for Linear Systems in Higher Dimensions, SIAM                       mann, Tensor network Python (TeNPy) version 1, SciPost Phys.
+     Journal on Scientific Computing 36 (5) (2014) A2248–A2271.                  Codebases (2024) 41doi:10.21468/SciPostPhysCodeb.41.
+     arXiv:https://doi.org/10.1137/140953289, doi:10.1137/140953                 URL https://scipost.org/10.21468/SciPostPhysCodeb.41
+     289.                                                                   [40] K. Szenes, N. Glaser, M. Erakovic, V. Barandun, M. Morchen,
+     URL https://doi.org/10.1137/140953289                                       R. Feldmann, S. Battaglia, A. Baiardi, M. Reiher, QCMaquis
+[26] L. Grigori, M. Hassan, An additive two-level parallel variant               4.0: multipurpose electronic, vibrational, and vibronic structure
+     of the DMRG algorithm with coarse-space correction, SIAM                    and dynamics calculations with the density matrix renormal-
+     Journal on Scientific Computing 48 (3) (2026) A1312–A1337.                  ization group, The Journal of Physical Chemistry A 129 (32)
+[27] F.-Z. Chen, C. Cheng, H.-G. Luo, Real-space parallel density                (2025) 7549–7574.
+     matrix renormalization group with adaptive boundaries, Chi-            [41] P. Sehlstedt, J. Brandejs, P. Bientinesi, L. Karlsson, The soft-
+     nese Physics B 30 (8) (2021) 080202.                                        ware landscape for the density matrix renormalization group,
+[28] H. Zhai, H. R. Larsson, S. Lee, Z.-H. Cui, T. Zhu, C. Sun,                  Computer Physics Communications 324 (2026) 110136. doi:
+     L. Peng, R. Peng, K. Liao, J. Tölle, et al., Block2: A compre-              https://doi.org/10.1016/j.cpc.2026.110136.
+     hensive open source framework to develop and apply state-of-
+     the-art DMRG algorithms in electronic structure and beyond,
+     The Journal of Chemical Physics 159 (23) (2023).
+[29] Y. Iqbal, W.-J. Hu, R. Thomale, D. Poilblanc, F. Becca, Spin
+     liquid nature in the Heisenberg 𝐽1 − 𝐽2 triangular antiferro-
+     magnet, Phys. Rev. B 93 (2016) 144411. doi:10.1103/PhysRevB
+     .93.144411.
+     URL https://link.aps.org/doi/10.1103/PhysRevB.93.144411
+[30] L. Ma, W.-L. Tu, D. Poilblanc, J.-Y. Chen, Investigation of the
+     j 1-j 2 heisenberg model on the triangular lattice: A study with
+     projected entangled-pair states, Physical Review B 114 (36)
+     (2026) 365115.
+[31] A. Kantian, M. Dolfi, M. Troyer, T. Giamarchi, Understanding
+     Repulsively Mediated Superconductivity of Correlated Elec-
+     trons via Massively Parallel DMRG, Physical Review B 100 (7)
+     (2019) 075138. arXiv:1903.12184, doi:10.1103/PhysRevB.100.0
+     75138.
+[32] J. Brabec, J. Brandejs, K. Kowalski, S. Xantheas, Ö. Legeza,
+     L. Veis, Massively Parallel Quantum Chemical Density Matrix
+     Renormalization Group Method, Journal of Computational
+     Chemistry 42 (2021) 534–544. a r X i v : 2 0 0 1 . 0 4 8 90, d o i :
+     10.1002/jcc.26476.
+[33] M. Ganahl, J. Beall, M. Hauru, A. G. M. Lewis, T. Wojno, J. H.
+     Yoo, Y. Zou, G. Vidal, Density Matrix Renormalization Group
+
+
+M. Blomquist et al.                                                                                                             Page 24 of 24
+
+=== PAGE 25 ===
