@@ -69,7 +69,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | edge-centered-honeycomb-4x4, 80 sites | exact (stochastic) | -0.4643(2) | SSE QMC [He et al. (2026)](https://doi.org/10.48550/arxiv.2610.21580) |  |
 | edge-centered-honeycomb-6x6, 180 sites | exact (stochastic) | -0.46467(9) | SSE QMC [He et al. (2026)](https://doi.org/10.48550/arxiv.2610.21580) |  |
 | edge-centered-honeycomb-8x8, 320 sites | exact (stochastic) | -0.46467(7) | SSE QMC [He et al. (2026)](https://doi.org/10.48550/arxiv.2610.21580) |  |
-| honeycomb 7x7 (98 sites) | best variational | -0.5421(4) | VMC (LCN) [Fu et al. (2022)](https://doi.org/10.48550/arxiv.2206.07370) |  |
+| honeycomb 7x7 (98 sites) | best variational | -0.545967(4) | VMC (GCNN) yiannosste… | [Yiannosste/qmbl-agent](https://github.com/Yiannosste/qmbl-agent) |
 | kagome, infinite lattice | best extrapolated | -0.4386(5) | DMRG [Depenbrock et al. (2012)](https://doi.org/10.48550/arxiv.1205.4858) |  |
 | kagome 10x10 (300 sites) | best variational | -0.435947(3) | VMC (ViT) [Raikos et al. (2026)](https://doi.org/10.48550/arxiv.2611.18840) |  |
 |  | best extrapolated | -0.4384(3) | VMC (ViT) [Raikos et al. (2026)](https://doi.org/10.48550/arxiv.2611.18840) |  |
@@ -348,7 +348,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | square 6x6, J2 = 0.3 | exact | -0.5624595 | ED [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/scripts/J1J2/square_36_P_0.3/ed_lattice_symmetries.sh) |
 |  | best variational | -0.562453 &#9675; (+6.5e-6) | VMC (ViT) [Golubev et al. (2026)](https://doi.org/10.48550/arxiv.2606.04558) | *uses [NetKet](https://www.netket.org/)* |
 | square 6x6, J2 = 0.35 | exact | -0.5454848 | ED [jjoshua2 (code)](https://github.com/jjoshua2/open-problems/tree/9c42198e) | [jjoshua2/open-problems](https://github.com/jjoshua2/open-problems/tree/9c42198e), [QMBL check](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/main/checks/j1j2-6x6-issue-13) |
-|  | best variational | -0.54134(1) (+4.1e-3) | VMC (Gutzwiller) [Becca et al. (2010)](https://doi.org/10.1007/978-3-642-10589-0_15) |  |
+|  | best variational | -0.545465(6) (+1.9e-5) | VMC (GCNN) yiannosste… | [Yiannosste/qmbl-agent](https://github.com/Yiannosste/qmbl-agent) |
 | square 6x6, J2 = 0.4 | exact | -0.529745 | ED [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/scripts/J1J2/square_36_P_0.4/ed_lattice_symmetries.sh) |
 |  | best variational | -0.529744 &#9675; (+1.0e-6) | DMRG [Gong et al. (2013)](https://doi.org/10.48550/arxiv.1311.5962) |  |
 |  | best extrapolated | -0.529747(1) (−2.0e-6) | DMRG [Gong et al. (2013)](https://doi.org/10.48550/arxiv.1311.5962) |  |
@@ -396,9 +396,9 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | square, 40 sites, J2 = 0.8 | exact | -0.5835051 | ED [Richter & Schulenburg (2009)](https://doi.org/10.48550/arxiv.0909.3723) |  |
 | square, 40 sites, J2 = 0.9 | exact | -0.6459228 | ED [Richter & Schulenburg (2009)](https://doi.org/10.48550/arxiv.0909.3723) |  |
 | square, 40 sites, J2 = 1 | exact | -0.7109702 | ED [Richter & Schulenburg (2009)](https://doi.org/10.48550/arxiv.0909.3723) |  |
-| square 8x8, open, J2 = 0.2 | best variational | -0.55922(1) | VMC (ANTN) [Chen et al. (2023)](https://doi.org/10.52202/075280-0022) |  |
-| square 8x8, open, J2 = 0.5 | best variational | -0.4833 &#9675; | VMC (PEPS) [Peng & Chan (2025)](https://doi.org/10.1103/r7c3-zq4b) |  |
-| square 8x8, open, J2 = 0.8 | best variational | -0.50065(3) | VMC (ANTN) [Chen et al. (2023)](https://doi.org/10.52202/075280-0022) |  |
+| square 8x8, open, J2 = 0.2 | best variational | -0.5593549 &#9675; | DMRG He (2026) | [Marvin-He/qmbl-mps](https://github.com/Marvin-He/qmbl-mps) |
+| square 8x8, open, J2 = 0.5 | best variational | -0.4837461 &#9675; | DMRG yiannosste… | [Yiannosste/qmbl-agent](https://github.com/Yiannosste/qmbl-agent) |
+| square 8x8, open, J2 = 0.8 | best variational | -0.5048167 &#9675; | DMRG yiannosste… | [Yiannosste/qmbl-agent](https://github.com/Yiannosste/qmbl-agent) |
 | square 8x8, J2 = 0.1 | best variational | -0.633093 &#9675; | VMC (ViT) [Golubev et al. (2026)](https://doi.org/10.48550/arxiv.2606.04558) | *uses [NetKet](https://www.netket.org/)* |
 | square 8x8, J2 = 0.2 | best variational | -0.594508 &#9675; | VMC (ViT) [Golubev et al. (2026)](https://doi.org/10.48550/arxiv.2606.04558) | *uses [NetKet](https://www.netket.org/)* |
 | square 8x8, J2 = 0.3 | best variational | -0.558295 &#9675; | VMC (ViT) [Golubev et al. (2026)](https://doi.org/10.48550/arxiv.2606.04558) | *uses [NetKet](https://www.netket.org/)* |
@@ -422,13 +422,13 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | square 8x8, J2 = 0.8 | best variational | -0.57731 &#9675; | VMC (ViT) [Golubev et al. (2026)](https://doi.org/10.48550/arxiv.2606.04558) | *uses [NetKet](https://www.netket.org/)* |
 | square 8x8, J2 = 0.9 | best variational | -0.637518 &#9675; | VMC (ViT) [Golubev et al. (2026)](https://doi.org/10.48550/arxiv.2606.04558) | *uses [NetKet](https://www.netket.org/)* |
 | square 8x8, J2 = 1 | best variational | -0.700508 &#9675; | VMC (ViT) [Golubev et al. (2026)](https://doi.org/10.48550/arxiv.2606.04558) | *uses [NetKet](https://www.netket.org/)* |
-| square 10x10, open, J2 = 0.2 | best variational | -0.56508(2) | VMC (ANTN) [Chen et al. (2023)](https://doi.org/10.52202/075280-0022) |  |
+| square 10x10, open, J2 = 0.2 | best variational | -0.5651905 &#9675; | DMRG yiannosste… | [Yiannosste/qmbl-agent](https://github.com/Yiannosste/qmbl-agent) |
 | square 10x10, open, J2 = 0.3 | best variational | -0.53612(1) | VMC (ANTN) [Chen et al. (2023)](https://doi.org/10.52202/075280-0022) |  |
 | square 10x10, open, J2 = 0.4 | best variational | -0.50932(2) | VMC (ANTN) [Chen et al. (2023)](https://doi.org/10.52202/075280-0022) |  |
 | square 10x10, open, J2 = 0.5 | best variational | -0.4861 &#9675; | VMC (PEPS) [Peng & Chan (2025)](https://doi.org/10.1103/r7c3-zq4b) |  |
-| square 10x10, open, J2 = 0.6 | best variational | -0.4663902 &#9675; | DMRG [Chen et al. (2023)](https://doi.org/10.52202/075280-0022) |  |
-| square 10x10, open, J2 = 0.7 | best variational | -0.4735927 &#9675; | DMRG [Chen et al. (2023)](https://doi.org/10.52202/075280-0022) |  |
-| square 10x10, open, J2 = 0.8 | best variational | -0.5156825 &#9675; | DMRG [Chen et al. (2023)](https://doi.org/10.52202/075280-0022) |  |
+| square 10x10, open, J2 = 0.6 | best variational | -0.4675241 &#9675; | DMRG He (2026) | [Marvin-He/qmbl-mps](https://github.com/Marvin-He/qmbl-mps) |
+| square 10x10, open, J2 = 0.7 | best variational | -0.4746284 &#9675; | DMRG He (2026) | [Marvin-He/qmbl-mps](https://github.com/Marvin-He/qmbl-mps) |
+| square 10x10, open, J2 = 0.8 | best variational | -0.5171462 &#9675; | DMRG He (2026) | [Marvin-He/qmbl-mps](https://github.com/Marvin-He/qmbl-mps) |
 | square 10x10, J2 = 0.1 | best variational | -0.631365 &dagger; | VMC (ViT) [Golubev et al. (2026)](https://doi.org/10.48550/arxiv.2606.04558) | *uses [NetKet](https://www.netket.org/)* |
 |  | best projected | -0.608385 &#9675; | cCCSD [Papastathopoulos-Katsaros et al. (2022)](https://doi.org/10.1021/acs.jctc.2c00338) |  |
 | square 10x10, J2 = 0.2 | best variational | -0.592982 &dagger; | VMC (ViT) [Golubev et al. (2026)](https://doi.org/10.48550/arxiv.2606.04558) | *uses [NetKet](https://www.netket.org/)* |
@@ -467,8 +467,8 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | square 12x12, open, J2 = 0.3 | best variational | -0.53884(2) | VMC (ANTN) [Chen et al. (2023)](https://doi.org/10.52202/075280-0022) |  |
 | square 12x12, open, J2 = 0.4 | best variational | -0.51109(2) | VMC (ANTN) [Chen et al. (2023)](https://doi.org/10.52202/075280-0022) |  |
 | square 12x12, open, J2 = 0.5 | best variational | -0.48672(2) | VMC (ANTN) [Chen et al. (2023)](https://doi.org/10.52202/075280-0022) |  |
-| square 12x12, open, J2 = 0.6 | best variational | -0.4647115 &#9675; | DMRG [Chen et al. (2023)](https://doi.org/10.52202/075280-0022) |  |
-| square 12x12, open, J2 = 0.7 | best variational | -0.47848(2) | VMC (ANTN) [Chen et al. (2023)](https://doi.org/10.52202/075280-0022) |  |
+| square 12x12, open, J2 = 0.6 | best variational | -0.4676242 &#9675; | DMRG He (2026) | [Marvin-He/qmbl-mps](https://github.com/Marvin-He/qmbl-mps) |
+| square 12x12, open, J2 = 0.7 | best variational | -0.4792437 &#9675; | DMRG yiannosste… | [Yiannosste/qmbl-agent](https://github.com/Yiannosste/qmbl-agent) |
 | square 12x12, open, J2 = 0.8 | best variational | -0.52364(2) | VMC (ANTN) [Chen et al. (2023)](https://doi.org/10.52202/075280-0022) |  |
 | square 12x12, J2 = 0.44 | best variational | -0.51225 &#9675; | VMC (CNN) [Li et al. (2022)](https://doi.org/10.1109/tpds.2022.3145163) |  |
 | square 12x12, J2 = 0.45 | best variational | -0.50932(1) | VMC (ResNet) jquesnelle… | [NousResearch/qmbl-nqs-submissions](https://github.com/NousResearch/qmbl-nqs-submissions) |
@@ -587,7 +587,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 |  | best extrapolated | -0.45001(3) | VMC (Gutzwiller) [Maity et al. (2025)](https://doi.org/10.48550/arxiv.2501.00096) |  |
 | square 10x10, J = 0.8, Jd = 1 | best variational | -0.449342(4) | VMC (ConvNeXt) [Nutakki et al. (2025)](https://doi.org/10.1103/ybgv-35jm) | [NeuralQXLab/convnextnnqs](https://github.com/NeuralQXLab/convnextnnqs) |
 |  | best extrapolated | -0.44947 &#9675; | VMC (Transformer) [Viteritti et al. (2025)](https://doi.org/10.1103/physrevb.111.134411) |  |
-| square 12x12, J = 0.7, Jd = 1 | best variational | -0.37627 &#9675; | VMC (Gutzwiller) [Chen & Liu (2026)](https://doi.org/10.1103/hvlq-d179) |  |
+| square 12x12, J = 0.7, Jd = 1 | best variational | -0.38359(2) | VMC (GCNN) yiannosste… | [Yiannosste/qmbl-agent](https://github.com/Yiannosste/qmbl-agent) |
 | square 12x12, J = 0.8, Jd = 1 | best variational | -0.449078 &#9675; | VMC (Transformer) [Viteritti et al. (2025)](https://doi.org/10.1103/physrevb.111.134411) |  |
 |  | best extrapolated | -0.4493(1) | VMC (Gutzwiller) [Maity et al. (2025)](https://doi.org/10.48550/arxiv.2501.00096) |  |
 | square 14x14, J = 0.8, Jd = 1 | best variational | -0.448929 &#9675; | VMC (Transformer) [Viteritti et al. (2025)](https://doi.org/10.1103/physrevb.111.134411) |  |
@@ -1054,10 +1054,10 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | ladder 2x13, J = 0.5, 2 holes | exact | -0.5733712 | ED [Chiappa et al. (2001)](https://doi.org/10.1103/physrevb.63.115120) |  |
 | ladder 3x6, antiperiodic legs, J = 0.5, 1 hole | exact | -0.5781983 | ED [Rice et al. (1997)](https://doi.org/10.1103/physrevb.56.14655) |  |
 | ladder 3x6, antiperiodic legs, J = 0.5, 2 holes | exact | -0.6559333 | ED [Rice et al. (1997)](https://doi.org/10.1103/physrevb.56.14655) |  |
-| rectangular 4x8, open, J = 0.4, 4 holes | best variational | -0.59050(1) | VMC (fPEPS) [Dong et al. (2020)](https://doi.org/10.1038/s41535-020-0226-4) |  |
+| rectangular 4x8, open, J = 0.4, 4 holes | best variational | -0.5921439 &#9675; | DMRG yiannosste… | [Yiannosste/qmbl-agent](https://github.com/Yiannosste/qmbl-agent) |
 | rectangular 6x16, periodic/open, J = 0.35, 8 holes | best variational | -0.5470833 &#9675; | DMRG [McCulloch et al. (2001)](https://doi.org/10.1080/13642810108208574) |  |
 |  | best extrapolated | -0.5484(5) | DMRG [McCulloch et al. (2001)](https://doi.org/10.1080/13642810108208574) |  |
-| rectangular 6x8, open, J = 0.4, 6 holes | best variational | -0.60398(2) | VMC (fPEPS) [Dong et al. (2020)](https://doi.org/10.1038/s41535-020-0226-4) |  |
+| rectangular 6x8, open, J = 0.4, 6 holes | best variational | -0.6062778 &#9675; | DMRG yiannosste… | [Yiannosste/qmbl-agent](https://github.com/Yiannosste/qmbl-agent) |
 | rectangular 8x10, open, J = 0.4, 10 holes | best variational | -0.61780(1) | VMC (fPEPS) [Dong et al. (2020)](https://doi.org/10.1038/s41535-020-0226-4) |  |
 | rectangular 8x12, open, J = 0.4, 12 holes | best variational | -0.62188(1) | VMC (fPEPS) [Dong et al. (2020)](https://doi.org/10.1038/s41535-020-0226-4) |  |
 | square 4x4, open, J = 0.4, 2 holes | exact | -0.56436 | ED [Dong et al. (2020)](https://doi.org/10.1038/s41535-020-0226-4) |  |
@@ -1882,7 +1882,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | square cell, N = 21, rs = 75, polarized | best variational | -0.013457(1) | VMC (SJ) [Tanatar & Ceperley (1989)](https://doi.org/10.1103/physrevb.39.5005) |  |
 | square cell, N = 26, rs = 0.1, unpolarized | best projected | 45.81(1) | FN-DMC (SJB) [Motta et al. (2015)](https://doi.org/10.1063/1.4934666) |  |
 | square cell, N = 26, rs = 0.5, unpolarized | best projected | 0.7326(8) | FN-DMC (SJB) [Motta et al. (2015)](https://doi.org/10.1063/1.4934666) |  |
-| square cell, N = 26, rs = 1, unpolarized | best variational | -0.1921(3) | VMC (SJB) [Kwon et al. (1996)](https://doi.org/10.1103/physrevb.53.7376) |  |
+| square cell, N = 26, rs = 1, unpolarized | best variational | -0.19607(1) | VMC (SJB) patunz… | [patunz/qmbl-heg2d](https://github.com/patunz/qmbl-heg2d) |
 |  | best projected | -0.1961(1) | FN-DMC (SJB) [Motta et al. (2015)](https://doi.org/10.1063/1.4934666) |  |
 | square cell, N = 26, rs = 10, unpolarized | best variational | -0.085336(1) | VMC (SJB) patunz… | [patunz/qmbl-heg2d](https://github.com/patunz/qmbl-heg2d) |
 | square cell, N = 26, rs = 20, unpolarized | best variational | -0.0462343(7) | VMC (SJB) patunz… | [patunz/qmbl-heg2d](https://github.com/patunz/qmbl-heg2d) |
@@ -3352,7 +3352,7 @@ to change the code, and how AI systems submit.
 Thank you to everyone pushing the frontier of quantum many-body physics!
 
 <!-- contributors:start -->
-<a href="https://github.com/patunz"><img src="https://avatars.githubusercontent.com/u/12214570?v=4&s=96" width="48" height="48" alt="patunz" title="patunz"></a> <a href="https://github.com/jjoshua2"><img src="https://avatars.githubusercontent.com/u/15632436?v=4&s=96" width="48" height="48" alt="jjoshua2" title="jjoshua2"></a> <a href="https://github.com/jquesnelle"><img src="https://avatars.githubusercontent.com/u/687076?v=4&s=96" width="48" height="48" alt="jquesnelle" title="jquesnelle"></a> <a href="https://github.com/Marvin-He"><img src="https://avatars.githubusercontent.com/u/73066996?v=4&s=96" width="48" height="48" alt="Marvin-He" title="Marvin-He"></a>
+<a href="https://github.com/patunz"><img src="https://avatars.githubusercontent.com/u/12214570?v=4&s=96" width="48" height="48" alt="patunz" title="patunz"></a> <a href="https://github.com/Yiannosste"><img src="https://avatars.githubusercontent.com/u/227991503?v=4&s=96" width="48" height="48" alt="Yiannosste" title="Yiannosste"></a> <a href="https://github.com/jjoshua2"><img src="https://avatars.githubusercontent.com/u/15632436?v=4&s=96" width="48" height="48" alt="jjoshua2" title="jjoshua2"></a> <a href="https://github.com/Marvin-He"><img src="https://avatars.githubusercontent.com/u/73066996?v=4&s=96" width="48" height="48" alt="Marvin-He" title="Marvin-He"></a> <a href="https://github.com/jquesnelle"><img src="https://avatars.githubusercontent.com/u/687076?v=4&s=96" width="48" height="48" alt="jquesnelle" title="jquesnelle"></a>
 <!-- contributors:end -->
 
 ## License
