@@ -1,0 +1,1297 @@
+=== PAGE 1 ===
+                                                      Wigner crystallization of the three-dimensional electron gas from neural quantum
+                                                                                            states
+
+                                                                Gabriel Pescia,1, ∗ Sam Azadi,2 Max Geier,1 Timothy Zaklama,1 Yu-Sheng Li,1 and Liang Fu1
+                                                                                                                 1
+                                                                                                               DeepPsi
+                                                            2
+                                                                Department of Physics, University of Oxford, Clarendon Laboratory, Oxford OX1 3PU, United Kingdom
+                                                                                                     (Dated: December 17, 2026)
+                                                                     Using a single neural quantum state for ground states of the three-dimensional Coulomb electron
+                                                                  gas and reaching up to 226 electrons, we locate its Wigner crystallization from a Fermi fluid into an
+                                                                  antiferromagnetic bcc crystal at rs∗ = 100 ± 2. This result is verified by a finite-size and fixed-phase
+                                                                  diffusion Monte Carlo (DMC) analysis on the trained wave functions, and it resolves long-standing
+arXiv:2612.26837v1 [cond-mat.str-el] 16 Dec 2026
+
+
+
+
+                                                                  discrepancies in the literature.
+
+
+                                                      The crystallization of electrons predicted by Wigner [1]          neural network wave functions have achieved variational
+                                                   is an archetypal phase transition driven by interactions             energies lower than fixed-node DMC with and without
+                                                   alone. The Coulomb energy per electron scales as 1/rs                backflow [16–18], and a variational energy below fixed-
+                                                   and the kinetic energy as 1/rs2 , so reducing the density            node DMC in the same cell bounds its nodal error from
+                                                   drives the electrons from a liquid into a crystal. The               below. In the electron gas [19–24], a single network cap-
+                                                   same competition between long-range repulsion and ki-                tures both the fluid and the crystal [22, 23, 25]. In three
+                                                   netic energy crystallizes electrons on liquid helium [2] and         dimensions, however, neural-network studies of Wigner
+                                                   in two-dimensional semiconductors and moiré superlat-               crystallization used cells of at most 36 electrons, without
+                                                   tices [3, 4]. In three dimensions, Landau theory predicts            extrapolation to infinite size [22, 26].
+                                                   a direct liquid–crystal transition to be first order and                In this work, we present a large-scale study of
+                                                   to favor the body-centered-cubic (bcc) lattice [5], which            the three-dimensional Coulomb electron gas with one
+                                                   also has the lowest Madelung energy of the cubic lattices.           message-passing neural quantum state (MP-NQS) [23],
+                                                   Locating the precise transition density rs∗ in the homo-             reaching up to N = 226 electrons, extrapolating to in-
+                                                   geneous electron gas remains a long-standing problem in              finite size, and quantifying finite-size corrections on the
+                                                   precision many-body theory.                                          optimized wave functions. From the variational energies,
+                                                      Near the transition the liquid and crystal differ by less         we locate the crystallization transition at rs∗ = 100 ± 2.
+                                                   than a part in 104 of the total energy [6–8], and an error           We further perform fixed-phase DMC on the optimized
+                                                   of 1 µHa/e in either phase moves rs∗ by about 3. Mean-               neural network wave function [27] to remove the residual
+                                                   field theory over-stabilizes broken-symmetry phases and              error of its amplitude, which only slightly moves rs∗ to
+                                                   perturbation theory is controlled only at high density [9].          101 ± 2. Comparing with the two recent DMC studies
+                                                   The method of choice is quantum Monte Carlo (QMC),                   in their own cells [7, 8], we trace the disagreement with
+                                                   including variational Monte Carlo (VMC) and fixed-node               our results to errors of their trial wave functions and of
+                                                   diffusion Monte Carlo (DMC), whose only uncontrolled                 the size extrapolation that differ between their fluid and
+                                                   error is the trial wave function. QMC energies of the                crystal phases.
+                                                   electron gas are the gold standard of many-body theory                  Method.— We simulate N electrons in a periodic cell
+                                                   and provide the foundation for the local-density approx-             with a neutralizing background and the Ewald interac-
+                                                   imation in density functional theory [6, 10]. QMC sam-               tion. The wave function is a single Slater determinant of
+                                                   ples many-electron configurations directly in continuous             backflow orbitals [23]. A message-passing network acting
+                                                   space, at a cost that grows polynomially with system size            on all electron positions generates the backflow coordi-
+                                                   N , so cells of hundreds of electrons can be simulated and           nates and an orbital-dependent Jastrow factor, and each
+                                                   extrapolated to infinite size [11].                                  orbital is a trainable combination of plane waves eval-
+                                                      However, existing QMC studies disagree on the critical            uated at the backflow coordinates. The fluid and the
+                                                   density rs∗ for the crystallization transition. Earlier stud-        crystal use the same network and differ only in the ini-
+                                                   ies report rs = 100 [6] and between 65 and 106 [12, 13],             tial orbitals: the Fermi sea for the paramagnetic fluid,
+                                                   while the two most recent studies, both with backflow                and Gaussians on the two sublattices of an antiferromag-
+                                                   trial functions for the fluid [14] and extrapolation to in-          netic bcc lattice for the crystal. Nothing in the optimiza-
+                                                   finite size, give rs∗ = 86.6(7) [8] versus 113(2) [7].               tion enforces either symmetry. We optimize the param-
+                                                      Recently, neural quantum states [15] in VMC have of-              eters by VMC with stochastic reconfiguration [28–32].
+                                                   fered a promising approach to resolve the long-standing              The same network, with ≈ 5 × 104 parameters, is used
+                                                   problem. Many-body wave functions parametrized by a                  at every system size, and the statistical errors are be-
+                                                   large neural network have been shown to be highly flexi-             low 0.05 µHa/e. Fixed-phase DMC [33], with the trained
+                                                   ble and expressive. For atoms and molecules, optimized               complex networks as trial functions, then removes the
+
+=== PAGE 2 ===
+                                                                                                                                                              2
+
+remaining error of their amplitude (Supplemental Mate-                                              AD22                HM20
+rial).                                                                                                                         polarized fluid (N = 57, 93)
+                                                                                                                               bcc crystal (N = 54)
+
+
+
+
+                                                               E ¡ Efluid (¹Ha per electron)
+   The transition.— Figure 1 shows the energy of the
+crystal relative to the fluid, both extrapolated to infinite                                   5                               bcc crystal (N = 128=114)
+N as described below. The variational energies alone give
+rs∗ = 100 ± 2. With the fixed-phase DMC correction, our
+best estimate is                                                                               0
+                      rs∗ = 101 ± 2.                    (1)                                          fluid                                bcc crystal
+Since the paramagnetic fluid is stable against all par-                                  ¡5
+tial polarizations at rs = 100 [7], crystallization at
+rs∗ = 101 ± 2 preempts itinerant magnetism. Both varia-                                                rs¤ = 100 § 2 (variational)
+tional energies are upper bounds, and the fluid, with sev-
+                                                                                    ¡10                rs¤ = 101 § 2 (with DMC)
+eral times the local-energy variance of the crystal, carries
+the larger error. At N = 54 and rs = 100, fixed-phase                                          80             100              120             140
+DMC lowers the fluid by 1.15(5) µHa/e and the crystal                                                                        rs
+by 0.44(2) µHa/e. Their difference changes by less than
+0.1 µHa/e with the time step and at rs = 105 (Sup-               FIG. 1. Energy per electron of the antiferromagnetic bcc
+plemental Material). In the main cells the fluid gains           crystal (orange) and of the fully spin-polarized fluid (green)
+                                                                 relative to the paramagnetic fluid (blue line), each extrap-
+1.25(4) µHa/e (N = 114) and the crystal 0.78(3) µHa/e
+                                                                 olated to infinite N . Filled circles: the main cells, crystal
+(N = 128). The fluid thus gains 0.47 µHa/e more than             N = 128 and twist-averaged fluid N = 114, each with ωp /2N
+the crystal, which moves the crossing up by about 1.3.           added. The fluid is shifted by −0.03 µHa/e, to the mean of
+The remaining error lies in the phase, which fixed-phase         five cells at rs = 100. Line: smooth fit. Band: systematic
+DMC inherits from the network and cannot remove. A               uncertainty of the variational difference (±0.8 µHa/e). Open
+deeper trial network changes the DMC energy difference           circles (N = 54): the same from the N = 54 cells of both
+by only 0.06(8) µHa/e. The extrapolation to zero vari-           phases. Filled diamond and vertical band: the variational
+                                                                 transition, rs∗ = 100 ± 2. Open diamond: the transition with
+ance across networks of different depth, width and basis,
+                                                                 the fixed-phase DMC correction, our best estimate, interpo-
+a looser check, gives gains of 1.6(3) and 0.33(7) µHa/e at       lated between rs = 100 and 105 where the correction is mea-
+N = 54, within 1.6 standard deviations of DMC, and its           sured (fluid from N = 114, crystal from N = 128), 101 ± 2.
+excess over the DMC gains puts this error at about +2            Ticks at the top: DMC, Azadi and Drummond (AD22) [8],
+in rs∗ (Supplemental Material).                                  and Holzmann and Moroni (HM20) [7]. Green band: the fully
+   The uncertainty is dominated by three finite-size terms       polarized fluid, the spread between the cells N = 57 and 93
+of 0.3–0.5 µHa/e each, the twist correction and the cell-        (analytic shell correction and ωp /2N ). Squares: the twist av-
+                                                                 erages of the two polarized cells at rs = 100.
+to-cell scatter of the fluid, and the size extrapolation of
+the crystal. The variational budget adds the network
+depth and the training drift, together 0.42 µHa/e, for
+a total of 0.76 µHa/e (Table S7). The DMC shift of               at the bcc (110) vectors, is 0.12–0.15 in the crystal near
+0.47 µHa/e is the size these two entries anticipated, and        rs∗ (rs = 100–105, N = 54 and 128) and of order 1/N in
+the DMC value of rs∗ lies within the variational band.           the fluid, where it vanishes in the thermodynamic limit
+With DMC these two entries are replaced by its statis-           (Fig. 2b). The fully polarized fluid lies 1.4–3.1 µHa/e
+tics and its dependence on the trial network, for a total        above the paramagnetic fluid at rs = 100 and, as in
+of 0.64 µHa/e. Following Ref. [8], we do not subtract the        Refs. [7, 8], is not stable at any density that we consider.
+free-electron residual of canonical twist averaging, which       The ferromagnetic bcc crystal lies 0.55 µHa/e (rs = 100)
+would shift rs∗ up by 0.3.                                       and 1.0 µHa/e (rs = 105) above the antiferromagnetic
+   As Landau theory anticipates [5], the transition be-          one (N = 54), so the crystal is antiferromagnetic at the
+tween the homogeneous fluid and the bcc crystal is first         transition.
+order. The rigid neutralizing background fixes the den-              Thermodynamic limit and comparison with DMC.—
+sity, so the two phases cannot coexist at different densi-       Two leading finite-size effects separate a periodic cell
+ties, and the transition appears as a kink in the energy as      from the infinite system. The first is common to all
+a function of rs . The virial theorem, T = −E−rs dE/drs ,        phases. Perfect screening and the f -sum rule fix the
+applied to the energy of each phase, shows how the bal-          static structure factor √︁ at small wave vector, S(k) →
+ance between potential and kinetic energy shifts. At rs∗         k 2 /2ωp with ωp =         3/rs3 , and the energy per elec-
+the kinetic energy jumps up by 38 µHa/e (7%) and the             tron then approaches its limit as −ωp /2N [34–36]. Our
+potential energy down by the same amount (Fig. 2a), so           trained wave functions obey this. Their small-k struc-
+the crystal pays in zero-point motion what it gains in cor-      ture factor extrapolates to within 4% of k 2 /2ωp , and in
+relation. The order parameter, the Bragg peak S(G)/N             our cubic cells free fits of the energy against 1/N match
+
+=== PAGE 3 ===
+                                                                                                                                         3
+
+
+               0.62 (a)                                                 TABLE I. Energies per electron ( µHa/e) at rs = 100 in the
+                                                                        thermodynamic limit, from this work and from the two re-
+                                                                        cent DMC studies, AD22 [8] and HM20 [7]. ∆E: crystal −
+rs3=2 T (Ha)
+
+               0.60                                                     fluid. DMC: with the fixed-phase DMC correction. In paren-
+                                                                        theses: the difference from our variational energy. a Crystal
+               0.58               ¢T = +38 ¹Ha/e (7%)                   of Ref. [13], used by HM20. 2.1 µHa/e of the difference is the
+                                                                        same-cell gap, the rest the size extrapolation of primitive cells
+                                                  paramagnetic fluid    (Supplemental Material). b Finite time step, about 0.7 µHa/e
+               0.56                                                     lower at zero time step.
+                                                  bcc crystal
+                                                                                              crystal           fluid       ∆E     rs∗
+               0.25                                                     this work, VMC    −7680.1        −7680.0      −0.1 100(2)
+                      (b)   crystal, N = 54                             this work, DMC    −7680.9        −7681.2      +0.3 101(2)
+               0.20         crystal, N = 128                            AD22           −7676.9 (+3.2) −7670.2b (+9.8) −6.7 86.6(7)
+                            fluid, N = 54                               HM20           −7676.5a (+3.6) −7682.5 (−2.5) +6.0 113(2)
+ S(G 110 )=N
+
+
+
+
+               0.15         fluid, N = 186
+               0.10                                                     the published ones. The fluid of AD22 lies 7.0 µHa/e
+                                                                        above ours in its own cell, with a local-energy vari-
+               0.05                                             1:4=N   ance 20 times ours. The fluid of HM20 lies 1.4 µHa/e
+               0.00                                                     above ours in its own cell (N = 66), and their zero-
+                            100             120           140           variance extrapolation 0.25 µHa/e above. HM20 use the
+                                           rs                           crystal of Ref. [13], which lies 2.1 µHa/e above ours in
+                                                                        its own cell and 3.6 µHa/e above in the thermodynamic
+FIG. 2. Discontinuities at the transition. (a) Kinetic energy           limit, where its extrapolation from primitive cells has
+               3/2
+per electron, rs T , of the paramagnetic fluid (blue) and the           1.45 times the plasmon slope. Primitive cells carry a
+bcc crystal (orange), from the virial theorem applied to fits           larger shape-dependent size term than our cubic ones,
+           3/2
+a/rs + b/rs + c/rs2 of each phase’s energy (infinite N as in            so this steeper slope is largely legitimate (Supplemen-
+Fig. 1, with the fixed-phase DMC correction). Solid: stable             tal Material). Their fluid, extrapolated to zero variance
+phase, dashed: metastable. At the transition, rs∗ = 101 ± 2             with a size correction 1.0 µHa/e smaller than ωp /2N ,
+(vertical band), T jumps by +38 µHa/e (37–41 µHa/e with a
+                                                                        lies 2.5 µHa/e below ours (1.3 µHa/e below our DMC-
+fourth term in the fit or leaving out any one density). (b)
+Bragg peak S(G)/N = ⟨|ρG |2 ⟩/N 2 , averaged over the twelve            corrected fluid). Most of this is a property of their cell,
+bcc (110) vectors, for the crystal (N = 54 and 128) and the             N = 66: our own fluid in it is the lowest of our five cells,
+fluid (N = 54, and N = 186 at rs = 100 on the cell’s wave               1.8 µHa/e below the five-cell mean.
+vectors of the same length, triangle). Faded: metastable. In               These differences account for the direction of both de-
+the fluid S(G) ≈ 1.4 in both cells (dotted: 1.4/N ), so S(G)/N          viations. The fluid of AD22 lies too high, which favors
+vanishes as N → ∞.
+                                                                        the crystal and moves rs∗ to higher density. HM20 com-
+                                                                        bine a crystal that lies too high with a fluid cell that lies
+the plasmon slope to 3% at rs = 100 and to within 7%                    low, which favors the fluid and moves rs∗ to lower density.
+over rs = 85–105. The second effect is the shell structure              For AD22 the differences also account for the magnitude:
+of the Fermi sea of the fluid, which we remove by twist                 applied to our crystal–fluid curve, they move the crossing
+averaging [8, 37]. The crystal has no Fermi surface, and                to rs = 86.5, their published value.
+twisting it changes its energy by less than 0.4 µHa/e. The                 Conclusion.—One neural quantum state describes
+corrections ωp /2N differ between cells by up to 18 µHa/e               both phases of the three-dimensional electron gas, with
+(fluid) and 47 µHa/e (crystal). With ωp /2N added, the                  variational energies below fixed-node DMC in the cells of
+twist-averaged fluid in five cells, N = 38–186, lies within             earlier studies. With finite-size corrections verified on the
+0.8 µHa/e of its mean, except N = 66, 1.8 µHa/e below.                  trained wave functions, these variational energies alone
+The crystal cells, N = 16–128, agree within 1.6 µHa/e.                  place the first-order transition from the paramagnetic
+With the fixed-phase DMC correction, the crystal at                     fluid to an antiferromagnetic bcc lattice at rs∗ = 100 ± 2.
+N = 54 and 128 agrees within 0.1 µHa/e, so the remain-                  Fixed-phase DMC on top moves it to 101±2 and provides
+ing size trend of the variational crystal, whose variance               an independent check of the variational error budget,
+per electron doubles between these cells, is a loss of vari-            shifting the crystal–fluid difference by 0.47 µHa/e against
+ational accuracy rather than a finite-size effect.                      0.42 µHa/e from the budget’s wave-function entries. A
+   Table I compares our thermodynamic limit with those                  deeper trial network changes the DMC energy difference
+of the two DMC studies. In their own cells our vari-                    by only 0.06(8) µHa/e, while a zero-variance extrapola-
+ational energies lie below fixed-node DMC, so the ex-                   tion across networks, a looser check, puts the remaining
+act energies of those cells lie at least this far below                 error of the phase at about +2 in rs∗ . The two earlier
+
+=== PAGE 4 ===
+                                                                                                                             4
+
+DMC calculations, 14 (AD22) and 12 (HM20) away, de-                  to density-functional approximations for many-electron
+viate in opposite directions because their trial functions           systems, Phys. Rev. B 23, 5048 (1981).
+and size extrapolations differ between the fluid and the        [11] W. M. C. Foulkes, L. Mitas, R. J. Needs, and G. Ra-
+crystal, an imbalance that one wave function and one ex-             jagopal, Quantum Monte Carlo simulations of solids,
+                                                                     Rev. Mod. Phys. 73, 33 (2001).
+trapolation for both phases remove. A neural quantum            [12] G. Ortiz, M. Harris, and P. Ballone, Zero temperature
+state, with an error budget checked against fixed-phase              phases of the electron gas, Phys. Rev. Lett. 82, 5317
+DMC, here settles a quantitative question for interact-              (1999).
+ing fermions in an extended system on its own, thermo-          [13] N. D. Drummond, Z. Radnai, J. R. Trail, M. D. Towler,
+dynamic limit included, rather than serving only as an               and R. J. Needs, Diffusion quantum Monte Carlo study
+improved trial function for DMC.                                     of three-dimensional Wigner crystals, Phys. Rev. B 69,
+                                                                     085116 (2004).
+   We compare the homogeneous fluid with commensu-              [14] Y. Kwon, D. M. Ceperley, and R. M. Martin, Effects
+rate crystals only. Hartree–Fock theory finds metallic               of backflow correlation in the three-dimensional electron
+incommensurate crystals between the Fermi gas and the                gas: Quantum Monte Carlo study, Phys. Rev. B 58, 6800
+Wigner crystal, and correlation may move them close to               (1998).
+                                                                [15] G. Carleo and M. Troyer, Solving the quantum many-
+crystallization [38]. One network in larger cells could test
+                                                                     body problem with artificial neural networks, Science
+this. In two dimensions, a single neural network in one              355, 602 (2017).
+cell, with size corrections from DMC, placed crystalliza-       [16] D. Pfau, J. S. Spencer, A. G. D. G. Matthews, and
+tion at rs = 37(1) [25], at lower density than the DMC               W. M. C. Foulkes, Ab initio solution of the many-electron
+value of 31(1) [39], and improved DMC has since moved                Schrödinger equation with deep neural networks, Phys.
+it to 35(1) [40]. The same treatment, one wave function              Rev. Research 2, 033429 (2020).
+for both phases with the size extrapolation verified on it      [17] J. Hermann, Z. Schätzle, and F. Noé, Deep-neural-
+                                                                     network solution of the electronic Schrödinger equation,
+and fixed-phase DMC on top, applies there, to Wigner
+                                                                     Nat. Chem. 12, 891 (2020).
+crystals in moiré systems [41–43] and to other strongly        [18] I. von Glehn, J. S. Spencer, and D. Pfau, A self-attention
+correlated electron systems.                                         ansatz for ab-initio quantum chemistry, in International
+                                                                     Conference on Learning Representations (ICLR) (2023)
+                                                                     arXiv:2211.13672.
+                                                                [19] G. Pescia, J. Han, A. Lovato, J. Lu, and G. Carleo,
+                                                                     Neural-network quantum states for periodic systems in
+   ∗
+     Corresponding author: g.pescia@deeppsi.ai                       continuous space, Phys. Rev. Research 4, 023138 (2022).
+ [1] E. Wigner, On the interaction of electrons in metals,      [20] X. Li, Z. Li, and J. Chen, Ab initio calculation of real
+     Phys. Rev. 46, 1002 (1934).                                     solids via neural network ansatz, Nat. Commun. 13, 7895
+ [2] C. C. Grimes and G. Adams, Evidence for a liquid-to-            (2022).
+     crystal phase transition in a classical, two-dimensional   [21] M. Wilson, S. Moroni, M. Holzmann, N. Gao, F. Wu-
+     sheet of electrons, Phys. Rev. Lett. 42, 795 (1979).            darski, T. Vegge, and A. Bhowmik, Neural network
+ [3] T. Smoleński, P. E. Dolgirev, C. Kuhlenkamp, A. Popert,        ansatz for periodic wave functions and the homogeneous
+     Y. Shimazaki, P. Back, X. Lu, M. Kroner, K. Watanabe,           electron gas, Phys. Rev. B 107, 235139 (2023).
+     T. Taniguchi, I. Esterlis, E. Demler, and A. Imamoğlu,    [22] G. Cassella, H. Sutterud, S. Azadi, N. D. Drummond,
+     Signatures of Wigner crystal of electrons in a monolayer        D. Pfau, J. S. Spencer, and W. M. C. Foulkes, Discov-
+     semiconductor, Nature 595, 53 (2021).                           ering quantum phase transitions with fermionic neural
+ [4] H. Li, S. Li, E. C. Regan, D. Wang, W. Zhao, S. Kahn,           networks, Phys. Rev. Lett. 130, 036401 (2023).
+     K. Yumigeta, M. Blei, T. Taniguchi, K. Watanabe,           [23] G. Pescia, J. Nys, J. Kim, A. Lovato, and G. Carleo,
+     S. Tongay, A. Zettl, M. F. Crommie, and F. Wang, Imag-          Message-passing neural quantum states for the homoge-
+     ing two-dimensional generalized Wigner crystals, Nature         neous electron gas, Phys. Rev. B 110, 035108 (2024).
+     597, 650 (2021).                                           [24] F. Gaggioli, S. Azadi, and L. Fu, Accurate self-attention
+ [5] S. Alexander and J. McTague, Should all crystals be bcc?        wavefunctions at large scale, arXiv:2607.08616 (2026).
+     Landau theory of solidification and crystal nucleation,    [25] C. Smith, Y. Chen, R. Levy, Y. Yang, M. A. Morales,
+     Phys. Rev. Lett. 41, 702 (1978).                                and S. Zhang, Unified variational approach description
+ [6] D. M. Ceperley and B. J. Alder, Ground state of the             of ground-state phases of the two-dimensional electron
+     electron gas by a stochastic method, Phys. Rev. Lett.           gas, Phys. Rev. Lett. 133, 266504 (2024).
+     45, 566 (1980).                                            [26] Z. Liu, D. Qian, and J. Wang, Enhancing neural-network
+ [7] M. Holzmann and S. Moroni, Itinerant-electron mag-              variational Monte Carlo through basis transformation,
+     netism: The importance of many-body correlations,               arXiv:2604.15888 (2026).
+     Phys. Rev. Lett. 124, 206404 (2020).                       [27] Y.-S. Li, S. Põldmaa, T. Ong, A. Abouelkomsan, T.-
+ [8] S. Azadi and N. D. Drummond, Low-density phase dia-             R. Chang, H. Lin, and L. Fu, Scaling universal Fermi
+     gram of the three-dimensional electron gas, Phys. Rev. B        network toward ground states: A diffusion-Monte-Carlo
+     105, 245135 (2022).                                             assessment, arXiv:2607.25872 (2026).
+ [9] M. Gell-Mann and K. A. Brueckner, Correlation energy       [28] S. Sorella, Green function Monte Carlo with stochastic
+     of an electron gas at high density, Phys. Rev. 106, 364         reconfiguration, Phys. Rev. Lett. 80, 4558 (1998).
+     (1957).                                                    [29] S.-I. Amari, Natural gradient works efficiently in learn-
+[10] J. P. Perdew and A. Zunger, Self-interaction correction         ing, Neural Computation 10, 251 (1998).
+
+=== PAGE 5 ===
+                                                                 5
+
+[30] A. Chen and M. Heyl, Empowering deep neural quantum
+     states through efficient optimization, Nature Physics 20,
+     1476 (2024).
+[31] G. Goldshlager, N. Abrahamsen, and L. Lin, A
+     Kaczmarz-inspired approach to accelerate the optimiza-
+     tion of neural network wavefunctions, J. Comput. Phys.
+     516, 113351 (2024).
+[32] R. Rende, L. L. Viteritti, L. Bardone, F. Becca, and
+     S. Goldt, A simple linear algebra identity to optimize
+     large-scale neural network quantum states, Communica-
+     tions Physics 7, 260 (2024).
+[33] G. Ortiz, D. M. Ceperley, and R. M. Martin, New
+     stochastic method for systems with broken time-reversal
+     symmetry: 2D fermions in a magnetic field, Phys. Rev.
+     Lett. 71, 2777 (1993).
+[34] S. Chiesa, D. M. Ceperley, R. M. Martin, and M. Holz-
+     mann, Finite-size error in many-body simulations with
+     long-range interactions, Phys. Rev. Lett. 97, 076404
+     (2006).
+[35] N. D. Drummond, R. J. Needs, A. Sorouri, and W. M. C.
+     Foulkes, Finite-size errors in continuum quantum Monte
+     Carlo calculations, Phys. Rev. B 78, 125106 (2008).
+[36] M. Holzmann, R. C. Clay, M. A. Morales, N. M. Tubman,
+     D. M. Ceperley, and C. Pierleoni, Theory of finite size
+     effects for electronic quantum Monte Carlo calculations
+     of liquids and solids, Phys. Rev. B 94, 035126 (2016).
+[37] C. Lin, F. H. Zong, and D. M. Ceperley, Twist-averaged
+     boundary conditions in continuum quantum Monte Carlo
+     algorithms, Phys. Rev. E 64, 016702 (2001).
+[38] L. Baguet, F. Delyon, B. Bernu, and M. Holzmann,
+     Hartree–Fock ground state phase diagram of jellium,
+     Phys. Rev. Lett. 111, 166402 (2013).
+[39] N. D. Drummond and R. J. Needs, Phase diagram of the
+     low-density two-dimensional homogeneous electron gas,
+     Phys. Rev. Lett. 102, 126402 (2009).
+[40] S. Azadi, N. D. Drummond, and S. M. Vinko, Quan-
+     tum Monte Carlo study of the phase diagram of the two-
+     dimensional uniform electron liquid, Phys. Rev. B 110,
+     245145 (2024).
+[41] M. Geier, K. Nazaryan, T. Zaklama, and L. Fu, Self-
+     attention neural network for solving correlated electron
+     problems in solids, Phys. Rev. B 112, 045119 (2025).
+[42] D. Luo, D. D. Dai, and L. Fu, Simulating moiré quantum
+     matter with neural network, arXiv:2406.17645 (2024).
+[43] X. Li, Y. Qian, W. Ren, Y. Xu, and J. Chen, Emergent
+     Wigner phases in moiré superlattice from deep learning,
+     arXiv:2406.11134 (2024).
+[44] P. P. Ewald, Die Berechnung optischer und elektrostatis-
+     cher Gitterpotentiale, Ann. Phys. 369, 253 (1921).
+[45] G. F. Giuliani and G. Vignale, Quantum Theory of
+     the Electron Liquid (Cambridge University Press, Cam-
+     bridge, 2005).
+[46] C. J. Umrigar, M. P. Nightingale, and K. J. Runge, A
+     diffusion Monte Carlo algorithm with very small time-
+     step errors, J. Chem. Phys. 99, 2865 (1993).
+[47] A. Zen, S. Sorella, M. J. Gillan, A. Michaelides, and
+     D. Alfè, Boosting the accuracy and speed of quantum
+     Monte Carlo: Size consistency and time step, Phys. Rev.
+     B 93, 241118 (2016).
+
+=== PAGE 6 ===
+                                                                                                                     S1
+
+ Supplemental Material: Wigner crystallization of the three-dimensional electron gas
+                           from neural quantum states
+
+
+
+                               SI.     HAMILTONIAN AND SIMULATION CELLS
+
+  We simulate N electrons in a periodic cell of volume Ω with a uniform neutralizing background (the jellium model).
+In Hartree atomic units the Hamiltonian is given by
+                                                    N
+                                                 1 ∑︂ 2 ∑︂                   N
+                                        Ĥ = −        ∇ +    vE (ri − rj ) +   vM ,                                (S1)
+                                                 2 i=1 i i<j                 2
+
+where vE is the Ewald interaction [44], the electrostatic energy of a point charge, its periodic images and a compen-
+sating uniform background,
+                                                                                    2    2
+                                        ∑︂ erfc(κ|r + R|)           4π ∑︂ e−G /4κ iG·r   π
+                             vE (r) =                           +                 e    − 2 ,                       (S2)
+                                                 |r + R|            Ω       G2          κ Ω
+                                        R                               G̸=0
+
+where R and G are the lattice and reciprocal-lattice vectors of the simulation cell, respectively. The Madelung constant
+vM = limr→0 [vE (r) − 1/r] accounts for the interaction of each electron with its own images and the background.
+The uniform density is set by the Wigner–Seitz radius, Ω/N = 4πrs3 /3 with rs in bohr, and energies are quoted per
+electron, in µHa ( µHa/e). We use the Ewald interaction throughout, for training and for the reported energies, as in
+Ref. [8], so that energies in the same cell can be compared directly.
+   Simulation cells. The fluid and the crystal are simulated in simple-cubic cells, Ω = L3 . To simulate the param-
+agnetic fluid state (N/2 electrons of each spin), N is chosen to close a plane-wave shell for each spin at the Γ point:
+N = 38, 54, 66, 114 and 186 (19, 27, 33, 57 and 93 per spin). The fully polarized fluid uses N = 57 and 93. The crystal
+is an antiferromagnetic bcc crystal, with the two simple-cubic sublattices of the bcc lattice carrying opposite spins.
+The cubic simulation cell holds n3 conventional bcc cells, N = 2n3 = 16, 54 and 128. At N = 54 both phases share
+the same cell, so their energy difference at finite N contains no difference in cell geometry. For a direct comparison
+with earlier calculations we also simulate the paramagnetic fluid in the primitive fcc cells of Ref. [8] (N = 130 and
+226), the crystal in the primitive bcc cell of Ref. [13] (N = 64), and both phases in the rectangular cell of Ref. [26]
+(N = 36).
+   Twisted boundary conditions. To remove the shell effects arising from the Fermi surface in the fluid state we also
+impose twisted boundary conditions [37],
+
+                                        Ψ(. . . , ri + R, . . . ) = eiθ·R Ψ(. . . , ri , . . . ),                  (S3)
+
+for every electron i and lattice vector R of the simulation cell. The single-particle plane waves then carry
+                                                                                                        ∑︁ momenta
+G + θ, and we occupy the N/2 lowest |G + θ| for each spin (N for the polarized fluid). We write θ = α θα gα , with
+gα the primitive reciprocal-lattice vectors of the simulation cell and θα ∈ [−1/2, 1/2). By the cubic symmetry of the
+simulation cell, it suffices to sample the irreducible wedge 0 ≤ θx ≤ θy ≤ θz ≤ 1/2 (see Sec. SIV).
+
+
+                                SII.    WAVE FUNCTION AND OPTIMIZATION
+
+  We use the message-passing neural quantum state (MP-NQS) of Ref. [23], with a single Slater determinant of
+backflow orbitals. The backflow and an orbital-dependent Jastrow factor are generated by a message-passing network
+acting on all electron positions (T = 3 message-passing steps, width 32). The network has 47,530 parameters at every
+system size, and the mixing matrix C below adds a number of parameters that grows with the basis size and N . The
+wave function is periodic and antisymmetric by construction. Each orbital is expanded in the lowest plane waves of
+the cell (123 at N = 54, 257 at N = 114, 305 at N = 128),
+                                                    ∑︂
+                                         ϕj (ri ) =    Cmj ei(Gm +θ)·bi eJm (ri ) ,                             (S4)
+                                                        m
+
+=== PAGE 7 ===
+                                                                                                                                          S2
+
+                                   crystal, N = 128                                            fluid, N = 114,      Γ
+            −7684.5
+            −7685.0                last 1000 steps:   −0.04 per 250 steps   −7683       per 250 steps: control, last 1000 steps   −0.07
+                                                                                                     continued, all 1260 steps    −0.03
+            −7685.5                                                         −7684
+            −7686.0                                                         −7685
+E (μHa/e)
+
+
+
+
+            −7686.5
+            −7687.0                                                         −7686
+            −7687.5                                                         −7687
+                                                                                      first run (lr 0.025)
+            −7688.0                                                         −7688
+                                                                                      θ = 0 control (lr 0.01)
+                                                                                      continued (lr 0.01)
+            −7688.5
+                    1500 2000 2500 3000 3500 4000 4500 5000                     1000 2000 3000 4000 5000 6000 7000
+                                   training step                                             training step
+
+
+FIG. S1. Training at rs = 100 for the cells of the main result. Left: crystal, N = 128. Right: fluid, N = 114, Γ point: the
+first run (lr 0.025, 3000 steps), its continuation as the θ = 0 control (lr 0.01, 3000 steps), and a further continuation with the
+step of the mixing matrix C scaled down (lr 0.01, 1260 steps), which stays flat. Thin: energy per step, thick: 100-step running
+mean. The drift over the last 1000 steps is given in each panel.
+
+
+
+where bi is the backflow coordinate of electron i and Jm the Jastrow factor of plane wave m, both functions of all
+electron positions, and C is a trainable complex mixing matrix, separate for each spin. The two phases differ only in
+the initial C:
+
+            • Fluid : C selects the N/2 lowest |Gm + θ| for each spin, the Fermi sea of the twist θ (Sec. SI).
+
+                                     2   2
+            • Crystal : Cmj = e−|Gm | w /2 e−iGm ·Rj , the plane-wave expansion of periodic Gaussians of width w on the bcc
+              sites Rj , spin up on one simple-cubic sublattice and spin down on the other. We take w = 0.67 rs (100/rs )1/4 ,
+              close to the optimized Gaussian width of Ref. [8].
+
+The network is the same for both phases, and nothing in the training forces either symmetry: the crystal can melt
+and the fluid can localize. The parameters are optimized by stochastic reconfiguration [28] in the SPRING form [31]
+(learning rate 0.01–0.025), with 2048 walkers for the main runs sampled by Metropolis-adjusted Langevin dynamics.
+
+
+
+                                             SIII.      TRAINING AND CONVERGENCE
+
+
+  Each Γ-point state is trained from scratch, the fluid from a plane-wave Slater determinant and the crystal from
+localized orbitals on the bcc sites. The twisted runs and their controls continue from the converged Γ network, except
+at N = 38 and 186 (Sec. SIV C). We stop training when the energy changes by at most about 0.1 µHa/e per 250
+steps, measured by a linear fit over the last 1000 steps, and compute the energy in a separate inference run with fixed
+parameters. The runs of the main cells meet this criterion (Fig. S1). At N = 186 the control and twist 7 developed a
+heavy tail in the local energy in their last 300 steps, and we evaluate them at step 2200 (Table S11). Figure S1 shows
+the two training runs our result rests on at rs = 100: the crystal at N = 128 (−0.04 µHa/e per 250 steps at the end)
+and the fluid at N = 114, whose first run was not converged and was continued as the θ = 0 control (−0.07 µHa/e
+per 250 steps at the end). The result uses this control. A further 1260 steps lower it at a rate of only 0.03 µHa/e per
+250 steps, about 0.15 µHa/e in total. The twisted N = 114 runs end at −0.05 to −0.08 µHa/e per 250 steps. The
+remaining drift enters the error budget (Sec. SVII).
+
+=== PAGE 8 ===
+                                                                                                                             S3
+
+                                             SIV.    FINITE-SIZE EFFECTS
+
+                                                A.   Leading long-range term
+
+   With the Ewald interaction, the energy per electron of a finite cell differs from the thermodynamic limit by a
+smooth term that falls off as 1/N (as well as shell oscillations for the fluid, see Sec. SIV C). The smooth term comes
+from the long-wavelength charge fluctuations that a cell of finite size cannot resolve [34–36]. Its potential part is fixed
+by the static structure factor at small wave vector,
+                                                                2π     S(k)
+                                                     ∆VN =         lim      ,                                              (S5)
+                                                                Ω k→0 k 2
+and its kinetic part by the long-range 1/k 2 behavior of the two-body correlation function [34]. For any phase of the
+                                                                   2
+       √︁ gas, perfect screening and the f -sum rule give S(k) → k /2ωp at small k [36, 45], with the plasma frequency
+electron
+             3
+ωp = 3/rs . The potential and kinetic parts contribute equally, ∆VN = ∆TN = ωp /4N [34]. To leading order,
+therefore, we get
+                                                           ωp     (︂     )︂
+                                             E∞ = EN +        + O N −4/3 ,                                        (S6)
+                                                          2N
+for the fluid and the crystal alike. The next-order term scales as N −4/3 , as rs−2 N −4/3 for the fluid [8, 35], and its
+coefficient depends on the shape of the cell (Sec. SVIII and below).
+
+TABLE S1. Finite-size extrapolation per density. ωp /2: coefficient of the leading-order correction. For each phase: the sizes N
+and the slope b of a free fit EN = E∞ + b/N , in units of −ωp /2. Crystal: Γ point, N = 16, 54 and 128. Fluid: twist-averaged
+N = 54 (T = 3) and 114, and at rs = 100 all five cells, N = 38–186. δN = E∞ − (EN + ωp /2N ) in µHa/e: for the crystal at
+N = 128 [Eq. (S8)], for the fluid at N = 114 the twist-average shift relative to Γ (∗ from the fit C/rs2 , Fig. S5).
+
+                                                      crystal                                fluid
+                 rs    ωp /2 (mHa)          N         b/(−ωp /2)        δ128      N       b/(−ωp /2)      δ114
+
+                85        1.105        16, 54, 128       0.98          −0.38    54, 114      0.96        −1.22
+               100        0.866        16, 54, 128       1.03           0.25    38–186       0.99        −0.74
+               105        0.805        16, 54, 128       1.04           0.30    54, 114      0.93        −0.56
+               120        0.659        16, 54, 128       1.06           0.47    54, 114      0.90        −0.54∗
+               150        0.471        16, 54, 128       1.09           0.45    54, 114      0.86        −0.35∗
+
+   We test Eq. (S5), the long-wavelength limit S(k) → k 2 /2ωp , directly on our trained wave functions by sampling the
+structure factor at the smallest wave vectors of the simulation cell. Figure S2 shows S(k)/(k 2 /2ωp ) together with its
+extrapolation to k = 0. The extrapolated values agree with the exact limit to within 4% for the fluid and the crystal
+at all densities. A sharp Fermi surface adds a k 3 term in the fluid. With it, the fit of the five smallest shells improves
+for the fluid but not for the crystal, and the fluid intercepts at N = 114 lie between 0.93 and 1.08. A fit with k 3 in
+place of k 4 does not describe the data. The free fit of the energies across the cells, 0.99 × (−ωp /2) (below), does not
+depend on the form of S(k) and is the tighter test.
+   If Eq. (S6) holds, a free fit EN = E∞ + b/N must give b = −ωp /2. At rs = 100 we find b = 1.03 × (−ωp /2) for the
+crystal (N = 16, 54, 128) and b = 0.99 × (−ωp /2) for the twist-averaged fluid (N = 38, 54, 66, 114, 186) (Fig. S3).
+The fitted slopes at all densities (Table S1) agree with −ωp /2 to within 14%, and near the transition (rs = 85–105)
+to within 4% (crystal) and 7% (fluid). Adding ωp /2N to the energies of the different cells removes almost all of
+their size dependence. The crystal energies at N = 16, 54 and 128 spread over 48.9 µHa/e before and 1.6 µHa/e after
+the correction, and the twist-averaged fluid at N = 38–186 over 18.0 µHa/e before and 2.6 µHa/e after (0.80 µHa/e
+without N = 66, Sec. SIV D). The remaining finite-size contribution is treated separately for each phase in the next
+two subsections.
+
+
+                                                         B.     Crystal
+
+  The crystal has localized orbitals and no Fermi surface, so its energy carries no shell oscillations and depends only
+weakly on the boundary condition. At N = 54 and rs = 100, twists 1 and 2 of Table S2, each trained for 3000 further
+
+=== PAGE 9 ===
+                                                                                                                                              S4
+
+
+                                      paramagnetic fluid                                     antiferromagnetic bcc crystal
+                 1.4      N = 54 (all rs, filled)                                          N = 54 (all rs, filled)
+                          rs = 85 (N = 114)                                                rs = 85 (N = 128)
+                          rs = 100 (N = 114)                                               rs = 100 (N = 128)
+                 1.3      rs = 105 (N = 114)                                               rs = 105 (N = 128)
+                          rs = 120 (N = 114)                                               rs = 120 (N = 128)
+                          rs = 150 (N = 114)                                               rs = 150 (N = 128)
+( ) /(k 2/2ωp)
+
+
+
+
+                 1.2
+
+                 1.1
+    Sk
+
+
+
+
+                 1.0
+
+                 0.9
+                    0.0      0.5            1.0            1.5    2.0       2.5      0.0         0.5           1.0          1.5   2.0   2.5
+                                                    k rs                                                             k rs
+
+
+FIG. S2. Static structure factor S(k) of the trained wave functions at the smallest wave vectors of the cell, divided by the
+exact long-wavelength limit k2 /2ωp . Left: fluid, right: crystal. Filled circles: N = 54 at rs = 85–150, open squares: the larger
+cells, fluid N = 114 (rs = 85–150) and crystal N = 128 (rs = 85–150), which reach smaller k (40 sampled sets of 2048 walkers
+each). Dotted (N = 54) and dashed (larger cells) lines: fits S = ck2 + dk4 to the three smallest shells, extrapolated to k = 0.
+The intercepts c/(1/2ωp ), which measure the coefficient of the potential part of Eq. (S6), are 0.96–0.99 (fluid) and 0.96–0.98
+(crystal) at N = 54, and 0.98–1.02 (fluid, N = 114) and 1.00–1.02 (crystal, N = 128) in the larger cells.
+
+
+steps from the Γ network, lie only 0.39 and 0.28 µHa/e below the Γ energy. This includes the effect of the further
+training, which lowers the θ = 0 controls of the fluid by 0.16–0.27 µHa/e (Sec. SIV C). As in Ref. [8], we therefore do
+not twist-average the crystal and extrapolate the Γ-point energies directly. We compute the antiferromagnetic bcc
+crystal at N = 16, 54 and 128 at every density (rs = 85, 100, 105, 120 and 150), and fit
+
+                                                                                    b
+                                                                        EN = E∞ +                                                        (S7)
+                                                                                    N
+at each density, with b free. The correction beyond ωp /2N is small, e.g. at N = 128,
+                                                         (︂        ωp )︂
+                                            δ128 = E∞ − E128 +             ,                                                             (S8)
+                                                                2 · 128
+which lies between −0.38 and 0.47 µHa/e at all densities (Table S1). The three sizes lie on the line of Eq. (S7) to
+within 0.01–0.20 µHa/e at rs = 100, 105, 120 and 150 (Fig. S3 for rs = 100). At rs = 85 the residuals reach 0.27 µHa/e
+(N = 54).
+   The form of the residual beyond ωp /2N is not determined by our data. Fitting EN + ωp /2N with a term cN −4/3 ,
+the form of the next-order term of Ref. [35], instead of c/N describes the sizes equally well and changes E∞ by
+0.10–0.24 µHa/e. We take this difference as the uncertainty of the crystal extrapolation (Sec. SVII).
+   Cell shape. The coefficient of the N −4/3 term depends on the shape of the cell. For the harmonic crystal at
+rs = 100, the phonon zero-point energy, computed from the Ewald dynamical matrix, gives a shape term four to
+five times larger in primitive bcc cells (N = 64–216) than in our cubic cells (N = 54–250). Our own crystal in the
+primitive N = 64 cell lies 4.5 µHa/e below our thermodynamic limit after ωp /2N , an effective slope of 1.33 times the
+plasmon term. Extrapolations from primitive cells therefore have a steeper slope than ωp /2N .
+
+
+                                                                 C.   Fluid: twist averaging
+
+   In a finite cell the occupied plane waves of the fluid form a closed shell with a different kinetic energy from the
+infinite Fermi sphere. This shell effect oscillates with N and is not captured by Eq. (S6). We remove it by twist
+
+=== PAGE 10 ===
+                                                                                                                                                                                                                                                                                                S5
+
+                                              Crystal: Γ point, N = 16, 54, 128                                                                                                               Fluid: twist-averaged, N = 38, 54, 66, 114, 186
+
+
+                                      −7680
+                                                                                                                                                                                      −7680
+energy per electron (µHa), rs = 100
+
+
+
+
+                                                                                                                                                energy per electron (µHa), rs = 100
+                                                           N = 128
+                                      −7690                                                                                                                                                                         N = 186
+                                                                                                                                                                                      −7685
+                                                                           N = 54
+                                      −7700                                                                                                                                                                                   N = 114           spread over N before: 18.0 µHa/e, after: 2.6
+                                                                                         spread over N before: 48.9 µHa/e, after: 1.57                                                                                                  after, without N = 66: 0.80; mean -7679.97, sd 1.03
+                                                                                                                                                                                      −7690
+                                      −7710
+
+                                                                                                                                                                                      −7695                                                       N = 66
+                                                                                                                                                                                                                                                             N = 54
+                                      −7720
+                                                     analytic prediction: slope −ωp /2, no free slope                                                                                                 slope −ωp/2 through the mean (no free slope)
+                                                                                                                                                                                      −7700
+                                      −7730          our energy                                                                                                                                       twist-averaged energy                                                          N = 38
+                                                     our energy + ωp /2N                                                         N = 16                                                               twist-averaged energy + ωp/2N
+                                      −7740                                                                                                                                           −7705
+                                              0.00        0.01         0.02          0.03          0.04       0.05        0.06           0.07                                                 0.000         0.005             0.010          0.015           0.020          0.025              0.030
+                                                                                            1/N                                                                                                                                             1/N
+
+FIG. S3. Size dependence at rs = 100 and the plasmon term ωp /2N . Left: crystal, Γ point, N = 16, 54, 128. Right: twist-
+averaged fluid, N = 38, 54, 66, 114 and 186. Filled: our energies. Open: the same plus ωp /2N , which is flat if the plasmon
+term is the whole size dependence. Dashed: slope −ωp /2 through the extrapolated energy (crystal) and through the five-cell
+mean (fluid). Right, solid line and band: mean and standard deviation of the five fluid cells after ωp /2N .
+
+
+averaging [37]: the thermodynamic limit corresponds to averaging the energy uniformly over all twists θ of Eq. (S3),
+
+                                               d3 θ
+                                          ∫︂
+                                                                           ωp
+                                  ETA =             E(θ),    E∞ = ETA +       .                                 (S9)
+                                            BZ VBZ                         2N
+Following Ref. [8], we do not subtract the residual that canonical twist averaging (fixed N at every twist) leaves for
+free electrons, +0.23 µHa/e at N = 54, +0.10 µHa/e at N = 114 and +0.04 µHa/e at N = 186 (rs = 100). Subtracting
+it would lower the fluid’s energy and move rs∗ up by about 0.3 in our main cell. A list of all twists used in this work
+is given in Table S2.
+
+
+TABLE S2. The eight random twists, in fractions of the reciprocal-lattice vectors (irreducible wedge). The same twists are
+used at every density. At N = 54 (and for the polarized fluid at N = 57) all eight, at N = 38 all eight with 4 and 6 replaced
+(Table S12), at N = 114 (and for the polarized fluid at N = 93) twists 1, 2, 5 and 6, at N = 186 twists 1, 2, 5 and 7, and at
+N = 66 all eight with 3 and 4 replaced (Table S11). The energies are in Tables S10, S11 and S12.
+                                                                                                                       twist        θx                 θy                                      θz
+                                                                                                                          1      0.0721 0.2559 0.4752
+                                                                                                                          2      0.2046 0.2748 0.4139
+                                                                                                                          3      0.0138 0.2691 0.3768
+                                                                                                                          4      0.1516 0.1649 0.3942
+                                                                                                                          5      0.0670 0.2016 0.2267
+                                                                                                                          6      0.1017 0.1312 0.3752
+                                                                                                                          7      0.1308 0.1492 0.4071
+                                                                                                                          8      0.0460 0.3001 0.3643
+
+
+  Twisted runs. At rs = 85, 100 and 105 we use the twists of Table S2 (all eight at N = 54, four at N = 114), drawn
+once uniformly from the irreducible wedge 0 ≤ θx ≤ θy ≤ θz ≤ 1/2. Each twisted state starts from the converged
+Γ-point network, with the orbital mixing reset to the plane-wave occupation of that twist, and is trained for 3000
+further steps. At N = 186 this start is unstable, and the twists are instead trained from scratch with the Γ recipe
+(2500 steps, Sec. SIV D), as are the control and twists at N = 38 (5000 steps). Training continues to lower the energy
+at a small rate, so we compare every twisted run with a θ = 0 control trained in exactly the same way from the same
+start. At N = 54 the θ = 0 controls lie 0.16–0.27 µHa/e below the original Γ-point energies (rs = 85–105).
+  Response to the twist. Figure S4 (right) shows the twist shift against the free-electron shift ∆THF (θ) = THF (θ) −
+THF (0), where THF (θ) is the kinetic energy per electron of the occupied plane waves at twist θ. For small twists,
+where the occupied plane waves are those of the Γ point, our shift follows ∆THF , as it must by Galilean invariance.
+Once the twist changes the occupation, the response is much weaker than for free electrons. The eight twists follow
+
+                                                                                                                     E(θ) − E(0) = a ∆THF (θ) + c                                                                                                                                       (S10)
+
+=== PAGE 11 ===
+                                                                                                                                                                                                                         S6
+
+            Brillouin zone slice θz = 0                                                                                                7
+                                                                                                                                               free electrons
+                                                        6+                                                                                     8-twist fit, slope 0.25
+
+
+
+
+                                                            occupied plane waves changed (per spin)
+      0.4                                                                                                                              6
+
+
+
+
+                                                                                                                                                                                                          share of the Brillouin zone (histogram)
+                                                                                                                                               8 twists
+                                                                                                                                               scan (t = 0.05 … 0.35)
+                                                        5
+
+
+
+
+                                                                                                      E(θ) − E(0) (µHa per electron)
+                                                                                                                                       5       no plane wave changed: 2 % of twists
+      0.2                                                                                                                                      occupation changed: 98 %
+                                                        4
+                                                                                                                                       4
+      0.0                       Γ                       3
+θy
+
+
+
+
+                                                                                                                                       3
+                                                        2
+     −0.2
+                                                                                                                                       2
+                                                        1
+     −0.4                                                                                                                              1
+                                                        0
+              −0.4    −0.2     0.0        0.2   0.4                                                                                    0
+                               θx                                                                                                          0      1          2           3            4   5        6      7
+                                                                                                                                                free-electron kinetic shift ΔTHF(θ) (µHa per electron)
+
+FIG. S4. Twist response of the N = 54 fluid at rs = 100. Left: slice θz = 0 of the Brillouin zone of twists, colored by the
+number of occupied plane waves per spin that differ from those at Γ. In the dark region around Γ (1.7% of the zone in three
+dimensions) the occupation is unchanged. Right: energy of the twisted runs relative to the θ = 0 control, E(θ) − E(0), against
+the free-electron shift ∆THF (θ). Circles: the 8 random twists of Table S2 and the fit of Eq. (S10) (slope 0.25). Squares: twists
+along θ = t (1, 0.6, 0.3), t = 0.05–0.35. Dashed: free electrons. Histogram: distribution of ∆THF over the zone (6000 random
+twists, dark: occupation unchanged). Small twists follow the free-electron line. Over most of the zone the response is about a
+quarter of the free-electron one.
+
+
+with a = 0.28, 0.25 and 0.24 at rs = 85, 100 and 105, and a scatter of 0.2–0.3 µHa/e about the line. The slope depends
+on the cell (a ≈ 0.6 at N = 38 and 0.8 at N = 114 and 186, Sec. SIV D), so we use Eq. (S10) only as an interpolation
+between the twists, not as a property of the bulk fluid.
+  Twist average. The twist average is the fitted line, Eq. (S10), evaluated at the zone average ⟨∆THF ⟩BZ , which
+we compute for free electrons from 2 × 104 random twists (4.40 µHa/e at N = 54, −1.64 µHa/e at N = 114 and
++0.74 µHa/e at N = 186, rs = 100). This is the estimator of Eq. (9) of Ref. [8], which fits the twisted energies linearly
+in the Hartree–Fock kinetic and exchange energies. We keep only the kinetic term. The line corrects the plain mean
+of the twists for the particular twists drawn. The three estimators (the line, the line with the exchange term, the
+plain mean) agree closely. At rs = 100 the line places the twist average 2.35 µHa/e above the Γ energy at N = 54 and
+0.74 µHa/e below it at N = 114, against 2.29 and −0.79 µHa/e for the plain mean of the twists. Adding the exchange
+term changes the line estimate by less than 0.03 µHa/e at both sizes.
+  For free electrons, the twist average would lie 1.64 µHa/e below the Γ energy at N = 114. The correlated fluid
+responds with only about half of that. The standard analytic correction subtracts the free-electron shell term,
+THF (0) − T∞ , from the Γ energy. Relative to it, our twist average gives a fluid higher by
+
+                                     ∆tw = +1.19, +1.00, +1.02 µHa/e                                                                                  (rs = 85, 100, 105).                               (S11)
+
+We describe these by C/rs2 , like the shell term itself, and they follow it to within 0.2 µHa/e, inside the twist entry of
+the error budget (Sec. SVII). At rs = 120 and 150 we use the fitted C/rs2 , giving +0.66 and +0.43 µHa/e (Fig. S5).
+These two values are extrapolated, not measured. They affect rs∗ only through the smooth fits of Sec. SV: setting them
+to zero or doubling them moves the fitted crossing by +0.3 and −0.3. The linear interpolation between rs = 100 and
+105, where the correction is measured, does not depend on them. At N = 54, where the free-electron twist average
+lies 4.40 µHa/e above the Γ energy, the correction has the opposite sign: ∆tw = −2.26, −1.81 and −1.63 µHa/e at
+rs = 85, 100 and 105, and −1.19 and −0.76 µHa/e from its fit C/rs2 at rs = 120 and 150.
+
+
+                                                 D.   Cross-check between the cells
+
+  At rs = 100 we twist-average the fluid in five simple-cubic cells, N = 38, 54, 66, 114 and 186. They sample the
+shell structure differently. The free-electron zone average ⟨∆THF ⟩BZ is +4.69, +4.40, +0.81, −1.64 and +0.74 µHa/e,
+
+=== PAGE 12 ===
+                                                                                                                           S7
+
+                                             1.5
+                                             1.0
+                                             0.5
+                                             0.0
+
+
+
+
+                              Δtw (μHa/e)
+                                            −0.5
+                                            −1.0
+                                            −1.5                                     N = 54, fit C/rs2
+                                            −2.0                                     N = 114, fit C/rs2
+                                                                                     N = 54, measured
+                                            −2.5                                     N = 114, measured
+
+
+                                                   80   90   100   110   120   130       140     150
+                                                                         rs
+
+
+FIG. S5. Fluid twist correction ∆tw , Eq. (S11), against rs , with the fits C/rs2 : N = 54 (circles, C = −1.71 × 104 µHa/e,
+i.e. −1.71 µHa/e at rs = 100) and N = 114 (squares, C = +0.956 × 104 µHa/e). Error bars: the scatter of the twists about
+Eq. (S10) divided by the square root of their number. Open symbols: the values used where no twists were run.
+
+
+
+so the twist correction changes sign between the cells. The training protocols differ as well. At N = 54, 66 and 114
+the control and the twisted runs start from the Γ network and are trained for 3000 steps. At N = 38 (5000 steps)
+and N = 186 (2500 steps, since the start from Γ is unstable there) they are trained from scratch. In every cell each
+twisted run is compared with a θ = 0 control trained with the same protocol and the same number of steps, so the
+correction measures the effect of the twist alone.
+   In four cells the twisted energies follow ∆THF more weakly than free electrons, with slopes a = 0.62, 0.25, 0.83
+and 0.81 (N = 38, 54, 114, 186). The twists lie within 0.08 µHa/e of Eq. (S10) at N = 114 and within 0.04 µHa/e
+at N = 186 (Table S11). The residuals show no curvature: a quadratic fit in ∆THF changes the twist average by
+0.05 µHa/e at N = 114, 0.01 µHa/e at N = 54 and 0.03 µHa/e at N = 186. Leaving out any one twist changes it by
+at most 0.07 (N = 114), 0.06 (N = 54) and 0.03 µHa/e (N = 186), well within the 0.3 µHa/e of the error budget. At
+N = 66, the cell of Ref. [7], the twisted energies lie 0.05–0.45 µHa/e below the control although free electrons would
+rise by 0.8–1.2 µHa/e, so the response does not follow ∆THF . These shifts reproduce with a second random seed, so
+this is not noise. Its twists have ∆THF = 0.77–1.15 µHa/e, close to the zone average of 0.81 µHa/e, so the line and
+the plain mean of the twists give the same twist average (−7681.72 and −7681.70 µHa/e) whatever the slope.
+   With Eq. (S10) as the estimator in every cell, the five cells give
+
+      E∞ = −7679.14, −7679.75, −7681.72, −7679.94, −7679.28 µHa/e                          (N = 38, 54, 66, 114, 186),   (S12)
+
+all with T = 3 (with T = 4, as in Table S8, the N = 54 value is −7680.09 µHa/e). At N = 38 the plain mean of the
+twists gives −7679.60 µHa/e. Its two replaced twists move the mean ∆THF of the sample (3.94 µHa/e) away from the
+zone average (4.69 µHa/e), which the line corrects for. Although the ωp /2N terms of the cells differ by up to 18 µHa/e
+and their twist corrections differ in sign, four cells agree within 0.80 µHa/e. N = 66 lies 1.8 µHa/e below the mean of
+the five.
+   Using all cells, we obtain
+
+                            E∞ = −7679.97 µHa/e                (mean of N = 38, 54, 66, 114, 186),                       (S13)
+
+with a standard deviation of 1.03 µHa/e between cells and a standard error of the mean of 0.46 µHa/e. N = 114 lies
+0.03 µHa/e above the mean. A free fit through the five cells gives b = 0.99 × (−ωp /2) (Table S3). The cell-to-cell
+scatter of the twist-averaged fluid, up to 1.8 µHa/e for a single cell, is therefore the leading finite-size uncertainty
+beyond ωp /2N , and an extrapolation from one cell, as in Ref. [7], can be off by this much. We include it in the
+error budget (Sec. SVII). We do not know why N = 66 departs from the other cells. Excluding it raises the fluid by
+0.44 µHa/e, to −7679.53 µHa/e, and lowers rs∗ by about 1.2 (1.4 with the DMC correction). Treating the full scatter
+between cells, 1.03 µHa/e, as systematic instead of its standard error widens the band to about ±3 in rs (±4 with the
+DMC correction).
+
+=== PAGE 13 ===
+                                                                                                                                S8
+
+   Choice of extrapolation. If the size dependence beyond the shell effect is the plasmon term alone, the way the
+infinite-system energy is extracted from a set of cells should not matter. We compare three estimators: (i) the free
+fit EN = E∞ + b/N , (ii) the same fit with the slope fixed at b = −ωp /2, i.e. the mean of EN + ωp /2N over the cells,
+and (iii) the largest cell alone, EN + ωp /2N . Table S3 lists the results at rs = 100. For our fluid (N = 38–186) and
+crystal the three estimators agree within 0.85 and 0.86 µHa/e (0.32 µHa/e without the smallest crystal cell, N = 16),
+consistent with free slopes within 3% of −ωp /2. The main result uses estimator (iii) for the crystal, the largest cell,
+N = 128, which carries the smallest correction, and estimator (ii) for the fluid, the mean of the five cells, since single
+fluid cells scatter by up to 1.8 µHa/e about it.
+
+
+TABLE S3. Infinite-system energy at rs = 100 ( µHa/e) from three estimators: the free fit EN = E∞ + b/N , the fit with
+b = −ωp /2 fixed, and the largest cell plus ωp /2N . All cells with T = 3: the fluid twist-averaged, the crystal at the Γ point (at
+N = 54 the T = 3 value, while Table S8 lists the lower of T = 3 and T = 4).
+                              cells, N                   b/(−ωp /2)    free fit   b = −ωp /2 largest cell spread
+                      fluid sc, 38, 54, 66, 114, 186        0.99      −7680.13 −7679.97         −7679.28       0.85
+                      crystal sc, 16, 54, 128               1.03      −7679.85 −7680.71         −7680.10       0.86
+
+
+
+
+                                                   SV.    PHASE DIAGRAM
+
+  The main result uses the crystal at N = 128 and the twist-averaged fluid at N = 114, each with the leading-order
+correction of Eq. (S6): E∞ = E128 + ωp /256 and E∞ = EΓ + (ETA − EΓ ) + ωp /228 (see Table S4). The N = 54
+route of Sec. SIV serves as the cross-check (see Table S8). At rs = 100 we take the fluid as the mean of the five cells
+of Eq. (S13), 0.03 µHa/e below N = 114, and apply the same offset at the other densities, where only N = 114 is
+computed. For the DMC-corrected crossing both phases are corrected by fixed-phase DMC (Sec. SVI) at rs = 100 and
+105, where the correction is measured: the fluid by −1.25 (N = 114) and −1.16 µHa/e (N = 54 plus the measured
+transfer to N = 114), the crystal by −0.78 (N = 128) and −0.74 µHa/e (N = 54 plus the measured transfer to
+N = 128). The corrected crystal–fluid difference is +0.34 at rs = 100 and −1.21 µHa/e at 105. We fit the variational
+                                               3/2
+energy of each phase with E(rs ) = a/rs + b/rs + c/rs2 (residuals below 0.3 µHa/e). The transition lies at
+                          rs∗ = 101.1 ± 2.1        (with DMC),           rs∗ = 99.8+2.0
+                                                                                   −1.9        (variational),                (S14)
+from the cells N = 128 and 114. With DMC we interpolate linearly between rs = 100 and 105, so the densities
+outside this interval, where the correction is not measured, do not enter (the fit with the nearer correction at every
+density gives 101.0). The variational value is the crossing of the fits, with the uncertainty propagated through them
+(Sec. SVII). Linear interpolation gives 99.7, and the variational N = 54 route gives 100.0.
+
+
+TABLE S4. Energies per electron ( µHa/e) of the cells of the main result. Crystal: N = 128, Γ point, E∞ = E128 + ωp /256.
+Fluid: N = 114, θ = 0 control EΓ , twist-average shift ETA − EΓ (measured at rs = 85, 100 and 105, ∗ from the fit C/rs2 through
+them, Fig. S5), and E∞ = ETA + ωp /228. Variational energies. The main result lowers the fluid by a further 0.03 µHa/e to the
+mean of five cells (Sec. SIV D) and corrects both phases by fixed-phase DMC (Sec. SVI).
+                                         crystal                       fluid
+                              rs   E128        E∞          EΓ      ETA − EΓ         E∞       crystal − fluid
+                             85 −8925.58 −8916.95 −8932.98            −1.22       −8924.50       +7.55
+                            100 −7686.86 −7680.10 −7686.80            −0.74       −7679.94       −0.16
+                            105 −7348.30 −7342.01 −7346.86            −0.56       −7340.35       −1.66
+                            120 −6493.64 −6488.49 −6487.82            −0.54∗      −6482.58       −5.91
+                            150 −5273.62 −5269.94 −5264.23            −0.35∗      −5260.45       −9.49
+
+   No coexistence region. In jellium the neutralizing background is rigid, so the density cannot separate into regions
+of different density without a macroscopic electrostatic energy. The transition therefore occurs at fixed density, as
+a crossing of the two energies, with a kink in E(rs ) and no coexistence region. A Maxwell construction would not
+apply in any case: at these densities E(v), v = 4πrs3 /3, is concave (negative compressibility of the electron gas at low
+density), so a common tangent would give an upper envelope and would place the fluid at the lower density. The
+first-order character rests on the kink in E(rs ), the jump of the kinetic energy and the Bragg peak below.
+
+=== PAGE 14 ===
+                                                                                                                     S9
+
+   Kinetic energy and order parameter. By the virial theorem for the Coulomb interaction, the kinetic and potential
+                                                                                                            3/2
+energies per electron are T = −E − rs dE/drs and V = 2E + rs dE/drs . With the fit E(rs ) = a/rs + b/rs + c/rs2
+                          3/2
+of each phase, T = b/(2rs ) + c/rs2 . With the DMC correction, at the crossing of the corrected fits, rs = 101.0, this
+gives T = 556.0 µHa/e for the fluid and 594.0 µHa/e for the crystal, a jump of +38.1 µHa/e (6.8%), and V jumps
+                                                                             5/2
+by the opposite amount since E is continuous. Adding a fourth term d/rs to the fit, or leaving out any one of
+the five densities, gives jumps between 37.3 and 40.7 µHa/e. For the variational energies the jump at rs∗ = 99.8
+is about +39 µHa/e (6.9%). The order∑︁ parameter of the crystal is the Bragg peak of the static structure factor,
+S(G)/N = ⟨|ρG |2 ⟩/N 2 with ρG = i eiG·ri , averaged over the twelve bcc (110) reciprocal-lattice vectors and over
+the inference configurations. For the fluid we use the vectors of the crystal in the same N = 54 cell. Table S5 lists
+the values. In the crystal S(G)/N grows with rs and depends only weakly on N , while in the fluid it is of order 1/N ,
+so it vanishes in the thermodynamic limit.
+
+
+               TABLE S5. Bragg peak S(G)/N at the bcc (110) vectors. Statistical errors are below 10−3 .
+                                     rs                85   100   105   120   150
+                                     crystal, N = 54 0.083 0.136 0.150 0.184 0.235
+                                     crystal, N = 128 0.077 0.120 0.134 0.163 0.218
+                                     fluid, N = 54    0.025 0.026 0.026 0.027 0.029
+
+
+   Spin polarization. We also compute the fully polarized fluid (ζ = 1) in simple-cubic cells with N = 57 and 93. At
+rs = 100 we twist-average both cells, with the eight twists of Table S2 at N = 57 and twists 1, 2, 5 and 6 at N = 93,
+each against an equal-training θ = 0 control (mixing matrix C reset at each twist). At N = 93 the twists and the
+control are trained from scratch. At rs = 85 and 120 we use the analytic correction for the polarization of each cell
+(free-electron shell term and ωp /2N ). At rs = 100 the fully polarized fluid lies above the paramagnetic fluid (mean of
+five cells) by 1.36 µHa/e (N = 57) and 3.05 µHa/e (N = 93), against 1.2 and 2.2 µHa/e with the analytic correction.
+The two cells differ by 1.7 µHa/e, more than the paramagnetic cells other than N = 66, and at N = 93 the twisted
+energies rise faster than the free-electron shift (slope 1.6 in Eq. (S10)). We take the spread of the two cells as the
+uncertainty of the polarized fluid (Fig. 1 of the main text). At rs = 85 the fully polarized fluid lies 4.6–4.8 µHa/e
+above. As in Refs. [7, 8] we find no density range in which the fully polarized fluid is stable. Holzmann and Moroni
+find E(ζ = 1) − E(0) = 3.05(9) µHa/e at rs = 100 (DMC, zero-variance extrapolation, twist-averaged N = 66) [7],
+in agreement with our N = 93 cell. Their grid of partial polarizations shows the fluid paramagnetic at rs = 100 and
+at most on the verge of polarization at rs = 120. With crystallization at rs∗ = 101 ± 2, the crystal forms before any
+itinerant magnetism.
+
+
+                             SVI.    FIXED-PHASE DIFFUSION MONTE CARLO
+
+   The trained networks are complex, so we correct them by fixed-phase DMC [33]. The walkers diffuse and branch
+with the guiding function |Ψ|, the drift ∇ log |Ψ| and the local energy Re (HΨ/Ψ), which contains the kinetic energy
+of the phase, 21 |∇φ|2 . The phase φ of the network is kept fixed. The fixed-phase energy is a variational upper
+bound that removes the error of the amplitude, and for a real trial function it reduces to fixed-node DMC. We use
+a drift-diffusion move with Metropolis acceptance whose drift is limited per electron as in Ref. [46], branching with
+the energy cutoff of Ref. [47] in Hartree units, and population control. The walkers start from the final walkers of
+the training. The first 500 steps sample |Ψ|2 with the same move (no branching), followed by 104 Ha−1 of imaginary
+time for equilibration and 3 × 104 Ha−1 for production (1000 and 3000 steps at τ = 10 Ha−1 ). We quote the mixed
+estimator with a reblocked error. The |Ψ|2 phase reproduces the production VMC energies within 0.15 µHa/e, which
+checks the move and the local energy. Table S6 lists the results.
+   At N = 54 and rs = 100 the fluid gains 1.15(5) µHa/e and the crystal 0.44(2) µHa/e, so the correction lowers
+the fluid by 0.71(5) µHa/e more than the crystal. Three checks change this difference by less than 0.1 µHa/e. Time
+step and population: halving the time step and doubling the population change neither gain by more than 0.02 µHa/e
+(acceptance 0.988 at τ = 10 and 0.996 at τ = 5 Ha−1 ), and both runs relax to the same plateau within about 104 Ha−1
+of imaginary time, after which we average (Fig. S6). Density: at rs = 105 the difference is 0.66(6) µHa/e, the same at
+both ends of the interval that contains the crossing. Trial network: with the deeper T = 4 networks as trial functions,
+the DMC energies lie a further 0.17(7) µHa/e (fluid) and 0.11(4) µHa/e (crystal) below those with T = 3, so their
+difference changes by only −0.06(8) µHa/e. We take 0.1 µHa/e for this trial dependence in the error budget, where it
+
+=== PAGE 15 ===
+                                                                                                                                       S10
+
+
+  TABLE S6. Fixed-phase DMC at rs = 100 (rows marked rs = 105 at that density), Γ point, energies per electron ( µHa/e).
+  VMC: production inference of the trial network. Gain: VMC − DMC. τ in Ha−1 .
+                                 cell              trial   walkers, τ         VMC       DMC       gain
+                                 fluid N = 54      T =3     512, 10     −7698.15 −7699.30(4) 1.15(5)
+                                                            1024, 5              −7699.32(3) 1.17(4)
+                                                   T =4     512, 10     −7698.47 −7699.47(6) 1.00(6)
+                                 rs = 105          T =3     512, 10     −7356.87 −7357.93(3) 1.06(3)
+                                 crystal N = 54    T =3     512, 10     −7696.37 −7696.81(2) 0.44(2)
+                                                            1024, 5              −7696.80(3) 0.43(3)
+                                                 T =4       512, 10     −7696.57 −7696.92(3) 0.35(3)
+                                 rs = 105        T =3       512, 10     −7357.26 −7357.66(5) 0.40(5)
+                                 fluid N = 114   T =3       512, 10     −7686.80 −7688.05(4) 1.25(4)
+                                 crystal N = 128 T = 3      512, 10     −7686.86 −7687.64(2) 0.78(3)
+
+
+
+  replaces the network-depth and training-convergence entries of the variational budget.
+     In the main cells the fluid gains 1.25(4) µHa/e (N = 114), 0.10 µHa/e more than at N = 54, and the crystal
+  0.78(3) µHa/e (N = 128), 0.34 µHa/e more. The |Ψ|2 phase of the N = 128 run reproduces its VMC energy within
+  0.03 µHa/e. We apply these size offsets at both densities, so the gains at rs = 105 are 1.16 µHa/e (fluid) and 0.74 µHa/e
+  (crystal). In the main cells the fluid thus gains 0.47 µHa/e more than the crystal. With ωp /2N added, the DMC
+  energies of the crystal at rs = 100 are −7680.77 µHa/e (N = 54) and −7680.87 µHa/e (N = 128). The size trend of
+  the variational crystal, from −7680.36 (T = 3) to −7680.10 µHa/e, thus comes from its variational accuracy, which
+  falls with N (Table S13), rather than from finite size.
+
+                           fluid, N = 54, rs = 100                                                 crystal, N = 54, rs = 100
+          −7698.0
+                                τ = 10Ha−1 (30 production blocks)             −7696.2                    τ = 10Ha−1 (30 production blocks)
+                                τ = 5Ha−1 (60 production blocks)                                         τ = 5Ha−1 (60 production blocks)
+                                VMC (production)                                                         VMC (production)
+          −7698.5                                                             −7696.4
+(μHa/e)
+
+
+
+
+                                                                    (μHa/e)
+
+
+
+
+          −7699.0                                                             −7696.6
+  E
+
+
+
+
+                                                                      E
+
+
+
+
+                                                                              −7696.8
+          −7699.5
+                                                                              −7697.0
+                     0       1        2       3                4                              0       1        2       3                4
+                         imaginary time (10 Ha 1)
+                                           4  −                                                   imaginary time (10 Ha 1)
+                                                                                                                    4  −
+
+  FIG. S6. Fixed-phase DMC block energies (100 steps each) against imaginary time, N = 54, rs = 100, T = 3 trial, for
+  τ = 10 Ha−1 (512 walkers) and τ = 5 Ha−1 (1024 walkers). Negative times: |Ψ|2 sampling with the DMC move. Dotted:
+  production VMC of the trial network. Horizontal bars: production averages.
+
+
+     Zero-variance extrapolation across networks. As an independent check, we extrapolate the variational energy to
+  zero local-energy variance across networks of different quality in the same cell, as in Ref. [7]: depth T = 1 to 4, width
+  16 and 32 (fluid also 64), basis 123 and 257 plane waves, and for the fluid a second seed at T = 3, all at N = 54 and
+  rs = 100 (Fig. S7). Their variances span a factor of three (fluid) and six (crystal), over which the energy is not linear
+  in the variance. A quadratic fit, weighted by the statistical errors, places the zero-variance energy 1.63(31) µHa/e
+  (fluid) and 0.33(7) µHa/e (crystal) below the T = 3 network, within 1.6 standard deviations of the DMC gains, 1.15(5)
+  and 0.44(2) µHa/e. A linear fit gives 2.1 and 0.31 µHa/e.
+     The networks differ in more than their variance, so they scatter about the
+                                                                              √︁ fit by more than their statistical errors
+  (χ2 /dof = 57 and 86). We therefore scale the errors of the intercepts by χ2 /dof, and a bootstrap gives the same.
+  Leaving out any one network gives corrections of 1.35–2.2 µHa/e for the fluid, and 3.1 µHa/e without T = 1, which
+  sets the curvature, and 0.2–0.45 µHa/e for the crystal. Two fluid networks at T = 3 with different seeds differ by
+  0.09 µHa/e. An earlier fluid T = 2 network, trained with clipped local energies and with a variance that a few outlying
+  walkers inflate fivefold, is replaced by one trained without clipping.
+
+=== PAGE 16 ===
+                                                                                                                                                   S11
+
+     Zero variance estimates the full error of the trial function, and fixed-phase DMC only that of its amplitude. Their
+  difference, 0.5(3) µHa/e for the fluid and −0.1(1) µHa/e for the crystal, estimates the error of the phase at this density.
+  In the crystal–fluid difference it is at most about 0.6 µHa/e, which would favor the fluid and raise rs∗ by about 2.
+
+                      fluid, N = 54, rs = 100                               fluid, zoom                                  crystal, N = 54, rs = 100
+                              E(σ 2 = 0)                                                                                         E(σ 2 = 0)
+          −7692          linear: -7700.25
+                         quadratic: -7699.78(31)
+                                                          −7697.5                                              −7694.5       linear: -7696.68
+                                                                                                                             quadratic: -7696.70(7)
+                                                                                T=2       width 16
+          −7694          DMC: -7699.30 T=1
+                                                                                                               −7695.0       DMC: -7696.81 T=1
+(μHa/e)
+
+
+
+
+                                                                                                     (μHa/e)
+          −7696                                           −7698.0                  T=3                         −7695.5
+                                                                                   basis 257
+                                                                                   width 64 T=4                                         width 16
+                                                                                                               −7696.0
+  E
+
+
+
+
+                                                                                                       E
+          −7698                                                                    T=3 seed 2                                         T=2
+                                                                                   T=4 basis 257
+                                                                                   T=4                                           T=3
+                                                          −7698.5                  width 64                    −7696.5           basis 257
+          −7700                                                                                                                  T=4
+                  0        5      10       15                              6          8                                  0       2        4           6
+              σ 2(EL) per electron (10−11 Ha2)                    σ 2(EL) per electron (10−11 Ha2)                   σ 2(EL) per electron (10−11 Ha2)
+
+  FIG. S7. Variational energy against the local-energy variance per electron for networks of different depth, width and basis
+  (N = 54, rs = 100, Γ). Middle: the fluid networks near σ 2 = 5–9 × 10−11 Ha2 (box in the left panel). Dashed: linear, solid:
+  quadratic fit, both weighted by the statistical errors. Star: fixed-phase DMC with the T = 3 network as trial. The intercepts
+  are given in the legends ( µHa/e).
+
+
+
+
+                                                          SVII.      ERROR BUDGET
+
+     Table S7 lists the contributions to the uncertainty of the crystal–fluid energy difference near the crossing. They
+  are estimates of systematic effects, not standard errors, and the resulting band is not a rigorous bound on the
+  exact transition. We propagate each band through the crossing by shifting the crystal–fluid difference (the fits for
+  the variational value, the interpolation for DMC, Sec. SV) by its ± total. For the variational energies the total is
+  0.76 µHa/e and gives rs∗ = 99.8+2.0
+                                  −1.9 . With the DMC correction, the network-depth and training-convergence entries
+  are replaced by the dependence of the DMC energy on the trial network, the total is 0.64 µHa/e, and with the slope
+  of the corrected difference between rs = 100 and 105, 0.31 µHa/e per unit rs , rs∗ = 101.1 ± 2.1. Statistical errors of
+  the inference energies are below 0.05 µHa/e and negligible.
+
+
+  TABLE S7. Error budget of the crystal–fluid energy difference near rs∗ , in µHa/e. The entries are estimates of systematic
+  uncertainties. Statistical errors of the energies are below 0.05 µHa/e and are not listed. Effects outside the band, the canonical
+  twist residual and the remaining fixed-phase error, are discussed in the text.
+             source                                VMC DMC basis
+             fluid twist correction                0.3     0.3      twist scatter about Eq. (S10), estimators within 0.06
+             crystal size extrapolation            0.3      0.3     1/N vs. N −4/3 fits differ by 0.10–0.24
+             fluid cell-to-cell                    0.46    0.46     s.e. of the five-cell mean (N = 38–186), s.d. 1.03 (Sec. SIV D)
+             network depth                          0.3      –      T = 3 → 4: fluid −0.3 to −0.6, crystal −0.1 to −0.2 (N = 54)
+             training convergence                  0.3       –      remaining drift ≤ 0.1 per 250 steps at the end of training
+             DMC statistics and time step            –     0.06     τ = 10, 5 Ha−1 , 512, 1024 walkers (Sec. SVI)
+             DMC trial dependence                    –      0.1     T = 4 trial changes the difference by −0.06(8)
+             total (quadrature)                    0.76    0.64
+
+    Two effects are not in the band. (i) The canonical twist-average residual, not subtracted (Sec. SIV C), is one-sided:
+  +0.3 in rs∗ if it were subtracted (N = 114). (ii) The remaining error of the fixed phase. Fixed-phase DMC is variational
+  for each phase, so it is not one-sided in the difference. With the deeper T = 4 networks as trial functions, the DMC
+  crystal–fluid difference changes by only −0.06(8) µHa/e (Sec. SVI). The zero-variance extrapolation across networks,
+  which estimates the full error of the trial function, agrees with DMC within 1.6 standard deviations and estimates it
+
+=== PAGE 17 ===
+                                                                                                                        S12
+
+at about 0.6 µHa/e in the difference, which would raise rs∗ by about 2 (Sec. SVI). The size dependence of the fluid
+beyond ωp /2N enters the band through the scatter of the five cells (Sec. SIV D). Single cells lie between 1.75 µHa/e
+below (N = 66) and 0.83 µHa/e above (N = 38) their mean. Used alone, with the slope 0.31 µHa/e per unit rs of the
+DMC difference, they would move rs∗ by about +6 and −3.
+
+
+                          SVIII.    COMPARISON WITH EARLIER CALCULATIONS
+
+   Table S9 lists our energies in the cells of earlier calculations.
+   AD22. In the fcc cells of Ref. [8] our paramagnetic fluid at rs = 100 lies 7.0 µHa/e (N = 130) and 6.5 µHa/e
+(N = 226) below their backflow DMC, so the gap does not close with cell size. At rs = 30 it is 47 µHa/e. Their
+extrapolation from N = 130–274 adds about 2 µHa/e, and in the thermodynamic limit their fluid lies 9.8 µHa/e
+above ours (11.0 µHa/e above our DMC-corrected fluid) and their crystal 3.2 µHa/e (4.0 µHa/e with DMC). Their
+crystal–fluid difference at rs = 100 is −6.7 µHa/e, against our −0.1 µHa/e (+0.3 µHa/e with DMC).
+   HM20. Ref. [7] uses the crystal of Ref. [13], which in its primitive bcc cell (N = 64) lies 2.1 µHa/e above ours.
+Its thermodynamic limit lies 3.6 µHa/e above ours, because the extrapolation from primitive cells (N = 64, 216, 512)
+has 1.45 times the plasmon slope. Primitive cells carry a larger shape-dependent term (Sec. SIV B), and our own
+N = 64 crystal corresponds to an effective slope of 1.33, so this steeper slope is largely legitimate. The same-cell gap,
+2.1 µHa/e, bounds the error of their wave function from below, and the remaining 1.5 µHa/e is the excess of their
+slope over the 1.33 of our own N = 64 crystal. Because the bosonic ground state lies below ours, the bosonic bound
+of Ref. [7] is at least 2.1 µHa/e in this cell and does not exclude a nodal error of this size. Their fluid, extrapolated to
+zero variance in one twist-averaged cell, N = 66, with a size correction 1.0 µHa/e smaller than ωp /2N , lies 2.5 µHa/e
+below our thermodynamic limit (1.3 µHa/e below our DMC-corrected fluid). In that cell our variational fluid lies
+1.4 µHa/e below their backflow DMC and 0.25 µHa/e below their zero-variance estimate, and of our five cells it is the
+lowest, 1.8 µHa/e below the five-cell mean (Sec. SIV D). Their fluid offset is therefore a property of this cell. Used
+alone, it would raise rs∗ by about 6.
+   L26. In the 36-electron cell of Ref. [26], whose fluid and crystal energies (their Supplemental Table 5) cross near
+rs = 86.9, our fluid and crystal lie 3.4 and 2.8 µHa/e lower at rs = 87, and the crossing in this cell moves to rs ≈ 88.
+A crossing in one small cell does not determine rs∗ , however. The plasmon term cancels between the phases, but the
+shell term of the fluid does not. N = 36 is an open shell in this cell, and the free-electron shell term raises the fluid
+by 7.2 µHa/e at rs = 87, more than ten times the crystal–fluid difference in this cell (0.6 µHa/e).
+
+
+                                           SIX.    TABLES OF ENERGIES
+
+   Table S8 lists the energies the phase diagram is built from, and Table S9 the comparison with earlier calculations
+in their own cells (the cells behind the same-cell entries of Table I of the main text). All energies are VMC inference
+energies per electron, in µHa/e, with the Ewald interaction at the Γ point unless stated. Statistical errors (running
+averages at the end of inference) are below 0.01 µHa/e for every entry.
+   Tables S10, S11 and S12 list the twisted fluid runs behind the twist averages, and Table S13 the variance of the
+local energy per electron of each run, a measure of how close each wave function is to an eigenstate.
+
+=== PAGE 18 ===
+                                                                                                                                S13
+
+
+TABLE S8. Energies per electron ( µHa/e) of every cell, Γ point, with T = 3 and, where computed, T = 4 message-passing
+steps. E∞ from the lower of the two. Crystal (antiferromagnetic bcc): E∞ = EN + ωp /2N . Fluid (paramagnetic): N = 54 at
+Γ, N = 38, 66, 114 and 186 the θ = 0 controls (N = 38 trained from scratch, Table S12). E∞ is the energy with the analytic
+shell correction, ωp /2N , and the twist correction ∆tw of Eq. (S11) relative to the analytic shell term (N = 54 at rs = 120, 150:
+C/rs2 ). At N = 114 ∆tw is positive: the free-electron twist shift is negative there, and the correlated fluid follows only part of
+it. ∗ From the fit C/rs2 through the measured values at rs = 85, 100 and 105 (Fig. S5). N = 186: the θ = 0 control trained
+from scratch (evaluated at step 2200, Table S11), with the twist average of twists 1, 2, 5 and 7.
+                         crystal                                                              fluid
+        rs   N    T =3       T =4            E∞                          rs   N    T =3       T =4        ∆tw        E∞
+        85 16 −8985.06    –     −8915.99                                 85 54 −8947.99 −8948.29 −2.26 −8924.33
+           54 −8937.68 −8937.74 −8917.27                                   114 −8932.98    –     +1.19 −8924.50
+          128 −8925.58    –     −8916.95
+                                                                        100 38 −7704.20    –     −2.11 −7679.14
+       100 16 −7735.79    –     −7681.67                                    54 −7698.13 −7698.47 −1.81 −7680.09
+           54 −7696.40 −7696.57 −7680.53                                    66 −7694.59    –     −0.81 −7681.72
+          128 −7686.86    –     −7680.10                                   114 −7686.80    –     +1.00 −7679.94
+                                                                           186 −7684.14    –     −0.50 −7679.28
+       105 16 −7394.27    –     −7343.97
+           54 −7357.26 −7357.37 −7342.47                                105 54 −7356.87 −7357.43 −1.63 −7340.39
+          128 −7348.30    –     −7342.01                                   114 −7346.86    –     +1.02 −7340.35
+       120 16 −6531.72          –          −6490.55                     120 54 −6495.81 −6496.01 −1.19 −6482.12
+           54 −6500.76          –          −6488.56                        114 −6487.82    –     +0.66∗ −6482.58
+          128 −6493.64          –          −6488.49
+                                                                        150 54 −5269.61         –      −0.76 −5259.80
+       150 16 −5301.71          –          −5272.25                        114 −5264.23         –      +0.43∗ −5260.45
+           54 −5278.90          –          −5270.17
+          128 −5273.62          –          −5269.94
+
+
+
+
+TABLE S9. Same-cell comparison with earlier calculations: energies per electron ( µHa/e) and variance of the total local energy,
+σ 2 (10−6 Ha2 ), in the cells of Refs. [8] (AD22, fcc, Γ point, Slater–Jastrow–backflow, SJB, their Supplemental Table VI), [13]
+(D04, primitive bcc, Slater–Jastrow with Gaussian orbitals), [7] (HM20, simple cubic, twist-averaged, backflow BF4. Variances
+given only relative to their Slater–Jastrow function) and [26] (L26, rectangular 3:3:2 cell, Γ point, message-passing neural
+network, their Tables IV and V). ∆ = ours − their lowest variational or DMC energy. a Finite time step. b Zero time step
+(AD22: from their Tables IV and VI). c Time step with an estimated bias of 10−7 Ry. d Extrapolated to zero variance, not an
+upper bound. e 8 twists. σ 2 the mean over the twisted runs. Divided by N , σ 2 gives the variance per electron v of Table S13.
+  cell, phase              rs       ref.      their VMC        their DMC          their σ 2     ours       our σ 2        ∆
+  fcc N = 130, fluid       30       AD22      −22599.9         −22654.1a            234       −22700.67     17.1        −46.6
+  fcc N = 130, fluid      100       AD22      −7643.4     −7679.14a , −7679.8b      11.9      −7686.80     0.595         −7.0
+  fcc N = 226, fluid      100       AD22      −7637.5          −7675.5a             19.4      −7682.02      1.23         −6.5
+  bcc N = 64, crystal     100       D04          –             −7696.1b              –        −7698.16     0.041         −2.1
+  sc N = 66, fluid        100       HM20      −7690.95    −7693.42c , −7694.57d      –        −7694.82e    0.197     −1.4, −0.25d
+  rect. N = 36, fluid      87       L26       −8752.91              –                –        −8756.35     0.186         −3.4
+  rect. N = 36, crystal    87       L26       −8753.02              –                –        −8755.79     0.030         −2.8
+  rect. N = 36, fluid     100       L26       −7692.87              –                –        −7697.00     0.119         −4.1
+
+=== PAGE 19 ===
+                                                                                                                              S14
+
+
+TABLE S10. Twisted fluid runs at N = 54: energy relative to the equal-training θ = 0 control, E(θ) − E(0), and the free-
+electron shift ∆THF ( µHa/e). Twists 1–8 as in Table S2. Last row: the control energy E(0).
+                                           rs = 85                rs = 100               rs = 105
+                             twist   E − E(0)     ∆THF        E − E(0)    ∆THF      E − E(0)      ∆THF
+                                1       3.44         6.50       2.21        4.70       2.06       4.26
+                                2       4.00         7.59       2.74        5.49       2.48       4.98
+                                3       3.01         6.04       2.10        4.36       1.92       3.96
+                                4       4.08         5.97       2.76        4.31       2.48       3.91
+                                5       2.68         3.22       1.85        2.32       1.70       2.11
+                                6       3.10         5.07       2.10        3.66       1.90       3.32
+                                7       3.80         5.70       2.51        4.12       2.31       3.73
+                                8       3.15         6.05       2.07        4.37       1.90       3.97
+                             E(0)         −8948.26                −7698.30              −7357.07
+
+
+
+
+TABLE S11. Twisted fluid runs in the larger cells, as Table S10. N = 66: twists 3 and 4 replaced by (0.2153, 0.2934, 0.3689)
+and (0.1492, 0.1570, 0.4867), since twists 3 and 4 of Table S2 cut through nearly degenerate levels at this N . N = 114, rs = 100:
+twist 1 from a second random seed. –: not computed. N = 186: the θ = 0 control and twists 1, 2, 5 and 7 trained from scratch
+with the Γ recipe (2500 steps), the control and twists 5 and 7 with the local energy clipped in the gradient. The control and
+twist 7 are evaluated at step 2200, since their last 300 steps developed a heavy tail in the local energy.
+                  N = 66, rs = 100   N = 114, rs = 85        N = 114, rs = 100     N = 114, rs = 105     N = 186, rs = 100
+          twist   E − E(0)   ∆THF    E − E(0)    ∆THF        E − E(0)    ∆THF      E − E(0)    ∆THF      E − E(0)   ∆THF
+            1      −0.45      1.13     −1.73     −2.97        −1.11      −2.15      −0.89      −1.95      +0.27     0.78
+            2      −0.22      0.77     −1.40     −2.48        −0.85      −1.79      −0.65      −1.63      +0.41     1.05
+            3      −0.23      0.77      –         –             –         –           –          –          –         –
+            4      −0.38      0.99      –         –             –         –           –          –          –         –
+            5      −0.22      0.84     −0.53     −1.46        −0.23      −1.06      −0.12      −0.96      −0.29     0.16
+            6      −0.19      1.15     −1.49     −2.52        −0.96      −1.82      −0.76      −1.65       –        0.50
+            7      −0.31      1.06      –         –             –         –           –          –        +0.15     0.65
+            8      −0.05      1.03      –         –             –         –           –          –          –         –
+          E(0)       −7694.59             −8932.98               −7686.80              −7346.86              −7684.14
+
+
+
+
+TABLE S12. Twisted fluid runs at N = 38, rs = 100, as Table S10: control and twists trained from scratch with the same
+protocol (5000 steps). Twists 4 and 6 of Table S2 are replaced by (0.0368, 0.0675, 0.2423) and (0.2153, 0.2934, 0.3689), since
+they cut through nearly degenerate levels at this N . Last row: the control energy E(0).
+                                                     twist    E − E(0)    ∆THF
+                                                      1         1.83        4.27
+                                                      2         2.47        4.94
+                                                      3         2.03        4.20
+                                                      4’        1.41        2.87
+                                                      5         0.97        2.39
+                                                      6’        2.61        4.81
+                                                      7         0.95        3.41
+                                                      8         2.21        4.66
+                                                     E(0)         −7704.20
+
+=== PAGE 20 ===
+                                                                                                                               S15
+
+
+TABLE S13. Variance of the local energy per electron, v = Var(EL )/N (10−9 Ha2 ), from inference runs at fixed parameters
+(1000 steps, 2000 for the N = 186 control, the spread of the per-electron local energy over the W = 2048 walkers measured
+directly at every logged step), Γ point, simple-cubic cells. Var(EL ) is extensive, so v is the same at every N for a wave function
+of the same quality, and N v is the total variance of Table S9. Fluid N = 114 and 186: the θ = 0 controls (N = 186, Γ run:
+v = 4.31). Fcc N = 130 at rs = 100: v = 4.58. Fcc N = 226: v = 5.4.
+                                           fluid                                         crystal
+                             N = 54         N = 114      N = 186         N = 16         N = 54         N = 128
+                   rs    T =3      T =4       T =3        T =3            T =3      T =3      T =4       T =3
+                   85     4.84     4.46        6.03         –             0.582      2.76      2.60      2.71
+                  100     2.93     2.61        4.24        4.33           0.237     0.546     0.486      1.14
+                  105     2.47     2.06        3.12         –             0.112     0.362     0.357      0.933
+                  120     1.77     1.55        2.20         –             0.057     0.149        –       0.206
+                  150     1.02       –         1.15          –            0.012     0.040       –        0.147
+
+=== PAGE 21 ===

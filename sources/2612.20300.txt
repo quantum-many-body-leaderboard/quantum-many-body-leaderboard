@@ -1,0 +1,1692 @@
+=== PAGE 1 ===
+                                                                     The Electron Density from Selected Configuration Interaction
+
+                                                                                             Pavel Okun and Paul M. Zimmerman
+                                                                             Department of Chemistry, University of Michigan, Ann Arbor, MI, USA
+                                                                                             (Dated: Tuesday 15th December, 2026)
+                                                                   Selected configuration interaction (SCI) methods closely approximate full configuration interaction
+                                                                 (FCI) results at a fraction of the computational cost. While many SCI studies have assessed energy
+                                                                 convergence to the FCI limit, similar analysis has not been performed for the density. This work examines
+                                                                 density convergence with respect to the selection threshold of a well-known SCI algorithm, heat-bath CI.
+                                                                 Numerical studies and an analytic expression relating perturbative wavefunction corrections to density
+                                                                 convergence reveal the underlying structure of the SCI density and provide guidance on obtaining reliable
+arXiv:2612.20300v1 [physics.chem-ph] 12 Dec 2026
+
+
+
+
+                                                                 densities in practice.
+
+
+                                                                          CONTENTS                                       method, configuration interaction using a perturbative se-
+                                                                                                                         lection made iteratively (CIPSI), dates to the 1970s [5–
+                                                   1. Introduction                                               1       7]. Advances in computer hardware [8, 9] and algorithms
+                                                                                                                         [10] have revived SCI over the last decade [11–26]. De-
+                                                   2. SCI Review                                                 1       spite its exponential scaling [4, 27], SCI achieves orders-
+                                                      2.1. Epstein-Nesbet Perturbation Theory                    2       of-magnitude speedups over FCI, enabling calculations on
+                                                                                                                         larger systems [12].
+                                                   3. Computational Details                                      3          SCI energy convergence follows a well-known linear rule
+                                                                                                                         [4, 11, 17, 19, 24, 28–39], explained simply in Sec. 4. How-
+                                                   4. Energy Convergence                                         3       ever, a well-converged energy does not guarantee a well-
+                                                                                                                         converged wavefunction [2, 40]. For the ground states con-
+                                                   5. Density Convergence                                        4       sidered here, contractions of |Ψ|2 [41–48] contain the same
+                                                                                                                         information as Ψ but are simpler to analyze. The simplest
+                                                   6. Analytic Density Convergence                               5       contraction, the electron density, is also the central quantity
+                                                                                                                         in density functional theory (DFT) [49].
+                                                   7. Conclusion                                                 6          FCI has at least three desirable properties: it is vari-
+                                                                                                                         ational, size extensive, and systematically improvable [2].
+                                                   8. Acknowledgments                                            6       Where tractable, FCI yields more accurate results in larger
+                                                                                                                         basis sets, making it ideal for generating accurate train-
+                                                      References                                                 7       ing data [50] and explaining its renaissance in the age of
+                                                                                                                         machine learning. A promising CI-to-DFT pipeline makes
+                                                   A. Figures                                                    9       SCI especially valuable: wavefunction densities are inverted
+                                                                                                                         to obtain exchange-correlation potentials for training den-
+                                                   B. Tables                                                     9       sity functionals [51–53]. This motivates our analysis of the
+                                                                                                                         leading-order convergence of both the SCI energy and den-
+                                                   C. Deriving the analytic L1 formula                           9       sity.
+
+
+                                                                                                                                              2.     SCI REVIEW
+                                                                     1.   INTRODUCTION
+
+                                                                                                                            For N electrons and M nuclei, the Born-Oppenheimer
+                                                      Full configuration interaction (FCI) yields the exact solu-        electronic Hamiltonian [2] is
+                                                   tion to the electronic Schrödinger equation, but exponential
+                                                   scaling [1] limits its scope to small systems. Selected con-                     N             M ∑︂
+                                                                                                                                                     N                 N
+                                                   figuration interaction (SCI) extends this reach by retaining
+                                                                                                                                   ∑︂ ∇2          ∑︂         Zi       ∑︂     1
+                                                                                                                          H =−            i
+                                                                                                                                              −                     +               , (1)
+                                                   only the most important terms in the CI expansion. While                        i=1
+                                                                                                                                         2        i=1 j=1
+                                                                                                                                                          |Ri − rj | i<j |ri − rj |
+                                                   SCI is most often used to approximate the FCI energy, wave-
+                                                   function properties are also accessible in principle. This work       where Ri and Zi are the nuclear positions and charges, and
+                                                   examines the electron density from SCI wavefunctions.                 ri are the electron positions. Atomic units (ℏ, the elec-
+                                                      Unlike truncated CI expansions that restrict excitation            tron mass, and the proton charge are 1), with distances
+                                                   levels [2] (e.g., CIS, CISD), SCI allows all excitation lev-          in Bohr radii and energies in Hartrees, are used through-
+                                                   els but retains only important determinants. SCI is ef-               out. A central problem of quantum chemistry is solving the
+                                                   fective because most determinants contribute negligibly to            ground-state Schrödinger equation,
+                                                   the wavefunction [3, 4], while omitted contributions can be
+                                                   treated using perturbation theory (PT). The first SCI+PT                                       H |Ψ⟩ = E |Ψ⟩ ,                    (2)
+
+                                                                                                                     1
+
+=== PAGE 2 ===
+                                  The Electron Density from Selected Configuration Interaction
+
+where |Ψ⟩ and E are the exact wavefunction and energy. Be-                While a perfect SCI would select determinants in ideal
+yond ground states, SCI applications include excited states            order, determining this order requires an FCI calculation.
+[15, 18, 28, 30, 34, 54, 55], systems beyond the Born-                 CIPSI, adaptive CI (ACI) [13, 54], and adaptive sampling CI
+Oppenheimer approximation [34, 56, 57], vibrational struc-             (ASCI) [11, 15, 16, 65, 67] estimate determinant importance
+ture [57–60], relativistic systems [9, 38, 61], scattering [35],       using PT coefficients (Sec. 2.1). However, computing PT
+dynamics [62], linear response properties [63], and nuclear            coefficients is expensive, motivating heat-bath CI (HBCI)
+gradients [64–66]. SCI has also been extended beyond Slater            [4, 27], which selects determinants faster but departs further
+determinant expansions [17, 19].                                       from ideal order.
+   Equation (2) has 3N dimensions and no analytic solu-                   HBCI starts from an initial variational subset containing
+tions for N > 1. The standard approach [2] transforms                  at least the Hartree-Fock (HF) determinant. At each iter-
+this differential equation into a linear algebra problem using         ation, determinants connected to the variational subset by
+Slater determinants constructed from molecular orbitals. In            single and double excitations are tested against the criterion
+our formalism and implementation, a restricted basis of K
+spatial orbitals yields [2, 20] ND determinants                                                 |Htµ cµ | > ϵ,                      (8)
+                             (︃ )︃(︃ )︃
+                               K      K                                where |t⟩ is a trial determinant, |µ⟩ is a variational deter-
+                     ND =                  ,                 (3)
+                               Nα     Nβ                               minant, and cµ is its coefficient in the HB wavefunction,
+                                                                       Eq. (7). The positive parameter ϵ, with units of energy,
+where α and β denote the two spin states, so N = Nα +Nβ .              controls selection: larger values exclude more determinants,
+The determinants {|n⟩} can be indexed n = 1, . . . , ND ,              while ϵ = 0 recovers FCI. A trial determinant |t⟩ is added
+in the ideal order (defined below). They are orthonormal,              to the variational space if the inequality holds for any µ.
+⟨m|n⟩ = δmn , and span a subspace of the full infinite-                Variations of this procedure include different exit conditions
+dimensional Hilbert space. The FCI Hamiltonian is the pro-             and semistochastic determinant sampling [27]. For further
+jection of the exact Hamiltonian, Eq. (1), onto this sub-              algorithmic details, see Ref. [4].
+space                                                                     HB may be faster than PT-based SCI methods because
+                   ND                                                  the test in Eq. (8) is cheaper than evaluating full PT quan-
+                                                                       tities [27, 29, 33, 54, 68]. Although we employ HB, most
+                   ∑︂
+      H FCI =           Hij |i⟩ ⟨j| ,   Hij = ⟨i|H |j⟩ .    (4)
+                 ij=1
+                                                                       sufficiently converged SCI methods are expected to yield
+                                                                       similar variational spaces [4, 30, 32], so we do not empha-
+Its ground-state Schrödinger equation is                              size algorithmic differences (see Refs. [14, 68] for overviews
+                                                                       and comparisons). We examine how SCI approaches FCI,
+              H FCI ⃓ΨFCI = E FCI ⃓ΨFCI .
+                     ⃓     ⟩︁        ⃓    ⟩︁
+                                                      (5)              rather than how either approaches the exact wavefunction.
+          ⃓     ⟩︁                                                     For comparisons of HB energies with experiment, see Ref.
+E FCI and ⃓ΨFCI are the FCI ground-state energy and wave-              [39].
+function. They are the best possible approximations to E
+and |Ψ⟩ in the basis. The FCI wavefunction in the Slater
+determinant basis is                                                         2.1.   Epstein-Nesbet Perturbation Theory
+                                ND
+                      ⃓ FCI ⟩︁ ∑︂
+                      ⃓Ψ      =    Cn |n⟩ .                 (6)          Typically, SCI supplements the variational results in Eq.
+                                  n=1                                  (7) with PT [6, 13] to account for leftover correlation. The
+                                        ⟨︁    ⃓      ⟩︁                FCI Hamiltonian is partitioned
+The wavefunction is normalized: ΨFCI ⃓ΨFCI = 1. FCI
+defines the ideal ordering : the determinants are labeled so                                 H FCI = H0 + V ,                       (9)
+that |Cn | > |Cn+1 |, i.e., increasing n corresponds to de-
+creasing importance.                                                   into an unperturbed Hamiltonian
+   SCI algorithms partition the determinants {|n⟩} into two
+subsets: variational determinants {|µ⟩} (labeled by Greek                                              NP
+                                                                                                       ∑︂
+letters), with µ = 1, . . . , NV , and perturbative determinants                     H0 = H SCI +           HJJ |J⟩ ⟨J| ,          (10)
+{|J⟩} (capital letters), J = 1, . . . , NP . Thus NV + NP =                                           J=1
+ND . The variational determinants define the SCI solution
+                                                                       and a perturbation. This partitioning is called Epstein-
+              NV
+              ∑︂                           NV                          Nesbet (EN) PT. For example, with 3 determinants
+                                        ⟩︁ ∑︂
+  H SCI =            Hµν |µ⟩ ⟨ν| , ⃓ΨSCI =
+                                   ⃓
+                                              cµ |µ⟩ ,                 {|1⟩ , |2⟩ , |3⟩} and variational subset {|1⟩ , |2⟩}, the pertur-
+              µν=1                            µ=1                      bative determinant is |3⟩. The FCI Hamiltonian is
+  H   SCI ⃓
+          ⃓ SCI ⟩︁
+                   = E SCI ⃓ΨSCI , ΨSCI ⃓ΨSCI = 1.
+                           ⃓    ⟩︁ ⟨︁   ⃓    ⟩︁
+           Ψ                                                (7)                                ⎛            ⎞
+                                                                                                H11 H12 H13
+We use C (c) for FCI (SCI) coefficients, all of which are                              H FCI = ⎝H21 H22 H23 ⎠ .                    (11)
+taken to be real.                                                                               H31 H32 H33
+
+
+                                                                   2
+
+=== PAGE 3 ===
+2.1   Epstein-Nesbet Perturbation
+                           The Electron
+                                  TheoryDensity from Selected Configuration Interaction
+
+The EN partition is                                                                                ER                 −∆E/ER
+          ⎛                ⎞         ⎛              ⎞                      System     N     2Z      3Z      4Z    2Z    3Z    4Z
+            H11 H12 0                   0   0 H13                            Be        4   0.015   0.097   0.18   1.000 1.010 1.044
+  H0 = ⎝H21 H22 0 ⎠ , V = ⎝ 0               0 H23 ⎠ .                        Ne       10   12      8.5     11     1.003 1.043 1.096
+              0    0 H33              H31 H32 0                              Be2       8   1.3     2.9     4.9    1.003 0.991 0.980
+                                                                             FH       10   2.6     7.6     11     1.058 1.084 1.129
+                                                      (12)                  BeH2       6   0.26    1.0     1.5    0.97 0.94 1.00
+With this partitioning, textbook time-independent PT [2,                    H2 O      10   3.9     9.1     12     1.05 1.09 1.13
+40] yields the FCI energy expansion to second order (PT2)
+and the wavefunction to first order                                   TABLE I. Residual correlation energies (milliHartrees) for se-
+       ⃓ FCI ⟩︁ ⃓⃓ (0) ⟩︂ ⃓⃓      ⟩︂                                  lected systems at ϵ = 10−3 and the fraction recovered by ∆E.
+       ⃓Ψ       = ⃓Ψ     + ⃓∆Ψ(1) + O(2),
+                                                      (13)
+         E FCI = E (0) + ∆E (1) + ∆E (2) + O(3).
+                                                                                3.    COMPUTATIONAL DETAILS
+The zeroth-order result is SCI
+          ⃓     ⟩︂ ⃓                                                     Atoms and molecules with 10 or fewer electrons were ex-
+          ⃓ (0)
+                  = ⃓ΨSCI ,         E (0) = E SCI .
+                            ⟩︁
+          ⃓Ψ                                              (14)        amined in 3 Gaussian basis sets: cc-pVDZ (2Z), cc-pVTZ
+                                                                      (3Z), and cc-pVQZ (4Z) [70]. Molecular geometries are in
+The                                                (1)                Table IX. L1 metrics were computed on a Becke-partitioned
+⟨︁ SCIfirst-order
+        ⃓ ⃓ SCI ⟩︁ energy correction vanishes: ∆E       =
+  Ψ     ⃓ V Ψ
+           ⃓       = 0. The leading (second-order) correc-            real-space grid formed from a product of 50 radial and 1202
+tion is                                                               angular points centered at each atom. For LiH and BeH2 ,
+                           (︂∑︁           )︂2                         the number of grid points was increased to keep the nor-
+                        NP     NV                                     malization error below 10−5 .
+                       ∑︂      µ=1 HJµ cµ
+                ∆E =                          .       (15)               HB computations were performed in a natural orbital ba-
+                              E SCI − HJJ                             sis [2, 71], formed from the density matrix of a preliminary
+                       J=1
+                                                                      CI wavefunction. Each Hamiltonian was diagonalized with
+Hereafter, superscripts are omitted from leading corrections.         the Davidson algorithm [72], using integrals calculated with
+Because the number of perturbative determinants can be                the SlaterGPU library [73] and the resolution-of-the-identity
+large, HB uses an additional screening parameter [33] ϵP              approximation for two-electron repulsion integrals [74]. For
+(0 < ϵP < ϵ), implemented formally through the Heaviside              all calculations, ϵP = 10−7 .
+step function                                                            The FCI energy was estimated using a benchmark ϵ = ϵB ,
+                [︂∑︁                             ]︂2                  with ϵB ≤ 10−5 . Whenever affordable, we took ϵB = 10−6 .
+                    NV
+                    µ=1 HJµ cµ Θ(|HJµ cµ | − ϵP )
+            NP
+            ∑︂                                                        Benchmark values are listed in Tables III and VII.
+     ∆E ≈                                            .   (16)
+                            E SCI − HJJ
+            J=1
+
+Methods for sampling perturbative determinants are dis-                          4.    ENERGY CONVERGENCE
+cussed in Refs. [16, 27, 69].
+                                          ∑︁NV
+   Using Eq. (7) to evaluate the inner sum µ=1 HJµ cµ =                 The residual correlation energy (the SCI error relative to
+                                                                      FCI) is
+  J ⃓H ⃓Ψ
+⟨︁ ⃓ ⃓ SCI ⟩︁
+              , Eq. (15) becomes
+                       NP ⟨︁ ⃓⃓       ⟩︁2                                                    ER = E SCI − E FCI .                     (20)
+                            J H ⃓ΨSCI
+                                 ⃓
+                       ∑︂
+                  ∆E =                    .               (17)
+                        J=1
+                           E SCI − HJJ                                The variational principle gives E FCI < E SCI =⇒ ER > 0.
+                                                                      For a well-converged SCI wavefunction, the sum of SCI and
+The leading wavefunction correction is first order                    PT energies is close to FCI. Table I confirms this, showing
+                                                                      ER at ϵ = 10−3 and the fraction recovered by ∆E. Ad-
+                     NP ⟨︁ ⃓⃓
+                           J H ⃓ΨSCI
+                                ⃓      ⟩︁
+                     ∑︂                                               ditional examples appear in Table V of the supplemental
+             |∆Ψ⟩ =                       |J⟩ .           (18)        information   (SI). This suggests that the FCI–SCI overlap
+                          E SCI − HJJ                                        ⟨︁     ⃓     ⟩︁
+                       J=1                                            Ω = | ΨSCI ⃓ΨFCI | is close to 1, i.e., the perturbation is
+This                                                                  small.
+⟨︁ SCI ⃓is orthogonal     to the unperturbed wavefunction,
+                                                                         Plots of SCI energy against ∆E are nearly linear, with the
+             ⟩︁
+  Ψ ⃓∆Ψ = 0. Since the SCI wavefunction                 is nor-
+malized,   Eq.    (7),  the first-order wavefunction
+                                                     ⃓ (1)
+                                                     ⃓Ψ
+                                                           ⟩︁
+                                                              =       best-fit y-intercept closely approximating the FCI energy.
+⃓ SCI ⟩︁                                                              This well-known extrapolation procedure [11, 16, 17, 19,
+⃓Ψ        + |∆Ψ⟩ is not
+                                                                      28–38, 75] is usually employed empirically. Here, we derive
+                ⟨︂      ⃓    ⟩︂                                       it using ENPT. Reference [75] offers a different perspective.
+                   Ψ(1) ⃓Ψ(1) = 1 + ⟨∆Ψ|∆Ψ⟩ .              (19)
+                        ⃓
+                                                                         For 2Z FH in Fig. 1, the unscaled best-fit line for the SCI
+                                ⃓    ⟩︁                               energy is
+But ⟨∆Ψ|∆Ψ⟩ is second order, so ⃓Ψ(1) is normalized to
+first order.                                                                     E SCI = 0.95461(−∆E) − 100.23060.                    (21)
+
+
+                                                                  3
+
+=== PAGE 4 ===
+                                The Electron Density from Selected Configuration Interaction
+
+The unscaled PT2 best-fit line is                                                            System     2Z      3Z      4Z
+                                                                                               Be      0.502   1.244   1.219
+      E (2) = (0.95461 − 1)(−∆E) − 100.23060.                    (22)                          Ne      1.718   1.075   1.014
+                                                                                               Be2     1.224   0.995   0.855
+The two lines share a y-intercept and their slopes differ by                                   FH      1.362   1.043   1.009
+1, both features holding to many decimal places for every                                     BeH2     1.334   1.170   1.077
+                                                                                              H2 O     1.212   0.972   0.910
+system examined. The high SCI R2 (0.999904) is typical
+[11], as are the SCI and PT2 slopes being close to 1 and 0,                        TABLE II. A from fitting Eq. (30) to L1 data.
+respectively.
+
+       -100.2280                                                 ●
+                                                                            remaining correlation. Although considered since the ear-
+                                                            ●
+       -100.2285                                      ●
+                                                                            liest days of SCI [6], higher-than-second-order PT remains
+       -100.2290                                 ●                          underexplored. We leave this speculation for future work
+                                          ●                                 and turn to our main topic: the density.
+   E
+
+
+
+
+       -100.2295
+       -100.2300
+                                                                                       5.   DENSITY CONVERGENCE
+       -100.2305                          ●      ●    ●     ●    ●
+
+                   0.0    0.5       1.0    1.5       2.0   2.5                In the notation of Ref. [2], the electronic density is related
+                                                                            to the N -electron wavefunction by
+                                    -103ΔE (2)                                            ∫︂
+FIG. 1. The 2Z FH SCI (black) and PT2 (blue) energies                          ρ(r) = N dω dx2 ...dxN |Ψ(ω, r, x2 , ..., xN )|2 , (25)
+with dashed best-fit lines. The extrapolated FCI energy is
+-100.23060, differing from the true result by 2 × 10−5 . We                 where x = (ω, r) comprises spin (ω) and spatial (r) coordi-
+scaled the x-axis to improve aesthetics.                                    nates. We measure convergence with the L1 error
+                                                                                                ∫︂
+   Assuming the second-order ENPT expansion in Eq. (13)                                L1 (ϵ) = dr |ρ(ϵ, r) − ρFCI (r)|,          (26)
+is exact, with no higher-order corrections,
+
+                    E FCI = E SCI + ∆E.                          (23)       where ρ(ϵ, r) is the HB density at ϵ. HB recovers the FCI
+                                                                            density at ϵ = 0, ρ(0, r) = ρFCI (r), but this calculation is
+This yields                                                                 usually unaffordable. We therefore approximate the true L1
+                                                                            using the benchmark ϵB :
+              E SCI = x + E FCI ,         x = −∆E.               (24)                             ∫︂
+                                                                                         LB1 (ϵ) = dr |ρ(ϵ, r) − ρ(ϵB , r)|.        (27)
+The variational principle implies −∆E ≥ 0, so this is a line
+with slope 1. If the PT2 energy were exact, E (2) = E FCI ,
+its plot against x would have slope 0, and both would have                  This approximation breaks down when
+R2 = 1. Higher-order corrections explain why the slope and
+R2 in Eq. (21) differ from 1 and why the PT2 slope is not                                   ϵ ∼ ϵB =⇒ LB1 (ϵ) ∼ L1 (ϵB ),              (28)
+exactly 0.
+                                                                            i.e., when the HB error relative to the benchmark becomes
+   The extrapolation rule is thus an indirect application
+                                                                            comparable to the error of the benchmark density itself.
+of second-order PT. Extrapolation is unnecessary for the
+                                                                            Hereafter, the superscript B is omitted, and context distin-
+small systems examined here because the PT corrections are
+                                                                            guishes the exact and benchmark L1 .
+small, but useful for larger systems [28]. Even for small sys-
+                                                                               For the same systems examined above, the L1 values from
+tems, the rule provides a test of ENPT: if ENPT works well,
+                                                                            Eq. (27) over a range of ϵ are well described by
+so will linear extrapolation. This also explains its success for
+vibrational SCI [57]. The rule works whenever the leading                                        L1 = BϵA ,      A > 0.                (29)
+PT correction accounts for most of the error, whether for
+a chemical system, harmonic oscillator, or relativistic quan-               We linearize this:
+tum field.
+   The SCI–FCI overlap Ω increases monotonically as the                                 − log10 L1 = −A log10 ϵ − log10 B.             (30)
+SCI best-fit slope and R2 approach 1. A numerical (per-
+haps analytic) relationship between Ω and either quantity                   A and B depend on the basis set, system, and particulars
+may be found. PT may become convergent above a thresh-                      of the HB algorithm, and the relation is expected to hold
+old Ω, which seems plausible since the FCI Hilbert space                    for sufficiently small ϵ. A determines the SCI convergence
+is finite. Estimating this threshold could reduce the cost                  rate and is listed for selected systems in Table II and for all
+of SCI diagonalization, with higher-order PT recovering the                 systems in Table VI of the SI.
+
+
+                                                                        4
+
+=== PAGE 5 ===
+                                              The Electron Density from Selected Configuration Interaction
+
+   Tables III and VII list ϵB , the total determinant count                                 All other systems plotted are large enough to exhibit lin-
+(ND ), the determinant count in ρ(ϵB , r) (NB ), and R2 for                              earity. To simplify the analysis, we omitted UV/IR cutoffs
+fitting Eq. (30). Generally, larger ND yields R2 values                                  and used the same ϵ values (10−3 to 10−6 ) throughout this
+closer to 1. An IR (low-energy) cutoff is introduced above                               section and Appendix A. For a typical system, 2Z H2 O, Fig.
+ϵB because the fit breaks down as ϵ approaches ϵB . Similarly,
+                                                          ⃓ SCI ⟩︁                       3 (top panel) shows the L1 values (black), their PT approx-
+a UV (high-energy) cutoff
+                      ⃓ FCIis
+                            ⟩︁  used at large ϵ because   ⃓Ψ                             imations (blue), and best-fit lines. Both datasets are linear,
+poorly approximates Ψ ⃓        . Both cutoffs are listed in Table                        confirming that Eq. (30) captures the leading behavior and
+VIII of the SI. This strategy gives the leading-order behavior                           Eq. (31) provides a good approximation. The bottom panel
+of the fit.                                                                              reveals post-linear (PL) corrections by subtracting the best-
+   Equation (29) is specific to HBCI through ϵ. In the next                              fit lines. The striking similarity of the resulting curves shows
+section, we relate density convergence to the perturbative                               that Eq. (31) also captures these corrections. Equation (31)
+correction to obtain a more general expression.                                          breaks down at large ϵ as Ω decreases and ENPT fails, but
+                                                                                         remains valid as ϵ → 0, where the “exact” L1 values break
+                                                                                         down due to benchmark errors, Eq. (28). For 2Z BeH2 ,
+    6.        ANALYTIC DENSITY CONVERGENCE                                               where the FCI density was directly computable without a
+                                                                                         benchmark, linearity persists as ϵ → 0.
+ First-order ENPT yields (Appendix C) another approxi-
+mation:                                                                                                6                                                                   ●
+                                                                                                                                                                               7
+                                                                                                                                                                       ●
+                                                                                                                                                                  ●
+                                       ⟩︁ )︄2                                                          5                                                     ●●
+                                                                                                                                                               ●●
+                                                                                                                                                                    ●
+                                                                                                                                                                      ●        6
+                                                                                                                                                          ●●●
+                   NP
+                       (︄ ⟨︁ ⃓ ⃓
+                            J ⃓H ⃓ΨSCI                                                                                                              ●
+                                                                                                                                                    ●●●●●●
+                                                                                                                                                         ●
+                                                                                                                                                               ●● ●
+
+
+
+
+                                                                                            -log10L1
+
+
+
+
+                                                                                                                                                                                   -log10L1
+                   ∑︂                                                                                                                                         ●
+            L1 ∼ N                                                                                                                                          ●●
+                                              .  (31)                                                  4                                    ●●●
+                                                                                                                                                ● ●      ●●●
+                                                                                                                                                     ●●●●●
+                                                                                                                                                                               5
+                          E SCI − HJJ                                                                                                 ●●
+                                                                                                                                       ●●●●●      ●
+                                                                                                                                                    ●
+                                                                                                                                                    ●
+                                   J=1                                                                                           ●
+                                                                                                                                 ●●●●●          ●
+                                                                                                       3                   ●●
+                                                                                                                               ●
+                                                                                                                                         ●●●●
+                                                                                                                                             ●●                                4
+                                                                                                                        ●●             ●●
+We call this the analytic L1 and Eq. (29) the empirical L1 .                                                ●●●●●●●●●
+                                                                                                                     ●●●         ●
+                                                                                                                                 ●●●●●●●
+                                                                                                            ●
+Although the empirical formula does not follow obviously                                               2                   ● ● ●                                               3
+                                                                                                                        ●●
+                                                                                                                     ●●●
+from the analytic one, both agree to leading order. The                                                          ●●●●
+                                                                                                       1    ●
+                                                                                                            ●●●●●                                                              2
+analytic formula relies on three assumptions (Appendix C):
+a closed-shell wavefunction, small molecular orbital overlap,                                              3.0       3.5      4.0         4.5        5.0         5.5
+and the validity of ENPT. Unlike the empirical formula, it                                                                       -log10ϵ
+applies to all SCI algorithms when Ω is sufficiently high.                                                                                                                             ●
+   Equation (29) fails for small systems (small ND ), such as                                           0.4
+3Z Li (Fig. 2), where we observe a step function rather than
+                                                                                                        0.3
+a line. For small ND , small changes in ϵ introduce few new
+                                                                                                                                                                                   ●
+determinants, barely changing the density. Although linear-                                             0.2
+                                                                                            PL
+
+
+
+
+ity breaks down, the analytic formula in Eq. (31) still cap-                                                     ●                                                             ●       ●
+tures the step-function behavior, including the large jump                                              0.1 ●●●●                                                               ● ●
+                                                                                                                    ●●       ●● ●                                                ●
+near ϵ = 10−4 . However, the analytic curve appears to                                                              ●●
+                                                                                                                     ●●●● ●
+                                                                                                                            ●      ●
+                                                                                                                                          ●●
+                                                                                                                                                                              ●
+                                                                                                                                                                              ●●
+
+have a constant offset, possibly because Eq. (31) was de-                                               0.0      ●●●● ●●●●       ● ●    ●●
+                                                                                                                                        ●●●●●●
+                                                                                                                                             ●●●●                         ●●●
+                                                                                                                                                                            ●
+                                                                                                                                                                             ●
+                                                                                                                   ●     ●●    ●                ●●●●●● ●         ●●●●●●●●● ●
+                                                                                                                           ● ●                   ●●●● ● ● ● ●           ●●●
+rived for closed-shell systems, whereas Li is open shell. All                                                                                                         ●●
+                                                                                                                            ●                             ● ●    ●●●●●
+                                                                                                       -0.1
+other plotted systems are closed shell.                                                                        3.0         3.5         4.0       4.5            5.0        5.5
+
+              6.5                                                                                                                        -log10ϵ
+                                                           ●●●●●●●●●●●●●●● ● ● ●
+                                         ●●●●●●●●●●●●● ● ● ●
+              6.0                                                                        FIG. 3. Top: The exact L1 values (black) and their Eq. (31)
+              5.5                                                                        approximations (blue) with best-fit lines for 2Z H2 O. The blue
+   -log10L1
+
+
+
+
+                                                                                         curve uses the right y-axis, shifted down one unit to avoid
+              5.0                        ●●●●●●●●●●●●●
+                                                             ●●●●●●●●●●●●●●● ● ●
+                                                         ● ● ●                   ●
+                                                                                         overlap. Bottom: Same curves with best-fit lines subtracted.
+              4.5
+              4.0    ●●
+                     ●
+                     ●
+                     ● ●●
+                      ●● ●●
+                        ●●●●
+                           ●●●●
+                            ●● ●●●●● ● ● ●
+                              ●●         ●●                                                 Most systems examined behaved like 2Z H2 O. Some-
+                                                                                         times, however, the analytic L1 curve is highly linear but
+              3.5           ●●●● ● ● ●
+                                     ●●
+                                                                                         reproduces the PL corrections less accurately because sub-
+              3.0                                                                        tracting the best-fit line leaves a curve close to 0. For exam-
+                    3.0      3.5       4.0       4.5         5.0      5.5      6.0
+                                                                                         ple, in 3Z CH2 (Fig. 4), the analytic curve captures some
+                                              -log10ϵ                                    PL behavior but misses the large dip near ϵ = 10−4 .
+                                                                                            Additional plots appear in Appendix A. Table IV summa-
+FIG. 2. L1 errors (black) for 3Z Li and their PT approxima-                              rizes the slopes and R2 values of the best-fit lines for all
+tions from Eq. (31) (blue). This system is small enough to                               exact and analytic L1 data plotted in this paper (excluding
+use FCI as the benchmark.                                                                Li). The analytic R2 always exceeds that obtained by fitting
+
+
+                                                                                     5
+
+=== PAGE 6 ===
+                                                 The Electron Density from Selected Configuration Interaction
+
+                                               2Z                                                            3Z                                     4Z
+    System           N       R2          ND        NB     106 ϵB                      R2               ND         NB     106 ϵB    R2         ND         NB     106 ϵB
+                                              3         3                                                  5           4                          6           5
+      Be             4      0.957     8.3 × 10 3.3 × 10     1                        0.961         1.9 × 10    3.9 × 10    1      0.939   2.2 × 10    1.0 × 10    1
+      Ne             10     0.978     4.0 × 106 6.9 × 105   1                        0.966         2.0 × 1010 4.1 × 107    1      0.936   1.2 × 1013 8.6 × 107    3
+      Be2            8      0.998     4.2 × 108 1.2 × 106   1                        0.986         2.4 × 1011 1.7 × 107    1      0.979   3.3 × 1013 6.0 × 107    1
+      FH             10     0.997     1.4 × 108 3.6 × 106   1                        0.996         1.2 × 1012 6.3 × 107    2      0.998   1.1 × 1015 8.2 × 107    6
+     BeH2            6      0.997     4.1 × 106 2.5 × 105   1                        0.998         9.5 × 108 3.8 × 106     1      0.986   6.1 × 1010 1.5 × 107    1
+     H2 O            10     0.999     1.8 × 109 8.6 × 106   1                        0.998         2.1 × 1013 8.9 × 107    2      0.999   2.4 × 1016 8.8 × 107    7
+
+                   TABLE III. Benchmark ϵ, total and benchmark determinant counts, and R2 values for selected systems.
+
+
+
+
+              6                                                                                            is working (Ω is close to 1), allowing us to estimate the SCI
+                                                                                         ●
+                                                                                               ●           accuracy and convergence rate. This estimate gives the ϵ
+              5                                                                      ●●                    (and computational cost) needed to reach a desired accu-
+                                                                                  ●●●
+                                                                                 ●
+                                                                            ●●●
+                                                                        ●●●●●
+                                                                               ●●          ●
+                                                                                                           racy. For perspective, an L1 error of 10−4 per electron is
+   -log10L1
+
+
+
+
+                                                                                         ●
+              4                                              ●                       ●
+                                                                                       ●                                             Slope      R2
+                                                          ●●                       ●●
+                                                       ●●                       ●●●                                  System Basis Exact PT1 Exact PT1
+                                                      ●                      ●●●
+                                                   ●●●                  ●●●●●
+                                                                            ●
+                                               ●●●●                                                                          2Z 1.659 1.815 0.944 0.969
+              3                            ●●●●●           ●
+                                                             ●
+                                    ●
+                                      ●                 ●●                                                             Ne    3Z 1.241 1.447 0.986 0.997
+                                  ●                  ●●●
+                               ●●                 ●●●                                                                        4Z 1.113 1.309 0.989 0.998
+                              ●                ●●●
+              2            ●●●             ●●●●●
+                       ●●●●         ● ●                                                                                      2Z 1.322 1.478 0.994 0.997
+                   ●●●●●      ●●● ●
+                         ●
+                        ● ●●●
+                          ●
+                                                                                                                       FH
+                   ●●●●●
+                       ●                                                                                                     3Z 0.999 1.221 0.993 0.999
+              1                                                                                                       sFH    2Z 1.341 1.500 0.989 0.994
+                  3.0        3.5          4.0          4.5          5.0           5.5                                        2Z 1.280 1.614 0.991 0.999
+                                               -log10ϵ                                                                BeH2   3Z 1.215 1.406 0.993 0.999
+                                                                                                                             4Z 1.133 1.306 0.990 0.999
+                                                                                               ●
+               0.4                                                                                                    CH2
+                                                                                                                             2Z 1.378 1.549 0.989 0.999
+                                                                                                                             3Z 1.074 1.285 0.980 1.000
+               0.3                                                                                                    H2 O   2Z 1.144 1.375 0.992 0.999
+                                                                                           ●
+                         ●
+               0.2        ●
+                        ●●●●                                                           ●
+                                                                                                           TABLE IV. Exact and analytic L1 slopes and R2 values; sFH
+   PL
+
+
+
+
+                            ●●
+               0.1             ●
+                                   ●                                                  ●
+                                                                                       ●
+                                                                                             ●             denotes stretched FH (Table IX).
+                        ●●●●● ● ●                                                   ●●     ●
+                            ●●●● ● ●●●                                             ● ●●● ●
+               0.0              ●●● ● ● ●
+                                         ●
+                                                ●●●●●●●●●●●●●●● ● ● ●
+                                                                         ●●
+                                                                         ●
+                                                                                 ●●
+                                                                                ●●●●
+                                                                            ●●●●●●
+                                                                           ●●
+                                                                          ●●
+                                  ●                           ●● ● ●
+                                       ●
+              -0.1                       ●
+                                                      ●●●●
+                                                          ●●
+                                           ●         ●
+                                                                                                           excellent [52] for generating exchange-correlation potential
+                                                ●●●●●●●
+              -0.2                                                                                         training sets. This linearity can also provide a numerical
+                     3.0         3.5           4.0       4.5            5.0       5.5                      estimate of Ω, supplementing the estimate from the energy
+                                                 -log10ϵ                                                   (Sec. 4).
+                                                                                                              Future work will examine higher-order ENPT corrections
+                                                                                                           to energy and density, particularly whether and where the
+FIG. 4. Same as Fig. 3, but for 3Z CH2 and with no offset.
+                                                                                                           PT expansion converges. The finite Hilbert space may per-
+                                                                                                           mit tight quantitative convergence bounds. Such bounds
+                                                                                                           could optimize SCI calculations by minimizing the varia-
+the empirical Eq. (30) to the exact data.                                                                  tional subspace and recovering the remaining correlation
+                                                                                                           with PT, since diagonalizing H SCI is the most expensive
+                                                                                                           step [72, 76].
+                               7.      CONCLUSION
+                                                                                                                        8.   ACKNOWLEDGMENTS
+   We used ENPT to explain the well-known energy extrap-
+olation rule and leading-order density convergence, deriving                                                  We thank the U.S. Department of Energy (grant DE-
+Eq. (31), which approximates the true L1 without requiring                                                 SC0022241) for funding and the National Energy Research
+a benchmark, unlike empirical formulas such as Eq. (29).                                                   Scientific Computing Center (NERSC), a U.S. Department
+Rather than computing the FCI density or an expensive ap-                                                  of Energy Office of Science User Facility, for computational
+proximation, cheap SCI calculations can generate a log plot                                                resources on the Perlmutter supercomputer (grants BES-
+of the L1 error using Eq. (31). If the plot is linear, ENPT                                                ERCAP0034270 and BES-ERCAP0037081).
+
+                                                                                                       6
+
+=== PAGE 7 ===
+                                The Electron Density from Selected Configuration Interaction
+
+
+
+
+ [1] K. D. Vogiatzis, D. Ma, J. Olsen, L. Gagliardi, and W. A.                 Journal of Chemical Physics 145, 044112 (2016).
+     de Jong, Pushing configuration-interaction to the limit: To-         [16] N. M. Tubman, D. S. Levine, D. Hait, M. Head-Gordon,
+     wards massively parallel MCSCF calculations, The Journal                  and K. B. Whaley, An efficient deterministic perturbation
+     of Chemical Physics 147, 184111 (2017).                                   theory for selected configuration interaction methods, arXiv:
+ [2] A. Szabo and N. S. Ostlund, Modern Quantum Chem-                          Strongly Correlated Electrons (2018).
+     istry: Introduction to Advanced Electronic Structure Theory          [17] V. Abraham and N. J. Mayhall, Selected Configuration In-
+     (Dover Publications, Mineola, NY, 1996).                                  teraction in a Basis of Cluster State Tensor Products, Jour-
+ [3] J. Ivanic and K. Ruedenberg, Identification of deadwood                   nal of Chemical Theory and Computation 16, 6098 (2020).
+     in configuration spaces through general direct configura-            [18] W. Jeong, C. A. Gaggioli, and L. Gagliardi, Active Learn-
+     tion interaction, Theoretical Chemistry Accounts 106, 339                 ing Configuration Interaction for Excited-State Calculations
+     (2001).                                                                   of Polycyclic Aromatic Hydrocarbons, Journal of Chemical
+ [4] A. A. Holmes, N. M. Tubman, and C. J. Umrigar, Heat-Bath                  Theory and Computation 17, 7518 (2021).
+     Configuration Interaction: An Efficient Selected Configu-            [19] V. G. Chilkuri and F. Neese, Comparison of Many-Particle
+     ration Interaction Algorithm Inspired by Heat-Bath Sam-                   Representations for Selected Configuration Interaction: II.
+     pling, Journal of Chemical Theory and Computation 12,                     Numerical Benchmark Calculations, Journal of Chemical
+     3674 (2016).                                                              Theory and Computation 17, 2868 (2021).
+ [5] R. J. Buenker and S. D. Peyerimhoff, Individualized config-          [20] D. S. Levine, D. Hait, N. M. Tubman, S. Lehtola, K. B.
+     uration selection in CI calculations with subsequent energy               Whaley, and M. Head-Gordon, CASSCF with Extremely
+     extrapolation, Theoretica chimica acta 35, 33 (1974).                     Large Active Spaces Using the Adaptive Sampling Configu-
+ [6] S. Evangelisti, J.-P. Daudey, and J.-P. Malrieu, Convergence              ration Interaction Method, Journal of Chemical Theory and
+     of an improved CIPSI algorithm, Chemical Physics 75, 91                   Computation 16, 2340 (2020).
+     (1983).                                                              [21] K. Sugisaki, Size-consistent implementation of Hamiltonian
+ [7] B. Huron, J. P. Malrieu, and P. Rancurel, Iterative per-                  simulation-based quantum-selected configuration interac-
+     turbation calculations of ground and excited state energies               tion method for the supramolecular approach (2026).
+     from multiconfigurational zeroth-order wavefunctions, The            [22] C. Sun, F. Gao, and G. E. Scuseria, Selected Nonorthogo-
+     Journal of Chemical Physics 58, 5745 (1973).                              nal Configuration Interaction with Compressed Single and
+ [8] B. S. Fales and T. J. Martı́nez, Efficient Treatment of Large             Double Excitations, Journal of Chemical Theory and Com-
+     Active Spaces through Multi-GPU Parallel Implementation                   putation 20, 3741 (2024).
+     of Direct Configuration Interaction, Journal of Chemical             [23] Y. Zhang, W. Gao, and Y. Li, Parallel Multicoordinate De-
+     Theory and Computation 16, 1586 (2020).                                   scent Methods for Full Configuration Interaction, Journal of
+ [9] A. Shayit, C. Liao, S. Upadhyay, H. Hu, T. Zhang, A. E.                   Chemical Theory and Computation 21, 2325 (2025).
+     DePrince III, C. Yang, and X. Li, Numerically exact config-          [24] N. Zhang, W. Liu, and M. R. Hoffmann, Iterative Configura-
+     uration interaction at quadrillion-determinant scale, Nature              tion Interaction with Selection, Journal of Chemical Theory
+     Communications 16, 11016 (2025).                                          and Computation 16, 2296 (2020).
+[10] D. B. Williams-Young, N. M. Tubman, C. Mejuto-Zaera,                 [25] H. Zhang, X. Zeng, Z. Li, and Y. Zhou, Hamiltonian-Guided
+     and W. A. de Jong, A parallel, distributed memory imple-                  Autoregressive Selected-Configuration Interaction Achieves
+     mentation of the adaptive sampling configuration interac-                 Chemical Accuracy in Strongly Correlated Systems, Journal
+     tion method, The Journal of Chemical Physics 158, 214109                  of Chemical Theory and Computation 21, 12622 (2025).
+     (2023).                                                              [26] J. B. Schriber, K. P. Hannon, C. Li, and F. A. Evange-
+[11] J. W. Park, Near-Exact CASSCF-Level Geometry Optimiza-                    lista, A Combined Selected Configuration Interaction and
+     tion with a Large Active Space using Adaptive Sampling                    Many-Body Treatment of Static and Dynamical Correlation
+     Configuration Interaction Self-Consistent Field Corrected                 in Oligoacenes, Journal of Chemical Theory and Computa-
+     with Second-Order Perturbation Theory (ASCI-SCF-PT2),                     tion 14, 6295 (2018).
+     Journal of Chemical Theory and Computation 17, 4092                  [27] S. Sharma, A. A. Holmes, G. Jeanmairet, A. Alavi, and
+     (2021).                                                                   C. J. Umrigar, Semistochastic Heat-Bath Configuration In-
+[12] T. Zhang and F. A. Evangelista, A Deterministic Projector                 teraction Method: Selected Configuration Interaction with
+     Configuration Interaction Approach for the Ground State of                Semistochastic Perturbation Theory, Journal of Chemical
+     Quantum Many-Body Systems, Journal of Chemical Theory                     Theory and Computation 13, 1595 (2017).
+     and Computation 12, 4326 (2016).                                     [28] A. D. Chien, A. A. Holmes, M. Otten, C. J. Umrigar,
+[13] J. B. Schriber and F. A. Evangelista, Communication: An                   S. Sharma, and P. M. Zimmerman, Excited States of Methy-
+     adaptive configuration interaction approach for strongly cor-             lene, Polyenes, and Ozone from Heat-Bath Configuration
+     related electrons with tunable accuracy, The Journal of                   Interaction, The Journal of Physical Chemistry A 122, 2714
+     Chemical Physics 144, 161106 (2016).                                      (2018).
+[14] N. M. Tubman, C. D. Freeman, D. S. Levine, D. Hait,                  [29] J. Li, M. Otten, A. A. Holmes, S. Sharma, and C. J. Um-
+     M. Head-Gordon, and K. B. Whaley, Modern Approaches                       rigar, Fast semistochastic heat-bath configuration interac-
+     to Exact Diagonalization and Selected Configuration Inter-                tion, The Journal of Chemical Physics 149, 214110 (2018).
+     action with the Adaptive Sampling CI Method, Journal of              [30] A. A. Holmes, C. J. Umrigar, and S. Sharma, Excited states
+     Chemical Theory and Computation 16, 2139 (2020).                          using semistochastic heat-bath configuration interaction,
+[15] N. M. Tubman, J. Lee, T. Y. Takeshita, M. Head-Gordon,                    The Journal of Chemical Physics 147, 164111 (2017).
+     and K. B. Whaley, A deterministic alternative to the full con-       [31] V. P. Vysotskiy, M. Torbjörnsson, H. Jiang, E. D. Lars-
+     figuration interaction quantum Monte Carlo method, The                    son, L. Cao, U. Ryde, H. Zhai, S. Lee, and G. K.-L.
+
+
+                                                                      7
+
+=== PAGE 8 ===
+                                The Electron Density from Selected Configuration Interaction
+
+     Chan, Assessment of DFT functionals for a minimal nitroge-               032501 (2006).
+     nase [Fe(SH)4H]- model employing state-of-the-art ab ini-           [48] D. A. Mazziotti, First-order semidefinite programming for
+     tio methods, The Journal of Chemical Physics 159, 044106                 the direct determination of two-electron reduced density
+     (2023).                                                                  matrices with application to many-electron atoms and
+[32] Y. Yao and C. J. Umrigar, Orbital Optimization in Se-                    molecules, The Journal of Chemical Physics 121, 10957
+     lected Configuration Interaction Methods, Journal of Chem-               (2004).
+     ical Theory and Computation 17, 4183 (2021).                        [49] P. Hohenberg and W. Kohn, Inhomogeneous Electron Gas,
+[33] J. E. T. Smith, B. Mussard, A. A. Holmes, and S. Sharma,                 Phys. Rev. 136, B864 (1964).
+     Cheap and Near Exact CASSCF with Large Active Spaces,               [50] J. P. Coe, Machine Learning Configuration Interaction,
+     Journal of Chemical Theory and Computation 13, 5468                      Journal of Chemical Theory and Computation 14, 5739
+     (2017).                                                                  (2018).
+[34] N. Alaal and K. R. Brorsen, Multicomponent heat-bath con-           [51] S. Tribedi, D.-K. Dang, B. Kanungo, V. Gavini, and P. M.
+     figuration interaction with the perturbative correction for              Zimmerman, Exchange correlation potentials from full con-
+     the calculation of protonic excited states, The Journal of               figuration interaction in a Slater orbital basis, The Journal
+     Chemical Physics 155, 234107 (2021).                                     of Chemical Physics 159, 054106 (2023).
+[35] Y. Damour, A. Scemama, F. Kossoski, and P.-F. Loos, Se-             [52] V. Khanna, B. Kanungo, J. Hatch, J. Kammeraad, and
+     lected Configuration Interaction for Resonances, The Jour-               P. M. Zimmerman, Exchange-Correlation Potentials and
+     nal of Physical Chemistry Letters 15, 8296 (2024).                       Energy Densities through Orbital Averaging and Aufbau In-
+[36] J. H. Fetherolf and T. C. Berkelbach, Vibrational heat-bath              tegration, The Journal of Physical Chemistry A 129, 4162
+     configuration interaction, The Journal of Chemical Physics               (2025).
+     154, 074104 (2021).                                                 [53] A. E. Rask, L. Li, and P. M. Zimmerman, Kohn–Sham Den-
+[37] H. Gao, S. Imamura, A. Kasagi, and E. Yoshida, Dis-                      sity in a Slater Orbital Basis Set, The Journal of Physical
+     tributed Implementation of Full Configuration Interaction                Chemistry A 128, 3194 (2024).
+     for One Trillion Determinants, Journal of Chemical Theory           [54] J. B. Schriber and F. A. Evangelista, Adaptive Configuration
+     and Computation 20, 1185 (2024).                                         Interaction for Computing Challenging Electronic Excited
+[38] B. Mussard and S. Sharma, One-Step Treatment of                          States with Tunable Accuracy, Journal of Chemical Theory
+     Spin–Orbit Coupling and Electron Correlation in Large Ac-                and Computation 13, 5354 (2017).
+     tive Spaces, Journal of Chemical Theory and Computation             [55] S. Y. Kim and J. W. Park, Approximate Excited-State
+     14, 154 (2018).                                                          Geometry Optimization with the State-Averaged Adaptive
+[39] Y. Yao, E. Giner, J. Li, J. Toulouse, and C. J. Umrigar, Al-             Sampling Configuration Interaction Algorithm with Large
+     most exact energies for the Gaussian-2 set with the semis-               Active Spaces, Journal of Chemical Theory and Computa-
+     tochastic heat-bath configuration interaction method, The                tion 19, 7260 (2023).
+     Journal of Chemical Physics 153, 124117 (2020).                     [56] K. R. Brorsen, Quantifying Multireference Character in Mul-
+[40] D. J. Griffiths and D. F. Schroeter, Introduction to Quan-               ticomponent Systems with Heat-Bath Configuration Inter-
+     tum Mechanics, 3rd ed. (Cambridge University Press, Cam-                 action, Journal of Chemical Theory and Computation 16,
+     bridge, UK; New York, NY, USA, 2018).                                    2379 (2020).
+[41] D. A. Mazziotti, Pursuit of N-representability for the con-         [57] O. J. Fajen and K. R. Brorsen, Multicomponent CASSCF
+     tracted Schrödinger equation through density-matrix recon-              Revisited: Large Active Spaces Are Needed for Qualitatively
+     struction, Phys. Rev. A 60, 3618 (1999).                                 Accurate Protonic Densities, Journal of Chemical Theory
+[42] D. B. Jeffcoat and I. DePrince, A. Eugene, N-                            and Computation 17, 965 (2021).
+     representability-driven reconstruction of the two-electron          [58] H. K. Tran and T. C. Berkelbach, Vibrational heat-bath con-
+     reduced-density matrix for a real-time time-dependent elec-              figuration interaction with semistochastic perturbation the-
+     tronic structure method, The Journal of Chemical Physics                 ory using harmonic oscillator or VSCF modals, The Journal
+     141, 214104 (2014).                                                      of Chemical Physics 159, 194101 (2023).
+[43] J. Fosso-Tande, T.-S. Nguyen, G. Gidofalvi, and                     [59] A. U. Bhatty and K. R. Brorsen, An alternative formulation
+     A. E. I. DePrince, Large-Scale Variational Two-Electron                  of vibrational heat-bath configuration interaction, Molecular
+     Reduced-Density-Matrix-Driven Complete Active Space                      Physics 119, e1936250 (2021).
+     Self-Consistent Field Methods, Journal of Chemical Theory           [60] E. Lesko, M. Ardiansyah, and K. R. Brorsen, Vibrational
+     and Computation 12, 2260 (2016).                                         adaptive sampling configuration interaction, The Journal of
+[44] J. Fosso-Tande, D. R. Nascimento, and A. E. D. III, Ac-                  Chemical Physics 151, 164103 (2019).
+     curacy of two-particle N-representability conditions for de-        [61] X. Wang and S. Sharma, Relativistic Semistochastic Heat-
+     scribing different spin states and the singlet–triplet gap in            Bath Configuration Interaction, Journal of Chemical Theory
+     the linear acene series, Molecular Physics 114, 423 (2016).              and Computation 19, 848 (2023).
+[45] I. DePrince, A. Eugene and D. A. Mazziotti, Open-shell              [62] J. B. Schriber and F. A. Evangelista, Time dependent adap-
+     molecular electronic states from the parametric two-electron             tive configuration interaction applied to attosecond charge
+     reduced-density-matrix method, The Journal of Chemical                   migration, The Journal of Chemical Physics 151, 171102
+     Physics 130, 164109 (2009).                                              (2019).
+[46] D. A. Mazziotti, Parametrization of the two-electron re-            [63] P. Reinholdt, E. Kjellgren, and J. Kongsted, Linear Re-
+     duced density matrix for its direct calculation without the              sponse Selected Configuration Interaction, Journal of Chem-
+     many-electron wave function: Generalizations and applica-                ical Theory and Computation 22, 358 (2026).
+     tions, Phys. Rev. A 81, 062515 (2010).                              [64] J. P. Coe, Analytic Gradients for Selected Configuration In-
+[47] D. A. Mazziotti, Variational reduced-density-matrix method               teraction, Journal of Chemical Theory and Computation 19,
+     using three-particle N -representability conditions with ap-             874 (2023).
+     plication to many-electron molecules, Phys. Rev. A 74,
+
+
+                                                                     8
+
+=== PAGE 9 ===
+                                The Electron Density from Selected Configuration Interaction
+
+[65] J. W. Park, Second-Order Orbital Optimization with Large            systems because SCI, as a multireference method, remains
+     Active Spaces Using Adaptive Sampling Configuration In-             effective under strong correlation, unlike single-reference
+     teraction (ASCI) and Its Application to Molecular Geometry          methods [2, 77]. The plots follow the style of Figs. 3 and 4
+     Optimization, Journal of Chemical Theory and Computation            in the main text, with offsets added where needed to reduce
+     17, 1522 (2021).                                                    clutter.
+[66] M. Ugandi and M. Roemelt, Analytical SA-HCISCF Nuclear
+     Gradients from Spin-Adapted Heat-Bath Configuration In-
+                                                                                       8                                                    ●    ●          9
+     teraction, Journal of Chemical Theory and Computation 21,                                                                                 ●
+                                                                                                                                             ●● ●
+     3930 (2025).                                                                      7                                                  ●● ● ●            8
+                                                                                                                                       ●●● ●●
+[67] J. W. Park, Dynamic Correlation on the Adaptive Sam-                              6                                         ●●●●●●●●●●●                7
+                                                                                                                               ● ●
+
+
+
+
+                                                                            -log10L1
+
+
+
+
+                                                                                                                                                                -log10L1
+                                                                                                                                       ●
+     pling Configuration Interaction (ASCI) Reference Func-                                                                           ●
+                                                                                                                                 ●
+                                                                                                                                 ●●●●●●
+     tion: ASCI-DSRG-MRPT2, Journal of Chemical Theory and                             5                                     ●
+                                                                                                                               ●                            6
+                                                                                                          ●             ● ●●
+                                                                                                             ●
+                                                                                                             ●●●●●●●●●●● ●●
+                                                                                                                         ●●●
+     Computation 19, 6263 (2023).                                                      4                ●● ●           ●●                                   5
+                                                                                                      ●●              ●
+[68] A. W. Prentice, J. P. Coe, and M. J. Paterson, Modular                                              ● ●
+                                                                                                             ●
+                                                                                                             ●●●●●●●●●
+     Approach to Selected Configuration Interaction in an Ar-                          3    ●
+                                                                                            ●
+                                                                                              ●●●●●●●●
+                                                                                             ●● ● ●● ●                                                      4
+                                                                                               ●● ●●●
+     bitrary Spin Basis: Implementation and Comparison of Ap-                          2    ●●
+                                                                                              ● ●●                                                          3
+     proaches, Journal of Chemical Theory and Computation 19,                               ●●
+                                                                                       1                                                                    2
+     9161 (2023).                                                                          3.0      3.5       4.0           4.5      5.0        5.5
+[69] Y. Garniron, A. Scemama, P.-F. Loos, and M. Caffarel,
+     Hybrid stochastic-deterministic calculation of the second-                                                  -log10ϵ
+     order perturbative contribution of multireference perturba-                        1.0                                                             ●
+     tion theory, The Journal of Chemical Physics 147, 034101
+                                                                                                                 ●
+     (2017).
+                                                                                                   ●● ●
+[70] J. Dunning, Thom H., Gaussian basis sets for use in cor-                           0.5               ●● ●
+                                                                                                                                                          ●
+                                                                                                       ● ● ●                                                  ● ●
+     related molecular calculations. I. The atoms boron through                                    ●●
+                                                                                                        ●●                                              ● ●●●   ●
+                                                                                                                     ●
+                                                                                                 ●● ●●●                                                ● ●
+                                                                                                                                                       ●● ●
+
+
+                                                                            PL
+     neon and hydrogen, The Journal of Chemical Physics 90,                                      ●●● ●● ● ●          ●                     ●    ●● ●
+                                                                                                                                                   ● ●●
+     1007 (1989).                                                                       0.0      ● ●
+                                                                                                        ●●       ●        ●
+                                                                                                                           ●●        ●
+                                                                                                                                           ●       ●●
+                                                                                                                                                  ●● ●
+                                                                                                                                                ●●●
+                                                                                                  ●                                ●                 ●
+                                                                                                                                                     ●
+[71] L. Thirion, Y. L. A. Schmerwitz, M. Kroesbergen, G. Levi,                                                            ●●●●
+                                                                                                 ●●                         ●●      ● ●● ●
+                                                                                                                             ●●●         ●
+     E. . Jónsson, P. Bilous, H. Jónsson, and P. Hansmann,                                                                   ●
+                                                                                                                               ●● ●●●
+     Natural-Orbital-Based Neural Network Configuration Inter-                         -0.5                                      ●●
+                                                                                                                                     ●
+     action (2025).                                                                                                                   ●●
+[72] E. R. Davidson, The iterative calculation of a few of the                                3.0         3.5            4.0      4.5          5.0      5.5
+     lowest eigenvalues and corresponding eigenvectors of large
+     real-symmetric matrices, Journal of Computational Physics                                                             -log10ϵ
+     17, 87 (1975).
+[73] D.-K. Dang, L. W. Wilson, and P. M. Zimmerman, The nu-                                                   FIG. 5. 2Z Ne
+     merical evaluation of Slater integrals on graphics processing
+     units, Journal of Computational Chemistry 43, 1680 (2022).
+[74] F. Weigend, M. Häser, H. Patzelt, and R. Ahlrichs, RI-
+     MP2: optimized auxiliary basis sets and demonstration of
+     efficiency, Chemical Physics Letters 294, 143 (1998).                                                Appendix B: Tables
+[75] H. G. A. Burton and P.-F. Loos, Rationale for the extrapo-
+     lation procedure in selected configuration interaction, The
+     Journal of Chemical Physics 160, 104102 (2024).
+                                                                            Table V shows residual correlation energies and the frac-
+[76] S. J. Cotton, A truncated Davidson method for the effi-             tion recovered by PT2. Table VI gives slopes from fitting
+     cient “chemically accurate” calculation of full configuration       Eq. (30). Table VII lists R2 values, total determinant
+     interaction wavefunctions without any large matrix diago-           counts, and benchmark information. Table VIII gives the
+     nalization, The Journal of Chemical Physics 157, 224105             UV/IR cutoffs used to generate Tables II, III, VI, and VII.
+     (2022).                                                             Table IX gives molecular geometries.
+[77] S. Lee, H. Zhai, S. Sharma, C. J. Umrigar, and G. K.-L.
+     Chan, Externally Corrected CCSD with Renormalized Per-
+     turbative Triples (R-ecCCSD(T)) and the Density Matrix                  Appendix C: Deriving the analytic L1 formula
+     Renormalization Group and Selected Configuration Inter-
+     action External Sources, Journal of Chemical Theory and
+     Computation 17, 3414 (2021).                                          We derive Eq. (31) using first-order ENPT and ideal
+                                                                         ordering, later restoring the notation of the main text. The
+                                                                         FCI and SCI wavefunctions are
+                   Appendix A: Figures
+                                                                                      ND                                              N
+                                                                            ⃓ FCI ⟩︁ ∑︂                                     ⃓ SCI ⟩︁ ∑︂
+                                                                            ⃓Ψ      =    Cn |n⟩ ,                           ⃓Ψ      =   cn |n⟩ ,                   (C1)
+   These figures supplement Sec. 6 and illustrate the pat-                                       n=1                                       n=1
+terns discussed there. Figs. 5-7 show Ne, Figs. 8-10 FH
+(including stretched FH), Fig. 11 CH2 , and Figs. 12-14                  where N ≤ ND is the number of variational determinants.
+BeH2 . Stretched FH (Table IX) behaves like the equilibrium              Equations (14) and (18) give the zeroth- and first-order FCI
+
+
+                                                                     9
+
+=== PAGE 10 ===
+                                               The Electron Density from Selected Configuration Interaction
+
+           7                                                             ●
+                                                                                8                              7                                                                     8
+                                                                                                                                                                                 ●
+                                                                       ●                                                                                                     ●
+           6                                                      ●● ●
+                                                                                7                              6                                                      ●●
+                                                                                                                                                                         ●
+                                                                                                                                                                             ●       7
+                                                                ●●                                                                                                  ●●
+                                                            ●●●●         ●                                                                                      ●●●● ●●
+                                                                                                                                                                           ●
+                                                        ●●●●●          ●                                                                                     ●●●
+                                                                                                                                                               ●
+           5                                           ●
+                                                                                6                              5                                            ●
+                                                                                                                                                                                     6
+-log10L1
+
+
+
+
+                                                                                    -log10L1
+
+
+
+                                                                                                    -log10L1
+
+
+
+
+                                                                                                                                                                                            -log10L1
+                                                       ●
+                                                                   ●●
+                                                                                                                                                           ●
+                                                                                                                                                           ●        ●●●
+                                                     ●          ●●●                                                                                      ●         ●
+                                                   ●          ●●                                                                                       ●       ●●●●
+                                              ●●●●          ●
+                                                        ●●●●●
+                                                             ●                                                                                      ●●     ●●●●●
+                                        ●●●●●●         ●                                                                                        ●●●●       ●
+           4                        ●
+                                    ●●●●●              ●
+                                                                                5                              4                             ●
+                                                                                                                                             ●●●         ●                           5
+                               ●● ●                  ●                                                                                  ●
+                                                                                                                                        ●●●●●         ●●
+                                                   ●                                                                                  ●
+                             ●                  ●●                                                                                                 ●●
+                                            ●●●●                                                                                   ●●          ●●●●
+           3              ●●
+                 ●●●●●●●●● ●            ●●●●                                    4                              3            ● ●●●●
+                                                                                                                                             ●
+                                                                                                                                         ●●●●●
+                                                                                                                                              ●
+                                                                                                                                                                                     4
+                ●
+                ●                   ●
+                                    ●●●●●                                                                            ●●●●●●●●
+                                                                                                                                        ●
+                                                                                                                                        ●
+                                  ●                                                                                 ●
+                                                                                                                    ●                 ●
+                               ●●                                                                                                ● ●●
+                                                                                                                                ●
+           2             ●●●●
+                             ●                                                  3                              2          ●●●
+                                                                                                                             ●●●                                                     3
+                       ●●                                                                                           ●
+                                                                                                                    ●●●●●●
+                ●
+                ●●●●●●●
+           1                                                                    2                              1                                                                     2
+               3.0       3.5         4.0        4.5      5.0       5.5                                             3.0       3.5        4.0         4.5     5.0        5.5
+                                      -log10ϵ                                                                                            -log10ϵ
+            0.4
+                                                                                        ●                       0.4                                                                             ●
+
+
+            0.3                ●                                                                                0.3
+            0.2                  ●                                         ●
+                                                                                                                                                                                            ●
+                               ●●                                        ●                                      0.2                                                                             ●
+            0.1  ●●●●
+PL
+
+
+
+
+                                                                                                    PL
+                             ●     ●        ● ●                                                                                                                                             ●
+                                                                       ●                                                  ●
+                                      ●●● ●●●●●● ●●                                                                      ●●                                                             ●
+                    ●●●● ● ●            ●●●●●●● ●
+                                       ●●                             ●                                         0.1      ●      ●●                                                      ●
+            0.0 ●● ●● ●● ●                      ● ●        ●●●●●●●●● ●
+                                                                   ●●●●      ●                                             ● ●● ●●
+                                                                                                                          ●●●
+                                                                                                                                         ●
+                                                                                                                                                ● ●●●●
+                                                                                                                                                                                  ●●
+                                                                                                                                                                                    ●
+                                                 ●        ●●●●●●●● ● ● ● ●                                                          ●●
+                   ●                              ●        ●●                                                            ●●●●●●                                                 ●
+                                                                                                                                                                                 ● ●●
+           -0.1 ●●●●●
+                    ●     ●                        ● ●
+                                                    ● ● ● ●
+                                                           ●                                                    0.0      ● ●
+                                                                                                                                       ●
+                                                                                                                                         ●
+                                                                                                                                                 ●●● ●
+                                                                                                                                                ●●●
+                                                                                                                                                                            ●●●● ●
+                        ●● ●                                                                                                   ●                  ●●     ●
+                                                                                                                                                                       ●●●●●● ●●
+                            ●                                                                                                ● ●     ●●            ●● ●●●         ●    ●●●●
+                                                                                                                                                                          ●●●●●
+           -0.2                                      ● ●                                                                         ●●                  ●●● ●●●● ● ●         ●
+                                                                                                               -0.1                                     ● ●●● ●
+                                                       ●                                                                           ●●                           ●
+           -0.3
+                3.0         3.5      4.0           4.5   5.0         5.5                                               3.0         3.5        4.0         4.5         5.0        5.5
+                                                -log10ϵ                                                                                          -log10ϵ
+
+                                     FIG. 6. 3Z Ne                                                                                      FIG. 8. 2Z FH
+
+
+                                                                                                                                                                              ●
+                                                                            ●
+           6                                                              ●     7                              5                                                         ●●
+                                                                                                                                                                            ●        6
+                                                                        ●                                                                                             ●●●
+                                                                      ●
+                                                                    ●●                                                                                            ●●●●        ●
+           5                                                    ●●●             6                                                                             ●●●●●         ●
+                                                         ●
+                                                         ●●●●●●●●           ●                                  4                                           ●
+                                                                                                                                                             ●
+                                                                                                                                                             ●           ●●          5
+                                                                                                    -log10L1
+
+
+
+
+                                                                                                                                                                                            -log10L1
+                                                                                                                                                                       ●●
+-log10L1
+
+
+
+
+                                                                                    -log10L1
+
+
+
+
+                                                       ●                  ●                                                                            ● ●           ●●
+                                               ●●●●●
+                                                     ●                ●●                                                                         ●●●●
+                                                                                                                                                     ●            ●●●
+                                                                   ●●●                                                                                        ●●●●●
+           4                          ●●●●●●●●
+                                              ●
+                                                          ●●●●●●
+                                                                ●
+                                                                ● ●             5                                                       ●●●●●
+                                                                                                                                             ●●●●            ●
+                                                                                                                                                             ●
+                               ●● ●
+                                     ●
+                                     ●
+                                                       ●
+                                                         ●
+                                                         ●
+                                                                                                               3                 ●● ●
+                                                                                                                                      ●
+                                                                                                                                        ●
+                                                                                                                                                     ●●
+                                                                                                                                                         ●
+                                                                                                                                                           ●
+                                                                                                                                                                                     4
+                                                    ●●                                                                                            ●●●
+           3                 ●                    ●
+                                                                                4                                            ●●●●             ●●●●
+                    ●●●●●●●●●                  ●●●                                                                  ●
+                                                                                                                    ●●●●●●●●●            ●●●●●
+                ●●●●                         ●●                                                                                         ●
+                ●                    ●
+                                     ●●●●●●●●                                                                  2                      ●
+                                                                                                                                        ●
+                                                                                                                                                                                     3
+                                   ●
+           2                   ● ●
+                                                                                3                                                  ●●
+                             ●                                                                                                 ●●●
+                          ●●●                                                                                              ●●●●
+                       ●●●
+           1    ●
+                ●●●●●
+                     ●●
+                                                                                2                              1    ●
+                                                                                                                    ●●●●●●●                                                          2
+
+               3.0       3.5         4.0        4.5      5.0       5.5                                             3.0       3.5        4.0         4.5     5.0        5.5
+                                      -log10ϵ                                                                                            -log10ϵ
+                                                                                        ●                                                                                                       ●
+             0.4                                                                                               0.3
+             0.3
+                                                                                    ●
+                                                                                                               0.2
+             0.2                                                                                                                                                                            ●
+                                     ●●
+PL
+
+
+
+
+                                                                                                    PL
+
+
+
+
+                         ●                                                                                            ●●
+             0.1         ●●           ● ●               ●●
+                                                          ●                                                    0.1     ●                                                             ●
+                                               ●                                  ●
+                           ●              ●    ●                                                                        ●          ●
+                     ●●●         ●             ●●          ●● ●    ●●●●●●                                                ●●          ● ●                                          ●
+                                                                                                                                               ●●●●
+             0.0     ●●● ●●●● ●
+                            ● ●●●
+                                               ●●●
+                                                ●●●●● ●●
+                                                          ●
+                                                             ●
+                                                                    ● ●●●●●● ●●
+                                                                                      ●                                   ● ●● ● ●                ●●●●●                          ●      ●
+                      ●                              ●
+                                                   ● ●● ● ●        ●●●●●●●● ● ●●● ● ●                                  ●● ●                            ●●●●●                    ●●● ● ●
+                      ●●
+                        ●●
+                             ●
+                             ●●
+                                                      ●      ●             ●●●                                 0.0              ●● ●
+                                                                                                                      ●● ● ●●●● ● ●
+                                                                                                                                                            ●
+                                                                                                                                                    ●●●●●●● ● ● ●       ● ●●
+                                                                                                                                                                           ●●●
+                                                                                                                                                                      ●●●●●●●●
+                                                                                                                                                                              ●●
+                                                                                                                                                                               ●●
+                                                    ●●
+           -0.1                ●
+                                                     ●●                                                                   ●● ●●                   ●
+                                                                                                                                                  ●●       ●●● ●         ●●
+                               ●                            ● ●                                                           ●            ●       ●●●               ●    ●●●●
+
+                   3.0         3.5            4.0     4.5         5.0       5.5                                      3.0        3.5           4.0         4.5        5.0         5.5
+                                                -log10ϵ                                                                                         -log10ϵ
+                                     FIG. 7. 4Z Ne                                                                                      FIG. 9. 3Z FH
+
+
+
+
+                                                                                               10
+
+=== PAGE 11 ===
+                                             The Electron Density from Selected Configuration Interaction
+
+           7                                                                  8                              8                                                                                  ●
+                                                                          ●
+                                                                                                                                                                                        ●
+                                                                       ●●
+           6                                                      ●●●●    ●   7                              7                                                                     ●
+                                                                                                                                                                                    ●
+                                                                ●●      ●                                                                                                      ●●●
+                                                         ●●●●●●● ●●●                                                                                                       ●●●●                 ●
+           5                                            ●
+                                                                              6
+-log10L1
+
+
+
+
+                                                                                  -log10L1
+                                                        ●
+                                                                 ●●●                                                                                                    ●●●           ●
+                                                    ● ●       ●●●                                                                                                  ●●●●●           ●●
+
+
+
+
+                                                                                                  -log10L1
+                                                ●●●     ●
+                                                        ●●●●●●                                               6                                                                  ●●
+                                              ●●      ●                                                                                                       ●                ●
+           4                           ●●●●●●●      ●                         5                                                                             ●               ●●●
+                                    ●●●                                                                                                                   ●               ●●
+                                ● ● ●            ●●                                                                                                     ●              ●●●
+                              ●                 ●                                                                                                     ●●           ●●●●
+                        ●●●●●             ●●●●
+                                              ●●                                                             5                                     ●●●        ●
+           3        ●●●●            ●
+                                    ●●●●●●                                    4                                                                ●●●●
+                                                                                                                                           ●●●●●          ●
+                                                                                                                                                            ●
+                 ●●●          ● ● ●                                                                                                                ●●●●●●
+                ●          ●●                                                                                                         ●           ●
+                ●●                                                                                                                             ●●●
+           2         ●●●●
+                         ●●                                                   3                              4                    ●
+                                                                                                                                    ●
+                                                                                                                                           ●●●●●
+                 ●●●●                                                                                                          ●●     ●
+                ●●
+                ●                                                                                                           ●●● ● ●
+           1                                                                  2                              3    ●●●●●●●●●● ●●●
+                                                                                                                        ●
+               3.0       3.5      4.0        4.5       5.0        5.5                                             ●●●●●●●●●●●
+
+
+                                       -log10ϵ                                                                   3.0       3.5            4.0       4.5           5.0        5.5            6.0
+             0.3                                                                      ●                                                         -log10ϵ
+                                                                                                                       ●
+             0.2            ●
+                               ●
+                                  ●
+                                                                                                                       ●
+                        ●●● ● ●● ● ●
+                        ●●                                                       ●
+                                                                                   ● ●
+                                                                                                              0.2 ●●●
+             0.1           ● ●● ●
+                       ● ●● ● ●              ●                                ●●
+                                                                            ●●●●
+                                                                                 ●●                                       ●                                             ●
+                                              ●                                                                         ●                                          ●      ●
+                                               ●                 ●●●●●●●●●●●
+                                                                            ●
+                                                                                                              0.1      ●●
+PL
+
+
+
+
+             0.0       ●
+                      ●●
+                       ●            ●           ●                                                                      ● ●                                           ●● ●
+                     ●●                   ●● ● ●          ● ●             ●●                                            ●                   ●●
+                                                                                                                                              ●                 ●
+                     ●                     ●● ●           ●           ●                                                 ●               ●                         ●
+                                                                                                                                                              ●● ●● ●
+                                                     ●●●
+
+
+
+
+                                                                                                  PL
+                                          ●●●● ●●●●              ●●●●●●●●                                                               ●●●●● ●         ● ●●●●●●●    ●
+           -0.1                                   ●●
+                                                   ●
+                                                    ●
+                                                         ● ●                                                  0.0         ●
+                                                                                                                          ●●●●●
+                                                                                                                          ●         ●   ● ●●● ●             ●●●
+                                                                                                                                              ● ● ●● ● ● ● ● ●
+                     ●                       ●                                                                             ● ● ●      ●  ●● ●  ●● ●
+                                                     ●●                                                                                 ● ●                ●●
+                                                                                                                                          ●
+           -0.2 ●                                      ●●                                                    -0.1
+                                                                                                                            ● ●
+                                                                                                                               ●● ● ●             ●●●
+                                                                                                                                                      ●   ●●
+                                                                                                                                                          ●●
+                                                                                                                                 ●                 ●
+                                                                                                                              ●       ●
+           -0.3      ●
+                     ●                                                                                                       ●
+                                                                                                             -0.2
+                   3.0         3.5       4.0       4.5          5.0       5.5                                                     ●
+
+                                             -log10ϵ                                                                 3.0       3.5          4.0       4.5         5.0         5.5           6.0
+                                                                                                                                                 -log10ϵ
+                         FIG. 10. Stretched 2Z FH
+                                                                                                                                  FIG. 12. 2Z BeH2
+           7
+                                                                                  ●
+                                                                                    ●                        7
+           6                                                                 ●●
+                                                                                ●
+                                                                                    ●                                                                                                   ●
+                                                                                                                                                                                          ●
+                                                                           ●●                                                                                                       ●●
+                                                                        ●●●
+                                                                    ●●●●
+                                                                                  ●
+                                                                                                             6                                                                    ●●      ●
+           5                                                    ●●●●            ●
+                                                                                                                                                                             ●●●
+                                                                                                                                                                                ●●
+-log10L1
+
+
+
+
+                                                          ●                 ●●
+                                                                              ●                                                                                           ●●●●        ●
+                                                                                                                                                                                        ●
+                                                     ●●                  ●●●                                                                                            ●●●
+                                                                                                  -log10L1
+
+
+
+
+                                                    ●●               ●●●●                                                                                    ●                     ●●
+           4                                      ●●            ●●●●●                                        5                                                                   ●●
+                                             ●●●●●        ●                                                                                               ●●                 ●
+                                                                                                                                                                             ●●●●
+                                            ●           ●                                                                                               ●                  ●●
+                                        ●●●●●        ●●                                                                                              ●●●                  ●
+                                                                                                                                                                        ●●●
+                                                                                                                                                    ●
+                                   ●              ●●●                                                                                           ●●●●         ●
+           3                    ●●          ●●●●
+                                                ●●
+                                                                                                             4                              ●●●●●
+                                                                                                                                            ●           ●●
+                                                                                                                                                           ●
+                             ●●         ●●●●●                                                                                                        ●●●
+                          ●●●                                                                                                      ● ●          ●●
+                                                                                                                                                  ●●●
+                     ●●●●●      ●● ●                                                                                            ●●          ●●●●●
+           2    ●●●●●        ●●                                                                                                ●            ●
+                          ●●●
+                ●●●●●●●
+                       ●●●                                                                                   3              ●●●
+                                                                                                                        ●●●● ●● ●
+                                                                                                                                   ● ●
+                                                                                                                  ●●●●●●
+           1                                                                                                      ●●●●●●●●●●
+                                                                                                                            ●●●
+               3.0        3.5          4.0       4.5          5.0         5.5                                2
+                                                                                                                 3.0        3.5            4.0         4.5          5.0           5.5
+                                         -log10ϵ
+            0.6                                                                   ●
+                                                                                                                                                -log10ϵ
+                                                                                                                                                                                                ●
+            0.5
+                                                                                                              0.3
+            0.4
+            0.3                                                                 ●                             0.2                                                                           ●
+                                                                                                                        ●●
+PL
+
+
+
+
+                                                                                                                       ●
+            0.2 ●●●                                                                                           0.1      ●
+                                                                                                  PL
+
+
+
+
+                                                                              ●                                          ●        ●                                                      ●
+                                                                                  ●                                                 ●                                                  ●
+                  ●                                                             ●                                         ●●          ●         ●●● ●
+            0.1 ●●●●●●●● ●                                                    ●                                        ●●
+                                                                                                                       ●●
+                                                                                                                                 ●
+                                                                                                                                  ●              ● ●●●● ●
+                                                                                                                                                ●●● ●●●●●                   ●●●●●●●●●
+                                                                                                                                                                                      ●    ● ●
+                  ● ●●●
+                            ●
+                              ●                                            ●●                                 0.0        ●●● ● ● ●                        ●
+                                                                                                                                                   ●● ●● ●●● ● ● ●              ●●●● ●●
+                                                                                                                                                                                       ●●
+            0.0 ● ●●●●●●●●●● ● ● ● ●●●●●●●●●●●● ● ● ● ●●●●●●●●●●●●●●●●●●●●●●●                                              ● ●●
+                                                                                                                           ●●● ●●     ●
+                                                                                                                                        ●
+                                                                                                                                                ●●         ●● ●          ●●●●●●●●
+                                ●              ●●●  ●                                                                                                            ●       ●●●
+                           ●                 ●●●●                                                            -0.1           ●● ●
+           -0.1                          ●
+                                  ● ●●●●●●●●●                                                                                           ●
+                                                                                                                                                ●
+                   3.0         3.5       4.0       4.5          5.0       5.5                                -0.2
+                                                                                                                     3.0        3.5           4.0        4.5          5.0         5.5
+                                             -log10ϵ
+                                                                                                                                                 -log10ϵ
+                                FIG. 11. 2Z CH2
+                                                                                                                                  FIG. 13. 3Z BeH2
+
+
+
+
+                                                                                             11
+
+=== PAGE 12 ===
+                                               The Electron Density from Selected Configuration Interaction
+
+                                                                                    ●                                       ER                  −∆E/ER
+                                                                                  ●
+              6                                                              ●●
+                                                                                ●                    System   N      2Z      3Z      4Z      2Z    3Z    4Z
+                                                                          ●●●       ●
+                                                                       ●●●                              Li     3   0.0095   0.12    0.40    1.000 0.988 0.982
+                                                                     ●●●          ●
+                                                                  ●●●●          ●                      Be      4   0.015    0.097   0.18    1.000 1.010 1.044
+              5                                                               ●
+   -log10L1
+                                                             ●
+                                                                            ●●                          B      5   0.071    0.46    0.65    1.000 1.018 1.073
+                                                           ●            ●●●●
+                                                      ●● ●             ●
+                                                                     ●●●
+                                                  ●●●
+                                                     ●            ●●●●                                  C      6   0.32     1.1     1.5     0.997 1.039 1.092
+              4                              ●●●●●           ●
+                                          ●●●●                                                          N      7   0.54     2.1     3.3     1.003 1.036 1.102
+                                                           ●
+                                     ●               ●●● ●                                              O      8   0.76     2.3     4.6     0.717 0.960 0.792
+                                  ●●              ●●●
+                                ●            ●●●●●
+                             ●●
+                               ●          ●●●●                                                          F      9   1.1      5.2     6.5     1.014 1.039 1.109
+              3          ●●●●        ●
+                                  ●●                                                                   Ne     10   12       8.5     11      1.003 1.043 1.096
+                   ●●●●●●●●●●●●●●
+                         ●                                                                             Li2     6   0.12     0.47    0.84    1.009 0.943 0.921
+                   ●●●●●●●
+              2                                                                                        Be2     8   1.3      2.9     4.9     1.003 0.991 0.980
+                  3.0       3.5          4.0       4.5           5.0       5.5                         B2     10   7.2      13      16      0.959 1.002 1.017
+                                           -log10ϵ                                                    LiH      4   0.073    0.35    0.12    0.954 0.827 0.916
+                                                                                                       BH      6   0.30     1.3     1.4     0.973 1.007 1.025
+                                                                                     ●
+                                                                                                       CH      7   0.84     2.4     3.2     0.993 1.044 1.086
+               0.3                                                                                    OH+      8   0.84     3.3     4.7     1.029 1.075 1.116
+               0.2                                                               ●                     NH      8   1.3      4.7     6.5     1.031 1.068 1.109
+                            ●●                                                                         LiB     8   0.87     3.0     5.0     0.971 0.999 0.991
+                        ●
+               0.1      ●                                                      ●●                      FH     10   2.6      7.6     11      1.058 1.084 1.129
+   PL
+
+
+
+
+                         ● ●
+                          ●●●●●● ● ● ●      ●                                 ●
+                          ●     ● ●         ●●●●●                    ●     ●●
+                                                                        ● ●●●● ● ● ●
+                                                                   ●●●●●●
+                                                                                                      BeH2     6   0.26     1.0     1.5     0.97 0.94 1.00
+               0.0      ● ● ●●●● ● ●
+                        ●●●       ● ●
+                                                ●●
+                                            ● ●●●●●●          ●        ●●●● ●●●●                      NH+      8   1.6      4.2     5.4     1.03 1.07 1.12
+                                             ●                     ●●●                                    2
+                          ●●                ●●●●●       ●
+                            ●          ●         ●●                                                   CH2      8   3.1      6.1     8.6     1.01 1.06 1.06
+              -0.1                                 ●●●● ● ●
+                                                       ●    ●                                         BH3      8   3.3      6.3     7.2     1.00 1.01 1.02
+                                                        ●
+              -0.2                                        ●
+                                                            ●                                         CH3      9   5.5      9.9     12      1.01 1.05 1.09
+                                                                                                      H2 O    10   3.9      9.1     12      1.05 1.09 1.13
+                     3.0       3.5         4.0       4.5          5.0      5.5                        CH4     10   18       21      NA      1.00 1.05    NA
+                                               -log10ϵ
+                                                                                                     TABLE V. Same as Table I but for more systems.
+                                  FIG. 14. 4Z BeH2
+                                                                                                                   System    2Z      3Z       4Z
+                                                                                                                      Li    1.599   1.084    0.922
+                                                                                                                     Be     0.502   1.244    1.219
+coefficients:                                                                                                         B     1.907   1.559    1.322
+                                                                                                                      C     1.540   1.302    1.158
+                                                     n≤N
+         {︄                         {︄
+            cn , n ≤ N                 0,
+                                                                                                                      N     1.336   1.438    1.204
+Cn(0) =                  , ∆Cn = ⟨n|H |ΨSCI ⟩              .
+            0, n > N
+                                        E SCI −Hnn , n > N
+                                                                                                                      O     1.716   1.292    1.240
+                                                        (C2)                                                          F     1.902   1.194    0.954
+                                                                                                                     Ne     1.718   1.075    1.014
+The first-order correction is entirely perturbative.
+                                                                                                                     Li2    0.736   1.052    1.154
+   Consider an N -electron wavefunction in the Slater basis                                                          Be2    1.224   0.995    0.855
+                                           ND
+                                           ∑︂                                                                        B2     1.233   0.982    0.869
+                                  |Φ⟩ =          Bn |n⟩ .                            (C3)                           LiH     0.947   0.953    1.019
+                                           n=1                                                                       BH     1.291   1.192    1.087
+                                                                                                                    OH+     1.437   1.213    1.166
+Its second-quantized [2] density is                                                                                  NH     1.378   1.120    1.088
+                           K
+                                                                                                                     LiB    1.149   1.007    0.953
+                          ∑︂       ∑︂                                                                                FH     1.362   1.043    1.009
+              ρ(r) =                       γnmAB ϕn (r)ϕm (r).                       (C4)                           BeH2    1.334   1.170    1.077
+                         nm=1 AB=αβ
+                                                                                                                    NH+ 2   1.414   1.112    1.045
+Uppercase letters index spins and lowercase letters index the                                                       CH2     1.341   1.064    0.966
+                                                                                                                    BH3     1.221   0.987    0.827
+K real orthonormal spatial orbitals, ϕn (r). The spin density
+                                                                                                                    CH3     1.147   0.960    0.884
+matrix is                                                                                                           H2 O    1.212   0.972    0.910
+                           γnmAB = ⟨Φ|a†nA amB |Φ⟩ .                                 (C5)
+                                                                                                     TABLE VI. Same as Table II but for more systems.
+All determinants in Eq. (C3) have fixed Nα and Nβ , so
+                              γnmαβ = γnmβα = 0.                                     (C6)
+                                                                                                 We plug Eqs. (C5), (C6), and (C7) into Eq. (C4):
+We consider only closed shells (spin singlets with a doubly
+occupied HF reference), so                                                                                          K
+                                                                                                                   ∑︂
+                                                                                                      ρ(r) = 2          ⟨Φ|a†nα amα |Φ⟩ ϕn (r)ϕm (r).       (C8)
+                                  γnmαα = γnmββ .                                    (C7)                        nm=1
+
+
+                                                                                            12
+
+=== PAGE 13 ===
+                                The Electron Density from Selected Configuration Interaction
+
+                                   2Z                                      3Z                                                 4Z
+   System    N     R2        ND        NB     106 ϵB      R2         ND         NB     106 ϵB               R2          ND         NB     106 ϵB
+                                  3         2                            4           3                                      4           4
+      Li     3    0.688   1.3 × 10 4.0 × 10     1        0.758   1.3 × 10    3.1 × 10    1                 0.767    8.2 × 10    1.4 × 10    1
+     Be      4    0.957   8.3 × 103 3.3 × 103   1        0.961   1.9 × 105 3.9 × 104     1                 0.939    2.2 × 106 1.0 × 105     1
+      B      5    0.982   3.3 × 104 1.5 × 104   1        0.997   1.8 × 106 4.0 × 105     1                 0.993    3.9 × 107 2.3 × 106     1
+      C      6    0.988   1.3 × 105 5.3 × 104   1        0.998   1.6 × 107 2.2 × 106     1                 0.993    6.9 × 108 1.5 × 107     1
+      N      7    0.873   3.6 × 105 6.8 × 104   1        0.974   1.1 × 108 2.6 × 106     1                 0.945    8.9 × 109 1.6 × 107     1
+      O      8    0.985   1.0 × 106 3.1 × 105   1        0.997   7.5 × 108 1.6 × 107     1                 0.993    1.2 × 1011 6.7 × 107    2
+      F      9    0.974   2.0 × 106 4.8 × 105   1        0.994   3.9 × 109 3.1 × 107     1                 0.989    1.2 × 1012 7.3 × 107    3
+     Ne      10   0.978   4.0 × 106 6.9 × 105   1        0.966   2.0 × 1010 4.1 × 107    1                 0.936    1.2 × 1013 8.6 × 107    3
+     Li2     6    0.947   1.1 × 107 6.5 × 104   1        0.983   1.2 × 109 9.1 × 105     1                 0.995    4.7 × 1010 3.3 × 106    1
+     Be2     8    0.998   4.2 × 108 1.2 × 106   1        0.986   2.4 × 1011 1.7 × 107    1                 0.979    3.3 × 1013 6.0 × 107    1
+     B2      10   0.999   9.7 × 109 7.5 × 106   1        0.998   3.0 × 1013 1.2 × 108    1                 0.998    1.5 × 1016 1.0 × 108    4
+    LiH      4    0.864   2.9 × 104 7.4 × 103   1        0.923   8.9 × 105 1.2 × 105     1                 0.982    1.3 × 107 5.5 × 105     1
+     BH      6    0.991   9.4 × 105 1.4 × 105   1        0.989   1.8 × 108 4.3 × 106     1                 0.989    9.8 × 109 1.8 × 107     1
+    OH+      8    0.995   1.5 × 107 7.7 × 105   1        0.998   1.8 × 1010 2.3 × 107    1                 0.999    4.1 × 1012 6.4 × 107    2
+     NH      8    0.996   1.5 × 107 9.1 × 105   1        0.997   1.8 × 1010 2.9 × 107    1                 0.997    4.1 × 1012 7.7 × 107    2
+     LiB     8    0.998   4.2 × 108 1.4 × 106   1        0.987   2.4 × 1011 2.2 × 107    1                 0.984    3.3 × 1013 4.0 × 107    2
+     FH      10   0.997   1.4 × 108 3.6 × 106   1        0.996   1.2 × 1012 6.3 × 107    2                 0.998    1.1 × 1015 8.2 × 107    6
+    BeH2     6    0.997   4.1 × 106 2.5 × 105   1        0.998   9.5 × 108 3.8 × 106     1                 0.986    6.1 × 1010 1.5 × 107    1
+    NH+ 2    8    0.999   1.1 × 108 2.3 × 106   1        0.999   1.8 × 1011 4.5 × 107    1                 0.999    4.8 × 1013 6.6 × 107    3
+    CH2      8    0.998   1.1 × 108 3.0 × 106   1        0.998   1.8 × 1011 5.6 × 107    1                 0.999    4.8 × 1013 8.9 × 107    3
+    BH3      8    0.998   5.6 × 108 4.8 × 106   1        0.997   1.1 × 1012 6.9 × 107    1                 0.999    3.1 × 1014 6.6 × 107    3
+    CH3      9    0.999   2.8 × 109 1.0 × 107   1        0.999   1.4 × 1013 7.0 × 107    2                 1.000    8.8 × 1015 7.9 × 107    5
+    H2 O     10   0.999   1.8 × 109 8.6 × 106   1        0.998   2.1 × 1013 8.9 × 107    2                 0.999    2.4 × 1016 8.8 × 107    7
+
+                                      TABLE VII. Same as Table III but for more systems.
+
+
+            System       2Z         3Z       4Z                             yields
+                      UV IR      UV IR UV IR
+              Li       1    2     1    2   1     2                                                K
+                                                                                                 ∑︂ ND
+                                                                                                    ∑︂
+                                                                                                                       n
+             Be        1    5    3/5 2     1     2                                 ρ(r) = 2                  Bi Bj ⟨i|jm ⟩ ϕn (r)ϕm (r).             (C9)
+              B        1    2     1    5   1     3                                              nm=1 ij=1
+              C      7/10 2       1    6   1     4
+              N        1    2     1    2   1     2                          Collecting terms common to all wavefunctions
+              O        1    8   9/10 6     1     5
+                                                                                                             K
+              F        1    2     1    5 7/10 5                                                             ∑︂
+             Ne      9/10 4       1    2   1     5                                             Mij = 2                 n
+                                                                                                                   ⟨i|jm ⟩ ϕn (r)ϕm (r),            (C10)
+             Li2       1    2     1    2   1     2                                                         nm=1
+             Be2       1    3     1    4   1     6                          yields
+             B2      7/10 5      3/5 7 7/10 20
+            LiH        1    2     1    2   1     2                                                               ND
+                                                                                                                 ∑︂
+             BH        1    7     1    4   1     3                                                     ρ(r) =          Mij Bi Bj .                  (C11)
+            OH+        1    6     1    4   1     5                                                              ij=1
+             NH        1    7     1    4   1     7                                       ⃓         ⃓
+                                                                                              ⟩︁        ⟩︁
+             LiB       1    2     1    3   1     6                          Substituting ⃓ΨFCI and ⃓ΨSCI for |Φ⟩ yields
+             FH        1    5     1    5   1    20
+            BeH2       1    3     1    3   1     4                                             ND
+                                                                                               ∑︂                                  N
+                                                                                                                                   ∑︂
+            NH+ 2      1    2     1    5   1    20                           ρ   FCI
+                                                                                       (r) =          Mij Ci Cj , ρ  SCI
+                                                                                                                           (r) =          Mij ci cj . (C12)
+            CH2        1    5     1    6   1    30                                             ij=1                                ij=1
+            BH3        1    3     1    5   1    40
+            CH3       4/5 6      4/5 20    1    40                             The SCI error is ∆(r) = ρSCI (r) − ρFCI (r). Using
+            H2 O       1    3     1    6   1    40                          Eq. (C12) and Mnm = Mmn (proving this symmetry is
+                                                                            straightforward) yields
+TABLE VIII. UV/IR ϵ cutoffs for Tables II, III, VI, and VII,
+multiplied by 103 /106 .                                                                 N                                          ND
+                                                                                         ∑︂                                         ∑︂
+                                                                              ∆=                Mnm (cn cm − Cn Cm ) −                        Mnm Cn Cm
+                                                                                        nm=1                                   nm=N +1
+                                                                                                                N
+                                                                                                                ∑︂      ND
+                                                                                                                        ∑︂
+                                                                                                           −2                  Mnm Cn Cm .          (C13)
+Substituting Eq.     (C3) and defining    a†nα amα |i⟩    =   |inm ⟩                                            n=1 m=N +1
+
+
+
+                                                                       13
+
+=== PAGE 14 ===
+                                 The Electron Density from Selected Configuration Interaction
+
+        System Atom          x          y          z                   Applying this approximation to Eq. (C10) yields
+                Li             0            0         0
+          Li2
+                Li             0            0    2.6730                               K
+                Be             0            0         0
+                                                                                     ∑︂
+          Be2                                                            Mij ∼ 2            ⟨i|jnn ⟩ ϕn (r)2 =
+                Be             0            0    2.4500
+                                                                                     n=1
+                B              0            0         0
+          B2                                                                       ∑︂                             ∑︂
+                B              0            0    1.5900                        2           ⟨i|jnn ⟩ ϕn (r)2 + 2           ⟨i|jnn ⟩ ϕn (r)2 ,   (C15)
+                Li             0            0         0                            n∈|j⟩                          n∈|j⟩
+                                                                                                                   /
+         LiH
+                H              0            0    1.5950
+                B              0            0         0                where n ∈ |j⟩ and n ∈    / |j⟩ denote orbitals of |j⟩ occupied
+          BH
+                H              0            0    1.2320                and unoccupied by an α electron, respectively. For unoccu-
+                O              0            0         0                pied orbitals, ⟨i|jnn ⟩ = 0. For occupied orbitals, |jnn ⟩ = |j⟩,
+         OH+
+                H              0            0    1.0270                so ⟨i|jnn ⟩ = δij . Therefore
+                N              0            0         0
+          NH
+                H              0            0    1.0360                                        ∑︂
+                B              0            0         0                          Mij ∼ 2δij        ϕn (r)2 = 2δij ρα
+                                                                                                                   j (r),         (C16)
+          LiB                                                                                    n∈|j⟩
+                Li             0            0    2.3300
+                F              0            0         0
+          FH                                                           where ρα
+                H              0            0    0.9168                       j (r) is the α spin density of determinant |j⟩ (ρ =
+
+         sFH
+                F              0            0         0                ρα + ρβ ). Plugging into Eq. (C13) yields
+                H              0            0         2
+                Be             0            0         0                              N
+                                                                                     ∑︂                                   ND
+                                                                                                                          ∑︂
+         BeH2   H              0            0    1.3302                 ∆(r) ∼ 2           (c2n − Cn2 )ρα
+                                                                                                        n (r) − 2                Cn2 ρα
+                                                                                                                                      n (r). (C17)
+                H              0            0   −1.3302                             n=1                              n=N +1
+                N              0            0    0.0587
+         NH+2   H              0       0.9843   −0.2055                The error has two sources: incorrect variational coefficients
+                H              0      −0.9843   −0.2055                and neglected perturbative determinants. To determine
+                C              0            0    0.1091                which dominates, we expand the FCI coefficients to first
+         CH2    H              0       0.9762   −0.3273                order using Eq. (C2):
+                H              0      −0.9762   −0.3273
+                B              0            0         0                                                   ND
+                                                                                                          ∑︂
+                H              0       1.1872         0                                    ∆(r) ∼ −2               ∆Cn2 ρα
+         BH3                                                                                                             n (r).                (C18)
+                H         1.0282      −0.5936         0                                                  n=N +1
+                H        −1.0282      −0.5936         0
+                C              0            0         0                The dominant error is perturbative.
+                H              0       1.0705         0                                           ∫︁                   α
+         CH3
+                H         0.9270      −0.5352         0                ∫︁ Theα L1 error is L1 = dr |∆(r)|. Since ρn (r) ≥ 0,
+                                                                          dr ρn (r) = Nα , and N = 2Nα for closed shells,
+                H        −0.9270      −0.5352         0
+                O              0            0    0.1128                               ND                      ND
+                                                                                                                          (︄ ⟨︁ ⃓ ⃓      ⟩︁ )︄2
+         H2 O   H              0       0.7515   −0.4512                               ∑︂                      ∑︂               n⃓H ⃓ΨSCI
+                H              0      −0.7515   −0.4512                  L1 ∼ N                ∆Cn2 = N                                         .
+                                                                                                                             E SCI − Hnn
+                C              0            0         0                             n=N +1                  n=N +1
+                H         0.6244       0.6244    0.6244                                                                       (C19)
+         CH4    H        −0.6244      −0.6244    0.6244                Restoring the notation of the main text, we recover Eq.
+                H        −0.6244       0.6244   −0.6244                (31). The closed-shell assumption merely simplifies the al-
+                H         0.6244      −0.6244   −0.6244                gebra. The two nontrivial assumptions are orbital localiza-
+                                                                       tion and that Ω is sufficiently close to 1 for ENPT to work.
+     TABLE IX. Molecular geometries in Angstroms.
+
+
+
+  We simplify the exact SCI error by assuming localized
+orbitals:
+            ∫︂
+       1≫        dr |ϕn (r)ϕm (r)|,      n ̸= m.          (C14)
+
+
+Since we seek the integrated L1 error, we neglect ϕn ϕm
+cross terms in Eq. (C13). This approximation should be
+least accurate for atoms, yet works well even there (Sec.
+6 and Appendix A). Our calculations use natural orbitals,
+which may be more localized than canonical HF orbitals.
+
+
+                                                                  14
+
+=== PAGE 15 ===

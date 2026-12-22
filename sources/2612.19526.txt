@@ -1,0 +1,459 @@
+=== PAGE 1 ===
+                                                                Full diagonalization scheme for correlated quantum systems based on
+                                                                      cluster-projected matrix product state with tree network
+                                                                                               Hidehiro Saito∗ and Chisa Hotta†
+                                                                       Department of Basic Science, University of Tokyo, Meguro-ku, Tokyo 153-8902, Japan
+                                                                                                   (Dated: December 15, 2026)
+                                                                   We develop a scheme for approximate full-spectrum diagonalization of quantum many-body
+                                                                 Hamiltonians on N -site systems with local Hilbert-space dimension d, based on cluster-projected
+                                                                 matrix product states (CPMPS) arranged in a tree tensor network. The Hilbert space is grown
+                                                                 hierarchically by adding one site at a time and progressively partitioned into branches. At each
+                                                                 branching step, eigenstates with nearby energies are preferentially grouped into the same branch, as
+                                                                 they are expected to be more strongly mixed by newly introduced local interactions. This branching
+arXiv:2612.19526v1 [cond-mat.str-el] 12 Dec 2026
+
+
+
+
+                                                                 scheme keeps the dimension of each subspace bounded by a prescribed bond dimension D, limiting
+                                                                 each subsequent diagonalization to matrices of dimension at most dD. The resulting memory and
+                                                                 computational costs scale as O(N dD2 ) and O(dN D2 ), substantially reducing those of conventional
+                                                                 dense diagonalization, O(d2N ) and O(d3N ). We demonstrate the method for a 30-site spin-1/2
+                                                                 Heisenberg chain, with a Hilbert-space dimension of 230 ≈ 109 . Through a controlled scaling anal-
+                                                                 ysis in log D, we obtain the full profile of the many-body density of states and access real-time
+                                                                 dynamics at arbitrarily long times, enabling us to characterize the underlying spectral correlations.
+
+
+                                                      Introduction. Exact diagonalization (ED) is a funda-           cability primarily to MBL Hamiltonians, for which all
+                                                   mental numerical tool for solving large-scale eigenvalue          eigenstates obey an area-law entanglement scaling. The
+                                                   problems across a broad range of scientific fields [1]. In        DMRG-X algorithm can more precisely access a few hun-
+                                                   quantum many-body physics, it provides direct access to           dred excited states [16] while not the full spectrum, and
+                                                   the energy eigenvalues and eigenstates of finite-size sys-        the shift-invert ED providing the energy-resolved physi-
+                                                   tems [2, 3], whose Hamiltonian matrices generally grow            cal properties has a size limit of N ≲ 22 [12].
+                                                   exponentially with the system size N . In practice, how-             Here, we introduce a scheme that substantially reduces
+                                                   ever, one often needs only a small number of target               the computational time and memory requirements of ap-
+                                                   eigenstates or finite-temperature properties. A variety of        proximate full diagonalization. We partition the full
+                                                   methods have therefore been developed to access selected          Hilbert space into restricted subspaces in an iterative
+                                                   eigenstates and characterize finite-temperature behavior,         manner by increasing the system size using the tensor
+                                                   including Lanczos [4–6] and other Krylov-subspace meth-           network, which efficiently selects the optimal subspace
+                                                   ods, the density matrix renormalization group (DMRG)              to diagonalize the Hamiltonian projected onto it. The
+                                                   [7, 8], and quantum Monte Carlo [9, 10]. By contrast,             subspaces are branched into sectors that are energeti-
+                                                   computing the full set of eigenstates has traditionally           cally close to each other, while keeping their dimensions
+                                                   offered limited practical advantages relative to its pro-         within an affordable size. We demonstrate the capability
+                                                   hibitive computational cost, growing exponentially with           of this approach for a 30-site spin-1/2 Heisenberg anti-
+                                                   the system size N .                                               ferromagnetic chain, and disclose the whole profile of the
+                                                      Recently, however, interest in the full many-body spec-        density of states (DOS) for a Hilbert space of dimension
+                                                   trum has been growing, driven by the recognition that             2N ≈ 109 . The accuracy of the results is examined by
+                                                   fundamental properties of quantum many-body systems,              the thermodynamic properties in comparison with those
+                                                   particularly their long-time dynamics, are closely tied to        from other methods to within a few percent, and the real-
+                                                   the entire structure of their eigenstates. For example,           time dynamics reach the timescale of 1010 , far beyond the
+                                                   the question of whether a system thermalizes or remains           Heisenberg time, where the spectral form factor captures
+                                                   localized is intimately related to the eigenstate thermal-        the dip-to-plateau structure that characterizes the model.
+                                                   ization hypothesis (ETH) and many-body localization
+                                                                                                                        Cluster-projected MPS with tree network. We consider
+                                                   (MBL) [11, 12], respectively. Understanding the tran-
+                                                                                                                     a quantum many-body Hamiltonian on an N -site clus-
+                                                   sition between these behaviors therefore calls for a com-                             ∑︁
+                                                   prehensive characterization of the many-body spectrum,            ter, ĤN = ℓ ĥℓ , where each local operator ĥℓ acts on
+                                                   rather than access to only a few selected eigenstates [13].       at most a few sites. Each site has d local degrees of free-
+                                                      Tensor-network approaches to full-spectrum calcula-            dom described by a computational basis {|i⟩}di=1 . As a
+                                                   tions have also been explored [14–19]. However, these             first step, we consider a subsystem of n sites (< N ), de-
+                                                   approaches use tensors with relatively small bond dimen-          scribed by Ĥn . Suppose that we obtain D eigenstates,
+                                                                                                                           (n)
+                                                   sions, e.g. up to D = 256 in Ref. [19], limit their appli-        {|ψj ⟩}D      j=1 , represented by the yellow-shaded part of the
+                                                                                                                     cluster-projected MPS (CPMPS) in Fig. 1(a). In this
+                                                                                                                                                                       (n)
+                                                                                                                     representation, the matrix Vij = ⟨i|ψj ⟩, where |i⟩ =
+                                                   ∗ saito-hidehiro722@g.ecc.u-tokyo.ac.jp
+                                                                                                                     |i1 , i2 , · · · , in ⟩, satisfies the isometry condition V † V = I.
+                                                   † chisa@phys.c.u-tokyo.ac.jp
+                                                                                                                     This property holds for an arbitrary leftmost MPS block
+
+=== PAGE 2 ===
+                                                                                                                                2
+
+                                                                                                               ′
+                                                                      D = dn , the projection is exact and Ĥn+1    = Ĥn+1 . As n
+                                                                                                            n
+                                                                      increases, however, retaining all d states becomes pro-
+                                                                      hibitive, making the reduction to D ≪ dn essential. We
+                                                                      thus set D as a control parameter of the approximation.
+                                                                      Up to the subsystem size of n ≤ nex = logd D, we per-
+                                                                      form a full ED according to the above mentioned process
+                                                                      by replacing D to dn , and when n > nex , we branch the
+                                                                      Hilbert space into D dimensional subspaces.
+                                                                         Figure 1(c) illustrates the tensor-network structure for
+                                                                      d = 2, where the branches collectively represent the 2N
+                                                                                                           ′
+                                                                      eigenstates of the Hamiltonian ĤN      projected onto that
+                                                                      subspace. Each branch at the right end contains D eigen-
+                                                                      states and, when extracted, has the isometric structure
+                                                                      shown in Fig. 1(a). The leftmost n(≤ nex ) sites store
+                                                                      all 2n eigenstates obtained by full ED, and at n > nex ,
+                                                                      adding one site enlarge the space to 2D, which is divided
+                                                                      into two branches after the diagonalization, nominally re-
+                                                                      taining D eigenstates in each. At subsequent steps, only
+                                                                      a 2D-dimensional matrix needs to be diagonalized.
+                                                                         The branching is performed by dividing the 2D eigen-
+                                                                      states into lower- and upper-energy groups. States de-
+                                                                      generate due to symmetries, such as total spin or total
+                                                                      S z , are kept together, so the actual number of states per
+                                                                      branch may deviate slightly from D. For d > 2, the
+FIG. 1. (a) CPMPS representation of D different eigenstates           same strategy yields d branches while keeping D approx-
+    (N )         (i )
+{|Ψj ⟩}. Aℓ ℓ denotes the tensor at physical site ℓ, where            imately constant. Although other branching schemes are
+iℓ = 1, · · · , d represents the vertical leg: for ℓ ≤ nex , it has   possible, this choice controls the computational cost and
+dℓ−1 ×d×dℓ , and for ℓ ≥ nex +1, D×d×D. The area enclosed             prevents the Hilbert-space dimension from growing expo-
+in yellow is a set (min(dn , D)) of eigenstates of the n-site sub-    nentially along each branch. The isometric MPS struc-
+system, which is exact if n ≤ nex . The bottom-left panel il-         ture makes this branching possible.
+lustrates the isometric structure, which holds for an arbitrary          The underlying idea is that the local operator ĥn+1
+CPMPS block [1 : n′ ] cut out from the left. (b) Iterative diag-
+                                                                      acts nontrivially only on a subsystem of order-one size
+onalization step upon adding site n + 1 to the n-site system.
+For n ≤ nex , the full Hilbert space is constructed iteratively       and can efficiently mix states of the [1 : n] block that are
+by this procedure. At n = nex + 1 and beyond, branching is            close in energy, as expected for standard local Hamilto-
+introduced to reduce the enlarged bond dimension. (c) Tree-           nians. In exceptional cases, nearby eigenstates may not
+network structure representing the approximate full set of dN         be strongly connected by local operators, requiring alter-
+eigenstates of the N -site Hamiltonian. Each branch (e.g., the        native strategies for grouping the D states into branches.
+shaded region) has the CPMPS structure shown in (a). Here,            Nevertheless, this heuristic selection avoids finely opti-
+we illustrate branching for d = 2, where the bond dimension           mizing the retained basis among numerous possibilities
+before projection is Dd. Dividing this space into d branches          and facilitates the full diagonalization.
+at each step keeps the bond dimension of each branch fixed
+                                                                         Our approach differs from conventional DMRG [7, 8],
+at D.
+                                                                      which uses MPS as a variational ansatz. In standard
+                                                                      DMRG, the D states of the left block with the largest
+                                                                      Schmidt weights are retained to optimize a target ground
+[1 : n′ ] in the CPMPS construction. Thus, V defines an
+                                                                      state of Ĥn′ . This truncation targets a single state,
+orthonormal     basis for a D-dimensional subspace of the
+         ′                                                            whereas our approach constructs a subspace for repre-
+full dn computational space, and gives the projection
+                                                                      senting the full set of eigenstates.
+operator P = V V † .
+                                                                         The CPMPS approach requires O(N dD2 ) memory and
+   When one more site is added, the Hamiltonian becomes
+                                                                      O(dN D2 ) computational time [20]. Different branches
+Ĥn+1 = Ĥn + ĥn+1 , where ĥn contains the terms involv-            can also be processed in parallel, much like indepen-
+ing site n. The enlarged Hilbert space is spanned by                  dent Monte Carlo simulations. By contrast, conven-
+    (n)
+{|ψj ⟩} ⊗ {|in+1 ⟩} and has dimension Dd. Because of                  tional dense diagonalization based on Householder trans-
+the isometry of the left MPS block, contractions involv-              formations requires O(d2N ) memory and O(d3N ) com-
+ing sites not acted on by ĥn+1 reduce to identity oper-              putational operations. Thus, keeping D controlled sub-
+ators, allowing its matrix elements to be evaluated effi-             stantially reduces both memory usage and computational
+ciently. We then diagonalize the Hamiltonian projected                time, providing an exponential advantage over conven-
+                                       ′
+within that Dd-dimensional space, Ĥn+1     = (P Ĥn P ) ⊗            tional dense diagonalization.
+Id + (P ⊗ Id )ĥn+1 (P ⊗ Id ) as shown in Fig. 1(b). For                 Demonstration. We demonstrate our CPMPS method
+
+=== PAGE 3 ===
+                                                                                                                                     3
+
+
+
+
+FIG. 2. Density of states g(E) of the quantum spin-1/2 Heisenberg antiferromagnetic chain obtained by CPMPS, where the
+discreteness of E is set to ∆E = 0.01 for (a)(b)(d) and ∆E = 0.05 for (c). (a) N = 30 with D = 213 , branching from site 14.
+Solid lines for different Stot are the results of the kernel ridge regression. (b) N = 30 results using CPMPS after extrapolating
+with D. The inset shows the magnified plots at low- and high-energy parts. (c) N = 20 exact solution. (d) N = 20 results
+using CPMPS after extrapolating   ∑︁ with D. In all plots, g(E, Stot ) with different Stot are represented by different colors, and the
+total density of states g(E) = 15   Stot =0 g(E, Stot ) is shown as their cumulative distribution. The black lines in (b)(c)(d) show
+the function g = C(E − Emin )αN (Emax − E)βN with α = 2β = 0.286.
+
+
+  (a)                                                                set of 2N −13 /288 ≈ 455 branches, within the time cost of
+                                                                     at most 20 hours.
+                                                                        The first question is whether the CPMPS provides
+                                                                     sufficient accuracy for full-spectrum diagonalization.
+                                                                     For N = 30 and D = 213 , we obtain a ground-
+                                                                     state energy of Emin = −13.11135575515889, in ex-
+                                                                                                                          DMRG
+                                                                     cellent agreement with the DMRG result, Emin                 =
+  (b)
+                                                                     −13.111355758603077, obtained with a maximum bond
+                                                                     dimension of 200. To further assess the accuracy of
+                                                                     the eigenstates, we calculate the energy variance, σℓ2 =
+                                                                         2
+                                                                     ⟨ĤN  ⟩ℓ − ⟨ĤN ⟩2ℓ , which vanishes for exact eigenstates and
+                                                                     thus provides a self-validating measure of accuracy. Fig-
+                                                                     ure 5(a) in Appendix A shows the variances of the lowest
+                                                                     1000 states for system sizes up to N = 60. We find that
+                                                                     σℓ2 /(N − 1 − log2 D) ≲ 10−2 , and falls below 10−6 for
+                                                                     the lowest-energy manifolds. For weakly correlated local
+FIG. 3. (a) Specific heat C and (b) the magnetic suscep-             contributions following the law of large numbers, the vari-
+tibility χ at finite temperature for 30-site spin-1/2 antiferro-     ance would generally be expected to grow linearly with
+magnetic Heisenberg chain. The red line shows the result of          N . The log2 D correction, which is itself of order N ,
+the full ED using CPMPS with a tree network, blue broken
+                                                                     moderates this growth by a few factors. Remarkably, the
+line shows the result of the same model using TEBD and pu-
+rification, and the green broken line shows the TPQ method.
+                                                                     ground-state accuracy remains high even for large sys-
+The black line is the exact result in the thermodynamic limit        tems, with σℓ2 /N ≲ 10−6 , whereas the variances increase
+N → ∞ obtained by the Bethe ansatz and field theory, which           for higher excited states.
+are taken from [21] for C and from [22] for χ.                          The density of states (DOS) g(E, Stot , D) is obtained
+                                                                     by counting the number of eigenstates En within the
+                                                                     range E − ∆E                     ∆E
+                                                                                  2 ≤ En ≤ E + 2 with ∆E = 0.01, for
+                                                                     different total spin Stot sectors. Since the artifact of
+with the spin-1/2 antiferromagnetic Heisenberg chain on              keeping D by orders of magnitude smaller may not be
+an open boundary condition (OBC), with ĥℓ = Ŝℓ−1 · Ŝℓ ,           neglected, we perform a scaling analysis in terms of D
+where Ŝℓ is the quantum spin-1/2 operator on site ℓ.                (see Appendix B); We smooth out the data using ker-
+We notice here that the periodic boundary conditions                 nel ridge regression [24, 25] method, (e.g. the solid line
+can also be applied by adding the boundary term with                 of Fig. 2(a)) for a series of g(E, Stot , D) in the range
+a comparable cost. We perform the full ED for D =                    of D = 29 − 213 , and find that g at each energy sector
+29 − 213 by exploiting the SU(2) symmetry to reduce the              scales precisely linearly with log2 D. The results of tak-
+numerical cost up to 1/5. For D = 213 , 2N −13 = 131, 072            ing D → 2N −1 , which is the ideal full ED limit without
+branches are divided into 288 sets, and calculated each              branching, are shown in Fig. 2(b). To test the validity of
+
+=== PAGE 4 ===
+                                                                                                                                         4
+
+
+
+
+FIG. 4.     Spectral form factor (SFF) for the spin-1/2 antiferromagnetic Heisenberg chain, obtained from the full set of
+eigenenergies. (a) N = 30 with D = 213 , branching from site 14. (b) N = 30 results using CPMPS after extrapolating with D.
+(c) N = 20 exact solution. (d) N = 20 results using CPMPS after extrapolating with D. The red thin line shows |⟨Ψ(0)|Ψ(t)⟩|2
+for timesteps of ∆(log10 t) = 0.001 up to t = 1010 for (a)(b) and for t = 105 for (c)(d), and the red thick line shows its average
+                                           ∫︁ 1.1t
+over the logarithmic time window, 0.2t  1
+                                             0.9t
+                                                   |⟨Ψ(0)|Ψ(t′ )⟩|2 dt′ . The blue line shows the Gaussian orthogonal ensemble (GOE)
+                                                                 (︂         (︂       )︂)︂
+prediction, ( Λ10 (2τ − τ ln(2τ + 1)) for 0 < τ ≤ 1 and Λ10 2 − τ ln 2τ        2τ +1
+                                                                                  −1
+                                                                                          for τ > 1 where τ = t/tH )[23]. The gray vertical
+and horizontal lines show the Heisenberg time tH and the long-time limit 1/Λ0 .
+
+
+scaling, we compare the N = 20 DOS after scaling with                  N = 30 data. Figure 3 shows the results in compar-
+the exact full ED results in Fig. 2(c), finding that the               ison with those from the time-evolving block decima-
+peak height differs at most by a few percent.                          tion (TEBD) [29, 30] and thermal pure quantum (TPQ)
+   The lowest and highest-energy parts of DOS in                       methods [31], where we find almost perfect agreement
+Fig. 2(b) inset show very different behavior; the low-                 within a few percent, except for χ at around T ∼ 0.5 − 1,
+energy spectrum is sparse, which originates from the des               which is difficult even between TEBD and TPQ that di-
+Cloizeaux-Pearson mode [26] that develops linearly, ac-                rectly target the single finite temperature wave function.
+companying the spinon continuum. The high-energy part                  We also show the exact solution of the N = ∞ result ob-
+has a smooth and dense DOS, corresponding to the −S z                  tained by the quantum transfer matrix method [21, 32],
+magnon excitation from the ferromagnetic fully polar-                  where we find that even at N = 30 there is a substantial
+ized state, for which the quadratic dispersion is respon-              finite-size effect at T ≲ 0.8.
+sible. Although these physical pictures are established,                 Real-time dynamics. Our full-spectrum approach en-
+how they may appear within the entire DOS was unclar-                  ables real-time evolution of arbitrary initial states over
+ified. Here, we find that the profile of the DOS is repro-             arbitrarily long times, provided that the initial state is ac-
+duced by the single analytic function,                                 curately represented within the truncated D-dimensional
+          g(E) = C(E − Emin )αN (Emax − E)βN ,                 (1)     space. Standard time-evolution methods, including time-
+                                                                       dependent DMRG [33], TEBD [29, 30], time-dependent
+with α, β = 0.286, 0.143, where Emin and Emax are the                  variational principle (TDVP) [34, 35], and other tensor-
+lowest and the highest energy and C is a normalization                 network methods [36, 37], are generally limited to t ≲ 10–
+factor [27] (see the solid line in Fig. 2(a)). This form               20 in units of the inverse energy scale. Krylov-subspace
+indicates that the entropy s(ϵ) = N1 ln g(E) is dominated              methods [38–40] typically reach times up to t ≲ 100.
+by the sum of low and high energy contributions; the low-                We calculate the spectral form factor (SFF),
+energy part is from the linear excitations with a spinon               |⟨Ψ(0)|Ψ(t)⟩|2 , using an initial state that equally super-
+continuum, εk = (π/2) sin k [28], featuring particle-hole              poses all basis states in the Stotz
+                                                                                                             = 0 sector: |Ψ(0)⟩ =
+pairs, which is expected to yield α′ = 0.39. The higher                  −1/2 ∑︁Λ0                      (︁ N )︁
+energy magnon excitations from the ferromagnetic state
+                                                                       Λ0         α=1 |α⟩, where Λ0 = N/2 . Figure 4(b) shows
+are described by the hard-core bosons with β ′ = 0.26.                 the SFF for N = 30, obtained using the D-extrapolated
+We expect that the interactions between these particles,               DOS. Previous studies for N = 18 [41] reported a weak
+not included in the effective theories, may suppress these             dip-ramp structure well below the Heisenberg time (tH ∼
+exponents to the observed values, where α = 2β indicates               104 ), followed by a plateau around t ∼ 102 ; the dip-ramp
+twice as large the entropy for spinons against magnons.                becomes more pronounced in the presence of randomness.
+  Thermodynamic quantities. The temperature T de-                        To assess the accuracy, Figs. 4(c) and 4(d) compare the
+pendent specific heat C(T ) and susceptibility χ(T ) are               exact SFF for N = 20 with the CPMPS result after finite-
+derived from our g(E) after the D scaling based on the                 D extrapolation. Both show qualitatively similar be-
+
+=== PAGE 5 ===
+                                                                                                                                5
+
+havior, although the CPMPS result exhibits a smoother            several D at fixed E and Stot . The data are on the line
+ramp and reaches quasi-periodic dynamics at later times.         gker = a log2 D + b, where the slope a and its standard
+This difference likely reflects insufficient data for reliable   deviation ∆a rescaled by amax = maxE a are shown in
+extrapolation, as the number of data points is only about        the inset. In the intermediate energy region, |∆a/a| is
+1/210 ≈ 1/1000 of that for N = 30. We also calculate             substantially small, while in the low- and high-energy re-
+the finite-D SFF directly from the full set of eigenstates        (a)
+(Fig. 4(a)). The dip-ramp structure becomes more pro-
+nounced with increasing D, suggesting that it originates
+from correlations between levels belonging to different
+branches, which are better captured by the D extrapola-
+tion.
+   Conclusion. Using the present projection-based iter-
+ative diagonalization, we obtain the density of states
+(DOS) of a spin-1/2 Heisenberg chain at a system size
+beyond the reach of conventional exact diagonalization
+on current computers. In classical statistical mechanics,
+histogram-based Monte Carlo methods are well estab-
+lished for sampling the DOS, enabling the calculation of
+thermodynamic properties and the study of first-order
+phase transitions [42, 43]. Our approach may provide
+a quantum counterpart to these methods. Originally de-            (b)
+veloped to obtain exact solutions of frustration-free mod-
+els [44, 45], the CPMPS framework is naturally extended
+here to approximate the full many-body spectrum. This
+extension exploits the projection-based organization of
+the Hilbert space to substantially reduce the computa-
+tional cost.
+   Acknowledgments. The work is supported by JSPS
+KAKENHI Grants No.              JP26K00627, JP26H00635
+JP21H05191, and JP21K03440 from the Ministry of Ed-
+ucation, Science, Sports and Culture of Japan. H.S. is
+supported by the JSPS fellowship No. JP25KJ0762. The
+author thanks the Supercomputer Center, Institute for
+Solid State Physics, University of Tokyo for the use of
+System B.                                                        FIG. 5.     (a)The energy variance σℓ2 = ⟨ĤN   2
+                                                                                                                   ⟩ℓ − ⟨ĤN ⟩2ℓ ,
+                                                                 averaged over the 1, 100, and 1000 lowest-energy eigenstates
+                                                                 at the lowest-energy branch for the spin-1/2 antiferromag-
+             Appendix A: Energy variance                         netic Heisenberg chain for D = 8192. (b) gker (D) rescaled by
+                                                                 gker (D = 29 ) for several D at fixed E and Stot for N = 30.
+   Figure 5(a) shows the energy variance averaged over           The lines show the fittings gker = a log2 D+b. The inset shows
+                                                                 the slope a rescaled by amax = maxE a at fixed Stot . The er-
+the 1, 100, and 1000 lowest energy states of the lowest-
+                                                                 ror bar in the vertical direction shows its standard deviation
+energy branch scaled by N − 1 − log2 D of the spin-1/2           ∆a/amax . The black line shows the fitting a = ξ1 |E − E0 |ξ2
+antiferromagnetic Heisenberg model with D = 213 . As             with E0 = Emin or Emax .
+already mentioned in the main text, the energy variance
+for the ground state shows σℓ2 /(N − 1 − log2 D) ≲ 10−6
+for N ≲ 50, which means that the ground state has high
+accuracy. The higher excited states have larger variance.
+
+                                                                 gion, |∆a/a| is comparatively large. For the latter case,
+              Appendix B: finite D scaling                       we fit it with the polynomial function, a = ξ1 |E − E0 |ξ2
+                                                                 with the minimum or maximum energy E0 = Emin and
+  Figure 5(b) shows the DOS smoothened by the ker-               Emax , respectively. Taking D → 2N −1 , we obtain the
+nel ridge regression gker (D) rescaled by gker (D = 29 ) for     density of states shown in Fig. 2(a).
+
+
+
+
+ [1] A. Weiße and H. Fehske, Exact Diagonalization                      (Springer Berlin Heidelberg) pp. 529–544.
+     Techniques, in Computational Many-Particle Physics
+
+=== PAGE 6 ===
+                                                                                                                                  6
+
+ [2] J. C. Bonner and M. E. Fisher, Linear Magnetic Chains              which costs O(d3 D3 ). By multiplying these two, the total
+     with Anisotropic Coupling, Physical Review 135, A640               computational cost is O(dN −m d3 D3 ) = O(dN D2 ).
+     (1964).                                                       [21] A. Klümper, The spin-1/2 Heisenberg chain: thermody-
+ [3] H. Q. Lin, Exact diagonalization of quantum-spin mod-              namics, quantum criticality and spin-Peierls exponents,
+     els, Phys. Rev. B 42, 6561 (1990).                                 The European Physical Journal B 5, 677 (1998).
+ [4] C. Lanczos, An iteration method for the solution of the       [22] S. Eggert, I. Affleck, and M. Takahashi, Susceptibility of
+     eigenvalue problem of linear differential and integral op-         the spin 1/2 Heisenberg antiferromagnetic chain, Phys.
+     erators, Journal of Research of the National Bureau of             Rev. Lett. 73, 332 (1994).
+     Standards 45, 255 (1950).                                     [23] M. Mehta, Random Matrices (Elsevier, 1991).
+ [5] A. M. Läuchli, J. Sudan, and R. Moessner, S = 21 kagome      [24] A. E. Hoerl and R. W. Kennard, Ridge Regression: Bi-
+     Heisenberg antiferromagnet revisited, Phys. Rev. B 100,            ased Estimation for Nonorthogonal Problems, Techno-
+     155142 (2019).                                                     metrics 12, 55 (1970).
+ [6] A. Wietek, S. Capponi, and A. M. Läuchli, Quantum            [25] T. Hofmann, B. Schölkopf, and A. J. Smola, Kernel meth-
+     Electrodynamics in 2 + 1 Dimensions as the Organizing              ods in machine learning, The Annals of Statistics 36,
+     Principle of a Triangular Lattice Antiferromagnet, Phys.           10.1214/009053607000000677 (2008).
+     Rev. X 14, 021010 (2024).                                     [26] J. des Cloizeaux and J. J. Pearson, Spin-Wave Spectrum
+ [7] S. R. White, Density matrix formulation for quantum                of the Antiferromagnetic Linear Chain, Phys. Rev. 128,
+     renormalization groups, Phys. Rev. Lett. 69, 2863 (1992).          2131 (1962).
+                                                                                        N
+ [8] S. R. White, Density-matrix algorithms for quantum            [27] C = (E −E 2 )αN +βN +1 Γ(αN  Γ(αN +βN +2)
+                                                                                                                    .
+                                                                                max   min               +1)Γ(βN +1)
+     renormalization groups, Phys. Rev. B 48, 10345 (1993).
+                                                                   [28] T. Yamada, Fermi-Liquid Theory of Linear Antiferro-
+ [9] A. W. Sandvik and J. Kurkijärvi, Quantum Monte Carlo
+                                                                        magnetic Chains, Progress of Theoretical Physics 41, 880
+     simulation method for spin systems, Phys. Rev. B 43,
+                                                                        (1969).
+     5950 (1991).
+                                                                   [29] G. Vidal, Efficient Classical Simulation of Slightly En-
+[10] A. W. Sandvik, A. Avella, and F. Mancini, Computa-
+                                                                        tangled Quantum Computations, Phys. Rev. Lett. 91,
+     tional Studies of Quantum Spin Systems, in AIP Confer-
+                                                                        147902 (2003).
+     ence Proceedings (AIP, 2010) pp. 135–338.
+                                                                   [30] G. Vidal, Classical Simulation of Infinite-Size Quantum
+[11] A. Pal and D. A. Huse, Many-body localization phase
+                                                                        Lattice Systems in One Spatial Dimension, Phys. Rev.
+     transition, Phys. Rev. B 82, 174411 (2010).
+                                                                        Lett. 98, 070201 (2007).
+[12] D. J. Luitz, N. Laflorencie, and F. Alet, Many-body local-
+                                                                   [31] S. Sugiura and A. Shimizu, Canonical Thermal Pure
+     ization edge in the random-field Heisenberg chain, Phys.
+                                                                        Quantum State, Phys. Rev. Lett. 111, 010401 (2013).
+     Rev. B 91, 081103 (2015).
+                                                                   [32] A. Klümper and D. C. Johnston, Thermodynamics of the
+[13] P. Sierant, M. Lewenstein, A. Scardicchio, L. Vidmar,
+                                                                        Spin- 1/2 Antiferromagnetic Uniform Heisenberg Chain,
+     and J. Zakrzewski, Many-body localization in the age of
+                                                                        Phys. Rev. Lett. 84, 4701 (2000).
+     classical computing, Reports on Progress in Physics 88,
+                                                                   [33] S. R. White and A. E. Feiguin, Real-Time Evolution Us-
+     026502 (2025).
+                                                                        ing the Density Matrix Renormalization Group, Phys.
+[14] A. Chandran, J. Carrasquilla, I. H. Kim, D. A. Abanin,
+                                                                        Rev. Lett. 93, 076401 (2004).
+     and G. Vidal, Spectral tensor networks for many-body
+                                                                   [34] J. Haegeman, J. I. Cirac, T. J. Osborne, I. Pižorn, H. Ver-
+     localization, Phys. Rev. B 92, 024201 (2015).
+                                                                        schelde, and F. Verstraete, Time-Dependent Variational
+[15] M. Friesdorf, A. H. Werner, W. Brown, V. B. Scholz, and
+                                                                        Principle for Quantum Lattices, Phys. Rev. Lett. 107,
+     J. Eisert, Many-Body Localization Implies that Eigenvec-
+                                                                        070601 (2011).
+     tors are Matrix-Product States, Phys. Rev. Lett. 114,
+                                                                   [35] J. Haegeman, C. Lubich, I. Oseledets, B. Vandereycken,
+     170505 (2015).
+                                                                        and F. Verstraete, Unifying time evolution and optimiza-
+[16] V. Khemani, F. Pollmann, and S. L. Sondhi, Obtain-
+                                                                        tion with matrix product states, Phys. Rev. B 94, 165116
+     ing Highly Excited Eigenstates of Many-Body Localized
+                                                                        (2016).
+     Hamiltonians by the Density Matrix Renormalization
+                                                                   [36] M. C. Bañuls, M. B. Hastings, F. Verstraete, and J. I.
+     Group Approach, Phys. Rev. Lett. 116, 247204 (2016).
+                                                                        Cirac, Matrix Product States for Dynamical Simulation
+[17] F. Pollmann, V. Khemani, J. I. Cirac, and S. L. Sondhi,
+                                                                        of Infinite Chains, Phys. Rev. Lett. 102, 240603 (2009).
+     Efficient variational diagonalization of fully many-body
+                                                                   [37] M. Frı́as-Pérez and M. C. Bañuls, Light cone tensor
+     localized Hamiltonians, Phys. Rev. B 94, 041116 (2016).
+                                                                        network and time evolution, Phys. Rev. B 106, 115117
+[18] D. Pekker and B. K. Clark, Encoding the structure of
+                                                                        (2022).
+     many-body localization with matrix product operators,
+                                                                   [38] I. A. Maceira and A. M. Lauchli, Thermalization Dy-
+     Phys. Rev. B 95, 035116 (2017).
+                                                                        namics in Closed Quantum Many Body Systems: a Pre-
+[19] T. B. Wahl, A. Pal, and S. H. Simon, Efficient Repre-
+                                                                        cision Large Scale Exact Diagonalization Study (2025),
+     sentation of Fully Many-Body Localized Systems Using
+                                                                        arXiv:2409.18863 [quant-ph].
+     Tensor Networks, Phys. Rev. X 7, 021018 (2017).
+                                                                   [39] T. J. Park and J. C. Light, Unitary quantum time evo-
+[20] The memory usage and the computational time are eval-
+                                                                        lution by iterative Lanczos reduction, The Journal of
+     uated as follows. Each CPMPS has tensors with dimen-
+                                                                        Chemical Physics 85, 5870 (1986).
+     sion up to d × D × D. When we compute one branch, we
+                                                                   [40] M. Hochbruck and C. Lubich, On Krylov Subspace Ap-
+     only need to retain one CPMPS. That is why the mem-
+                                                                        proximations to the Matrix Exponential Operator, SIAM
+     ory usage is O(N dD2 ). As for the computational cost, if
+                                                                        Journal on Numerical Analysis 34, 1911 (1997).
+     we assume D = dm with integer m, the branching starts
+                                                                   [41] T. L. M. Lezama, E. J. Torres-Herrera, F. Pérez-Bernal,
+     at site m + 1 and the total number of branching is 1 + d +
+                                                                        Y. Bar Lev, and L. F. Santos, Equilibration time in
+     d2 + · · · + dN −m = (dN −m+1 − 1)/(d − 1). In each branch-
+                                                                        many-body quantum systems, Phys. Rev. B 104, 085117
+     ing process, we diagonalize the dD-dimensional matrix,
+
+=== PAGE 7 ===
+                                                                                                                         7
+
+     (2021).                                                   [44] H. Saito and C. Hotta, Exact Matrix Product States
+[42] F. Wang and D. P. Landau, Efficient, Multiple-Range            at the Quantum Lifshitz Tricritical Point in a Spin-1/2
+     Random Walk Algorithm to Calculate the Density of              Zigzag-Chain Antiferromagnet with Anisotropic Γ Term,
+     States, Phys. Rev. Lett. 86, 2050 (2001).                      Phys. Rev. Lett. 132, 166701 (2024).
+[43] F. Wang and D. P. Landau, Determining the density of      [45] H. Saito and C. Hotta, Cluster-projected matrix product
+     states for classical statistical models: A random walk         state: Framework for engineering exact quantum many-
+     algorithm to produce a flat histogram, Phys. Rev. E 64,        body ground states in one and two dimensions, Phys.
+     056101 (2001).                                                 Rev. Res. 7, 013086 (2025).
+
+=== PAGE 8 ===

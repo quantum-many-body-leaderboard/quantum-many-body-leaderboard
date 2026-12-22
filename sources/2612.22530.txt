@@ -1,0 +1,1781 @@
+=== PAGE 1 ===
+                                                                                                                                                                   1
+
+
+
+
+                                            ARCQML: A Rust-native Quantum Machine
+                                                    Learning Framework
+                                                Songtao Liu1 , Xiangzhen Zhou1,2,* , Fanxu Meng2,* , Zhengyi Liu1 , Mingyu Huang1 ,
+                                                 Xianglong Liu1 , Shenggang Ying3 , Guolong Cui1 , Zihao Liu1 , and Jinlong Chen1
+                                                                                      1
+                                                                                          Arclight Quantum Computing Inc.
+                                                                                             2
+                                                                                                 Nanjing Tech University
+                                                                           3
+                                                                               Institute of Software, Chinese Academy of Sciences
+                                                               *
+                                                                   Corresponding authors: zhouxiangz@qq.com, mengfanxuchina@163.com
+arXiv:2612.22530v1 [quant-ph] 14 Dec 2026
+
+
+
+
+                                                                                                       Abstract
+                                                 Variational Quantum Algorithms (VQAs) combine a quantum ansatz with classical optimization of a task-
+                                            dependent loss function. To simplify their implementation, we present ARCQML, a quantum machine learning
+                                            framework implemented natively in Rust. ARCQML provides core capabilities for quantum circuit construction,
+                                            state vector simulation, observable expectation evaluation, automatic differentiation, and parameter optimization.
+                                            ARCQML supports single-state and batched-state vector simulation and represents observables as real linear
+                                            combinations of Pauli strings. During gradient-based optimization, expectation values are returned as differentiable
+                                            tensors that can be directly composed with classical operations and loss functions. Reverse-mode automatic
+                                            differentiation propagates the derivatives of loss function through the classical operations, while a customized
+                                            adjoint backward rule computes the gradients of circuit parameters. ARCQML supports applications including
+                                            Variational Quantum Eigensolver (VQE), Quantum Neural Network (QNN), quantum state analysis, unitary syn-
+                                            thesis, etc. We benchmark ARCQML against four baseline quantum machine learning frameworks: MindQuantum,
+                                            PennyLane, TensorCircuit, and TensorFlow Quantum. Across 27 shared VQE benchmark configurations covering
+                                            six molecular systems with 4–14 qubits and 6–134 circuit layers, ARCQML achieves average speedups of
+                                            up to 4.17× and uses as little as approximately 1/90 of the peak resident memory required by the selected
+                                            baseline quantum frameworks. For ten-qubit QNN across 25 configurations with 1–40 circuit layers and 4–
+                                            64 CPU workers, ARCQML achieves average training speedups of up to 51.89×. These results demonstrate
+                                            ARCQML’s high computational eﬀiciency across the evaluated workloads. The source code is available at
+                                            https://quantumquill.arclightquantum.com/en/modules/arcqml/index.html.
+
+                                                                                                     Index Terms
+                                                 Quantum Machine Learning, Variational Quantum Algorithms, State Vector Simulation, Automatic Differen-
+                                            tiation.
+
+=== PAGE 2 ===
+                                                                   2
+
+
+
+                                             CONTENTS
+
+I     Introduction and Framework Overview                         3
+
+II    Related Works                                                4
+
+III   Core Elements of ARCQML                                     5
+
+IV    Forward State Vector Simulation and Execution                7
+
+V     Reverse-Mode Differentiation and Variational Optimization   12
+
+VI    Representative Application Workflows                        15
+
+VII   Experimental Evaluation and Reproducibility                 19
+
+VIII Limitations and Future Directions                            22
+
+IX    Conclusion                                                  25
+
+Acknowledgments                                                   25
+
+References                                                        25
+
+=== PAGE 3 ===
+                                                                                                                                                 3
+
+
+
+                                        I. INTRODUCTION AND FRAMEWORK OVERVIEW
+   Quantum computing provides a new computational model based on quantum superposition, interference, and
+entanglement, and offers advantages for some specific problems in chemistry, optimization, simulation, and
+machine learning [1], [2], [3]. However, currently available quantum computers remain constrained by limited
+qubit counts, gate errors, and restricted circuit depth. In today’s Noisy Intermediate-Scale Quantum (NISQ)
+stage, Variational Quantum Algorithms (VQAs) [4], such as Variational Quantum Eigensolver (VQE) [5] and
+Quantum Approximate Optimization Algorithm (QAOA) [6], have become an important practical approach. Such
+VQAs use parameterized quantum circuits (PQCs) to prepare trial states, and then evaluate a task-dependent loss
+function using expectation values of selected observables. A classical optimizer updates the trainable parameters
+with the aim of minimizing this loss function.
+   A practical framework for gradient-based simulation of VQAs needs to support parameterized circuit con-
+struction, observable representation, state vector simulation, expectation value evaluation, gradient computation,
+and parameter optimization. For quantum machine learning tasks, initial quantum states, circuit parameters, and
+observable expectation values should be flexibly composable with classical tensor operations and loss functions.
+In addition, many tasks require a shared PQC to be evaluated on multiple input states, making batched-state
+simulation an important consideration.
+   To address these challenges, we present ARCQML, a Rust-native quantum machine learning framework for
+constructing PQCs, simulating their execution, and optimizing their parameters. ARCQML provides a native
+Rust API and an optional Python API extension for common workflows. It integrates circuit construction,
+parameter management, Pauli-sum observables, state vector simulation, automatic differentiation, loss functions,
+and classical optimizers into a unified workflow. This design provides a common differentiable programming
+environment while allowing users to control the quantum state and circuit execution explicitly.
+   A central design of ARCQML is that, in addition to circuit parameters, both initial quantum states and
+quantum expectation values can participate in the classical differentiable computation graph. An initial state
+may be constructed from the output of an upstream classical neural network, while the expectation values
+produced by quantum circuit execution can serve as differentiable inputs to subsequent classical network layers
+and loss functions. This enables quantum and classical components to be composed into a unified end-to-
+end model. During reverse-mode automatic differentiation, gradients are propagated through the entire hybrid
+computation graph, while a customized adjoint method is used to eﬀiciently compute gradients of circuit
+parameters. Consequently, users can jointly train classical networks and PQCs without manually managing a
+separate quantum-gradient procedure.
+
+
+    Applications
+             VQE                              Batched QNN                   Quantum State Analysis                      Unitary Synthesis
+
+
+
+    ArcQML                                                                                                                   Rust & Python API
+
+      Differentiable Programming
+
+           Circuits & Parameters               Pauli Observables                Tensors & Autodiff               Losses & Optimizers
+
+
+
+
+       State Vector Simulation
+
+                           Single State Simulation                                             Batch State Simulation
+
+
+
+
+      Execution Runtime
+
+                   Gate Application                           Observable Evaluation                          Adjoint Gradients
+
+
+
+
+                                           Fig. 1: Layered architecture of ARCQML.
+
+=== PAGE 4 ===
+                                                                                                                   4
+
+
+
+   As shown in Figure 1, ARCQML is organized as a layered framework. At the user-facing layer, the Rust
+framework manages quantum circuits, trainable parameters, observables, tensor operations, automatic differ-
+entiation, loss functions, and classical optimizers. The simulation layer provides single-state and batched-state
+vector simulation. A batch represents multiple independent initial quantum states that share the same circuit and
+observable, which is particularly useful for some Quantum Neural Network (QNN) tasks. At the lower execution
+layer, a native runtime performs bound-circuit execution, gate application, derivative evaluation, and adjoint
+numerical computation. This layered design allows users to focus on algorithm construction and programming
+without directly handling the low-layer details of numerical state evolution and circuit execution.
+   The current implementation provides CPU-based dense pure-state simulation with double-precision complex
+amplitudes. It supports parameterized and fixed quantum gates, parameter sharing, custom unitary gates, Pauli
+strings and real Pauli-sum observables, exact expectation values, terminal sampling for a single state, and
+state-analysis utilities including probabilities, marginal probabilities, fidelity, and Bloch vectors. In addition to
+variational training, ARCQML provides utilities for parameter checkpointing, circuit visualization, and unitary
+synthesis.
+   The contributions of this work are summarized as follows:
+   • We introduce a Rust-native quantum machine learning framework that unifies PQCs and classical differen-
+      tiable programming through a shared tensor-based automatic differentiation method;
+   • We provide single-state and batched-state vector simulation, together with adjoint differentiation to compute
+      gradients of circuit parameters;
+   • We provide high-level workflows for representative quantum machine learning tasks, including VQE and
+      QNN;
+   • As reported in Section VII, benchmarks on selected VQE and QNN workloads show that ARCQML runs
+      substantially faster and uses less peak memory than the baseline frameworks evaluated.
+   The remainder of this paper is organized as follows. Section II reviews the related works. Section III introduces
+the core elements of ARCQML, including tensors, trainable parameters, quantum circuits, and Pauli observables.
+Section IV describes forward state vector simulation and execution, covering quantum state representation,
+circuit execution, observable expectation evaluation, and CPU parallelism. Section V presents reverse-mode
+differentiation and variational optimization, including gradient propagation through the computation graph,
+adjoint gradient computation for circuit parameters and initial states, and trainable parameter updates. Section VI
+demonstrates representative workflows for VQE and QNN. Section VII reports the experimental evaluation and
+reproducibility settings. Section VIII discusses the current limitations and future directions of ARCQML, and
+Section IX concludes the paper.
+
+                                               II. RELATED WORKS
+   Several frameworks have been developed to support quantum programming, circuit simulation, and hybrid
+quantum–classical optimization. These frameworks provide different characteristics of circuit abstractions, execu-
+tion backends, differentiation methods, and integration with classical machine learning libraries. Representative
+examples include Qiskit, Cirq, PennyLane, TensorFlow Quantum, TensorCircuit, and MindQuantum.
+   Qiskit [7] is a widely used quantum software development kit that provides tools for circuit construction,
+transformation, compilation, and execution. Its extensible architecture supports workflows spanning classical
+simulation and quantum hardware. Within this ecosystem, Qiskit Machine Learning [8] provides quantum
+kernels, quantum neural networks, and learning algorithms for classification and regression. Its integration with
+PyTorch through the TorchConnector allows quantum models to participate in classical automatic-differentiation
+workflows. Qiskit therefore provides both general-purpose quantum programming infrastructure and application-
+level support for quantum machine learning. Cirq similarly provides abstractions for constructing, manipulating,
+and executing quantum circuits, with particular attention to hardware characteristics and NISQ devices. Its
+support for parameterized circuits, noise models, and simulation makes it a useful foundation for quantum
+algorithm development and higher-level learning frameworks.
+   PennyLane [9] focuses directly on differentiable quantum programming. It represents quantum computations
+through quantum nodes that can be composed with classical numerical operations and machine learning models.
+Its interfaces to libraries such as PyTorch and JAX allow gradients to propagate through hybrid quantum–classical
+computations, while its device architecture supports multiple simulators and quantum hardware providers.
+Depending on the selected device and execution configuration, PennyLane supports differentiation approaches
+including parameter-shift rules, simulator backpropagation, and adjoint differentiation. These capabilities make
+it closely related to the differentiable programming model considered in this work.
+   TensorFlow Quantum [10] integrates quantum circuit execution into the TensorFlow ecosystem. It combines
+Cirq-based circuit representations with quantum simulation and differentiable operations that can be incorporated
+into TensorFlow and Keras models. This design supports hybrid learning workflows in which PQCs interact with
+
+=== PAGE 5 ===
+                                                                                                                     5
+
+
+
+classical neural-network components and optimization routines. Its principal contribution is to make quantum
+models accessible through the abstractions and training infrastructure of an established machine learning
+framework.
+   TensorCircuit [11] adopts a tensor-network-based approach to quantum circuit simulation and interfaces with
+numerical backends such as TensorFlow and JAX. Through these backends, it supports automatic differentiation,
+just-in-time compilation, vectorized execution, and hardware acceleration. Its design is particularly relevant to
+gradient-based variational quantum algorithms, which require repeated circuit evaluation and gradient compu-
+tation.
+   MindQuantum [12] combines quantum circuit simulation and gradient evaluation with integration into the
+MindSpore machine learning ecosystem. It provides parameterized circuits, Hamiltonian representations, and
+interfaces for constructing and training hybrid quantum–classical models. Its emphasis on eﬀicient variational
+computation makes it a particularly relevant comparison for both VQE and QNN. Together with PennyLane,
+TensorFlow Quantum, and TensorCircuit, it forms the set of baseline frameworks evaluated in this work.
+
+                                              III. CORE ELEMENTS OF ARCQML
+   ARCQML organizes a variational quantum program around four closely connected parts: Tensor, trainable
+parameters, quantum circuits, and Pauli observables. These parts define the user-facing representation of a
+hybrid quantum-classical workflow. A circuit specifies how a quantum state evolves, an observable specifies
+the quantity to be evaluated, and tensors and parameters connect the resulting expectation value to classical
+differentiation and optimization. This chapter introduces the data contracts and programming semantics of these
+four parts.
+   Figure 2 summarizes the relationships among the core elements of ARCQML. A Parameter wraps a leaf
+Tensor and is registered in a quantum circuit. Together with a Pauli string as observable, the circuit is executed
+by the simulator to produce a differentiable expectation tensor.
+
+A. Tensor Representation and Dynamic Automatic Differentiation
+   Tensor is the fundamental numerical object in ARCQML. It represents data itself together with its shape,
+data type, storage layout, and automatic-differentiation metadata. The current implementation stores tensor data
+as dense arrays and supports real, complex, integer, and boolean tensor types. In VQAs, double-precision real
+tensors are typically used for circuit parameters, expectation values, and loss functions, whereas double-precision
+complex tensors are typically used for quantum state amplitudes.
+   A Tensor may act either as a leaf variable or as the output of a differentiable operation. Leaf tensors can be
+marked as requiring gradients, while tensors produced by differentiable operations retain links to their parent
+tensors through a dynamic computation graph. During reverse-mode differentiation, ARCQML traverses this
+graph from a scalar loss Tensor and accumulates the corresponding gradients to its trainable parameters.
+   This design enables quantum and classical computations to be expressed in a common numerical representa-
+tion. For example, a quantum expectation value can be combined with a target value through a Mean Squared
+Error (MSE) loss, passed through classical element-wise operations, or aggregated with other model outputs.
+
+
+
+
+                 Quantum Circuit                                                      Pauli Observable
+
+            Gates / Operations / Paremeters                                    Pauli / Pauli String / Real Weights
+
+
+
+
+                                                                      Execution
+                            Register                                                              Return
+                                                                   (via Simulation)
+
+
+
+
+                     Parameter                           Wrapper                            Tensor
+
+                 Trainable Leaf Tensor                                                Unified Numerical Type
+
+
+
+
+                             Fig. 2: Relationships among the core elements of ARCQML.
+
+=== PAGE 6 ===
+                                                                                                                    6
+
+
+
+The resulting loss remains a scalar Tensor whose backward evaluation propagates gradients through both the
+classical operations and the quantum circuit evaluation.
+   ARCQML also provides common differentiable numerical operations, including element-wise arithmetic,
+broadcasting, matrix multiplication, reductions, normalization, and nonlinear functions. These operations allow
+users to construct classical preprocessing, loss functions, and postprocessing without leaving the Tensor
+computation graph. Gradient recording can be disabled for validation and inference, so that forward evaluation
+does not retain unnecessary reverse-mode context in these situations.
+
+B. Trainable Parameter and Circuit Parameterization
+   A Parameter wraps a Tensor and records its trainability status. Parameter provides the bridge between
+classical optimization process and PQCs. In the current framework, quantum gate parameters are scalar real
+values, typically represented by single- or double-precision float tensors. Each Parameter can carry a name,
+gradient state, and trainability status.
+   ARCQML distinguishes between fixed gate values and trainable gate parameters. A fixed gate stores a
+numerical value that remains unchanged during optimization. A parameterized gate can either create a new
+trainable parameter or reference an existing parameter registered in the circuit. Referencing an existing parameter
+is important for constructing ansatzes with shared variables. If the same parameter is used by multiple gates,
+the corresponding gradient contributions are accumulated during reverse evaluation, but the optimizer updates
+the shared parameter only once.
+   A circuit stores its parameters in a parameter table, while parameterized operations retain references to
+parameters in that table rather than copying their numerical values. Consequently, an optimizer can update the
+parameter values after each training step without rebuilding the circuit. At the next execution, the circuit can
+automatically bind the updated values to the corresponding gate operations.
+
+C. Qubits, Gates, and Circuit Representation
+   A quantum circuit in ARCQML is defined by its number of qubits, an ordered sequence of operations, and a
+table of trainable parameters. Each operation consists of a gate and the qubits on which that gate acts. The order
+of operations specifies the order of state evolution, so a circuit with operations (G1 , G2 , . . . , Gm ) represents
+the unitary transformation:
+
+                                              U = Gm Gm−1 · · · G1 .                                              (1)
+   ARCQML provides fixed gates, parameterized gates, controlled gates, and custom unitary gates. All of these
+gates can be used for state preparation and circuit construction. Trainable gate parameters define the circuit’s
+variational degrees of freedom. The gate set includes entangling operations such as CNOT, which can create
+entanglement between qubits for suitable input states and is essential for representing correlations between
+qubits. Custom unitary gates allow users to introduce validated unitary matrices when the built-in gate set is
+insuﬀicient for a specific circuit structure.
+   ARCQML follows a fixed qubit-index convention. Qubit q0 corresponds to the Least Significant Bit (LSB) of
+the computational-basis index. For an n-qubit basis state,
+
+                                                  |bn−1 · · · b1 b0 ⟩,                                            (2)
+  the associated state vector index is:
+
+                                                     X
+                                                     n−1
+                                                           bk 2k .                                                (3)
+                                                     k=0
+
+   This convention is used consistently by circuit execution, state vector storage, observable evaluation, and
+sampling output. For multi-qubit operations, the qubit order supplied when constructing an operation determines
+the local basis ordering of the corresponding gate matrix. Making these conventions explicit is necessary for
+reproducibility, especially when importing quantum states or comparing results with other frameworks.
+   ARCQML also supports circuit validation, cloning, and composition. Validation checks the consistency of
+qubit indices, parameter references, and gate definitions. Circuit composition makes it possible to assemble
+larger circuits from reusable subcircuits. When two circuits are combined, their independent parameters can be
+remapped or explicitly bound to shared parameters, allowing users to choose whether the two circuit components
+remain independent or are optimized jointly.
+
+=== PAGE 7 ===
+                                                                                                               7
+
+
+
+D. Pauli Observables and Hamiltonian Representation
+  ARCQML uses Pauli operators and their linear combinations to represent observables. A Pauli string acting
+on an n-qubit system is written as:
+
+                                            O
+                                            n−1
+                                     P =          Pq ,         Pq ∈ {I, X, Y, Z}.                            (4)
+                                            q=0
+
+  A Hamiltonian or general observable is represented as a real weighted sum of Pauli strings:
+
+                                                   X
+                                                   M
+                                            H=            c j Pj ,        cj ∈ R.                            (5)
+                                                   j=1
+
+   This representation is suitable for many VQAs. In VQE tasks, for example, a molecular Hamiltonian is
+mapped to a weighted sum of Pauli terms. In QNN tasks, the expectation value of a selected Pauli operator or
+Pauli sum provides a scalar readout that can be used to form a prediction.
+   SparsePauliOp stores the number of qubits and a collection of Pauli terms with finite real coeﬀicients.
+Equivalent names such as Hamiltonian and PauliSum may be used in different application contexts, but
+they share the same underlying representation. During state vector evaluation, ARCQML prepares an execution-
+oriented form of the observable. Diagonal terms can be evaluated eﬀiciently from basis-state amplitudes, while
+non-diagonal Pauli strings are represented through their action on basis indices and complex phases. This
+prepared representation can be reused when the same observable is evaluated repeatedly during training.
+   For a quantum state |ψ⟩ and a Hamiltonian observable H, the expectation value returned by ARCQML is
+defined as:
+
+                                                    E = ⟨ψ|H|ψ⟩.                                             (6)
+   For a single state, the result is a scalar Tensor. For a batch of independent states, the result is a one-
+dimensional Tensor shaped [B] containing one expectation value for each state. This output convention makes
+the observable evaluation suitable for both scalar objectives, such as VQE energy minimization, and sample-wise
+objectives, such as batched classification loss objectives.
+
+                          IV. FORWARD STATE VECTOR SIMULATION AND EXECUTION
+   ARCQML currently implements an ideal pure-state simulator based on dense state vectors. The backend
+supports both a single quantum state and a batch of independent quantum states. These two execution forms
+share the same gate semantics, qubit-index convention, circuit representation, and observable model, but differ
+in their storage layout, output shape, and parallel execution strategy. On this backend, the stateful interface
+supports explicit state evolution, analysis, and terminal sampling, whereas the functional interface evaluates
+circuit-observable expectations without modifying the stored state and returns differentiable Tensor results for
+variational training.
+
+A. Pure-State Representation and Storage Conventions
+  An n-qubit pure state is represented by a complex vector:
+                                                  2X
+                                                   n
+                                                     −1
+                                        |ψ⟩ =             αx |x⟩,              αx ∈ C,                       (7)
+                                                  x=0
+
+  subject to the normalization condition:
+                                                   2X
+                                                    n
+                                                      −1
+                                                            |αx |2 = 1.                                      (8)
+                                                    x=0
+
+   ARCQML stores the amplitudes as a contiguous dense Tensor of double-precision complex values. For a
+single state, the Tensor has shape [2n ].
+   The amplitude at position x corresponds to the computational basis state whose binary representation is
+x. ARCQML follows a little-endian qubit-index convention: q0 is the LSB of the basis-state index. Thus, for
+|bn−1 · · · b1 b0 ⟩, the corresponding state vector index is:
+
+                                                            X
+                                                            n−1
+                                                    x=               bk 2k .                                 (9)
+                                                             k=0
+
+=== PAGE 8 ===
+                                                                                                                    8
+
+
+
+   For example, in a two-qubit system, applying an X gate to q0 transforms |00⟩ into |01⟩, whereas applying it
+to q1 transforms |00⟩ into |10⟩.
+   A simulator created without a user-provided initial state is initialized to:
+
+                                                       |0⟩⊗n ,                                                  (10)
+   for which the first amplitude is one and all remaining amplitudes are zero. A user-provided state must be
+stored as a contiguous CPU-dense complex Tensor, have exactly 2n amplitudes, and satisfy the normalization
+condition. The current implementation accepts a numerical normalization error of at most 10−10 .
+   The storage requirement of a single dense state vector grows exponentially with the number of qubits:
+
+                                                  Mstate = O(2n ).                                              (11)
+  Because every amplitude is stored as a double-precision complex value, the base amplitude buffer requires
+approximately:
+
+                                                  16 × 2n bytes,                                                (12)
+  excluding Tensor metadata and additional buffers required by circuit execution or differentiation. This
+exponential scaling is an inherent property of dense state vector simulation.
+
+B. Quantum Gate Application and Runtime Execution
+  For a circuit consisting of m operations, ARCQML evolves the initial state in circuit order:
+
+                                      |ψk ⟩ = Gk |ψk−1 ⟩,        k = 1, . . . , m,                              (13)
+  where |ψ0 ⟩ denotes the initial state. The final state is therefore:
+
+                                          |ψm ⟩ = Gm Gm−1 · · · G1 |ψ0 ⟩.                                       (14)
+   A gate acting on k selected qubits is applied directly to the relevant groups of amplitudes. ARCQML does
+not construct a full 2n × 2n matrix for every gate. Instead, the executor determines the global basis indices
+associated with each local k-qubit basis and updates the corresponding amplitudes using 2k × 2k local matrix
+of the gate.
+   The order of the qubits supplied to a gate determines its local basis convention. The first qubit in the operation
+corresponds to the LSB of the local matrix index. For controlled gates, the public circuit interface places the
+control qubits before the target qubit. These conventions are validated before execution and are used consistently
+by fixed, parameterized, controlled, and custom unitary gates.
+   Figure 3 illustrates the state vector layout and local gate application using a three-qubit example. With q0 as
+the LSB, a gate on q1 updates amplitude pairs whose indices differ by 2, without constructing the full 8 × 8
+operator.
+   Frequently used gates are implemented through dedicated numerical paths. Other supported gates and custom
+unitary operations can use a general local-matrix application procedure. For a fixed small gate arity, the
+computational cost remains proportional to the state vector dimension. A generic k-qubit dense gate requires
+O(2n+k ) arithmetic operations in the current local-matrix procedure, which reduces to O(2n ) when k is treated
+as a small constant.
+   Before a parameterized gate is executed, its parameter references are resolved against the circuit parameter
+table. The current scalar values of parameters are inserted into the gate representation, while the association
+between each gate parameter and its original Tensor is retained for differentiation. Consequently, the updated
+parameters take effect in the next circuit execution without requiring the circuit topology to be reconstructed.
+
+C. Single-State Simulator
+   StateVectorSimulator stores one state vector and provides both stateful and functional execution semantics.
+Stateful gate application replaces the simulator’s current state with the evolved state. Applying several gates or
+circuits consecutively therefore continues the evolution from the state produced by the preceding operation.
+   Starting from the stored state |ψ⟩, applying circuits U1 and then U2 through the stateful interface produces:
+
+                                                 |ψ ′ ⟩ = U2 U1 |ψ⟩.                                            (15)
+
+=== PAGE 9 ===
+                                                                                                                                  9
+
+   (a) State Vector Storage and Basis Indexing
+ (a) State Vector Storage and Basis Indexing
+       q0 is the least significant bit                                                                       x = 4b2 + 2b1 + b0
+     q0 is the least significant bit                                                                        x = 4b2 + 2b1 + b0
+
+            Index x                     0          1           2          3            4         5           6          7
+         Index x                      0          1           2          3            4          5           6          7
+            q 2 q1 q 0                000        001          010       011          100        101         110        111
+         q 2 q1 q 0                  000        001         010        011          100        101         110        111
+         Amplitude                     α0         α1           α2        α3           α4         α5          α6         α7
+        Amplitude                    α0         α1           α2         α3           α4         α5          α6         α7
+                                                          Contiguous Complex 128 Storage; Shape [8]
+                                                         Contiguous Complex 128 Storage; Shape [8]
+
+  (b) Local Gate Application on q(a)1 State Vector Storage and Basis Indexing
+ (b) Local Gate Application on q1
+
+
+       q0                                                      Input Pair                Local Gate             Updated Pair
+     q0                                                       Input Pair                Local Gate             Updated Pair
+       q1                                                          α0                   [ g00 g01 ]                 α'0
+                             G
+     q1                                                          α0                    [ g00 g01 ]                 α'0
+                         G                                         α2                   [ g10 g11 ]                 α'2
+       q2                                                        α2                    [ g10 g11 ]                 α'2
+     q2
+
+                                                   (b) Local Gate Application on q1
+
+
+Fig. 3: State vector storage and local gate application in ARCQML. (a) Three-qubit basis states are indexed as
+x = 4b2 + 2b1 + b0 , with amplitudes stored contiguously. (b) A gate on q1 applies the same 2 × 2 matrix to
+the pairs (0, 2), (1, 3), (4, 6), and (5, 7). The highlighted pair is updated as (α0′ , α2′ )T = G(α0 , α2 )T .
+
+   The current amplitudes can subsequently be used for state analysis, expectation-value evaluation, or terminal
+sampling. Resetting the simulator discards the current state and its associated computation graph and restores
+the state to |0⟩⊗n .
+   The functional execution path has different semantics. Given a circuit U (θ) and an observable H, it computes:
+                                                                                 
+                                               f (θ) = Re ⟨ψ0 |U † (θ)HU (θ)|ψ0 ⟩                                              (16)
+   from the simulator’s current state |ψ0 ⟩, but does not modify the simulator’s stored state. The returned result
+is a real scalar Tensor. Repeated functional evaluations therefore begin from the same stored simulator state
+unless the user explicitly modifies or resets it. The two execution modes serve different purposes and should
+not be treated as interchangeable.
+
+               TABLE I: Comparison of the stateful and functional execution modes in ARCQML.
+   Property                      Stateful execution                               Functional whole-circuit execution
+   State effect                  Updates the simulator’s current state            Does not modify the simulator’s current state
+   Execution granularity         One gate or operation at a time                  One complete circuit evaluation
+   Main output                   Evolved amplitudes or state-derived quantities   Observable expectation Tensor
+   Autograd                      Individual gate and expectation nodes            One whole-circuit expectation node
+   representation
+   Typical use                   State preparation, amplitude inspection, state Variational training and loss evaluation
+                                 analysis, and sampling
+   Reverse method                Gate-wise local backward rules                 Adjoint whole-circuit backward rule
+
+   When gradient recording is active and either the initial state or a circuit parameter requires differentiation, the
+complete circuit expectation is represented as one automatic-differentiation node. The forward pass preserves
+the final state, the observable-transformed final state, and the execution plan required for reverse evaluation.
+When gradient recording is disabled, the backend performs only the forward evaluation and does not retain
+these reverse-mode contexts.
+
+=== PAGE 10 ===
+                                                                                                                                  10
+
+
+
+D. Batch-State Simulator
+  BatchStateVectorSimulator represents B independent n-qubit pure states using a Tensor of shape
+[B, 2n ]. Its layout can be written as:
+                                                                 
+                                          α0,0 α0,1 ···  α0,2n −1
+                                                                 
+                                         α1,0 α1,1 ···  α1,2n −1 
+                                   Ψ=   ..    ..  ..       ..   .
+                                                                                            (17)
+                                         .      .     .      .   
+                                               αB−1,0     αB−1,1     ···      αB−1,2n −1
+  Each row is validated as an independent normalized quantum state:
+                                         2X
+                                          n
+                                            −1
+                                                 |αb,x |2 = 1,     b = 0, . . . , B − 1.                                       (18)
+                                          x=0
+  A batch represents multiple independent initial states that share the same circuit topology, circuit parameters,
+and observable. ARCQML therefore applies the same circuit U (θ) to every row:
+
+                                                       |ψb′ ⟩ = U (θ)|ψb ⟩.                                                    (19)
+  The corresponding observable evaluation produces one value per row:
+
+                                                     yb = Re [⟨ψb′ |H|ψb′ ⟩] ,                                                 (20)
+  and the complete result is a real Tensor of shape [B].
+
+(a)(a)
+    Row-major
+       Row-majorBatch
+                 BatchStorage
+                       Storage
+   Example: BB
+     Example: = 3= samples,
+                   3 samples,n n==2 2qubits
+                                      qubits                                                            StateTensor
+                                                                                                       State  Tensor  Shape:
+                                                                                                                    Shape: [3,[3,
+                                                                                                                               4] 4]
+
+                                                        00
+                                                        00          01           10
+                                                                                 10           11
+                                                                                             11
+
+                               Sample     Ψ00
+                                Sample0:0:Ψ          Ψ[0, 0]
+                                                     Ψ[0, 0]     Ψ[0, 1]
+                                                                 Ψ[0, 1]       Ψ[0,
+                                                                               Ψ[0,2]
+                                                                                    2]     Ψ[0,
+                                                                                            Ψ[0,3]3]
+
+                               Sample     Ψ1
+                                Sample1:1:Ψ          Ψ[1, 0]
+                                                     Ψ[1, 0]     Ψ[1, 1]
+                                                                 Ψ[1, 1]       Ψ[1,
+                                                                               Ψ[1,2]
+                                                                                    2]     Ψ[1,
+                                                                                            Ψ[1,3]3]
+                                            1
+
+                               Sample     Ψ2
+                                Sample2:2:Ψ          Ψ[2, 0]
+                                                     Ψ[2, 0]     Ψ[2, 1]
+                                                                 Ψ[2, 1]       Ψ[2,
+                                                                               Ψ[2,2]
+                                                                                    2]     Ψ[2,
+                                                                                            Ψ[2,3]3]
+                                            2
+
+                                                      Ψ[b, x]: amplitude of basis x in sample b
+                                                      Ψ[b, x]: amplitude of basis x in sample b
+                                                         (a) Batch Storage
+  (b) Shared Circuit Batch Evaluation
+(b) Shared Circuit Batch Evaluation
+
+          Independent Input States                         Shared Circuit                              Expectations
+        Independent Input States                           Shared Circuit                               Expectations
+
+              Sample 0: Ψ[0, :]                                                                        Sample 0: y0
+            Sample 0: Ψ[0, :]                                                                           Sample 0: y0
+              Sample 1: Ψ[1, :]                                U(Ѳ)                                    Sample 1: y1
+            Sample 1: Ψ[1, :]
+              Sample 2: Ψ[2, :]
+                                                               U(Ѳ)                                     Sample 1: y1
+                                                                                                       Sample 2: y2
+            Sample 2: Ψ[2, :]                                                                           Sample 2: y2
+
+
+                                                (b) Shared Circuit Batch Evaluation
+
+
+Fig. 4: Batched state vector simulation in ARCQML. (a) Three two-qubit states form a Tensor of shape [3, 4],
+where Ψ[b, x] denotes the amplitude of basis state x in sample b. (b) All samples share the circuit U (θ) and
+observable H, producing one expectation value per sample and an output Tensor of shape [B].
+
+  Figure 4 illustrates the batch layout and shared-circuit evaluation in ARCQML. Each row stores an independent
+quantum state, while a common circuit and observable produce one expectation value per sample.
+  This representation is suitable for QNN tasks, where different data samples are encoded as different initial
+quantum states while sharing a common PQC.
+
+=== PAGE 11 ===
+                                                                                                                    11
+
+
+
+E. Pauli Expectation Evaluation
+  For a Pauli-sum observable:
+
+                                                         X
+                                                         M
+                                                   H=          c j Pj ,                                           (21)
+                                                         j=1
+
+   ARCQML first prepares an execution-oriented representation. Terms containing only I and Z are diagonal
+in the computational basis and are merged into a real diagonal vector. Their contribution is evaluated directly
+from the basis-state probabilities:
+                                                     X
+                                          ⟨Hdiag ⟩ =     dx |αx |2 ,                                       (22)
+                                                           x
+   where dx is the accumulated diagonal coeﬀicient for basis index x.
+   Terms containing X or Y are non-diagonal because they map one computational basis state to another.
+ARCQML represents each such term using a bit-flip mask, a phase mask, its real coeﬀicient, and the number
+of Y operators modulo four. For a basis index x, the corresponding source or destination index is obtained
+through:
+
+                                                   x′ = x ⊕ mflip ,                                               (23)
+   while the phase is determined from the Pauli-Y factors and the parity of the masked bits. This representation
+allows the backend to calculate both the expectation value and H|ψ⟩ without constructing a dense 2n × 2n
+Hamiltonian matrix.
+   The compiled observable representation is created lazily and stored with the observable. Repeated evalua-
+tions of an unchanged observable reuse this representation. Modifying the observable invalidates the cached
+representation, ensuring that subsequent evaluations remain consistent with its public mathematical definition.
+   For differentiable execution, the backend can calculate H|ψ⟩ and Re⟨ψ|H|ψ⟩ in the same operation. The
+transformed state is then available to initialize the adjoint state during reverse evaluation, avoiding a second
+application of the same observable between the forward and backward stages.
+
+F. CPU Parallelism and Execution Strategy
+   CPU parallelism is enabled by default through ARCQML’s parallel feature. ARCQML places parallel work at
+the outermost independent dimension available to the calling path. For a batch with shape [B, 2n ], different rows
+represent independent quantum states and can therefore be scheduled as separate Rayon tasks. In the current
+implementation, each thread processes one batch row. It executes the complete circuit, evaluates the observable,
+and performs the complete adjoint scan for that row when required.
+   Operations within one row remain serial at this orchestration level. In particular, the batch training path uses
+serial row-local observable and derivative kernels after parallelism has already been introduced across batch
+rows. This policy prevents nested Rayon regions from repeatedly scheduling fine-grained work inside an existing
+parallel task. It also keeps the forward-state, Hamiltonian-state, adjoint-state, and derivative-state buffers local
+to the task that owns the corresponding batch row.
+   Single-state simulation uses the same whole-circuit representation but has no batch dimension over which to
+distribute independent row tasks. When the parallel feature is enabled, the differentiable single-state observable
+path can parallelize the construction of H|ψ⟩ over state vector amplitudes.
+
+G. Terminal Sampling
+  Terminal sampling is currently provided only for the single-state simulator. For a normalized state:
+                                                    X
+                                             |ψ⟩ =      αx |x⟩,                                                   (24)
+                                                          x
+  the probability of observing basis state x is:
+
+                                                    p(x) = |αx |2 .                                               (25)
+   The simulator constructs this probability distribution from its current stored state and independently draws
+the requested number of samples. A user-supplied random seed produces reproducible counts for the same state,
+whereas omitting the seed uses a newly generated random seed.
+   Measurement results are formatted in the display order of qn−1 · · · q1 q0 . A circuit must first be applied through
+the stateful interface if the user wishes to sample from its output state.
+
+=== PAGE 12 ===
+                                                                                                              12
+
+
+
+H. Validations
+  Before execution, ARCQML validates the state representation, circuit, gates, and observable. The principal
+checks include:
+  • a nonzero number of qubits and a representable state vector dimension;
+  • CPU-dense, contiguous, double-precision complex state storage;
+                               n          n
+  • an exact state shape of [2 ] or [B, 2 ];
+  • normalization of the single state or every batch row;
+  • consistent qubit counts among the simulator, circuit, and observable;
+  • valid and nonrepeated qubit indices for each gate;
+  • agreement between gate arity and the number of supplied qubits;
+  • valid scalar floating-point values for bound circuit parameters.
+  These checks establish consistent execution semantics before the numerical Runtime is invoked and prevent
+malformed states or circuit operations from reaching low-layer gate kernels.
+
+                    V. REVERSE-MODE DIFFERENTIATION AND VARIATIONAL OPTIMIZATION
+   This section focuses on the reverse evaluation of operations: how a classical objective supplies upstream
+gradients to the quantum expectation node, how the adjoint-state method computes circuit-parameter and initial-
+state gradients, and how the same differentiation rule extends to batches.
+
+A. Dynamic Reverse-Mode Automatic Differentiation
+   At each differentiable operation recorded in the Tensor graph, ARCQML stores its parent tensors and a
+local backward rule. Let an operation produce an output tensor y = F (x1 , . . . , xr ). During reverse-mode
+differentiation, the operation receives an upstream gradient ȳ and computes a vector-Jacobian product for each
+input:
+                                                   T
+                                                ∂y
+                                        x̄i =          ȳ,    i = 1, . . . , r.                            (26)
+                                                ∂xi
+   This formulation avoids explicitly constructing a full Jacobian matrix. Starting from the final objective, the
+automatic-differentiation engine traverses the graph in reverse topological order and accumulates contributions
+arriving at the same tensor. This accumulation is required when a parameter is used by multiple operations or
+when a tensor belongs to multiple branches of the computation graph.
+   Calling backward propagation on a scalar loss implicitly sets an upstream gradient of one. A non-scalar
+output requires either a subsequent reduction to a scalar loss or an explicit upstream gradient with the same
+shape, data type, device, and layout as the output. By default, gradients are retained on leaf tensors, including
+trainable circuit parameters, while intermediate tensors retain their gradients only when explicitly requested.
+   The computation graph is released after backward propagation unless graph retention is enabled. ARCQML
+also records the version of every parent tensor required by a backward operation. If one of these tensors is
+modified in place between forward and backward execution, the version mismatch is reported instead of silently
+computing a gradient from inconsistent forward data.
+   For complex tensors, ARCQML adopts the conjugate Wirtinger vector-Jacobian-product convention for real-
+valued objectives. This convention is used when gradients are propagated to complex initial-state tensors through
+a differentiable quantum expectation.
+
+B. Quantum Expectation as a Differentiable Tensor Operation
+   The functional execution path exposes a complete circuit-observable evaluation as a single differentiable
+Tensor operation. From the perspective of the outer computation graph, the internal quantum gates are not
+represented as separate graph nodes. Instead, the operation connects the expectation output directly to the
+initial-state tensor and the registered circuit-parameter tensors.
+   When gradient recording is enabled and at least one of these parent tensors requires differentiation, ARCQML
+records one quantum expectation node. Its forward context retains the final state, the observable-transformed
+final state H|ψm ⟩, and the internal circuit representation required by the reverse scan. Although the quantum
+evolution is represented by one atomic node, its output remains an ordinary Tensor. Subsequent arithmetic
+operations, reductions, and loss functions therefore create ordinary classical nodes after the quantum operation.
+If the resulting scalar objective is written as:
+
+                                                 L = ℓ(E, y),                                               (27)
+
+=== PAGE 13 ===
+                                                                                                                 13
+
+
+
+  the automatic-differentiation engine supplies the quantum node with the upstream derivative:
+                                                         ∂L
+                                                      g=     .                                            (28)
+                                                        ∂E
+  This upstream value contains the complete derivative contribution of every classical operation between the
+expectation value and the final objective. If gradient recording is disabled, or if none of the parent tensors
+requires a gradient, the simulator performs the same numerical expectation evaluation without creating an
+automatic-differentiation node or retaining the terminal states required by the adjoint pass.
+
+C. Adjoint Differentiation
+   The quantum expectation node uses an adjoint backward rule to evaluate circuit parameter gradients. Unlike
+finite-difference or parameter-shift rule, the method does not require separate full-circuit evaluations at shifted
+parameter values. Because the circuit is represented as one operation in the outer Tensor graph, its local
+backward rule performs a single reverse scan over the internal circuit representation.
+   For the derivation, define the forward state after the kth operation as:
+
+                                      |ψk ⟩ = Uk |ψk−1 ⟩,        k = 1, . . . , m.                            (29)
+  For an observable H, the terminal adjoint state is initialized as:
+
+                                                  |λm ⟩ = H|ψm ⟩.                                             (30)
+  The adjoint state is propagated backwards through the circuit according to:
+
+                                                 |λk−1 ⟩ = Uk† |λk ⟩.                                         (31)
+   Suppose the sth parameter slot of operation Uk is controlled by the scalar parameter ϕk,s . The derivative
+state associated with this slot is:
+                                                          ∂Uk
+                                              |dk,s ⟩ =         |ψk−1 ⟩.                                      (32)
+                                                          ∂ϕk,s
+  If g = ∂L/∂E is the upstream derivative supplied by the classical part of the graph, the contribution of this
+gate parameter to the final loss is:
+                                            ∂L
+                                                 = 2g Re [⟨λk |dk,s ⟩] .                                      (33)
+                                           ∂ϕk,s
+   The reverse procedure begins with the saved terminal state |ψm ⟩. At operation Uk , ARCQML first applies Uk†
+to the forward-state buffer, reconstructing |ψk−1 ⟩. The analytic derivative of the relevant gate parameter slot is
+then applied to this reconstructed state. Its overlap with the current adjoint state produces the local parameter-
+gradient contribution. Finally, the adjoint state is propagated through Uk† before the algorithm proceeds to the
+preceding operation.
+   Figure 5 summarizes the adjoint backward rule. Each reverse step reconstructs the preceding forward state,
+accumulates local parameter-gradient contributions, and propagates the adjoint state to the preceding gate.
+   A circuit parameter may be referenced by more than one gate or by multiple parameter slots. Let b(k, s)
+denote the circuit parameter associated with slot s of operation k. The gradient of a shared circuit parameter
+θp is the sum of all corresponding local contributions:
+                                            X                                  
+                               ∂L                                   ∂Uk
+                                   =                  2g Re λk             ψk−1 .                             (34)
+                               ∂θp                                  ∂ϕk,s
+                                     {(k,s) : b(k,s)=p}
+
+  Therefore, parameter sharing does not create duplicate optimizer variables. Gradient contributions from all
+occurrences are accumulated in the same parameter tensor, which is updated once per optimizer step.
+  The adjoint procedure also supports differentiation with respect to a complex initial state. Under the complex-
+gradient convention used by ARCQML, the initial-state gradient is:
+
+                                                 ∇ψ0 L = 2g|λ0 ⟩.                                             (35)
+  Equivalently, for an arbitrary state perturbation |δψ0 ⟩, the corresponding directional derivative is:
+
+                                             δL = Re [⟨∇ψ0 L|δψ0 ⟩] .                                         (36)
+
+=== PAGE 14 ===
+     (a) Forward Evaluation and Retained States
+                                                                                                                             14
+    (a) Forward Evaluation and Retained States
+
+
+            Initial State                       Forward Circuit                              Retain Terminal State
+
+           Initial
+                |ψState
+                   0⟩
+                                               Forward
+                                                Um ···UCircuit
+                                                        2 U1
+                                                                                              Retain
+                                                                                             |ψ      Terminal State
+                                                                                               m⟩, |λm⟩ = H|ψm⟩
+
+              |ψ0⟩                                Um ···U2 U1                                 |ψm⟩, |λm⟩ = H|ψm⟩
+
+
+
+                                       (a) Forward Evaluation and Retained States
+     (b) Backward Reverse Scan
+
+    (b) Backward Reverse Scan
+
+       Recover Forward State                   Accumulate Local Gradient                              Propagate Adjoint
+
+     Recover Forward State                    |dk,s⟩ = ∂Uk Local
+                                               Accumulate  |ψk−1Gradient
+                                                                 ⟩ / ∂φk,s                             Propagate Adjoint
+         |ψk−1⟩ = Uk†|ψk⟩                                                                             |λk−1⟩ = Uk†|λk⟩
+                                                 Δ⟩k,s==∂U
+                                              |dk,s      2g Re ⟨λk|dk,s⟩
+                                                          k |ψk−1⟩ / ∂φk,s
+       |ψk−1⟩ = Uk†|ψk⟩                                                                                |λk−1⟩ = Uk†|λk⟩
+                                                  Δk,s = 2g Re ⟨λk|dk,s⟩
+                                              (b) Backward Reverse Scan
+
+
+Fig. 5: Adjoint differentiation in ARCQML. (a) Forward execution retains the terminal state |ψm ⟩ and the
+adjoint seed |λm ⟩ = H|ψm ⟩. (b) Gates are traversed in reverse order to reconstruct forward states, accumulate
+parameter-gradient contributions, and propagate adjoint states. Here g = ∂L/∂E is the upstream gradient, and
+s indexes a gate’s parameter slots. Contributions to shared circuit parameters are summed.
+
+   This capability allows a quantum expectation to propagate gradients not only to circuit parameters but also
+to differentiable state-preparation results produced earlier in a computation graph.
+   Only the terminal state |ψm ⟩, the transformed terminal state H|ψm ⟩, and the circuit execution representation
+are retained for the circuit-level backward rule. Intermediate state vectors are reconstructed by applying inverse
+gates during the reverse scan instead of being stored for every circuit operation. Consequently, the state-buffer
+memory required by the adjoint computation is proportional to the state vector dimension and does not grow
+linearly with circuit depth.
+
+D. Batched Vector-Jacobian Products
+  For the batched expectation vector, a subsequent classical objective supplies one upstream derivative for each
+output element:
+                                                  ∂L
+                                           gb =       ,      b = 1, . . . , B.                                             (37)
+                                                  ∂Eb
+   The batched backward operation therefore evaluates a vector-Jacobian product rather than explicitly construct-
+ing the complete Jacobian matrix of all expectation values with respect to all circuit parameters. For a shared
+circuit parameter θp , ARCQML accumulates contributions over both batch rows and gate occurrences:
+
+                                   X
+                                   B         X                                             
+                             ∂L                                          (b)   ∂Uk     (b)
+                                 =                        2gb Re        λk           ψ            .                        (38)
+                             ∂θp                                               ∂ϕk,s k−1
+                                  b=1 {(k,s):b(k,s)=p}
+
+  The inner sum accounts for multiple gate slots that reference the same circuit parameter, while the outer
+sum combines the contributions produced by different input states. If the initial batched-state tensor requires a
+gradient, its bth row receives
+                                                                    (b)
+                                                  ∇ψ(b) L = 2gb |λ0 ⟩.                                                     (39)
+                                                     0
+
+   The upstream vector is normally generated automatically by a differentiable batch loss. For example, when the
+loss is the mean of the individual sample losses, the factor 1/B enters each gb through the classical reduction
+and is therefore already included in the adjoint parameter gradient.
+
+=== PAGE 15 ===
+                                                                                                                15
+
+
+
+E. Differentiable Objectives and Parameter Updates
+   ARCQML provides differentiable loss functions, including but not limited to MSE Loss, L1 Loss, and cross-
+entropy Loss. Application-specific objectives may also be constructed by composing existing Tensor operations.
+When an objective cannot be expressed using the available operators, a custom differentiable operation can be
+defined. Users need to provide the forward context and local vector-Jacobian product rule for the custom
+operation.
+   After reverse evaluation, the accumulated gradients can be consumed by the provided optimizers. Parameters
+marked as non-trainable are skipped during the optimizer update, while parameters without an accumulated
+gradient remain unchanged. Because leaf gradients accumulate across backward calls, a conventional training
+iteration explicitly clears the parameter gradients after each optimizer step.
+
+                                VI. REPRESENTATIVE APPLICATION WORKFLOWS
+   This section demonstrates how components are combined in two representative end-to-end applications: VQE
+for molecular ground-state energy estimation and QNN for binary classification. The VQE example uses single-
+state simulation to minimize the expectation value of the Hamiltonian. The QNN example uses batch-state
+simulation to train a quantum neural network for binary classification. Together, they illustrate the two principal
+simulation patterns supported by the current framework: direct optimization of a quantum expectation value
+and optimization of a classical loss function constructed from a batch of quantum expectation values. The
+descriptions in this section follow the Rust implementation of ARCQML. Corresponding Python examples
+expose the same common workflow through the optional Python extension.
+
+A. VQE for Molecular H2
+   1) Problem Definition and Hamiltonian: A molecule can occupy many states with different energies, and
+the state with the lowest energy is called the ground state. Molecular ground-state energies are fundamental to
+predicting molecular stability, chemical reactivity, and material properties. As the system size increases, direct
+classical calculations based on the full many-body representation require exponentially increasing memory and
+computation time. VQE uses a quantum device to prepare parameterized quantum states and estimate their
+energy expectation values, while a classical computer updates the variational circuit parameters. Through this
+hybrid quantum–classical approach, VQE avoids the substantial classical overhead of storing and diagonalizing
+the full Hamiltonian matrix.
+   Let E0 denote the smallest eigenvalue of the system Hamiltonian H. For any normalized quantum state |ψ⟩,
+the variational principle gives:
+
+                                                 ⟨ψ|H|ψ⟩ ≥ E0 .                                               (40)
+  A PQC U (θ) can therefore be constructed. Starting from an easily prepared reference state |ϕ0 ⟩, the circuit
+evolves it into a parameterized quantum state:
+
+                                              |ψ(θ)⟩ = U (θ)|ϕ0 ⟩.                                            (41)
+   In quantum chemistry, the electronic Hamiltonian is typically first expressed in a second-quantized form [13]
+involving fermionic creation and annihilation operators. After selecting the active electrons and active orbitals,
+a fermion-to-qubit mapping, such as the Jordan-Wigner transformation [14], is applied to convert it into a qubit
+Hamiltonian that can be processed by a quantum computer:
+                                                     X
+                                                H=        c j Pj ,                                           (42)
+                                                        j
+
+  where cj is a real-valued coeﬀicient and Pj is a Pauli string composed of the Pauli X, Y , and Z operators
+and the identity operator.
+  The resulting objective function is the energy expectation value of the Hamiltonian with respect to the
+parameterized quantum state:
+                                                         X
+                              E(θ) = ⟨ψ(θ)|H|ψ(θ)⟩ =          cj ⟨ψ(θ)|Pj |ψ(θ)⟩.                       (43)
+                                                             j
+
+  A classical optimizer iteratively updates the circuit parameters to minimize E(θ). The minimum energy
+obtained in this manner is a variational upper bound on the ground-state energy E0 . When the parameterized
+
+=== PAGE 16 ===
+                                                                                                                 16
+
+
+
+circuit is suﬀiciently expressive to cover the ground state and the optimization converges adequately, the resulting
+energy can approach the exact ground-state energy.
+   ARCQML example considers an H2 molecule with an interatomic distance of 0.70 Å in the STO-3G basis.
+The active space contains two electrons and two spatial orbitals. After a Jordan-Wigner transformation, the
+electronic problem is represented by four qubits and a Hamiltonian containing 15 real-weighted Pauli strings.
+   The coeﬀicients and Pauli strings are generated in advance by an electronic-structure workflow and stored in
+a JSON file. At program initialization, they are loaded into a SparsePauliOp, so the same observable can be
+reused throughout the optimization. For this configuration, the Hartree-Fock energy is −1.1173490350562805
+Hartree, while the reference ground-state energy is −1.1361894542078266 Hartree.
+   2) Reference State and Variational Circuit: The simulator begins in a state of |0000⟩. Under the qubit
+convention, the Hartree-Fock occupation is prepared by applying Pauli-X gates to qubits q0 and q1 . The resulting
+state is displayed as |0011⟩ in the order q3 q2 q1 q0 .
+
+                           Hartree-Fock preparation                  One variational layer
+
+
+                  q0   0              X                 RY(θℓ,1)    RZ(θℓ,2)
+
+
+                  q1   0              X                 RY(θℓ,3)    RZ(θℓ,4)
+
+
+                  q2   0                                RY(θℓ,5)    RZ(θℓ,6)
+
+
+                  q3   0                                RY(θℓ,7)    RZ(θℓ,8)
+
+
+
+Fig. 6: Four-qubit VQE circuit for molecular H2 . The X gates on q0 and q1 prepare the Hartree-Fock reference
+state. The dashed block represents one hardware-eﬀicient layer comprising RY and RZ rotations on each qubit
+followed by a ring of CNOT gates. The layer is repeated six times with independent parameters.
+
+  As shown in Figure 6, the reference-state preparation is followed by a six-layer hardware-eﬀicient ansatz.
+Within each layer, an RY rotation and an RZ rotation are applied to every qubit. A ring of CNOT gates then
+couples each qubit to its successor, including the connection from the final qubit back to the first. Each layer
+contains eight trainable rotation angles, giving a total of 48 circuit parameters.
+  To avoid initializing every gate with an identical value, the kth parameter is initialized according to:
+
+                                           θk = 0.04 sin(0.37k),       k = 1, . . . , 48.                      (44)
+  This deterministic initialization produces small positive and negative rotation angles and makes the example
+reproducible.
+  3) Differentiable Energy Minimization: Let U (θ) denote the complete circuit, including reference-state
+preparation and the trainable ansatz. ARCQML evaluates:
+                                                                                
+                                          E(θ) = Re ⟨0000|U † (θ)HH2 U (θ)|0000⟩                               (45)
+   through the functional single-state simulation interface. The returned energy is a scalar Tensor and therefore
+serves directly as the optimization objective. Calling backward propagation on this Tensor invokes the adjoint
+rule and accumulates gradients in the 48 registered circuit parameters.
+   The released example performs 100 optimization steps using Adam [15] with a learning rate of 0.05. Each
+step consists of an energy evaluation, backward propagation, a parameter update, and gradient clearing. Because
+functional execution does not modify the simulator’s stored initial state, the same simulator, circuit, and
+Hamiltonian objects are reused across all optimization steps. Updated parameter values are resolved when
+the next energy evaluation begins.
+   The example compares the optimized energy with the reference ground-state energy and checks whether the
+absolute error satisfies the conventional chemical-accuracy threshold:
+
+                                              |E(θ ∗ ) − E0 | < 1.6 × 10−3 Hartree.                            (46)
+   This workflow covers single-state simulation, Pauli-sum expectation evaluation, scalar reverse-mode differen-
+tiation, and direct optimization of circuit parameters.
+
+=== PAGE 17 ===
+                                                                                                                  17
+
+
+
+B. QNN for Classification
+   1) Problem Definition: Binary classification is a supervised learning task in which a model learns to assign
+each sample to one of two mutually exclusive classes based on its input features. Here, we use the German Credit
+dataset to classify applicants as creditworthy or non-creditworthy. The dataset’s Creditability label provides the
+class labels: 0 denotes non-creditworthy applicants (30% of the records), and 1 denotes creditworthy applicants
+(70%).
+   In this example, a QNN is constructed as a parameterized binary classifier. Each record is first preprocessed
+and encoded into a quantum state, after which all samples are processed by the same PQC. The Pauli-Z
+expectation value of qubit 5 is evaluated at the circuit output and used as a binary classification logit. During
+training, the ground-truth labels provide supervision, and the circuit parameters are updated by minimizing the
+binary cross-entropy loss, encouraging the model predictions to agree more closely with the true labels.
+   2) Data Preparation: The second workflow constructs a variational quantum classifier using the German
+Credit dataset. The dataset contains 1000 records and a binary Creditability field. The original value 1 denotes a
+creditworthy applicant and 0 denotes a non-creditworthy applicant. The example treats the latter as the positive
+class and therefore defines the training label as:
+
+                                             yi = 1 − Creditabilityi .                                          (47)
+  Ten input columns are selected, covering account balance, previous credit status, credit purpose, savings,
+employment duration, guarantor information, available assets, concurrent credit, housing type, and the number
+of credits at the bank. Each selected feature is associated with one of ten qubits.
+  For each feature column, the current example applies min-max scaling to map the original values into the
+angular interval [π/2, 3π/2]:
+
+                                                      π   xi,q − xmin
+                                            x′i,q =
+                                                                  q
+                                                        + max         π,                                        (48)
+                                                      2  xq − xminq
+
+  where xi,q is feature q of sample i. A deterministic shuffle with random seed 4 is then used to divide the
+1000 records into 800 training samples, 100 validation samples, and 100 test samples.
+  3) Product-State Encoding and Batched Input: For each sample, feature x′i,q is encoded on qubit q by
+applying RX (x′i,q ) followed by RZ (x′i,q ) to |0⟩. The corresponding single-qubit state is:
+                                                                     ′                        ′ 
+                                                         ′           xi,q           ′           xi,q
+           |ϕ(x′i,q )⟩ = RZ (x′i,q )RX (x′i,q )|0⟩ = e−ixi,q /2 cos       |0⟩ − ieixi,q /2 sin       |1⟩. (49)
+                                                                      2                          2
+   The example constructs these product states directly as dense complex vectors instead of inserting the feature-
+dependent rotations into the trainable circuit. This separates classical input data from trainable circuit parameters
+and prevents the encoded feature angles from being registered as optimizer variables.
+   A mini-batch containing B records is assembled as a contiguous Tensor of shape [B, 210 ]. It is then passed
+to a BatchStateVectorSimulator. Every row contains one independently normalized input state, while all
+rows share the same variational circuit and readout observable.
+   4) Variational Classifier and Quantum Readout: As shown in Figure 7, the variational circuit contains one
+variational layer with 37 rotation parameters and 15 CNOT gates. The layer begins with trainable RX rotations
+on all ten qubits and subsequently alternates additional rotations with several stages of entangling gates. Its
+connectivity progressively transfers information from the outer qubits toward the central part of the circuit. The
+final stages contain trainable RY and RZ rotations on qubits q4 and q5 . All 37 angles are initialized from a
+standard normal distribution using the same fixed random seed.
+   The classifier reads out the Pauli-Z expectation value of qubit q5 . For sample i, the output is:
+
+                                        zi = ⟨ϕ(x′i )|U † (θ)Z5 U (θ)|ϕ(x′i )⟩.                                 (50)
+  The batched simulator evaluates the same circuit for all input rows and returns the vector:
+
+                                                z = [z1 , z2 , . . . , zB ].                                    (51)
+  Each zi lies in [−1, 1] and is used directly as a binary classification logit. Its corresponding positive-class
+probability is interpreted as:
+                                                                   1
+                                           pi = σ(zi ) =                   .                                    (52)
+                                                             1 + exp(−zi )
+  A sample is assigned to the positive class when zi ≥ 0, which is equivalent to pi ≥ 0.5.
+
+=== PAGE 18 ===
+                                                                                                                                     18
+
+
+
+                                      Feature encoding                                 One variational layer
+
+                   q0   0       RX(x′0)          RZ(x′0)            RX(θ1)
+                   q1   0       RX(x′1)          RZ(x′1)            RX(θ2)              RX(θ11)
+                   q2   0       RX(x′2)          RZ(x′2)            RX(θ3)              RX(θ12)               RX(θ19)
+                   q3   0       RX(x′3)          RZ(x′3)            RX(θ4)              RX(θ13)               RX(θ20)
+                   q4   0       RX(x′4)          RZ(x′4)            RX(θ5)              RX(θ14)               RX(θ21)
+                   q5   0       RX(x′5)          RZ(x′5)            RX(θ6)              RX(θ15)               RX(θ22)
+                   q6   0       RX(x′6)          RZ(x′6)            RX(θ7)              RX(θ16)               RX(θ23)
+                   q7   0       RX(x′7)          RZ(x′7)            RX(θ8)              RX(θ17)               RX(θ24)
+                   q8   0       RX(x′8)          RZ(x′8)            RX(θ9)              RX(θ18)
+                   q9   0       RX(x′9)          RZ(x′9)            RX(θ10)
+
+
+                                                            One variational layer (continued)
+
+                   q0
+                   q1
+                   q2
+                   q3       RY(θ25)
+                   q4       RY(θ26)               RZ(θ29)      RY(θ30)   RZ(θ31)
+                   q5       RY(θ27)               RZ(θ32)      RY(θ33)   RZ(θ34)                RZ(θ35)   RY(θ36)   RZ(θ37)   Z5
+                   q6       RY(θ28)
+                   q7
+                   q8
+                   q9
+
+
+
+Fig. 7: Ten-qubit QNN circuit for classification. Each feature x′q is encoded by an RX rotation followed by an
+RZ rotation. The dashed block represents one variational layer comprising 37 trainable rotation angles and 15
+CNOT gates. The expectation value ⟨Z5 ⟩ provides the classification logit.
+
+  5) Mini-Batch Training and Evaluation: The classifier is trained using binary cross entropy with logits. For
+a mini-batch of size B, the loss is
+
+                                                   1 X
+                                                           B
+                               L(θ) = −                  [yi log σ(zi ) + (1 − yi ) log (1 − σ(zi ))] .                            (53)
+                                                   B i=1
+   The expectation vector returned by the batched simulator remains part of the Tensor computation graph.
+Consequently, the binary cross-entropy implementation supplies the upstream derivative of each sample loss to
+the quantum expectation node. The batched adjoint procedure then accumulates the contributions of all rows
+into the shared circuit parameters.
+   The released example trains the circuit for five epochs using mini-batches of 100 records and Adam with a
+learning rate of 0.01. At the beginning of every epoch, the training indices are shuffled. For each mini-batch,
+ARCQML constructs the encoded batch state, evaluates the 100 logits, forms the mean binary cross-entropy loss,
+performs backward propagation, updates the circuit parameters, and clears the accumulated gradients.
+   After each epoch, the validation loss and classification accuracy are evaluated with gradient recording disabled.
+The final test predictions are similarly evaluated without constructing a reverse-mode graph. The example
+reports Receiver-Operating-Characteristic Area Under the Curve (ROC-AUC) and Precision-Recall Area Under
+the Curve (PR-AUC) from the resulting test scores. These metrics are computed from the continuous logits
+rather than from thresholded class labels.
+   This application covers batch-state construction, shared-circuit execution, differentiable quantum-to-classical
+composition, vector-Jacobian products, mini-batch parameter updates, and inference under disabled gradient
+recording.
+
+C. Common Workflow and Distinct Execution Patterns
+  Although the two applications solve different problems, both use the same differentiable programming
+sequence. A circuit and an observable define the quantum computation, the simulator returns an ordinary
+Tensor, classical operations convert that Tensor into an objective, and a call to backward propagation supplies
+
+=== PAGE 19 ===
+                                                                                                                                                                      19
+
+
+
+gradients to the circuit parameters. The optimizer can then update those parameters without a separate quantum-
+gradient interface. These two examples therefore demonstrate how the same ARCQML abstractions support both
+variational physical simulation and batched quantum machine learning.
+
+                            VII. EXPERIMENTAL EVALUATION AND REPRODUCIBILITY
+   This section evaluates ARCQML on two representative workloads: VQE and QNN. The VQE experiments
+examine the performance of single-state variational computation under different numbers of qubits, Hamiltonian
+sizes, and circuit layer counts. The QNN experiments evaluate end-to-end training eﬀiciency under batched
+inputs and multicore CPU execution. ARCQML is compared with MindQuantum, PennyLane, TensorCircuit,
+and TensorFlow Quantum.
+
+A. General Experimental Setup
+   All experiments were conducted on a Linux server equipped with an Intel Xeon Platinum 8253 processor
+running at 2.20 GHz. The versions of the software environment and frameworks used in the experiments are
+listed in Table II.
+             TABLE II: Software environment and framework versions used in the experiments.
+                                                                               Software or framework Version
+                                                                                       Python        3.11.15
+                                                                                      ARCQML           0.1.0
+                                                                                    MindQuantum       0.12.0
+                                                                                     PennyLane        0.45.1
+                                                                                PennyLane-Lightning   0.45.0
+                                                                                    TensorCircuit     0.12.0
+                                                                                TensorFlow Quantum     0.7.6
+
+
+
+
+                                                               1 0 0
+
+                                                                                                                                          T e n s o rC irc u it
+
+                                                                 8 0
+                             R e la tiv e P e a k M e m o ry
+
+
+
+
+                                                                                                                                                  P e n n y L a n e
+                                                                 6 0
+                                                                                                                     T e n s o rF lo w Q u a n tu m
+
+
+                                                                 4 0
+
+
+
+                                                                 2 0
+                                                                                               M in d Q u a n tu m
+
+                                                                       0       A rc Q M L
+
+
+                                                                           1                       2                     3                             4
+                                                                                       R e la tiv e F u ll T ra in in g S te p T im e
+
+
+Fig. 8: Overall VQE performance across 27 benchmark configurations shared by all five frameworks, covering
+six molecular systems with 4-14 qubits and circuit layer counts of 6, 17, 34, 67, and 134. Each point represents
+the geometric means of the per-configuration full training step time and peak memory ratios relative to ARCQML,
+with each ratio calculated as the framework value divided by the corresponding ARCQML value. ARCQML is
+normalized to (1, 1), and lower values indicate better performance.
+
+
+
+B. VQE Performance
+   VQE benchmarks evaluate the molecular Hamiltonians of H2 , LiH, BeH2 , HF , H2 O, and N H3 . All
+Hamiltonians are constructed in the STO-3G basis and converted into qubit operators using Jordan-Wigner
+transformation. In the order listed, the systems contain 4, 6, 8, 10, 12, and 14 qubits, and their Hamiltonians
+contain 15, 62, 61, 276, 551, and 1750 Pauli terms, respectively. Each molecular system is tested with 6, 17, 34,
+
+=== PAGE 20 ===
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               20
+
+
+
+
+                                                                                                                                                 H       2   (4 q u b its , 1 5 P a u li te rm s )                                                                             L iH (6 q u b its , 6 2 P a u li te rm s )                                                                                   B e H            2   (8 q u b its , 6 1 P a u li te rm s )
+                                                                                                                                                                                                                                 1 0 0
+                                                                                                                 A rc Q M L                                                                                                                          A rc Q M L                                                                                                                    A rc Q M L
+                                                                                                                  M in d Q u a n tu m                                                                                                                 M in d Q u a n tu m                                                                                                           M in d Q u a n tu m
+                                                                                                                   P e n n y L a n e                                                                                                                   P e n n y L a n e                                                                                       1 0 0                 P e n n y L a n e
+                                                                                                                    T e n s o rC irc u it                                                                                                               T e n s o rC irc u it                                                                                                         T e n s o rC irc u it
+                                          F u ll T ra in in g S te p T im e (m s / s te p )
+
+
+
+
+                                                                                                                     T e n s o rF lo w Q u a n tu m                                                                                                      T e n s o rF lo w Q u a n tu m                                                                                                T e n s o rF lo w Q u a n tu m
+                                                                                               1 0
+
+
+                                                                                                                                                                                                                                   1 0
+                                                                                                                                                                                                                                                                                                                                                                 1 0
+
+
+
+                                                                                                     1
+
+                                                                                                                                                                                                                                         1
+                                                                                                                                                                                                                                                                                                                                                                       1
+
+
+
+
+                                                                                              0 .1
+                                                                                                         6                                                     1 7                3 4                  6 7           1 3 4                   6                                              1 7                3 4                   6 7           1 3 4                   6                                                     1 7                3 4                  6 7           1 3 4
+
+
+                                                                                                                                             H       2       (4 q u b its , 1 5 P a u li te rm s )                                                                             L iH (6 q u b its , 6 2 P a u li te rm s )                                                                                  B e H         2       (8 q u b its , 6 1 P a u li te rm s )
+
+                                       1 0 0 0 0                                                                 A rc Q M L                                                                                                                          A rc Q M L                                                                                                                    A rc Q M L
+                                                                                                                  M in d Q u a n tu m                                                                                                                 M in d Q u a n tu m                                                                                                           M in d Q u a n tu m
+                                                                                                                   P e n n y L a n e                                                                                         1 0 0 0 0                 P e n n y L a n e                                                                                                             P e n n y L a n e
+                                                                                                                    T e n s o rC irc u it                                                                                                               T e n s o rC irc u it                                                                              1 0 0 0 0                  T e n s o rC irc u it
+                                                                                                                     T e n s o rF lo w Q u a n tu m                                                                                                      T e n s o rF lo w Q u a n tu m                                                                                                T e n s o rF lo w Q u a n tu m
+ P e a k M e m o ry (M iB )
+
+
+
+
+                                                                1 0 0 0
+                                                                                                                                                                                                                               1 0 0 0
+                                                                                                                                                                                                                                                                                                                                                             1 0 0 0
+
+
+
+
+                                                                                         1 0 0                                                                                                                                   1 0 0                                                                                                                         1 0 0
+
+
+
+
+                                                                                                             6                                                1 7               3 4              6 7         1 3 4                               6                                          1 7              3 4               6 7         1 3 4                               6                                                 1 7              3 4              6 7         1 3 4
+
+
+                                                                                                                                         H F (1 0 q u b its , 2 7 6 P a u li te rm s )                                                                                     H    2 O       (1 2 q u b its , 5 5 1 P a u li te rm s )                                                                     N H      3      (1 4 q u b its , 1 7 5 0 P a u li te rm s )
+                                                                                                                 A rc Q M L                                                                                                                          A rc Q M L                                                                                                                    A rc Q M L
+                                                                                                                  M in d Q u a n tu m                                                                                                                 M in d Q u a n tu m                                                                                                           M in d Q u a n tu m
+                                                                                                                   P e n n y L a n e                                                                                                                   P e n n y L a n e                                                                                                             T e n s o rC irc u it
+                                                                                                                    T e n s o rC irc u it                                                                                                               T e n s o rC irc u it                                                                                1 0 0 0                  T e n s o rF lo w Q u a n tu m
+                              F u ll T ra in in g S te p T im e (m s / s te p )
+
+
+
+
+                                                                                                                     T e n s o rF lo w Q u a n tu m                                                                                                      T e n s o rF lo w Q u a n tu m
+                                                                                         1 0 0
+
+
+
+
+                                                                                                                                                                                                                                 1 0 0
+
+
+
+                                                                                               1 0
+
+
+
+
+                                                                                                                                                                                                                                   1 0                                                                                                                         1 0 0
+                                                                                                         6                                                     1 7                3 4                  6 7           1 3 4                   6                                              1 7                3 4                   6 7           1 3 4                   6                                                     1 7                3 4                  6 7           1 3 4
+
+
+                                                                                                                                         H F (1 0 q u b its , 2 7 6 P a u li te rm s )                                                                                     H    2 O ( 1 2 q u b i t s , 5 5 1 P a u l i t e r m s )                                                                     N H      3 ( 1 4 q u b i t s , 1 7 5 0 P a u l i t e r m s )
+
+                                                                                                                 A rc Q M L                                                                                                                          A rc Q M L                                                                                                                    A rc Q M L
+                                                                                                                  M in d Q u a n tu m                                                                                        1 0 0 0 0                M in d Q u a n tu m                                                                                                           M in d Q u a n tu m
+                                                                                                                   P e n n y L a n e                                                                                                                   P e n n y L a n e                                                                                   1 0 0 0 0                 T e n s o rC irc u it
+                                                                                                                    T e n s o rC irc u it                                                                                                               T e n s o rC irc u it                                                                                                         T e n s o rF lo w Q u a n tu m
+                                                                                                                     T e n s o rF lo w Q u a n tu m                                                                                                      T e n s o rF lo w Q u a n tu m
+                                       1 0 0 0 0
+ P e a k M e m o ry (M iB )
+
+
+
+
+                                                                                                                                                                                                                               1 0 0 0
+                                                                                                                                                                                                                                                                                                                                                             1 0 0 0
+                                                                1 0 0 0
+
+
+
+
+                                                                                                                                                                                                                                 1 0 0
+                                                                                         1 0 0                                                                                                                                                                                                                                                                 1 0 0
+
+
+
+
+                                                                                                             6                                                1 7               3 4              6 7         1 3 4                               6                                          1 7              3 4               6 7         1 3 4                               6                                                 1 7              3 4              6 7         1 3 4
+                                                                                                                                                     N u m b e r o f C irc u it L a y e rs                                                                                            N u m b e r o f C irc u it L a y e rs                                                                                          N u m b e r o f C irc u it L a y e rs
+
+
+Fig. 9: VQE performance across five circuit layer counts (6, 17, 34, 67, and 134) for six molecular systems
+with 4-14 qubits. The first and third rows show full training step time, while the second and fourth rows show
+peak memory. The top two rows correspond to H2 , LiH, and BeH2 , and the bottom two rows correspond to
+HF , H2 O, and N H3 , from left to right.
+
+=== PAGE 21 ===
+                                                                                                                                           21
+
+
+
+67 and 134 circuit layers, giving 30 benchmark configurations. The circuit starts from the Hartree-Fock reference
+state. Each variational layer applies an RY rotation and an RZ rotation to every qubit, followed by a ring of
+CNOT gates. All frameworks use the same deterministic initialization rule θk = 0.04 sin[0.37(k + 1)], with
+parameter indices starting from zero. Each run performs 100 Adam updates with a learning rate of 0.05, β1 = 0.9,
+β2 = 0.999, and ϵ = 10−8 , where β1 and β2 are the exponential decay rates for the moving averages of the
+gradients and squared gradients, respectively, and ϵ is a small constant added to the denominator for numerical
+stability. All VQE benchmarks used a single CPU worker restricted to one logical CPU core. For frameworks
+with multiple execution options, the fastest candidate is selected using five-step preliminary runs. We report
+full training step time and peak memory. Full training step time includes circuit simulation, energy evaluation,
+gradient computation, and optimizer parameter updates, while peak memory is defined as the maximum resident
+memory of the entire benchmark process.
+   Figure 8 summarizes the overall comparison across the 27 configurations with results available for all five
+frameworks. 1 For each baseline, full training step time and peak memory are divided by the corresponding
+ARCQML values, and these ratios are summarized using geometric means. ARCQML is normalized to (1, 1),
+with lower values indicating better performance. Relative to MindQuantum, PennyLane, TensorCircuit, and
+TensorFlow Quantum, ARCQML achieves average speedups of 1.72×, 4.17×, 3.46×, and 4.02×, respectively.
+Averaged in the same way, these baselines require 11.90×, 57.52×, 89.92×, and 55.26× the peak memory
+used by ARCQML, respectively.
+   Figure 9 and Table III present the full training step time across 30 configurations. Increasing the circuit layer
+counts from 6 to 134 raises ARCQML’s full training step time by factors of 2.83–20.19. Among the available
+results, ARCQML achieves the shortest full training step time, except for the six-layer H2 O circuit and the N H3
+circuits with 6 and 17 layers, for which MindQuantum is faster. At 134 layers, ARCQML is the fastest framework
+for all six molecular systems, achieving speedups of 1.44–14.94× over the available framework results. These
+measurements demonstrate ARCQML’s full training step time advantage across most tested configurations.
+   Peak memory results in Figure 9 and Table III show that ARCQML has the lowest peak memory in all
+30 configurations, with values ranging from 35.9 to 49.2 MiB. Increasing the circuit layer count from 6 to
+134 increases its peak memory by only 7.85–26.58% across the six molecular systems, although the number of
+trainable parameters increases to 22.33× its original value. Even the most memory-eﬀicient available framework
+in each configuration requires 9.73–12.57× the memory used by ARCQML, corresponding to a reduction of
+89.72–92.04%. These results demonstrate a consistent peak memory advantage, together with modest memory
+growth as the circuits become larger.
+   For six-layer VQE circuits, the energies obtained after 100 training steps show close numerical agreement
+across implementations. Across the six molecular systems, the maximum absolute difference between the
+energies obtained by ARCQML and MindQuantum is 1.14 × 10−7 Hartree, while the corresponding maximum
+difference between ARCQML and PennyLane is 5.02 × 10−8 Hartree.
+
+C. QNN Performance
+   QNN benchmarks use 1000 records from the German Credit dataset with ten selected input features, divided
+into 800 training, 100 validation, and 100 test samples. All configurations use ten qubits and the same feature
+encoding method. Each feature is encoded on its corresponding qubit by an RX rotation followed by an RZ
+rotation. The expectation value of the single Pauli observable Z5 serves as the classification logit, with ground-
+truth labels derived from the dataset’s Creditability label. Circuit layer counts of 1, 10, 20, 30, and 40 are
+evaluated, each with 4, 8, 16, 32, and 64 CPU workers, yielding 25 configurations per framework. All frameworks
+use the same preprocessed data splits and binary cross-entropy loss with logits. Training runs for 20 epochs
+with a batch size of 100. Adam uses a learning rate of 0.01, β1 = 0.9, β2 = 0.999, and ϵ = 10−8 . Full training
+time defined as the wall-clock duration of the training loop including forward and backward passes, Adam
+updates, periodic validation, checkpoint saving, and restoration of the selected checkpoint, and full validation
+time defined as the wall-clock duration of a separate post-training evaluation of validation samples are reported.
+   Figure 10 presents the full training time ratios of the four baselines relative to ARCQML, representing
+ARCQML’s average training speedups across the 25 configurations shared by all frameworks. Each baseline’s
+full training time is divided by the corresponding ARCQML value at the same circuit layer count and CPU
+worker setting, and the resulting ratios are summarized using geometric means. With ARCQML normalized
+to 1, the baseline values are 1.66, 51.89, 4.14, and 11.32 for MindQuantum, PennyLane, TensorCircuit, and
+TensorFlow Quantum, respectively, with lower values indicating better performance.
+   Figure 11 and Table IV jointly show that ARCQML achieves the shortest full training time in 24 of the 25
+tested configurations. At matched circuit layer counts and CPU worker settings, its training speedups range
+  1 PennyLane’s just-in-time (JIT) compilation took too long to obtain results for the 14-qubit N H
+                                                                                                      3 circuits with 34, 67, and 134 layers.
+
+=== PAGE 22 ===
+                                                                                                                           22
+
+
+
+TABLE III: Full training step time and peak memory across all 30 tested VQE configurations. Time is reported
+in milliseconds per step and memory in MiB. The lowest available time and memory values in each row are
+independently shown in bold.
+
+                           ARCQML             MindQuantum         PennyLane         TensorCircuit     TensorFlow Quantum
+       Circuit Layers
+                        Time    Memory       Time     Memory    Time     Memory    Time     Memory     Time     Memory
+       H2 (4 qubits, 15 Pauli terms)
+             6         0.162      35.9       0.353     453.6    0.213     421.7   0.252     1105.8     1.557     771.6
+            17         0.416      36.3       0.967     453.8    0.961     583.8   1.273     1430.0     2.840     869.5
+            34         0.819      36.9       1.895     454.5    2.133     836.8   3.630     1961.2     4.947    1202.8
+            67         1.620      37.9       3.678     455.7    4.973    1325.3   9.919     3076.4     8.908    2476.9
+           134         3.280      38.7       7.266     458.7   15.248    2369.4   37.865    5732.7     17.126   7612.5
+       LiH (6 qubits, 62 Pauli terms)
+             6          0.305      36.1       0.581    453.7    1.082     543.8    1.069    1307.9      3.028     794.2
+            17          0.758      36.6       1.615    454.3    2.338     805.4    2.401    1810.7      5.068    1028.7
+            34          1.393      37.3       3.168    455.1    4.841    1198.3    7.181    2637.6      8.175    1808.6
+            67          2.739      38.7       6.055    457.2   11.697    1987.6   23.045    4467.6     14.366    4770.1
+            134         6.039      40.2      11.878    461.9   43.708    4016.3   88.114    9118.3     26.831   16680.5
+       BeH2 (8 qubits, 61 Pauli terms)
+           6          0.566      36.3         1.073    453.8    2.350     599.9    1.101    1476.8      3.496     822.6
+          17          1.405      36.9         2.917    454.5    5.591     972.9    3.053    2164.8      6.522    1249.7
+          34          2.676      37.9         5.597    455.8   11.175    1546.5    7.679    3313.1     11.117    2685.2
+          67          5.350      39.5        10.910    458.9    27.059   2620.9    32.166    6025.8    20.294    8167.3
+          134         11.252     42.3        21.543    465.4   128.688   5976.9   168.046   12819.3    38.592   30177.5
+       HF (10 qubits, 276 Pauli terms)
+             6         3.135       36.4       3.677    454.3   19.375    1079.0    5.162    2039.1     16.132     915.3
+            17         5.334       37.2       8.351    455.3   29.503    1556.2    9.531    2902.1     21.381    1693.1
+            34         8.793       38.5      15.234    456.9    47.055   2335.7    19.290    4377.6    29.369    4144.4
+            67         15.632      39.9      28.798    460.9    94.198   3839.9    47.770    7990.2    44.763   13234.8
+           134         29.852      43.9      56.827    468.7   266.846   9785.7   216.058   15882.9    76.771   49243.2
+       H2 O (12 qubits, 551 Pauli terms)
+             6         20.335     36.9   17.734        455.4    77.466 1706.4      36.337    1463.2    60.003    745.1
+            17         28.679     37.8   34.640        456.2   131.247 2347.3      47.579    2167.6    72.957    747.7
+            34         41.618     39.2   59.973        458.4   211.911 3659.4      70.453    3329.5    93.063    751.8
+            67         67.140     40.7   109.308       463.2   380.198 6526.2     148.791    6078.2   131.682    760.9
+           134        119.889     44.8   211.211       472.5   763.646 14505.6    435.263   12349.2   211.026    777.1
+       N H3 (14 qubits, 1750 Pauli terms)
+            6        227.634     38.8     156.669      460.4   410.017 16298.1 555.622 3137.5 486.612            750.5
+           17        263.348     39.7     226.173      461.8   493.837 16477.4 588.712 3914.4 532.006            752.8
+           34        318.394     40.8     326.376      463.2      –       –     676.153 5366.6 603.005           756.1
+           67        428.024     43.3     524.251      467.3      –       –     842.077 8770.9 741.304           766.2
+           134       644.410     49.2     927.838      478.2      –       –    1392.102 16386.1 1022.979         780.3
+
+
+from 1.14 to 2.26× over MindQuantum, from 15.46 to 144.06× over PennyLane, and from 3.90 to 33.96×
+over TensorFlow Quantum. Compared with TensorCircuit, ARCQML achieves speedups of 1.44–14.07× in 24
+configurations; the only exception is the one-layer, four-worker configuration, where TensorCircuit is 1.09×
+faster. Increasing the circuit layer count from 6 to 134 raises ARCQML’s full training step time to 2.83–20.19×
+its original value. Meanwhile, ARCQML’s full validation time ranges from 0.01 to 0.10 seconds, achieving
+the lowest or jointly lowest value in 24 configurations. These results demonstrate ARCQML’s performance
+advantages in both training and validation tasks.
+   Across the tested circuit layer counts, the maximum ROC-AUC difference between ARCQML and the other
+frameworks was 0.0053, while the maximum PR-AUC difference was 0.0057. The reduction in training time
+therefore did not result in a substantial degradation of model quality.
+
+                                          VIII. LIMITATIONS AND FUTURE DIRECTIONS
+   ARCQML currently focuses on CPU-based, dense pure-state simulation of noiseless variational quantum
+algorithms. Its memory requirement therefore grows exponentially with the number of qubits, limiting the
+accessible system size and batch size. The current differentiable execution model assumes unitary evolution and
+exact expectation values of Pauli-sum observables; functions like noise channels, density-matrix simulation, mid-
+circuit measurement, and quantum-hardware execution are not yet supported. In addition, parameterized gates
+currently reference scalar circuit parameters directly and cannot contain general symbolic parameter expressions.
+
+=== PAGE 23 ===
+                                                                                                                                                                                                                       23
+
+
+
+
+                                                                           1 0 0
+
+                                                                                                                             5 1 .8 9 2
+
+
+
+
+                                 R e la tiv e F u ll T ra in in g T im e
+                                                                                                                                                                          1 1 .3 2 1
+                                                                             1 0
+
+
+                                                                                                                                                    4 .1 4 3
+
+
+
+                                                                                                          1 .6 5 6
+
+                                                                                            1
+                                                                                   1
+                                                                                                                                                                      T e n s o rF lo w
+                                                                                       A rc Q M L   M in d Q u a n tu m   P e n n y L a n e   T e n s o rC irc u it
+                                                                                                                                                                        Q u a n tu m
+
+
+
+
+Fig. 10: Overall QNN full training time relative to ArcQML across the tested circuit layer counts and CPU
+worker settings. ArcQML is set to 1, and each bar shows the corresponding training-time multiplier for that
+framework. Lower values indicate shorter training time.
+
+
+
+
+TABLE IV: Full training time and full validation time of the ten-qubit QNN across all 25 tested configurations,
+in seconds. The lowest reported training and validation times in each row are independently shown in bold.
+
+                         ARCQML                                                            MindQuantum                              PennyLane                                TensorCircuit       TensorFlow Quantum
+    Circuit Layers
+                     Training Validation Training Validation Training Validation Training Validation Training                                                                                             Validation
+    4 CPU workers
+         1         4.31         0.02                                                    7.77              0.04             115.77                  0.43                  3.94             0.01    19.96     0.05
+        10        33.40         0.04                                                   43.02              0.16             623.28                  2.53                 69.88             0.16   145.09     0.34
+        20        64.39         0.06                                                   81.76              0.30            1094.38                  5.00                112.11             0.24   277.12     0.66
+        30        106.66        0.09                                                   121.93             0.44            1649.31                  7.19                153.86             0.30   416.43     0.98
+        40        130.42        0.10                                                   160.52             0.59            2054.75                  9.28                194.68             0.39   554.18     1.29
+    8 CPU workers
+         1             2.76     0.01                                                     5.10             0.03            108.79                   0.44                 4.34              0.01    19.18     0.04
+        10            18.53     0.03                                                    25.58             0.10             608.31                  2.54                 70.34             0.17   139.91     0.33
+        20            35.75     0.04                                                    48.55             0.18            1188.99                  5.05                111.35             0.24   267.69     0.64
+        30            53.68     0.06                                                    71.14             0.25            1701.42                  7.57                149.77             0.31   397.10     0.95
+        40            70.11     0.07                                                    88.27             0.32            2200.12                  9.60                193.80             0.39   531.94     1.28
+    16 CPU workers
+          1         1.78        0.01                                                     4.02             0.02            105.04                   0.43                 3.93              0.01    17.30     0.04
+         10        10.51        0.02                                                    19.47             0.10             586.24                  2.44                 71.46             0.15   139.65     0.33
+         20        20.50        0.03                                                    39.18             0.17            1146.40                  4.88                112.29             0.24   258.93     0.63
+         30        30.56        0.04                                                    58.37             0.24            1719.28                  7.54                153.90             0.31   391.51     0.96
+         40        39.74        0.04                                                    57.81             0.22            2133.29                  9.71                195.28             0.39   517.23     1.27
+    32 CPU workers
+          1         1.40        0.01                                                     2.72             0.01             111.98                  0.47                  3.99             0.01    17.11     0.04
+         10         7.06        0.02                                                    11.30             0.07             694.77                  2.87                 71.32             0.16   134.87     0.33
+         20        13.14        0.02                                                    23.55             0.11            1210.03                  5.42                111.50             0.24   261.26     0.64
+         30        18.88        0.02                                                    36.12             0.16            1626.51                  7.08                153.60             0.31   385.87     0.97
+         40        24.83        0.03                                                    51.64             0.21            2260.25                  9.52                195.21             0.38   517.50     1.28
+    64 CPU workers
+          1         1.38        0.01                                                     2.42             0.01             112.72                  0.46                 4.00              0.01    17.42     0.04
+         10         5.07        0.01                                                     8.47             0.04            579.20                   2.61                71.35              0.15   144.94     0.32
+         20         8.46        0.01                                                    16.10             0.07            1218.74                  6.03                111.32             0.26   268.43     0.64
+         30        12.26        0.02                                                    25.34             0.16            1724.45                  7.67                152.77             0.32   411.38     0.96
+         40        15.69        0.03                                                    34.38             0.18            2229.39                  9.75                194.55             0.38   532.76     1.29
+
+=== PAGE 24 ===
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         24
+
+
+
+
+                                                                                                                                                                                                  4 w o rk e rs                                                                                                                                                               8 w o rk e rs
+
+
+                                                                                                                         1 0 0 0                                                                                                                                                               1 0 0 0
+
+
+
+
+                                                                                  F u ll T ra in in g T im e (s )                                                                                                                                                                                 1 0 0
+                                                                                                                               1 0 0
+
+
+
+
+                                                                                                                                                                                                                                             A rc Q M L
+                                                                                                                                                                                                                                                                                                    1 0                                                                                                                    A rc Q M L
+                                                                                                                                 1 0
+                                                                                                                                                                                                                                              M in d Q u a n tu m                                                                                                                                                           M in d Q u a n tu m
+                                                                                                                                                                                                                                               P e n n y L a n e                                                                                                                                                             P e n n y L a n e
+                                                                                                                                                                                                                                                T e n s o rC irc u it                                                                                                                                                         T e n s o rC irc u it
+                                                                                                                                                                                                                                                 T e n s o rF lo w Q u a n tu m                                                                                                                                                T e n s o rF lo w Q u a n tu m
+
+                                                                                                                                           1                       1 0                                2 0                              3 0                                   4 0                              1                                    1 0                            2 0                                3 0                                   4 0
+
+
+                                                                                                                                                                                                  4 w o rk e rs                                                                                                                                                               8 w o rk e rs
+
+                                                                                                                                 1 0                                                                                                                                                                1 0
+                                                                                         F u ll V a lid a tio n T im e (s )
+
+
+
+
+                                                                                                                                       1                                                                                                                                                                  1
+
+
+
+
+                                                                                                                                0 .1                                                                                                                                                               0 .1
+
+
+                                                                                                                                                                                                                                             A rc Q M L                                                                                                                                                                    A rc Q M L
+                                                                                                                                                                                                                                              M in d Q u a n tu m                                                                                                                                                           M in d Q u a n tu m
+                                                                                                                                                                                                                                               P e n n y L a n e                                                                                                                                                             P e n n y L a n e
+                                                                                                                                                                                                                                                T e n s o rC irc u it                                                                                                                                                         T e n s o rC irc u it
+                                                                                                                              0 .0 1                                                                                                             T e n s o rF lo w Q u a n tu m                  0 .0 1                                                                                                                        T e n s o rF lo w Q u a n tu m
+                                                                                                                                                1                           1 0                        2 0                       3 0                                4 0                                                       1                            1 0                     2 0                         3 0                             4 0
+                                                                                                                                                                             N u m b e r o f C irc u it L a y e rs                                                                                                                                          N u m b e r o f C irc u it L a y e rs
+                                                                               1 6 w o rk e rs                                                                                                                                                                                     3 2 w o rk e rs                                                                                                                                                        6 4 w o rk e rs
+
+
+                                      1 0 0 0                                                                                                                                                           1 0 0 0                                                                                                                                                                   1 0 0 0
+ F u ll T ra in in g T im e (s )
+
+
+
+
+                                        1 0 0                                                                                                                                                                1 0 0                                                                                                                                                                  1 0 0
+
+
+
+
+                                          1 0                                                                                                                                                                  1 0                                                                                                                                                                        1 0
+
+                                                                                                                                                            A rc Q M L                                                                                                                                                                  A rc Q M L                                                                                                                                                 A rc Q M L
+                                                                                                                                                             M in d Q u a n tu m                                                                                                                                                         M in d Q u a n tu m                                                                                                                                        M in d Q u a n tu m
+                                                                                                                                                              P e n n y L a n e                                                                                                                                                           P e n n y L a n e                                                                                                                                          P e n n y L a n e
+                                                                                                                                                               T e n s o rC irc u it                                                                                                                                                       T e n s o rC irc u it                                                                                                                                      T e n s o rC irc u it
+                                                                                                                                                                T e n s o rF lo w Q u a n tu m                                                                                                                                              T e n s o rF lo w Q u a n tu m                                                                                                                             T e n s o rF lo w Q u a n tu m
+                                                   1                                                                                                                                                                 1                                                                                                                                                                             1
+                                                       1       1 0                                                  2 0                              3 0                                    4 0                              1                       1 0                                 2 0                                      3 0                                   4 0                            1                         1 0                             2 0                         3 0                                   4 0
+
+
+                                                                               1 6 w o rk e rs                                                                                                                                                                                     3 2 w o rk e rs                                                                                                                                                         6 4 w o rk e rs
+                                         1 0                                                                                                                                                                   1 0                                                                                                                                                                       1 0
+ F u ll V a lid a tio n T im e (s )
+
+
+
+
+                                               1                                                                                                                                                                         1                                                                                                                                                                     1
+
+
+
+
+                                        0 .1                                                                                                                                                                  0 .1                                                                                                                                                                      0 .1
+
+
+
+                                                                                                                                                           A rc Q M L
+                                                                                                                                                            M in d Q u a n tu m
+                                                                                                                                                             P e n n y L a n e                                                                                                                                A rc Q M L                     M in d Q u a n tu m                                                                                                             A rc Q M L                     M in d Q u a n tu m
+                                      0 .0 1                                                                                                                                                                0 .0 1                                                                                             P e n n y L a n e              T e n s o rC irc u it               0 .0 1                                                                                      P e n n y L a n e              T e n s o rC irc u it
+                                                                                                                                                              T e n s o rC irc u it
+                                                                                                                                                               T e n s o rF lo w Q u a n tu m                                                                                                                   T e n s o rF lo w Q u a n tu m                                                                                                                                 T e n s o rF lo w Q u a n tu m
+
+                                                           1         1 0                                                2 0                    3 0                                4 0                                             1                           1 0                          2 0                          3 0                                  4 0                                           1                            1 0                       2 0                  3 0                            4 0
+                                                                     N u m b e r o f C irc u it L a y e rs                                                                                                                                                     N u m b e r o f C irc u it L a y e rs                                                                                                                                     N u m b e r o f C irc u it L a y e rs
+
+
+Fig. 11: Full training time and full validation time of ten-qubit QNN across 25 configurations with 1, 10, 20,
+30, and 40 variational layers and 4, 8, 16, 32, and 64 CPU workers. The top two rows correspond to 4 and 8
+workers, while the bottom two rows correspond to 16, 32, and 64 workers, from left to right. The first and third
+rows show full training time, and the second and fourth rows show full validation time. Times are reported in
+seconds on logarithmic scales.
+
+=== PAGE 25 ===
+                                                                                                                                      25
+
+
+
+   Future development will focus on extending both execution capability and performance while preserving
+ARCQML’s unified differentiable programming model. Major directions include GPU acceleration, alternative
+state representations, noisy and sampled simulation, and integration with quantum hardware backends. Parameter-
+expression support and additional gradient methods, such as parameter-shift rules, will enable more expressive
+circuits and execution on non-state vector backends. Reusable circuit execution plans, more eﬀicient Pauli-term
+evaluation, and improved parallel kernels will reduce training overhead, while broader Python API coverage and
+more complete checkpoint support will improve usability for practical quantum machine learning workflows.
+
+                                                         IX. CONCLUSION
+   This paper presented ARCQML, a Rust-native quantum machine learning framework that integrates quantum
+circuit construction, CPU state vector simulation, automatic differentiation, and classical optimization. Quantum
+expectation values are represented as differentiable Tensor objects, enabling gradients to propagate from
+classical loss functions to shared circuit parameters through an adjoint-state method. ARCQML supports both
+single-state and batched-state execution and provides a unified workflow for variational algorithms such as VQE
+and QNN.
+   Experiments on the selected VQE and QNN tasks demonstrate that ARCQML provides competitive execution
+performance while maintaining numerical consistency with existing frameworks. In particular, it achieves low
+memory consumption in the evaluated VQE workloads and eﬀicient multicore execution for batched QNN. Future
+work will extend ARCQML beyond its current CPU-based pure-state backend through improved observable
+evaluation, accelerator support, noisy simulation, broader Python API coverage, and integration with quantum
+hardware.
+
+                                                       ACKNOWLEDGMENTS
+  This work is partially supported by the Young Scientists Fund of the Natural Science Foundation of Jiangsu
+Province (BK20240536) and the National Natural Science Foundation of China (62502203).
+
+                                                            REFERENCES
+ [1] Y. Cao, J. Romero, J. P. Olson, M. Degroote, P. D. Johnson, M. Kieferová, I. D. Kivlichan, T. Menke, B. Peropadre, N. P. Sawaya
+     et al., “Quantum chemistry in the age of quantum computing,” Chemical reviews, vol. 119, no. 19, pp. 10 856–10 915, 2019.
+ [2] I. M. Georgescu, S. Ashhab, and F. Nori, “Quantum simulation,” Reviews of Modern Physics, vol. 86, no. 1, pp. 153–185, 2014.
+ [3] J. Biamonte, P. Wittek, N. Pancotti, P. Rebentrost, N. Wiebe, and S. Lloyd, “Quantum machine learning,” Nature, vol. 549, no. 7671,
+     pp. 195–202, 2017.
+ [4] M. Cerezo, A. Arrasmith, R. Babbush, S. C. Benjamin, S. Endo, K. Fujii, J. R. McClean, K. Mitarai, X. Yuan, L. Cincio et al.,
+     “Variational quantum algorithms,” Nature Reviews Physics, vol. 3, no. 9, pp. 625–644, 2021.
+ [5] A. Peruzzo, J. McClean, P. Shadbolt, M.-H. Yung, X.-Q. Zhou, P. J. Love, A. Aspuru-Guzik, and J. L. O’brien, “A variational
+     eigenvalue solver on a photonic quantum processor,” Nature communications, vol. 5, no. 1, p. 4213, 2014.
+ [6] E. Farhi, J. Goldstone, and S. Gutmann, “A quantum approximate optimization algorithm,” arXiv preprint arXiv:1411.4028, 2014.
+ [7] A. Javadi-Abhari, M. Treinish, K. Krsulich, C. J. Wood, J. Lishman, J. Gacon, S. Martiel, P. D. Nation, L. S. Bishop, A. W. Cross,
+     B. R. Johnson, and J. M. Gambetta, “Quantum computing with qiskit,” 2024. [Online]. Available: https://arxiv.org/abs/2405.08810
+ [8] M. E. Sahin, E. Altamura, O. Wallis, S. P. Wood, A. Dekusar, D. A. Millar, T. Imamichi, A. Matsuo, and S. Mensa, “Qiskit machine
+     learning: an open-source library for quantum machine learning tasks at scale on quantum hardware and classical simulators,” 2025.
+     [Online]. Available: https://arxiv.org/abs/2505.17756
+ [9] V. Bergholm, J. Izaac, M. Schuld, C. Gogolin, S. Ahmed, V. Ajith, M. S. Alam, G. Alonso-Linaje, B. AkashNarayanan, A. Asadi,
+     J. M. Arrazola, U. Azad, S. Banning, C. Blank, T. R. Bromley, B. A. Cordier, J. Ceroni, A. Delgado, O. D. Matteo, A. Dusko,
+     T. Garg, D. Guala, A. Hayes, R. Hill, A. Ijaz, T. Isacsson, D. Ittah, S. Jahangiri, P. Jain, E. Jiang, A. Khandelwal, K. Kottmann,
+     R. A. Lang, C. Lee, T. Loke, A. Lowe, K. McKiernan, J. J. Meyer, J. A. Montañez-Barrera, R. Moyard, Z. Niu, L. J. O’Riordan,
+     S. Oud, A. Panigrahi, C.-Y. Park, D. Polatajko, N. Quesada, C. Roberts, N. Sá, I. Schoch, B. Shi, S. Shu, S. Sim, A. Singh,
+     I. Strandberg, J. Soni, A. Száva, S. Thabet, R. A. Vargas-Hernández, T. Vincent, N. Vitucci, M. Weber, D. Wierichs, R. Wiersema,
+     M. Willmann, V. Wong, S. Zhang, and N. Killoran, “Pennylane: Automatic differentiation of hybrid quantum-classical computations,”
+     2022. [Online]. Available: https://arxiv.org/abs/1811.04968
+[10] M. Broughton, G. Verdon, T. McCourt, A. J. Martinez, J. H. Yoo, S. V. Isakov, P. Massey, R. Halavati, M. Y. Niu, A. Zlokapa,
+     E. Peters, O. Lockwood, A. Skolik, S. Jerbi, V. Dunjko, M. Leib, M. Streif, D. V. Dollen, H. Chen, S. Cao, R. Wiersema, H.-Y.
+     Huang, J. R. McClean, R. Babbush, S. Boixo, D. Bacon, A. K. Ho, H. Neven, and M. Mohseni, “Tensorflow quantum: A software
+     framework for quantum machine learning,” 2021. [Online]. Available: https://arxiv.org/abs/2003.02989
+[11] S.-X. Zhang, J. Allcock, Z.-Q. Wan, S. Liu, J. Sun, H. Yu, X.-H. Yang, J. Qiu, Z. Ye, Y.-Q. Chen, C.-K. Lee, Y.-C. Zheng, S.-K.
+     Jian, H. Yao, C.-Y. Hsieh, and S. Zhang, “Tensorcircuit: a quantum software framework for the nisq era,” Quantum, vol. 7, p. 912,
+     Feb. 2023. [Online]. Available: http://dx.doi.org/10.22331/q-2023-02-02-912
+[12] X. Xu, J. Cui, Z. Cui, R. He, Q. Li, X. Li, Y. Lin, J. Liu, W. Liu, J. Lu, M. Luo, C. Lyu, S. Pan, M. Pavel, R. Shu, J. Tang, R. Xu,
+     S. Xu, K. Yang, F. Yu, Q. Zeng, H. Zhao, Q. Zheng, J. Zhou, X. Zhou, Y. Zhu, Z. Zou, A. Bayat, X. Cao, W. Cui, Z. Li, G. Long,
+     Z. Su, X. Wang, Z. Wang, S. Wei, R.-B. Wu, P. Zhang, and M.-H. Yung, “Mindspore quantum: A user-friendly, high-performance,
+     and ai-compatible quantum computing framework,” 2024. [Online]. Available: https://arxiv.org/abs/2406.17248
+[13] A. Szabo and N. S. Ostlund, Modern quantum chemistry: introduction to advanced electronic structure theory. Courier Corporation,
+     2012.
+[14] P. Jordan and E. Wigner, “Über das paulische äquivalenzverbot,” Zeitschrift für Physik, vol. 47, no. 9, pp. 631–651, 1928.
+[15] D. P. Kingma and J. Ba, “Adam: A method for stochastic optimization,” arXiv preprint arXiv:1412.6980, 2014.
+
+=== PAGE 26 ===
