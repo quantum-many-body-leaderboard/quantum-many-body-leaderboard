@@ -88,10 +88,18 @@ for (const file of files) {
         energy: total(e.remeasured.energy_per_site), sigma: total(e.remeasured.sigma_per_site), seed: ms.map(x => x.seed),
         command, verifier: e.verifier,
         gpu_hours: ms.length ? +(ms.reduce((t, x) => t + (x.wall_s ?? 0), 0) / 3600).toFixed(2) : null,
+        // Without an error bar on either side (an MPS contracted exactly, 2026-12-22) the comparison is said in words.
+        ...(e.sigma_per_site == null || !e.remeasured.sigma_per_site ? { agreement:
+          `QMBL evaluated the submitted state twice (${e.verifier}): ${ms.map(x => x.energy_per_site).join(" and ")} per site; ` +
+          `the submitted ${e.energy_per_site} differs from QMBL's ${e.remeasured.energy_per_site} by ` +
+          `${Math.abs(e.energy_per_site - e.remeasured.energy_per_site).toExponential(1)} per site ` +
+          `(relative ${(Math.abs(e.energy_per_site - e.remeasured.energy_per_site) / Math.abs(e.remeasured.energy_per_site)).toExponential(1)}).` } : {}),
       },
     },
     compute: {
-      parameters: null, gpu_hours: e.compute?.gpu_hours ?? null, cpu_core_hours: e.compute?.cpu_core_hours ?? null,
+      // Compute fields are positive or null (validate.mjs): a CPU-only entry states 0 GPU hours (2026-12-22).
+      parameters: null, gpu_hours: e.compute?.gpu_hours > 0 ? e.compute.gpu_hours : null,
+      cpu_core_hours: e.compute?.cpu_core_hours > 0 ? e.compute.cpu_core_hours : null,
       device: e.compute?.hardware ?? null, n_devices: null, samples: meta.samples ?? null, wall_clock: null,
       bond_dimension: null, iterations: null,
       reported_as: e.compute?.notes ?? null,
