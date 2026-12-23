@@ -6,7 +6,7 @@
 //
 // Reads results/<model>/<instance>/<entry>.json and the entry's metadata.yaml from a checkout of
 // quantum-many-body-leaderboard/open-problems beside this one or at OPEN_PROBLEMS_DIR, and asks
-// GitHub (gh) who opened each pull request. An entry becomes a row when its re-measurement
+// GitHub (gh) who opened each pull request. An entry becomes a row when its own re-measurement
 // verified it and raised no flag, and QMBL holds a copy of its checkpoint (links.checkpoint_copy).
 // The row carries the entrant's own energy and error bar, as every row carries its authors' (2026-12-11);
 // QMBL's combined re-measurement, which admitted it (the submitted value lies no more than 2.5
@@ -37,7 +37,9 @@ const second = m => !m ? "" : ` Second measurement (${m.verifier}, second sample
 
 for (const file of files) {
   const e = JSON.parse(fs.readFileSync(file, "utf8"));
-  const why = !e.verified ? "not verified" : e.flags?.length ? `flagged: ${e.flags.join("; ")}` : !e.links?.checkpoint_copy ? "no checkpoint copy" : null;
+  // An entry verified by its submitter's spot check but not measured itself has no re-measurement and no row (2026-12-23).
+  const why = !e.verified ? "not verified" : e.flags?.length ? `flagged: ${e.flags.join("; ")}` : !e.links?.checkpoint_copy ? "no checkpoint copy"
+    : !e.remeasured ? "not measured itself (spot check)" : null;
   if (why) { skipped.push(`${e.entry}: ${why}`); continue; }
   const p = `data/${e.instance_id}.json`;
   if (!fs.existsSync(p)) throw new Error(`${e.entry}: no instance ${e.instance_id} in data/`);
