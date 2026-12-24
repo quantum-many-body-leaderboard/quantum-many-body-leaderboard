@@ -1,0 +1,665 @@
+=== PAGE 1 ===
+                                                                         Neural-Network Backflow Resonating Valence Bond States
+                                                                                  for Frustrated Quantum Spin Systems
+                                                                            Luciano Loris Viteritti,1, ∗ Alessandro Sinibaldi,1, ∗ and Riccardo Rende2
+                                                            1
+                                                                Institute of Physics, École Polytechnique Fédérale de Lausanne (EPFL), CH-1015 Lausanne, Switzerland†
+                                                                2
+                                                                  Center for Computational Quantum Physics, Flatiron Institute, 162 5th Avenue, New York, NY 10010‡
+                                                                                                        (Dated: December 15, 2026)
+                                                                      We introduce a new class of neural-network quantum states (NQS) that generalizes resonating
+                                                                   valence bond (RVB) states, standard descriptions of quantum spin liquids, through a learned back-
+                                                                   flow transformation of the pairing matrix. The resulting ansatz reaches the exact ground state of
+                                                                   two models on which traditional NQS, which map each spin configuration directly to its amplitude,
+arXiv:2612.20042v1 [cond-mat.str-el] 12 Dec 2026
+
+
+
+
+                                                                   typically fail, namely the Kitaev honeycomb model, which hosts a quantum spin liquid, and the
+                                                                   rotated cluster model, whose long-range conditional correlations hinder the optimization. More-
+                                                                   over, this construction allows us to exploit physically motivated RVB states as a mean-field bias
+                                                                   for the backflow pairing matrix, guiding the optimization toward an expected phase. Specifically,
+                                                                   with the Z2 Dirac spin liquid as bias, we obtain a new state-of-the-art variational energy for the
+                                                                   J1 -J2 Heisenberg model on the 10 × 10 square lattice at J2 /J1 = 0.5. Our construction extends
+                                                                   naturally to other strongly correlated spin systems, such as the Kitaev-Heisenberg model, and, with
+                                                                   a projector that only excludes doubly occupied sites, to doped Mott insulators.
+
+
+                                                      Introduction. Since Anderson’s seminal proposals [1,            the computational cost by a factor proportional to the
+                                                   2], resonating valence bond (RVB) theory has provided              system size. The second multiplies the projected wave
+                                                   a central framework for studying quantum spin liquids              function by a neural-network correlator [15, 16].
+                                                   in frustrated magnets and a theoretical basis for high-               In this Letter, we propose a different strategy to sys-
+                                                   Tc superconductivity. In this picture, the wave function           tematically improve this description: a neural network
+                                                   is a linear superposition of states in which all spins are         makes the pairing matrix of the RVB state dependent on
+                                                   paired into valence bonds of singlet states [3, 4]. In its         the spin configuration, in the spirit of a backflow transfor-
+                                                   fermionic formulation, physical spin wave functions are            mation, so that correlations enter directly in the super-
+                                                   constructed using the Abrikosov representation of spin-            position amplitudes of the RVB state (see Fig. 1). This
+                                                   1/2 operators [5] and Gutzwiller projection onto the sub-          strategy builds on the backflow idea, which Feynman and
+                                                   space with exactly one fermion per site [6]. The large             Cohen introduced in continuous space [17] by replacing
+                                                   quantum superposition among different arrangements of              each particle coordinate with an effective coordinate that
+                                                   valence bonds can suppress magnetic long-range order               depends on the positions of all surrounding particles. In
+                                                   and stabilize quantum spin liquids with long-range entan-          lattice models, the orbitals are instead modified accord-
+                                                   glement and fractionalized excitations, including phases           ing to the occupations of nearby sites [18], and neural
+                                                   with topological order [4].                                        networks now provide a general, systematically improv-
+                                                      Variational RVB states are obtained by Gutzwiller pro-          able parametrization of these corrections [19]. Applied to
+                                                   jection of the ground state of an auxiliary quadratic              spin systems, this strategy departs from standard neural-
+                                                   fermionic Hamiltonian, whose hopping and pairing am-               network quantum states (NQS) [20], in which the neural
+                                                   plitudes are physically interpretable parameters that de-          network maps each spin configuration directly to its am-
+                                                   termine whether the projected state is magnetically or-            plitude. Those based on deep architectures, such as resid-
+                                                   dered or disordered [7–11]. Optimizing these parameters            ual convolutional neural networks [21, 22] and transform-
+                                                   with variational Monte Carlo [7], Capriotti et al. [12]            ers [23–26], achieve state-of-the-art variational energies
+                                                   showed that such states accurately describe strongly               on frustrated spin model benchmarks. By construction,
+                                                   frustrated spin systems. For the Kitaev honeycomb                  however, they do not exploit the description in terms
+                                                   model [13], the description is even exact: its ground state,       of auxiliary fermions that is natural for different classes
+                                                   a paradigmatic quantum spin liquid, is itself a projected          of states, such as quantum spin liquids. Our approach
+                                                   fermionic state. Such exact representations are, however,          instead uses these fermions as an intermediate represen-
+                                                   exceptional: in general, the accuracy of a single projected        tation. The neural network maps the spin configuration
+                                                   state is limited, and two established approaches are used          to a backflow pairing matrix, which in turn defines the
+                                                   to improve it. The first applies Lanczos steps [14], which         spin amplitude. Specifically, this pairing matrix is gen-
+                                                   systematically lower the energy, but each step multiplies          erated by a translationally equivariant transformer, fol-
+                                                                                                                      lowing the Symmetry-Preserving Backflow Pairing (SBP)
+                                                                                                                      ansatz [27], which achieved state-of-the-art variational
+                                                                                                                      energies for the doped t-t′ Hubbard model [27, 28]. The
+                                                   ∗ These authors contributed equally to this work.                  same class of variational wave functions thus describes
+                                                   † luciano.viteritti@epfl.ch
+                                                                                                                      both fermionic and spin systems, and for spins the only
+                                                   ‡ rrende@flatironinstitute.org
+                                                                                                                      difference is the Gutzwiller projection onto configurations
+
+=== PAGE 2 ===
+                                                                                                                                                     2
+
+                                                                       singlet and triplet pairing [30]
+                                                                                                 N ∑︂
+                                                                                             (︂ ∑︂                           )︂N/2
+                                                                                                                 ′
+                                                                             |RVB⟩ = P̂G                     Φσσ   ˆ† ˆ†             |0⟩ ,
+                                                                                                              ij fiσ fjσ ′                       (1)
+                                                                                               i,j=1 σ,σ ′
+
+                                                                       where |0⟩ indicates the fermionic vacuum and Φ is a 2N ×
+                                                                                                         σσ ′      σ′ σ
+                                                                       2N skew-symmetric matrix,  ∑︁ Φij = −Φji . Expanding
+                                                                       Eq. (1) gives |RVB⟩ =         C α(C, Φ)|C⟩, where |C⟩ is a
+                                                                       valence bond solid state specified by a complete covering
+                                                                       C of the lattice with N/2 bonds, with each bond hosting
+                                                                       either a singlet or a triplet state. The weight α(C, Φ) can
+                                                                       be computed by combining the entries of Φ according to
+                                                                       the pairing of indices given by C [4, 7].
+FIG. 1.    Amplitude of the neural backflow RVB state on                  In standard variational Monte Carlo approaches [7],
+the spin configuration s. Each term in the sum is a valence-
+                                                                       the entries of the pairing matrix Φ are optimized varia-
+bond state specified by a covering Ci of the lattice, in which
+every site belongs to exactly one bond (blue ellipses), with
+                                                                       tionally, either by treating them as independent param-
+a corresponding coefficient α. The coefficients α depend on            eters [11] or by deriving them from the ground state of
+the coverings Ci and on the backflow pairing matrix Φ(s; θ),           an auxiliary quadratic fermionic Hamiltonian with vari-
+generated by a neural network with parameters θ acting on              ational hopping and pairing amplitudes [7, 8, 12].
+the spin configuration s.                                                 In this work, we extend the representational power
+                                                                       of standard RVB variational approaches by introducing
+                                                                       backflow correlations into the pairing matrix. In practice,
+                                                                       this consists of making the pairing matrix dependent on
+                                                                       the full spin configuration s through a transformation
+                                                                       dependent on a set of parameters θ. This, schematically
+with exactly one fermion per site.                                     depicted in Fig. 1, generalizes the state in Eq. (1) to
+                                                                       a more expressive class of states, while retaining conven-
+  To assess the advantages of this formulation, we first
+                                                                       tional RVB states as the configuration-independent limit.
+consider two models that are challenging for standard
+                                                                       The backflow RVB variational wave function then reads
+NQS in the spin basis. These are the Kitaev honeycomb
+model [13], whose quantum spin liquid ground state ad-                                          N ∑︂
+                                                                                            (︂ ∑︂              ′
+                                                                                                                                   )︂N/2
+                                                                         Ψθ (s) = ⟨s| P̂G                  Φσσ        ˆ† ˆ†                  |0⟩ .
+mits an exact projected-fermion representation, and the                                                     ij (s; θ) fiσ fjσ ′
+rotated cluster model [29], whose ground state has long-                                     i,j=1 σ,σ ′
+range conditional correlations. In both cases, our wave                                                                         (2)
+function reaches the exact ground state, whereas stan-                 As in the conventional RVB case, the amplitude associ-
+dard NQS remain far from it. We then turn to the J1 -J2                ated to the state in Eq. (2) is, up to a constant, evaluated
+Heisenberg model on the square lattice [8, 16, 21, 24],                as a Pfaffian:
+the standard benchmark of frustrated magnetism, for                                               [︁ s s       ]︁N
+which we obtain a state-of-the-art variational energy on                              Ψθ (s) = Pf Φiji j (s; θ) i,j=1 .         (3)
+the 10 × 10 cluster.
+                                                                         We parametrize Φ(s; θ) with a neural network, extend-
+   These results suggest that introducing neural-network               ing to Pfaffians the SBP ansatz introduced for fermionic
+backflow into the pairing matrix of auxiliary fermions                 models in Ref. [27] and further explored in Ref. [28]:
+offers a promising route to accurate ground-state calcu-
+lations in frustrated magnets.                                                     ′
+                                                                                                    d
+                                                                                                   ∑︂                  ′       ′
+                                                                               Φσσ
+                                                                                ij (s; θ) = ζij
+                                                                                                            σ
+                                                                                                           yik      σσ
+                                                                                                               (s) Ki−j,k  σ
+                                                                                                                          yjk (s) ,              (4)
+   The wave function. We consider quantum spin-1/2                                                 k=1
+models on a lattice with N sites. In the Abrikosov
+fermionic representation [4, 5], the spin operators are                where ζij = ±1 are fixed signs and yi↑ (s) and yi↓ (s) are
+written as Ŝiα = 21 σσ′ fˆiσ    † α ˆ
+                         ∑︁
+                                  τσσ′ fiσ′ , where α ∈ {x, y, z},     d-dimensional vectors assigned to site i by a translation-
+      ′                   α
+σ, σ ∈ {↑, ↓}, and τ are the Pauli matrices. For a spin                ally equivariant transformer (refer to End Matter for ad-
+configuration s = (s1 , . . . , sN ) with si ∈ {↑, ↓}, we fix the      ditional details). The configuration-independent kernel
+ordering of the basis states as |s⟩ = fˆ1s     † ˆ†
+                                                 f · · · fˆN
+                                                1 2s2
+                                                           †
+                                                             sN |0⟩.
+                                                                       K corresponds to
+The physical spin Hilbert space includes the fermionic
+                                                                                σσ ′        ′                           ′ )︁
+                                                                                     = Wkσσ (Ri − Rj ) exp − Rij /λσσ , (5)
+                                                                                                            (︁
+configurations with exactly one fermion per site and it                       Ki−j,k
+is selected by applying the Gutzwiller projector P̂G =
+∏︁                              ∑︁ ˆ† ˆ                                where Ri is the vector identifying site i on the lattice
+   i n̂i (2 − n̂i ), with n̂i =   σ fiσ fiσ .
+                                                                       and Rij = |Ri − Rj | is the Euclidean distance between
+  Our starting point is an RVB state that allows both                  sites i and j. The weights W , the length scales λ, and
+
+=== PAGE 3 ===
+                                                                                                                                                                       3
+
+the parameters of the transformer generating the vectors                                 100                                                     100
+yiσ (s) together constitute the trainable parameters θ of
+
+
+
+
+                                                                Energy relative error
+                                                     σ′ σ
+the neural backflow RVB state. We impose Kj−i,k            =
+
+
+
+
+                                                                                                                              Energy variance
+            σσ ′
+                                                                                        10−2                           RBM
+                                                                                                                                                10−2
+−ζij ζji Ki−j,k to ensure that the pairing matrix is skew-
+                                                                                                                       ViT
+symmetric. Thus K ↑↓ fixes K ↓↑ , while K ↑↑ and K ↓↓ are
+                                                                                        10−4                           SBPf                     10−4
+odd under exchange of the sites if ζji = ζij and even if                                               Ŵp 
+ζji = −ζij .                                                                                       1
+   The variational spin state in Eq. (2) with the pairing                               10−6                                                    10−6
+matrix in Eq. (4) is an eigenstate of the translations by                                          0
+                                                                                                    0     1000
+construction. However, the fermionic state from which                                   10−8            Step                                    10−8
+it is projected does not need to be: since the fermionic
+representation of the spins has a gauge redundancy [31–                                        0           500     1000   1500                         0   500 1000 1500
+33], it is enough that it is invariant under the translations                                                   Step                                        Step
+combined with a gauge transformation [34], which only
+multiplies the projected state by a constant. The choice        FIG. 2.      Ground-state optimization of the Kitaev model
+of the signs ζij for the different models is discussed in the   [see Eq. (6)] at Kx = Ky = Kz = 1 on N = 128 sites for the
+End Matter.                                                     RBM [20], the ViT [23, 25], and the SBPf state proposed in
+                                                                this work. (a) Relative energy error |E − E0 |/|E0 | as a func-
+   In the following we refer to the state defined by Eqs. (2)
+                                                                tion of the optimization step, where E0 /N = −0.19683568
+and (4) as Symmetry-Preserving Backflow Pairing Pfaf-           is the exact ground-state energy per site. Inset: expectation
+                                                      z
+fian (SBPf). When the ground state lies in the Stot       =0    value of the flux operator, ⟨Ŵp ⟩, over the same steps. (b) En-
+sector, we may simplify this parametrization by retain-         ergy variance per site as a function of the optimization step.
+ing only opposite-spin pairing, Φ↑↑ = Φ↓↓ = 0. This
+reduces the Pfaffian amplitude to a determinant, up to
+a sign fixed by the basis ordering, and lowers the com-
+putational cost of its evaluation. In this case the ansatz
+reduces to the SBP form of Ref. [27] (see End Matter            while being positive in all others, the modified Hamilto-
+for details). We remark that all the previous discussion        nian has the same ground state and ground-state energy
+can be easily generalized to the case of a lattice divided      as Ĥ.
+into Nu unit cells and nb > 1 sites per cell, such that
+                                                                   As shown in Fig. 2(a), both the RBM and the ViT re-
+N = nb Nu .
+                                                                main far from the exact energy, with errors of order 10−1
+   Kitaev model. As a first system, we consider the Kitaev
+                                                                and 10−2 , respectively, and neither reaches the flux-free
+model on the honeycomb lattice [13],
+                                                                sector: as the inset shows, ⟨Ŵp ⟩ stays close to zero for the
+                        ∑︂         ∑︂ γ γ                       RBM and grows only slowly for the ViT. In contrast, the
+                 Ĥ =          Kγ      Ŝi Ŝj ,          (6)
+                                                                SBPf state converges to the exact energy with a relative
+                     γ=x,y,z     ⟨ij⟩γ
+                                                                error of order 10−6 , and ⟨Ŵp ⟩ = 1 to within 10−5 . The
+where ⟨ij⟩γ denotes nearest-neighbor bonds of type γ,           energy variance per site in Fig. 2(b), which is a measure
+each type corresponding to one of the three bond orien-         of the accuracy of the variational calculations, confirms
+tations. For each hexagonal      plaquette p we define the      this picture: it remains large for the RBM and the ViT,
+flux operator Ŵp = i∈p σ̂iγi , where σ̂iγ = 2Ŝiγ and γi
+                       ∏︁                                       whereas for the SBPf state it decreases by seven orders
+is the type of the bond at site i that points out of p.         of magnitude, down to 10−8 .
+The flux operators commute with Ĥ and with one an-                The ground state of Eq. (6) can be written as the
+other, so the Hilbert space splits into sectors labeled by      Gutzwiller projection of a mean field Pfaffian state [35],
+the eigenvalues Wp = ±1 (for a detailed discussion on           and is therefore exactly representable by the state in
+the symmetries of the Kitaev model see Refs. [13]). The         Eq. (2) with a configuration-independent pairing matrix.
+ground state lies in the flux-free sector, Wp = +1 for all p    However, an exact representation does not guarantee that
+and, at the isotropic point Kx = Ky = Kz , it is a gapless      a variational optimization finds it [29]. The important
+Z2 spin liquid [13].                                            point is that the SBPf state reaches the exact ground
+   In Fig. 2 we show the ground-state optimization              state within the specific parametrization of the pairing
+of Eq. (6) at Kx = Ky = Kz = 1 for three NQS ansätze:          matrix in Eqs. (4) and (5), through a stochastic opti-
+the restricted Boltzmann machine (RBM) [20], the vision         mization starting from a random initialization of the vari-
+transformer (ViT) wave function of Refs. [23, 25], and the      ational parameters. This makes our approach promising
+SBPf state proposed in this work. All optimizations start       for accurate studies of extensions of the Kitaev model
+from random parameters. Since a random initialization           whose ground states have no known exact representation,
+tends to get stuck in states with ⟨Ŵp ⟩ ≈ 0, we instead        such as the Kitaev model in a magnetic field [36–40] and
+                                              ∑︁
+optimize the modified Hamiltonian Ĥ + g p (1 − Ŵp )           the Kitaev-Heisenberg model [41–43].
+with g = 0.05. Because the flux operators commute with             Rotated cluster model. As a second application, we
+Ĥ and the added term vanishes in the flux-free sector          consider the rotated cluster model of Ref. [29], in its pe-
+
+=== PAGE 4 ===
+                                                                                                                                                  4
+
+
+                          100
+                                                                                       ground state to numerical precision at every value of ϕ.
+                                                                                          In Fig. 3 we show the relative error on the ground-state
+ Energy relative error
+                                                                                       energy for N = 64 for several variational wave functions.
+                         10−2                                                          On the open chain, the error of the RNN and RBM states
+                                                                                       of Ref. [29] grows as ϕ decreases, reaching order 10−1 at
+                         10−4                                                          ϕ = 0. On the ring, the RBM and the ViT follow the
+                                                                                       same trend, showing that the difficulty is not an artifact
+                                    RBM           RBM (OBC)                            of the open boundary conditions. In contrast, the SBPf
+                         10−6       ViT           RNN (OBC)                            state reaches the exact ground state at all the angles
+                                    SBPf                                               considered, with a relative error below 10−8 , i.e., at nu-
+                         10−8                                                          merical precision, including at ϕ = 0. Long-range condi-
+                                0          π/8            π/4            3π/8   π/2
+                                                                                       tional correlations, which have been suggested to hinder
+                                                                                       the variational optimization of NQS [29], are therefore
+                                                 Rotation angle φ
+                                                                                       not an intrinsic obstacle for a neural network that acts
+                                                                                       in the fermionic representation rather than in the spin
+FIG. 3. Relative error of the variational energy |E −E0 |/|E0 |                        basis directly.
+versus the rotation angle ϕ for the rotated cluster model                                 J1 -J2 Heisenberg model. As a last application, we con-
+[Eq. (7)] with N = 64, obtained with the SBPf state, the                               sider the spin-1/2 J1 -J2 Heisenberg model on a square
+ViT, and an RBM. The exact ground-state energy is E0 =                                 lattice,
+−N . Empty markers indicate the RNN and RBM results of
+Ref. [29] on the open chain, shown for comparison.                                                         ∑︂                ∑︂
+                                                                                                   Ĥ = J1    Ŝi · Ŝj + J2    Ŝi · Ŝj ,    (8)
+                                                                                                          ⟨ij⟩             ⟨⟨ij⟩⟩
+
+
+                                                                                       where ⟨ij⟩ and ⟨⟨ij⟩⟩ denote nearest- and next-nearest-
+riodic version on a ring of N sites,                                                   neighbor pairs, respectively. Around J2 /J1 ≈ 0.5 the
+                                                                                       frustration suppresses the Néel order, rendering the prob-
+                                                    N
+                                                   ∑︂
+                                                           x                           lem particularly challenging [8, 16, 49–52]. Specifically,
+                                    Ĥ(ϕ) = −            τ̂i−1 τ̂iz τ̂i+1
+                                                                      x
+                                                                          ,      (7)   the point J2 /J1 = 0.5 has thus become the standard
+                                                   i=1
+                                                                                       benchmark of frustrated magnetism for variational wave
+with τ̂0 ≡ τ̂N and τ̂N +1 ≡ τ̂1 . Here τ̂ix = cos ϕ σ̂ix +                             functions [16, 21, 24, 53]. We study the 10 × 10 cluster
+sin ϕ σ̂iz and τ̂iz = cos ϕ σ̂iz − sin ϕ σ̂ix are the Pauli ma-                        (N = 100 sites) with periodic boundary conditions, for
+trices rotated by an angle 0 ≤ ϕ ≤ π/2 around the y                                    which accurate reference energies are available (see Ta-
+axis [44]. Ref. [29] considers an open chain, whose bound-                             ble I). For this application, since the ground state has
+                                                                                                                    z
+ary terms break translational symmetry. Since the SBPf                                 zero total magnetization Stot   = 0, we restrict the pair-
+state is an eigenstate of translations by construction, we                             ing function to opposite-spin pairs. With this restriction,
+choose to work instead on a ring with periodic bound-                                  the SBPf ansatz reduces to the SBP state of Ref. [27] (see
+ary conditions, where Ĥ(ϕ) is translation invariant and                               End Matter ).
+its ground state has zero momentum. As shown below,                                       A key advantage of our ansatz is that a mean-
+the choice of boundary conditions does not change the                                  field fermionic state can be added as configuration-
+phenomenology observed in Ref. [29]. Since Ĥ(ϕ) is uni-                               independent pairing matrix to the one generated by the
+tarily equivalent to Ĥ(0), the angle ϕ leaves the spec-                               network, in order to bias the state toward a desired or
+trum unchanged with a ground-state energy of E0 = −N                                   expected phase. As a bias, we take the Z2 Dirac spin
+for each ϕ [29]. It only changes the basis in which the                                liquid (DSL) of Refs. [8, 34]. We add the pairing matrix
+ground state is expressed, and hence the conditional cor-                              g DSL , corresponding to the DSL state, to the pairing ma-
+relations of its Born probability distribution in the com-                             trix generated by the network, namely Φ↑↓                 DSL
+                                                                                                                                  ij (s; θ) + β gij
+putational basis [29]. At ϕ = π/2, the probability distri-                             and we impose Φ↑↑ (s; θ) = Φ↓↓ (s; θ) = 0 (refer to End
+bution is uniform and the conditional correlations vanish.                             Matter ). The signs ζij of Eq. (4) are the same as those
+For 0 < ϕ < π/2, the conditional mutual information de-                                of the DSL state [8], in order to have a translationally
+cays exponentially with the distance, with a length that                               invariant spin state. The coefficient β is treated as an
+diverges for ϕ → 0 [29]. For every ϕ, the ground state                                 additional variational parameter, initialized to β = 0.5
+of Eq. (7) is a matrix product state of small bond di-                                 and optimized jointly with the network parameters.
+mension, and can therefore be represented exactly by a                                    Figure 4 shows the energy and variance per site dur-
+recurrent neural network (RNN) [45–48]. Despite the                                    ing the ground-state optimization. We impose additional
+existence of exact representations, Ref. [29] showed that                              symmetries on the ansatz through quantum-number pro-
+finding one variationally becomes increasingly difficult as                            jection [54] and throughout the optimization, we use
+ϕ → 0, where the conditional correlations become long-                                 blurred sampling [55], which removes the nodal patholo-
+ranged. Here we show that conventional NQS display the                                 gies of the Monte Carlo estimators [56, 57]. At conver-
+same behavior on the ring, whereas the SBPf learns the                                 gence, the variance reaches 4 × 10−5 per site, and the
+
+=== PAGE 5 ===
+                                                                                                                                                   5
+
+                  −0.49760                                                               amplitudes from the spin configuration. The ansatz re-
+                                   10−3
+
+
+
+
+                                                                    parity
+                                                                                         duces to a standard RVB state when the pairing is in-
+                  −0.49762                                                               dependent of the configuration. For spin models that
+Energy per site
+
+                                   10−4
+                                           Variance                                      are challenging for standard NQS parametrizations, such
+                  −0.49764         10−5
+                                           per site
+                                                                                         as the Kitaev honeycomb model and the rotated cluster
+                                       0     2000 4000 6000
+                                                                                         model, our approach converges to the exact ground state
+                  −0.49766                                                               within numerical precision. This shows that the diffi-
+                                                                                         culty long-range conditional correlations pose for NQS,
+                  −0.49768                                                               reported in Ref. [29], is not intrinsic to variational opti-
+                                                                                         mization but stems from how the network parametrizes
+                  −0.49770                                                               the state, as similarly pointed out in Ref. [60]. We have
+                             0   1000 2000 3000 4000 5000 6000 7000                      also shown that a mean-field bias can be built into the
+                                                                                         neural RVB state to steer it toward an expected phase.
+                                                      Step                               With the projected Z2 Dirac spin liquid as the bias,
+                                                                                         the neural RVB state reaches the lowest variational en-
+FIG. 4. Variational energy per site versus optimization step                             ergy reported to date for the J1 –J2 Heisenberg model at
+for the J1 –J2 Heisenberg model at J2 /J1 = 0.5 on the 10 × 10
+                                                                                         J2 /J1 = 0.5 on the 10 × 10 cluster.
+square lattice, using the SBP state with Z2 DSL bias. From
+step 100, the state is projected onto the trivial (A1 ) repre-
+                                                                                            Since RVB states can describe both magnetically
+sentation of C4v , while from step 5100 (vertical dashed line),                          ordered phases and spin liquids, already at the mean-
+it is additionally projected onto the even sector of the parity                          field level [8, 9], they are well suited to frustrated
+operator. Inset: variance per site along the optimization; its                           magnets in which these phases compete, such as the
+final value is approximately 4 × 10−5 .                                                  Kitaev–Heisenberg model [42]. States with long-range
+                                                                                         conditional correlations in two dimensions, such as
+                                                                                         rotated graph states on the square lattice [29], are
+                                                                                         another natural test. Finally, replacing the Gutzwiller
+ Energy per site                   Wave function             Year               Ref.     projector with one that only excludes doubly occupied
+  −0.497629(1)                      RBM+PP                   2021               [16]
+                                                                                         sites makes the same construction applicable to doped
+                                                                                         Mott insulators such as the t–J model [61, 62], for
+  −0.497634(1)                         ViT                   2024               [24]
+                                                                                         which projected RVB states are a standard variational
+  −0.4976764(7)                      CTWF                    2025               [58]     description [63–65].
+  −0.4976921(4)                       CNN                    2024               [21]
+  −0.4976923(2)                      T-MPS                   2026               [59]
+  −0.4976939(2)                     CNN-MPS                  2026               [59]
+ −0.4976960(3)                     SBP + DSL                 2026            this work                  ACKNOWLEDGMENTS
+
+                                                                                            We thank Antoine Georges for useful discussion. The
+TABLE I. Variational energies per site for the J1 –J2 Heisen-
+berg model on the 10 × 10 square lattice with periodic bound-                            numerical simulations in this work were performed with
+ary conditions at J2 /J1 = 0.5, obtained with different varia-                           tachys [66], an open-source JAX [67] library for varia-
+tional wave functions.                                                                   tional Monte Carlo calculations of quantum many-body
+                                                                                         systems. The source code is publicly available at https:
+                                                                                         //github.com/tachys-dev/tachys. The Pfaffians are
+final energy is E/N = −0.4976960(3). As Table I shows,                                   evaluated with fermix [68]. All simulations were per-
+this energy is lower than every variational energy pre-                                  formed in mixed precision [69] using tachys. We used
+viously reported for this cluster. The DSL-biased SBP                                    Claude Code Fable 5.2 (Anthropic) for code optimiza-
+state therefore sets a new state of the art for this bench-                              tion. The authors reviewed and are responsible for all AI
+mark.                                                                                    assisted code. AS is supported by the Google PhD Fel-
+   Conclusions. We have introduced a neural backflow                                     lowship 2025. LLV is supported by SEFRI under Grant
+generalization of the RVB state for frustrated spin sys-                                 No. MB22.00051 (NEQS - Neural Quantum). The Flat-
+tems, in which a neural network generates the pairing                                    iron Institute is a division of the Simons Foundation.
+
+
+
+
+    [1] P. W. Anderson, Resonating valence bonds: A new kind                              [3] L. Balents, Spin liquids in frustrated magnets, Nature
+        of insulator?, Materials Research Bulletin 8, 153 (1973).                             464, 199 (2010).
+    [2] P. W. Anderson, The resonating valence bond state                                 [4] L. Savary and L. Balents, Quantum spin liquids: a re-
+        in La2 CuO4 and superconductivity, Science 235, 1196                                  view, Reports on Progress in Physics 80, 016502 (2016).
+        (1987).                                                                           [5] A. A. Abrikosov, Electron scattering on magnetic impu-
+
+=== PAGE 6 ===
+                                                                                                                                 6
+
+     rities in metals and anomalous resistivity effects, Physics        F. Becca, Transformer wave function for two dimensional
+     Physique Fizika 2, 5 (1965).                                       frustrated magnets: Emergence of a spin-liquid phase in
+ [6] C. Gros, Physics of projected wavefunctions, Annals of             the shastry-sutherland model, Phys. Rev. B 111, 134411
+     Physics 189, 53 (1989).                                            (2025).
+ [7] F. Becca and S. Sorella, Quantum Monte Carlo Ap-              [26] R. Rende, A. Sinibaldi, L. L. Viteritti, R. Wiersema,
+     proaches for Correlated Systems (Cambridge University              A. Georges, and G. Carleo, Scaling laws for neural-
+     Press, 2017).                                                      network quantum states, arXiv:2606.02794 (2026).
+ [8] W.-J. Hu, F. Becca, A. Parola, and S. Sorella, Direct         [27] R. Rende, L. L. Viteritti, and A. Georges, Su-
+     evidence for a gapless Z2 spin liquid by frustrating Néel         perconductivity in the t-t′ hubbard model from
+     antiferromagnetism, Phys. Rev. B 88, 060402(R) (2013).             symmetry-preserving neural-network quantum states,
+ [9] Y. Iqbal, W.-J. Hu, R. Thomale, D. Poilblanc, and                  arXiv:2608.12465 (2026).
+     F. Becca, Spin liquid nature in the heisenberg J1 − J2        [28] A. Chen, J. Gray, S.-J. Du, and G. K. Chan, Extreme
+     triangular antiferromagnet, Phys. Rev. B 93, 144411                competition between stripes and superconductivity in the
+     (2016).                                                            hole-doped hubbard model, arXiv:2610.30321 (2026).
+[10] M. Capello, F. Becca, M. Fabrizio, S. Sorella, and            [29] T.-H. Yang, M. Soleimanifar, T. Bergamaschi, and
+     E. Tosatti, Variational description of mott insulators,            J. Preskill, When can classical neural networks represent
+     Phys. Rev. Lett. 94, 026406 (2005).                                quantum states?, arXiv:2410.23152 (2024).
+[11] D. Tahara and M. Imada, Variational monte carlo               [30] M. Bajdich, L. Mitas, G. Drobný, L. K. Wagner,
+     method combined with quantum-number projection and                 and K. E. Schmidt, Pfaffian pairing wave functions in
+     multi-variable optimization, Journal of the Physical So-           electronic-structure quantum monte carlo simulations,
+     ciety of Japan 77, 114701 (2008).                                  Phys. Rev. Lett. 96, 130201 (2006).
+[12] L. Capriotti, F. Becca, A. Parola, and S. Sorella, Res-       [31] G. Baskaran and P. W. Anderson, Gauge theory of
+     onating valence bond wave functions for strongly frus-             high-temperature superconductors and strongly corre-
+     trated spin systems, Phys. Rev. Lett. 87, 097201 (2001).           lated Fermi systems, Phys. Rev. B 37, 580 (1988).
+[13] A. Kitaev, Anyons in an exactly solved model and be-          [32] I. Affleck, Z. Zou, T. Hsu, and P. W. Anderson, SU(2)
+     yond, Annals of Physics 321, 2 (2006), january Special             gauge symmetry of the large-U limit of the Hubbard
+     Issue.                                                             model, Phys. Rev. B 38, 745 (1988).
+[14] F. Becca, W.-J. Hu, Y. Iqbal, A. Parola, D. Poilblanc,        [33] P. A. Lee, N. Nagaosa, and X.-G. Wen, Doping a Mott in-
+     and S. Sorella, Lanczos steps to improve variational wave          sulator: Physics of high-temperature superconductivity,
+     functions, Journal of Physics: Conference Series 640,              Rev. Mod. Phys. 78, 17 (2006).
+     012039 (2015).                                                [34] X.-G. Wen, Quantum orders and symmetric spin liquids,
+[15] F. Ferrari, F. Becca, and J. Carrasquilla, Neural                  Phys. Rev. B 65, 165113 (2002).
+     gutzwiller-projected variational wave functions, Phys.        [35] M. Kurita, Y. Yamaji, S. Morita, and M. Imada, Vari-
+     Rev. B 100, 125131 (2019).                                         ational monte carlo method in the presence of spin-
+[16] Y. Nomura and M. Imada, Dirac-type nodal spin liq-                 orbit interaction and its application to kitaev and kitaev-
+     uid revealed by refined quantum many-body solver using             heisenberg models, Phys. Rev. B 92, 035122 (2015).
+     neural-network wave function, correlation ratio, and level    [36] H.-C. Jiang, Z.-C. Gu, X.-L. Qi, and S. Trebst, Possi-
+     spectroscopy, Phys. Rev. X 11, 031034 (2021).                      ble proximity of the mott insulating iridate na2 iro3 to
+[17] R. P. Feynman and M. Cohen, Energy spectrum of the                 a topological phase: Phase diagram of the heisenberg-
+     excitations in liquid helium, Phys. Rev. 102, 1189 (1956).         kitaev model in a magnetic field, Phys. Rev. B 83, 245104
+[18] L. F. Tocchio, F. Becca, A. Parola, and S. Sorella, Role           (2011).
+     of backflow correlations for the nonmagnetic phase of the     [37] Z. Zhu, I. Kimchi, D. N. Sheng, and L. Fu, Robust non-
+         ′
+     t–t hubbard model, Phys. Rev. B 78, 041101(R) (2008).              abelian spin liquid and a possible intermediate phase in
+[19] D. Luo and B. K. Clark, Backflow transformations via               the antiferromagnetic kitaev model with magnetic field,
+     neural networks for quantum many-body wave functions,              Phys. Rev. B 97, 241110(R) (2018).
+     Phys. Rev. Lett. 122, 226401 (2019).                          [38] M. Gohlke, R. Moessner, and F. Pollmann, Dynamical
+[20] G. Carleo and M. Troyer, Solving the quantum many-                 and topological properties of the kitaev model in a [111]
+     body problem with artificial neural networks, Science              magnetic field, Phys. Rev. B 98, 014418 (2018).
+     355, 602 (2017).                                              [39] C. Hickey and S. Trebst, Emergence of a field-driven u(1)
+[21] A. Chen and M. Heyl, Empowering deep neural quantum                spin liquid in the kitaev honeycomb model, Nature Com-
+     states through efficient optimization, Nature Physics 20,          munications 10, 10.1038/s41467-019-08459-9 (2019).
+     1476 (2024).                                                  [40] N. D. Patel and N. Trivedi, Magnetic field-induced inter-
+[22] C. Roth, A. Szabó, and A. H. MacDonald, High-accuracy             mediate quantum spin liquid with a spinon fermi surface,
+     variational monte carlo for frustrated magnets with deep           Proceedings of the National Academy of Sciences 116,
+     neural networks, Phys. Rev. B 108, 054410 (2023).                  12199 (2019).
+[23] L. L. Viteritti, R. Rende, and F. Becca, Transformer vari-    [41] G. Jackeli and G. Khaliullin, Mott insulators in the
+     ational wave functions for frustrated quantum spin sys-            strong spin-orbit coupling limit: From heisenberg to a
+     tems, Phys. Rev. Lett. 130, 236401 (2023).                         quantum compass and kitaev models, Phys. Rev. Lett.
+[24] R. Rende, L. L. Viteritti, L. Bardone, F. Becca, and               102, 017205 (2009).
+     S. Goldt, A simple linear algebra identity to optimize        [42] J. Chaloupka, G. Jackeli, and G. Khaliullin, Kitaev-
+     large-scale neural network quantum states, Communica-              Heisenberg model on a honeycomb lattice: Possible ex-
+     tions Physics 7, 260 (2024).                                       otic phases in iridium oxides A2 IrO3 , Phys. Rev. Lett.
+[25] L. L. Viteritti, R. Rende, A. Parola, S. Goldt, and                105, 027204 (2010).
+                                                                   [43] J. Chaloupka, G. Jackeli, and G. Khaliullin, Zigzag mag-
+
+=== PAGE 7 ===
+                                                                                                                                 7
+
+     netic order in the iridium oxide Na2 IrO3 , Phys. Rev. Lett.        the superconducting cu oxides, Phys. Rev. B 37, 3759(R)
+     110, 097204 (2013).                                                 (1988).
+[44] The angle ϕ corresponds to the angle θ of Ref. [29] in the     [63] A. Paramekanti, M. Randeria, and N. Trivedi, Projected
+                                                     y
+     convention of its Appendix D, R̂y (θ) = e−iθσ̂ /2 .                 wave functions and high temperature superconductivity,
+[45] O. Sharir, A. Shashua, and G. Carleo, Neural tensor con-            Phys. Rev. Lett. 87, 217002 (2001).
+     tractions and the expressive power of deep neural quan-        [64] S. Sorella, G. B. Martins, F. Becca, C. Gazza, L. Capri-
+     tum states, Physical Review B 106, 205136 (2022).                   otti, A. Parola, and E. Dagotto, Superconductivity in the
+[46] D. Wu, R. Rossi, F. Vicentini, and G. Carleo, From                  two-dimensional t −J model, Phys. Rev. Lett. 88, 117002
+     tensor-network quantum states to tensorial recurrent                (2002).
+     neural networks, Physical Review Research 5, L032001           [65] B. Edegger, V. N. Muthukumar, and C. Gros, Gutzwiller-
+     (2023).                                                             rvb theory of high temperature superconductivity: Re-
+[47] M. S. Moss, R. Wiersema, M. Hibat-Allah, J. Car-                    sults from renormalised mean field theory and variational
+     rasquilla, and R. G. Melko, Leveraging recurrence in neu-           monte carlo calculations, arXiv:0707.1020 (2007).
+     ral network wavefunctions for large-scale simulations of       [66] R. Rende and L. L. Viteritti, tachys: Variational Monte
+     heisenberg antiferromagnets on the square lattice, Phys.            Carlo for quantum many-body systems (2026).
+     Rev. B 112, 134450 (2025).                                     [67] J. Bradbury, R. Frostig, P. Hawkins, M. J. John-
+[48] M. Hibat-Allah, M. Ganahl, L. E. Hayward, R. G. Melko,              son, Y. Katariya, C. Leary, D. Maclaurin, G. Nec-
+     and J. Carrasquilla, Recurrent neural network wave func-            ula, A. Paszke, J. VanderPlas, S. Wanderman-Milne,
+     tions, Phys. Rev. Res. 2, 023358 (2020).                            and Q. Zhang, JAX: composable transformations of
+[49] S.-S. Gong, W. Zhu, D. N. Sheng, O. I. Motrunich, and               Python+NumPy programs (2018).
+     M. P. A. Fisher, Plaquette ordered phase and quantum           [68] A. Chen, fermix: Fast batched determinants and Pfaffi-
+     phase diagram in the spin- 21 J1 −J2 square Heisenberg              ans in JAX (2026).
+     model, Phys. Rev. Lett. 113, 027201 (2014).                    [69] M. Solinas, A. Valenti, N. Bou-Rabee, and R. Wiersema,
+[50] L. Wang and A. W. Sandvik, Critical level crossings                 Neural quantum states in mixed precision, in Proceedings
+     and gapless spin liquid in the square-lattice spin-1/2              of the 43rd International Conference on Machine Learn-
+     J1 −J2 Heisenberg antiferromagnet, Phys. Rev. Lett.                 ing, Proceedings of Machine Learning Research, Vol. 306
+     121, 107202 (2018).                                                 (2026) pp. 114287–114310, arXiv:2601.20782.
+[51] W.-Y. Liu, S.-S. Gong, Y.-B. Li, D. Poilblanc, W.-Q.           [70] S. R. White, Density matrix formulation for quantum
+     Chen, and Z.-C. Gu, Gapless quantum spin liquid and                 renormalization groups, Phys. Rev. Lett. 69, 2863 (1992).
+     global phase diagram of the spin-1/2 J1 -J2 square an-         [71] M. Fishman, S. White, and E. M. Stoudenmire, The iten-
+     tiferromagnetic Heisenberg model, Science Bulletin 67,              sor software library for tensor network calculations, Sci-
+     1034 (2022).                                                        Post Phys. Codebases , 4 (2022).
+[52] X. Qian and M. Qin, Absence of spin liquid phase in            [72] R. Rende and L. Loris Viteritti, Are queries and keys
+     the J1 −J2 Heisenberg model on the square lattice, Phys.            always relevant? A case study on transformer wave
+     Rev. B 109, L161103 (2024).                                         functions, Machine Learning: Science and Technology 6,
+[53] K. Choo, T. Neupert, and G. Carleo, Two-dimensional                 010501 (2025).
+     frustrated J1 −J2 model studied with neural network            [73] L. L. Viteritti, R. Rende, S. Sachdev, and G. Carleo, Ap-
+     quantum states, Phys. Rev. B 100, 125124 (2019).                    proaching the thermodynamic limit with neural-network
+[54] Y. Nomura, Helping restricted boltzmann machines with               quantum states, arXiv:2602.02665 (2026).
+     quantum-state representation by restoring symmetry,            [74] N. Baldelli and F. Vicentini, Large scale spectroscopy
+     Journal of Physics: Condensed Matter 33, 174003 (2021).             of quantum matter with quasiparticle neural quantum
+[55] Z.-Q. Wan, R. Wiersema, and S. Zhang, Removing nodal                states, arXiv:2612.08449 (2026).
+     and support-mismatch pathologies in variational Monte          [75] F. Gaggioli, S. Azadi, and L. Fu, Accurate self-attention
+     Carlo via blurred sampling, Phys. Rev. X 16, 031059                 wavefunctions at large scale, arXiv:2607.08616 (2026).
+     (2026).
+[56] A. Sinibaldi, C. Giuliani, G. Carleo, and F. Vicentini,
+     Unbiasing time-dependent Variational Monte Carlo by
+     projected quantum evolution, Quantum 7, 1131 (2023).
+[57] W. Krinitsin and M. Schmitt, Time-dependent vari-
+     ational monte carlo without bias, arXiv:2605.03930
+     (2026).
+[58] A. Chen, V. D. Naik, and M. Heyl, Convolutional trans-
+     former wave functions, arXiv:2503.10462 (2025).
+[59] C. Fan, B. Zhan, Y. Gu, T. Liu, Y. Wu, M. Qin, D. Lv,
+     and T. Xiang, Disentangling tensor network states with
+     deep neural network, arXiv:2603.14425 (2026).
+[60] Z. Denis, A. Sinibaldi, and G. Carleo, Comment on “can
+     neural quantum states learn volume-law ground states?”,
+     Phys. Rev. Lett. 134, 079701 (2025).
+[61] K. A. Chao, J. Spalek, and A. M. Oles, Kinetic exchange
+     interaction in a narrow s-band, Journal of Physics C:
+     Solid State Physics 10, L271 (1977).
+[62] F. C. Zhang and T. M. Rice, Effective hamiltonian for
+
+=== PAGE 8 ===
+                                                                                                                                                                                  8
+
+                                      END MATTER
+                                                                                                                                               J2 /J1 = 0.5
+                                                                                                                   0.1
+
+
+
+
+                                                                                          Spin-spin correlation
+     A.              Toy model: Jordan-Wigner on the Hubbard
+                                    chain
+                                                                                                                   0.0
+
+   As a toy problem that is challenging for traditional                                                           −0.1
+NQS, we consider the spin model obtained by the
+Jordan-Wigner transformation of the Hubbard chain
+with nearest- and next-nearest-neighbor hopping on N                                                              −0.2
+sites, with periodic boundary conditions and at half fill-
+ing with N↑ = N↓ = N/2 odd. Labelling the 2N spins by                                                             −0.3
+the site i and the species η = ±1, the spin Hamiltonian
+reads                                                                                                                    0        20           40        60         80      100
+                                                                                                                                                Position
+                     ∑︂ (︁
+                                  + −                 + z           −
+                                      Ŝi+1,η + 2t′ Ŝi,η
+                                                                                   )︁
+      Ĥ =                   − tŜi,η                     Ŝi+1,η Ŝi+2,η + h.c.
+                     i,η                                                                 FIG. 6.     Spin–spin correlations ⟨Ŝ0 · ŜR ⟩ as a function of
+                            ∑︂                                                           the position R for the DSL-biased SBP state optimized to
+                                   z      z
+                     +U          Ŝi,+1 Ŝi,−1 .                                   (9)   approximate the ground state of the J1 –J2 Heisenberg model
+                             i                                                           on the 10 × 10 lattice [see Fig. 4]. Inset: the sites are ordered
+                                                                                         row by row, starting from the neighbor of the reference site 0
+                                                                                         (dark square); the two shades mark the two sublattices. The
+In Fig. 5, we compare the energy optimization of the                                     statistical errors are smaller than the symbols.
+SBPf state with that of the ViT wave function [23, 25]
+for N = 30, t′ /t = −0.75, and U/t = 2. The SBPf state
+converges in about 1000 steps to E/N = −1.434761(6),
+consistent with the density-matrix renormalization group
+                                                                                         B.                       J1 –J2 Heisenberg Model: Spin-Spin Correlations
+(DMRG) [70] value E/N = −1.4347614. In contrast,
+the three ViT optimizations from different initializations
+fluctuate strongly and end at different higher energies, in-                               For future benchmark purposes, in Fig. 6 we report the
+dicating that they become trapped in distinct local min-                                 translation-averaged spin-spin correlations defined as
+ima.
+                                                                                                                                               1 ∑︂
+                                                                                                                             ⟨Ŝ0 · ŜR ⟩ =        ⟨Ŝi · Ŝi+R ⟩           (10)
+                                                                                                                                               N i
+
+                   −1.420                                                                for the DSL-biased SBP state obtained at the end of the
+                                                                  SBPf                   ground-state optimization of the J1 -J2 Heisenberg model
+                                                                  ViT (seed 1)           shown in Fig. 4. The corresponding squared magnetiza-
+ Energy per site
+
+
+
+
+                                                                  ViT (seed 2)           tion is m2 = 0.0491(1) defined as m2 = S(π, π)/N , where
+                   −1.425
+                                                                                         S(k) = N1 i,j eik·(Ri −Rj ) ⟨Ŝi · Ŝj ⟩ is the spin structure
+                                                                                                    ∑︁
+                                                                  ViT (seed 3)
+                                                                  DMRG                   factor.
+                   −1.430
+                                                                                                                                    C.        SBP ansatz
+
+                   −1.435                                                                                     z
+                                                                                           For states with Stot   = 0, we can retain only opposite-
+                                   1000       2000      3000      4000      5000         spin pairs by setting Φ↑↑ = Φ↓↓ = 0, thus reducing the
+                                                     Step                                SBPf ansatz to the SBP state of Ref. [27]. Up to a con-
+                                                                                         stant factor, the Pfaffian in Eq. (3) can then be written as
+                                                                                         the determinant of an (N/2) × (N/2) matrix, multiplied
+FIG. 5. Variational energy per site versus optimization step                             by the sign of the permutation that places all up spins
+for the spin model of Eq. (9) with N = 30, t′ /t = −0.75,                                before the down spins as required by the site-ordering
+and U/t = 2. The SBPf state is compared with the ViT
+                                                                                         convention used in this paper:
+wave function, optimized from three different random seeds.
+The dashed line is the DMRG energy, E/N = −1.4347614,                                                                                                            ]︁N/2
+                                                                                                                                                 det Φ↑↓
+                                                                                                                                         ∑︁
+                                                                                                                                          a ra
+                                                                                                                                                    [︁
+obtained with ITensor [71] at bond dimension χ = 10 000.                                                             Ψθ (s) = (−1)                     ra r ′ (s) a,b=1 ,   (11)
+                                                                                                                                                           b
+The first 300 steps are not shown for better readability.
+                                                                                         where r1 < · · · < rN/2 label the sites occupied by up
+                                                                                         spins and r1′ < · · · < rN/2
+                                                                                                                  ′
+                                                                                                                      those occupied by down spins.
+
+=== PAGE 9 ===
+                                                                                                                            9
+
+                  D.   Pairing Signs ζij                       25]. The input spin configuration is processed as a se-
+                                                               quence of N tokens, one for each site, unlike the fermionic
+   For the Kitaev model on the torus, we take the pairing      SBP ansatz, where the sequence contains 2N tokens [27].
+antiperiodic along both lattice vectors a1 and a2 . With       Each local spin si is embedded into a vector xi ∈ Rd
+the unit cells of the L × L torus labeled by their coor-       through a learnable embedding, and the resulting se-
+dinates nµ = 0, . . . , L − 1 along aµ , this corresponds to   quence (x1 , . . . , xN ) is processed by a stack of nl layers,
+ζij = (−1)mij , where mij is the number of directions µ        each combining a factored self-attention mechanism [72]
+with nµ (j) < nµ (i), i.e., along which going from i to j      with spatial bias [73–75] and a fully connected network.
+in the positive direction of aµ crosses the boundary of        The output sequence (y1 , . . . , yN ), with yi ∈ Rd , is
+the torus. These signs break the translational symme-          then mapped into the two vectors entering Eq. (4) by
+try of the fermionic state, but the projected spin state is    two independent fully connected networks, each with one
+translationally invariant.                                     hidden layer of size 4d and GELU activation, namely
+   For the rotated cluster state, on the ring with periodic    yi↑ = FF↑ (yi ) and yi↓ = FF↓ (yi ).
+boundary conditions, nontrivial signs ζij are needed to
+give the SBPf state zero momentum. As for the Kitaev
+model, we take ζij = −1 for j < i and ζij = 1 otherwise,
+which makes the pairing antiperiodic around the ring.
+                                                                 We use nl = 4 (nl = 6) layers, h = 12 heads, and
+                                                               embedding dimension d = 72 for the Kitaev (rotated
+            E.   Transformer Architecture                      cluster) model. For the J1 -J2 Heisenberg model, we use
+                                                               nl = 16 layers, h = 14 heads, and d = 84, which on the
+  The backflow pairing matrix is constructed with a            10 × 10 cluster gives P = 1 297 242 variational parame-
+translationally equivariant transformer architecture [23,      ters.
+
+=== PAGE 10 ===
