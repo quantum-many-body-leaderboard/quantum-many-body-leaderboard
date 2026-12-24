@@ -1,0 +1,2304 @@
+=== PAGE 1 ===
+                                                        Beyond Bond Dimension: Neural Backflow String-Bond States for Chiral Topological Order
+
+                                                                                                      Haojie Shen1, ∗ and Rui Wang1, 2, 3, 4, †
+                                                          1
+                                                              National Laboratory of Solid State Microstructures and Department of Physics, Nanjing University, Nanjing 210093, China
+                                                                    2
+                                                                      Collaborative Innovation Center of Advanced Microstructures, Nanjing University, Nanjing 210093, China
+                                                                              3
+                                                                                Jiangsu Physical Science Research Center, Nanjing University, Nanjing 210093, China
+                                                                                       4
+                                                                                         Hefei National Laboratory, Hefei 230088, People’s Republic of China
+                                                                       A variational description of chiral topological order must capture nonlocal correlations in the many-body
+                                                                    wave function. We introduce neural backflow string-bond states in which the matrices along each string depend
+                                                                    on spins beyond its path. For a single product of row and column strings with on-site matrices, a conditional
+                                                                    amplitude constraint imposes a fidelity bound independent of bond dimension. With global configuration de-
+arXiv:2612.20421v1 [cond-mat.str-el] 13 Dec 2026
+
+
+
+
+                                                                    pendence, we obtain explicit bond-dimension-one representations of the lattice Laughlin state on the plane and
+                                                                    both bosonic Laughlin blocks on the torus. A determinant extension implements vortex attachment for fermions.
+                                                                    To describe correlations beyond the analytical Laughlin form, we optimize the wave functions for a microscopic
+                                                                    chiral spin Hamiltonian. We find that matrix readouts improve the ground-state fidelity over scalar readouts even
+                                                                    when the receptive field spans the entire system. For low-energy excitations, a spin-exchange direction derived
+                                                                    from a neutral Laughlin pair substantially improves the singlet fidelity on an open 4 × 4 square. Conjugating
+                                                                    the spatial weights yields little improvement at the same subspace dimension. On square tori up to 16 × 16, our
+                                                                    variational calculations without an imposed Laughlin factor disfavor the proposed noncoplanar chiral magnetic
+                                                                    order. For both ground and excited states, the structure of the variational space matters beyond its dimension.
+
+
+                                                      Introduction.– Chiral spin liquids (CSLs) realize topolog-               This construction naturally raises the question of whether the
+                                                   ical order in quantum magnets without conventional mag-                     same correlations can be accommodated using a much simpler
+                                                   netic long-range order [1, 2]. Like fractional quantum Hall                 string geometry, such as the rows and columns of a square
+                                                   fluids, they exhibit fractionalized excitations [3], chiral edge            lattice. With on-site matrices, however, increasing the bond
+                                                   modes [4], and ground-state degeneracy on a torus. These re-                dimension cannot make an individual string sensitive to spins
+                                                   markable properties have motivated their investigation in atom              outside its path.
+                                                   arrays [5] and microscopic models, where CSLs can compete
+                                                                                                                                  Rather than introducing additional strings, tensor-network
+                                                   with magnetic order [6–8] or give way to superconductivity
+                                                                                                                               backflow [23–25] allows the matrices along existing strings
+                                                   upon doping [9]. Distinguishing a CSL from a noncoplanar
+                                                                                                                               to depend on spins beyond their paths. Neural quantum
+                                                   magnet, however, is not straightforward: both can break time-
+                                                                                                                               states [26–28], which have been successfully applied to frus-
+                                                   reversal symmetry and exhibit scalar spin chirality [10]. A
+                                                                                                                               trated magnets [29–31] and fractional quantum Hall and
+                                                   variational approach to this competition should therefore be
+                                                                                                                               Chern insulator systems [32–34], provide a natural means of
+                                                   capable of describing chiral topological order without impos-
+                                                                                                                               generating such configuration-dependent matrices. Here we
+                                                   ing its particular wave-function form from the outset.
+                                                                                                                               use a convolutional neural network (CNN) to generate the row
+                                                      To understand what such a variational representation re-                 and column matrices of an SBS, combining neural and tensor-
+                                                   quires, we take the Kalmeyer–Laughlin wave function as a                    network representations [35–37]. This construction allows us
+                                                   starting point [1, 11–13]. Its complex Jastrow factors con-                 to distinguish the roles of virtual bond dimension and nonlo-
+                                                   nect spins throughout the lattice. Even when physical spin                  cal configuration dependence in representing Laughlin corre-
+                                                   correlations are short ranged, the change in the wave-function              lations. It also allows us to optimize wave functions for mi-
+                                                   amplitude under a local spin exchange can depend on distant                 croscopic Hamiltonians without prescribing a Laughlin factor,
+                                                   spins. On a torus, the two Laughlin blocks share the same pair              thereby treating competing magnetic correlations within the
+                                                   factors but differ through a global center-of-mass factor [14].             same variational framework.
+                                                   The challenge is thus to incorporate these nonlocal structures
+                                                                                                                                  The analytical structure of the Laughlin wave function can
+                                                   into a tractable variational wave function while retaining suffi-
+                                                                                                                               also provide guidance beyond the representation of ground
+                                                   cient flexibility to describe deviations from the Laughlin form
+                                                                                                                               states. In particular, an accurate ground-state wave func-
+                                                   in microscopic models.
+                                                                                                                               tion does not necessarily provide equally accurate variational
+                                                      Matrix product states have enabled detailed studies of CSLs              descriptions of its low-energy excitations. We construct
+                                                   on cylinders [4, 15, 16], while projected entangled-pair states             symmetry-resolved excitation spaces by superposing matrix
+                                                   provide two-dimensional representations of chiral states [17–               replacements [38, 39] and ask how their ability to resolve
+                                                   21]. A particularly transparent setting for examining how non-              nearby states can be improved using the physical correla-
+                                                   local correlations enter tensor networks is provided by string-             tions of the underlying ground state. A neutral quasihole–
+                                                   bond states (SBS), whose amplitudes are products of matrix-                 quasielectron pair of the Laughlin state [40] suggests a spin-
+                                                   product contractions along overlapping paths [22]. Glasser et               exchange operator with a definite spatial phase winding. We
+                                                   al. [13] represented the lattice Laughlin state exactly at bond             find that its effectiveness in resolving two nearby singlets de-
+                                                   dimension D = 2 by assigning a string to each pair of sites.                pends strongly on the winding relative to the chirality of the
+
+=== PAGE 2 ===
+                                                                                                                                                            2
+                                                                                              ∏︁→                                      ∏︁→ C
+ (a)                     Residual CNN                                                     uct x AR       (x,y) (s), and Cx (s) that of   y A(x,y) (s). We con-
+                                                                                                                        T
+                                                                           ℎ𝑖 (𝑠)         tract a product P as e1 P e1 on an open string, with e1 =
+                                             +
+                                                                                          (1, 0, . . . , 0)T , and as Tr P on a closed string. The amplitude
+       𝑠                                                                                  is
+                 Rows                                         Columns
+                 𝐴𝑖𝑅 (𝑠)                                       𝐴𝐶
+                                                                                                                              ∏︂         ∏︂
+                                                                 𝑖 (𝑠)                                    Ψθ (s) = δ∑︁i si ,0     Ry (s)    Cx (s).        (2)
+  𝑒1             𝐷               𝑒1          𝑒1                𝐷                    𝑒1                                     y          x
+
+                                                                                          The strings share the physical configuration but have indepen-
+               𝑅 𝑦 (𝑠)                                       𝐶 𝑥 (𝑠)
+                                                                                          dent virtual indices. At D = 1 a string already multiplies
+                                      Î               Î
+               Ψ 𝜃 (𝑠) = 𝛿Í 𝑠 ,0
+                                                                                          features from different sites. At larger D it also sums over
+                             𝑖 𝑖          𝑦 𝑅 𝑦 (𝑠)        𝑥 𝐶 𝑥 (𝑠)                      paths through the virtual indices.
+ (b)   On-site inputs                                 Global inputs                          Whether two spin exchanges can affect the same factor de-
+                                                                                          pends on the inputs to its matrices. Let Ri contain the sites
+                         𝐵                                             𝐵                  whose spins enter the matrices at i through the input encoding,
+                                                                                                                                                ⋃︁
+                                                                                          CNN or readout. The input set of a string γ is Bγ = i∈γ Ri .
+                                 same 𝐷
+                                                                                          This is the path itself for on-site matrices and at most a strip
+           𝐴                                           𝐴                                  of width 2R + 1 for a receptive field of radius R along each
+                             𝛾                                                  𝛾         axis.
+                                                                                             Consider exchanges A and B of opposite spins on disjoint
+                                                                                          pairs of sites [Fig. 1(b)]. If no Bγ intersects both pairs, the
+             𝐹𝛾 (𝑠 𝛾 )                                𝐹𝛾 (𝑠)                              change in amplitude under A, measured by Ψ(sA )/Ψ(s), is
+           QΨ = 1 ∀𝐷                              QΨ ≠ 1 allowed                          independent of whether B has been performed. Indeed, for
+                    Input dependence                                                      nonzero amplitudes each string factor cancels in the ratio
+
+                                                                                                                          Ψ(sAB )Ψ(s)
+FIG. 1. Neural network backflow SBS. (a) CNN-generated row                                              QΨ (s; A, B) =                 = 1.               (3)
+(blue) and column (green) matrices and their string contractions.                                                         Ψ(sA )Ψ(sB )
+Squares denote matrices; open endpoints denote boundary vectors.
+(b) The gray boxes show which spins can affect the bottom string,                         The cross-multiplied identity also holds at zeros. This con-
+and dashed arrows indicate which matrices they can change. Red ar-                        straint on the amplitudes at fixed exterior spins follows from
+rows show the spin exchanges A and B. With on-site inputs, no row                         the product in Eq. (2) at any D.
+or column string is affected by both exchanges. With global inputs,                          For comparison, the lattice Laughlin state on the plane
+the same string can be affected by both.                                                  is [11–13]
+                                                                                                                     ⎡                          ⎤
+                                                                                                                       1 ∑︂
+background, even when the opposite windings carry identi-                                         ΨL (s) ∝ χ(s) exp⎣         si sj Log(zi − zj )⎦ ,   (4)
+cal lattice quantum numbers. Thus, the structure of Laugh-                                                             2 i<j
+lin correlations informs not only the representation of chiral
+topological states but also the construction of their variational                         with distinct zi = xi + iy∑︁   i , fixed site order and logarithm
+excitation spaces.                                                                        branches, and χ(s) = (−1) i (i−1)(si +1)/2 . Let A exchange
+   Neural backflow string-bond states.– Consider N = Lx Ly                                the spins at sites a, b and B those at c, d, with sa = sc = +1
+                                                  z                                       and sb = sd = −1. Equation (4) gives
+∑︁ 1/2 on a square lattice, with si = 2Si = ±1 and
+spins
+   i si = 0. At each site i, a residual CNN produces real                                                             [︃                      ]︃2
+features hi (s) = fθ (s)i with Nch channels. Two affine maps                                                             (za − zc )(zb − zd )
+                                                                                                     QL (s; A, B) =                               .      (5)
+of the same features give the complex D × D matrices on the                                                              (za − zd )(zb − zc )
+row and column through i [Fig. 1(a)],
+                                                                                          The one-site phases and all pair factors involving exterior
+                    Aµi (s) = Biµ + ∆Aµi [hi (s)],                                        spins cancel. The surviving factors link the two exchanges.
+                                                                                          A distant exchange can thus change both the magnitude and
+                                          Nch
+                                      1 ∑︂                                          (1)   the phase of the amplitude ratio for the other. Even for pairs
+                 ∆Aµi [hi ] = √               W µ hi,c ,
+                                      Nch c=1 i,c                                         sharing no row or column the cross ratio generally differs from
+                                                                                          unity, contradicting Eq. (3) for on-site matrices.
+where µ = R, C denotes rows and columns, respectively, and                                   To quantify the loss in fidelity, notice that Eq. (3) sets a
+the reference matrices Biµ are configuration independent. We                              2 × 2 minor of the amplitude matrix to zero. More generally,
+optimize B, W and the CNN jointly. The spin-conditioned                                   choose two disjoint sets of sites such that no string input meets
+readouts and optimization procedures are given in the Supple-                             both. Fix the exterior spins and the magnetization of each set.
+mental Material (SM), Secs. S5 and S6 [41].                                               In each resulting block t, label rows and columns by the spin
+   The row factor Ry (s) is the contraction of the ordered prod-                          patterns on the two sets. The amplitude matrix is an outer
+
+=== PAGE 3 ===
+                                                                                                                                               3
+
+product, since every factor depends on at most one pattern. A                   The correlator could also be combined with configuration-
+coherent sum of K products obeying the same separation has                      dependent orbitals [45–47] or a paired state [48–50].
+conditional rank at most K. For a normalized target T with                         In these constructions the pair fields are prescribed. For
+singular values σj (Tt ) in descending order in each block, any                 a microscopic magnet, the correlations must be learned from
+such normalized state Φ satisfies                                               the Hamiltonian, including any deviations from the Laugh-
+                                                                                lin form. We optimize the CNN–SBS without a prescribed
+                                                   K
+                                               ∑︂ ∑︂                            pair factor by variational Monte Carlo (VMC) for the square-
+         F = |⟨T |Φ⟩|2 ≤ UK (T ) =                         σj2 (Tt ).     (6)
+                                                                                lattice model [10, 13, 51]
+                                                 t   j=1
+                                                                                                      ∑︂              ∑︂
+A single product has K = 1 at any D. The restriction comes                                   H=J         Si · Sj + J2      Si · Sj
+from the separation of the physical inputs to the strings. A co-                                     ⟨ij⟩                   ⟨⟨ij⟩⟩
+                                                                                                              ∑︂                            (10)
+herent symmetry projection can increase the conditional rank                                       + Jχ                 Si · (Sj × Sk ),
+by summing products (SM, Sec. S3).                                                                          (i,j,k)∈T
+   Backflow lets one string respond to both exchanges. To
+realize Eq. (4), assign each pair to its earlier site in the fixed              Here J sets the energy unit and J2 couples plaquette diag-
+order. With χi (si ) = (−1)(i−1)(si +1)/2 , take D = 1 and set                  onals. The four triangles in T on each square are oriented
+                                                                                counterclockwise, except on the cylinder where both the vari-
+                     1 ∑︂                                                       ational and reference calculations use clockwise triangles. We
+          ui (s) =         si sj Log(zi − zj ),
+                     4 j>i                                                (7)   use MARCH [52] for single-state optimization (SM, Sec. S6).
+                                                                                   On the open 4 × 4 square at J2 = 0 and Jχ = J, the sites
+         AR
+          i (s) = χi (si )e
+                           ui (s)
+                                  ,            AC
+                                                i (s) = e
+                                                          ui (s)
+                                                                 .              with both coordinates even and those with both odd share no
+                                                                                row or column. For the exact diagonalization (ED) ground
+The two strings through i each∑︁contribute eui , so their prod-
+                                                                                state, this partition gives U1 ≃ 0.905 in Eq. (6) for a single
+uct over all sites gives χ(s)e2 i ui (s) as in Eq. (4). All the
+                                                                                on-site product.
+nonlocal information resides in the pair fields ui . For row-
+                                                                                   An eight-layer CNN with 26 channels already gives every
+major ordering these fields can be obtained from a long-range
+                                                                                site access to the full square. After 4500 updates, changing
+convolution (SM, Sec. S1).
+                                                                                the readout from D = 1 to D = 4 raises the squared over-
+   On the torus, replacing each coordinate difference by the
+                                                                                lap FED from 0.193 to 0.977 with just 3.7% more parameters
+prime form gives the pair field uTi . The two bosonic Laughlin                  [Fig. 2(a)]. Increasing D to 8 gives a lower fidelity at the same
+blocks [14] differ by a center-of-mass factor FℓT ,
+                                                                                step. The advantage of the D = 4 readout here comes from
+                                                                                the way it combines features at fixed receptive field.
+            ΨT                        T
+             L,ℓ (s) = δ i si ,0 χ(s)Fℓ (s)
+                        ∑︁
+                                                                          (8)      After 10 000 updates the unprojected D = 4 state reaches
+                               ∑︁  T
+                        × e2    i ui (s)   ,         ℓ = 0, 1.                  FED ≃ 0.9991, exceeding the separate bounds for factorized
+                                                                                magnitudes and factorized phases (SM, Tables S1 and S2).
+These blocks represent the two ground-state sectors of the                      Projecting onto quarter-turn eigenvalue C4 = +1 for the last
+bosonic Laughlin phase on a torus. Multiplying a single scalar                  2000 updates reduces the infidelity to 4.23 × 10−6 . Both the
+row matrix by FℓT selects the sector while leaving all pair                     projected CNN–SBS and the ED ground state have a squared
+fields and string paths unchanged (SM, Secs. S1 and S2). In                     overlap of about 0.963 with the Laughlin state [the complex
+both geometries the configuration dependence of the matrix                      conjugate of Eq. (4) for our triangle orientation]. The CNN–
+elements carries the Laughlin pair correlations even at D = 1.                  SBS thus learns the correlations that distinguish the micro-
+   For fermions the same strings can supply the even powers                     scopic ground state from the Laughlin state.
+of the Jastrow factor. For occupations ni = 0, 1 and occupied                      Low-energy excitations.– To resolve the spectrum by lat-
+sites j1 < · · · < jM , write                                                   tice quantum numbers, we superpose matrix replacements at
+                                                                                symmetry-related sites. Replacing the row matrix at r by a
+                        M
+                                                                                marker Mr (s) gives the full wave-function amplitude Fr (s)
+                                      ∏︂                   ∏︂
+   ΨF (n) = δM (n) det [ϕr (jα )]               Ry (n)          Cx (n).   (9)
+                      r,α=1                                                     with the CNN features and all other matrices fixed. By lin-
+                                       y                    x
+
+                 ∑︁                                                             earity, a derivative with respect to a shared readout parameter
+Here δM fixes i ni = M . For the plane Laughlin state at                        sums the corresponding insertions over its sites. Affine mark-
+M = N/q, q = 2p + 1, the determinant supplies antisym-                          ers in the same feature basis thus generate variations of the
+metry, the one-body factors and one power of each occupied-                     readout alone.
+particle difference [42]. The D = 1 strings supply the remain-                     On a torus a translation-equivariant CNN, shared read-
+ing 2p powers, attaching 2p vortices to each particle [43, 44].                 outs and traces give a translation-invariant background. A
+On the finite torus (q ≥ 3) we choose a shift that keeps the                               ∑︁ obeys Fr+t (Tt s) = Fr (s). The superposition
+                                                                                shared marker
+determinant’s center-of-mass factor nonzero on every allowed                    Ψk (s) = r eik·r Fr (s) therefore acquires the phase eik·t un-
+configuration. One matrix then supplies the ratio of the tar-                   der s ↦→ Tt s. The corresponding nonzero ket has translation
+get and determinant center-of-mass factors (SM, Sec. S2).                       eigenvalue e−ik·t [38, 39] (SM, Sec. S4A).
+
+=== PAGE 4 ===
+                                                                                                                                                                    4
+
+
+                     (a) 4 × 4, OBC                          εE, n      1 − FED                          (b) 4 × 4, OBC                        Fmax         FRitz
+                                 4500 updates                        10000
+               100                                                                             1.0
+
+
+
+
+                                                                                     Fidelity
+                                                                                               0.9
+    ED error
+
+
+           10−2
+                                                                                               0.8
+           10−4                                                                                0.7
+                                                                                                                        + K12       + K12       +
+           10−6
+                       D1        Sum        D4     D8          D4       D4+C4                                845         846            846           849
+
+                     (c) 6 × 5, PBC                                                                      (d) 12 × 6, cylinder
+           10−2                                                                                     12
+
+
+
+
+                                                                                     δe/J (10−5 )
+                                                                                                                                          DMRG (χ = 4000)
+                                                                                                     8
+    ED error
+
+
+
+
+           10−4                                                                                      4
+                                                                                                     0
+                                                                                                            CNN D12             CNN D16       GCNN D14 ∗
+                −6
+           10                                                                                                 7000                8000           6000
+                        (0, 0)          (π, 0)      (π, 0)             (π, 0)
+                        GS, 1           GS, 1       1st, 1            GS, 0.2
+
+FIG. 2. (a,b) Open 4 × 4 square at J2 = 0, Jχ = J, evaluated by full enumeration. (a) Circles give ϵE,n = (En − EED,n )/|EED,n | and
+squares 1 − FED . Sum denotes Eq. (S99). Only the last D = 4 state uses C4 = +1 projection in the last 2000 updates and at measurement.
+(b) Maximum (diamonds) and lowest Ritz (squares) fidelities with the lowest (C4 , X) = (−1, +1) ED state. Numbers give the ranks. The
+bar conjugates only the spatial weights, keeping the background fixed. (c) 6 × 5 torus at J2 = 0, symbols as in (a). Labels give momentum,
+sector ground state (GS) or first excitation (1st), and Jχ /J. All have X = −1, with C2 = −1 at (0, 0) or +1 at (π, 0). (d) Cylinder energies
+per site relative to DMRG, δe = e − eDMRG , in the C2 = X = +1 sector. The asterisk indicates X projection only at measurement. Lower
+labels give cumulative updates. Panels (c,d) use Born sampling. Bars give one sampling standard error, conditional on the fitted Ritz rotation
+for the excitation.
+
+
+   A quarter turn on a square torus takes a forward row into                        so that the components a = 1, . . . , dim λ transform as
+a forward column but a forward column into a backward row.
+The order of the matrices then matters. For each point op-                                Ψk,λ,a (Tt s) = eik·t Ψk,λ,a (s),
+eration g preserving the cluster and Hamiltonian, we use a                                 Ψk,λ,a (gs) =
+                                                                                                          ∑︂
+                                                                                                              [Dλ (g)]ab Ψk,λ,b (s),            g ∈ Pk .        (13)
+group-equivariant CNN (GCNN) [30, 53] and constrain the                                                             b
+background readout along direction d by
+                                                                                       The construction extends to kagome, where sixfold rota-
+                            Agi,gd (gs) = Ai,d (s),                                 tions permute three string families. They alternate between
+                                                                             (11)   sublattice pairs AB, AC, and BC along a1 , a2 , and a2 − a1 ,
+                             Ai,−d (s) = ATi,d (s),
+                                                                                    respectively, where a1 , a2 are triangular Bravais vectors. Each
+                                                                                    site still belongs to two strings, and sublattice-dependent cell
+where (gs)i = sg−1 i . Reversing the product and transpos-
+                                                                                    shifts contribute Bloch phases to U (SM, Sec. S4C). On ei-
+ing each matrix preserves its trace without complex conjuga-
+                                                                                    ther lattice all insertions share string environments, so their
+tion. Together with trace cyclicity this gives an invariant back-
+                                                                                    contractions at fixed point-group size cost O(N D3 ) per con-
+ground. We retain independent markers for opposite string di-
+                                                                                    figuration (SM, Sec. S4D).
+rections to access both even and odd rotational sectors at Γ
+                                                                                       A scalar multiple of a background matrix inserts a diagonal
+(SM, Sec. S4B).
+                                                                                    operator (SM, Sec. S4D),
+   Denote the marked amplitude in cell R by FR,µ , where µ
+labels the orientation frame and, when present, the sublattice.                                          Mr = fr AR
+                                                                                                                  r       =⇒      Fr (s) = fr (s)Ψθ (s).        (14)
+To resolve momenta and point-group symmetries together, we
+form                                                                                  On the open 4 ×4 square at J2 = 0, Jχ = J, the two lowest
+                                  ∑︂                                                ED states with C4 = −1 and even spin inversion (X = +1
+                 Ψk,λ,a (s) =           eik·R Uaµ
+                                               (k,λ)
+                                                     FR,µ (s).               (12)   under s ↦→ −s) are both singlets. Their excitation ener-
+                                  R,µ                                               gies differ by about 0.2J, and neither symmetry distinguishes
+                                                                                    them.
+Here λ is an irreducible representation of the little group Pk                        With the optimized ground-state parameters held fixed, we
+preserving k modulo reciprocal lattice vectors. We choose U                         sum affine readout insertions over all sites of the unprojected
+
+=== PAGE 5 ===
+                                                                                                                                            5
+
+network with independent row and column coefficients. Pro-           and |w⟩ the normalized component of K12 orthogonal to M.
+jecting with Π onto (C4 , X) = (−1, +1) gives a readout tan-         Projecting H onto these three states gives
+                     z
+gent space M in Stot    = 0. No total-spin projection is applied                   ⎛             ⎞
+in Fig. 2(b) (SM, Sec. S9).                                                         E1 0 g 1
+   The squared norm of the projection of the lower singlet onto            Hred = ⎝ 0 E2 g2 ⎠ , ga = ⟨va |H|w⟩.           (17)
+M sets the maximum attainable fidelity, Fmax ≃ 94%. Yet                              g1∗ g2∗ Ew
+the lowest Ritz state has only FRitz ≃ 70% of its weight on
+                                                                     Eliminating |w⟩ gives an energy-dependent Hamiltonian for
+this singlet and retains substantial weight on its neighbor. A
+                                                                     the two Ritz states,
+variational space can thus represent a state well without re-
+solving it accurately in the spectrum.                                                                     |g1 | g1 g2∗
+                                                                                    (︃      )︃           (︃ 2           )︃
+                                                                                      E1 0          1
+                                                                        Heff (E) =             +                           . (18)
+   To separate the two singlets, we use Eq. (14) to construct                          0 E2      E − Ew g2 g1∗ |g2 |2
+spin operators on the same background. Choosing fi = si /2
+inserts Siz , which takes a singlet to a triplet. Two such inser-    The diagonal energy Ew lies 8.44J above the ED ground state
+tions have a spin-scalar component Si ·Sj /3 on a singlet. This      (SM, Eq. (S121)). Yet near the lowest root the induced cou-
+leaves the choice of complex weights for the pairs i, j.             pling |g1 g2∗ /(E − Ew )| ≃ 0.15J is comparable to the original
+   A natural choice follows from bringing a Laughlin quasi-          spacing E2 −E1 ≃ 0.23J. In the span of v1 , w the lowest Ritz
+hole at a close to a quasielectron at b. For the chirality of        fidelity is 73.8%. Including v2 raises it to 95.5%. Through w,
+our ground state we use ζi =∏︁zi − zc , with zc the center of the    the two original Ritz vectors recombine to approximate the
+square. The pair contributes i [(ζi −a)/(ζi −b)](1+si )/2 up to      lower singlet more closely.
+a configuration-independent    factor [40]. We clear the denom-         On the open square we fixed the background to isolate the
+                                                                     effect of the exchange. On the 6 × 5 torus we optimize the
+              ∏︁
+inator with i (ζi − b) and set a = t + ϵ, b = t − ϵ. The linear
+term contains single-spin insertions and is odd under X. The         backgrounds as well. At J2 = 0 and Jχ = J two states
+spin-scalar part at second order suggests the exchange state on      at (π, 0) share three backgrounds in a joint optimization by
+our optimized C4 = +1 background |gθ ⟩,                              Grassmann stochastic reconfiguration [54]. The upper Ritz
+                           [︃               ]︃                       state has FED = 0.9904(9) [Fig. 2(c)]. Separate optimiza-
+                     Π ∑︂ ∏︂                                         tions give FED > 0.998 for the (0, 0) and (π, 0) sector ground
+         |K(t)⟩ =                 (ζℓ − t) Si · Sj |gθ ⟩.    (15)
+                     3 i<j                                           states. At Jχ /J = 0.2 the latter has infidelity 2.52(10)×10−5
+                             ℓ̸=i,j
+                                                                     (SM, Sec. S7).
+The quarter turn permits four coefficients |Kk ⟩ = [tk ]|K(t)⟩,         On a 12 × 6 cylinder at J2 /J = 0.5, Jχ /J = 0.35, the
+k = 0, 4, 8, 12, spanning K. Of these four, K12 gives the            CNN and GCNN energies both lie within 10−4 J per site of the
+largest gain in Ritz fidelity on this∑︁cluster (SM, Table S5). For   density-matrix renormalization group (DMRG) result at bond
+an exact singlet |g⟩, the identity j̸=i Si · Sj |g⟩ = −3|g⟩/4        dimension χ = 4000 [Fig. 2(d)]. The CNN imposes half-
+reduces the weights of K12 to relative coordinates, propor-          turn and spin-inversion symmetry by projection in the final
+tional to (ζi − ζj )2 (SM, Eq. (S118)). Writing zi − zj =            optimization. The GCNN has intrinsic C2 = +1 and imposes
+rij eiϕij , we have                                                  X = +1 only at measurement.
+                           ∑︂
+                                  2 −2iϕij
+           |K12 (g)⟩ ∝ Π         rij e     Si · Sj |g⟩.      (16)
+                           i<j
+                                                                                 (a) Jχ /J = 1.0                (b) Jχ /J = 1.2
+                                                                          0.03       Stripe
+The conjugate weights rij   2 +2iϕij
+                             e       wind in the opposite sense.                     Néel
+Both weights change sign under a quarter turn and select the              0.02       Period four
+                                                                     m2
+
+
+
+
+same C4 = −1 sector. Time reversal would reverse the chiral-
+ity of the background as well. In Fig. 2(b) we conjugate only             0.01
+the spatial weights of the polynomial coefficient in Eq. (15).
+Our optimized state |gθ ⟩ has nonsinglet weight 1.42 × 10−6               0.00
+(SM, Sec. S9).                                                                   0 1/256 1/144          1/64     0 1/256 1/144          1/64
+                                                                                                   2                              2
+   Adding K12 raises the Ritz fidelity from 70% to 97%, while                                1/L                           1/L
+its conjugate gives almost no gain at the same subspace di-
+mension [Fig. 2(b)]. Only a small fraction of K12 lies outside       FIG. 3. Magnetic correlations on square tori at J2 /J = 0.8 and
+                                                                     Jχ /J = 1.0 (a) and 1.2 (b). Filled symbols give the squared stripe,
+M, but this component recovers about 80% of the missing
+                                                                     Néel and period-four moments at 9000 updates with C4 = +1 and
+weight of the lower singlet. For K 12 the component outside          no spin-inversion projection. Only L = 8 uses C4 in training (last
+M is larger, yet nearly orthogonal to the missing part of the        4000 updates). Bars give one whole-chain sampling standard error
+singlet (SM, Sec. S9).                                               at fixed parameters. Solid lines are inverse-variance fits to a + b/L2 ,
+   The much larger gain in FRitz than in Fmax suggests that          extended to a by dashed lines. The stripe fits illustrate the finite-size
+K12 reorganizes the low-energy Ritz states. To isolate this          trend only. Omitting L = 8 shifts both stripe intercepts substantially
+effect, let |v1 ⟩ and |v2 ⟩ be the two lowest Ritz states in M       (SM, Sec. S8).
+
+=== PAGE 6 ===
+                                                                                                                                          6
+
+   Both a CSL and a noncoplanar magnet can gain energy               the National Natural Science Foundation of China (Grant
+from the scalar chirality term in Eq. (10). To test for mag-         Nos. 12322402 and 12274206), the Quantum Science and
+netic order we optimize on square tori without a prescribed          Technology-National Science and Technology Major Project
+Laughlin factor. At J2 /J = 0.8 the noncoplanar chi-                 (Grant No. 2021ZD0302800), the Natural Science Foundation
+ral spin state (CSS) [10] requires Bragg peaks at both the           of Jiangsu Province (Grant No. BK20233001), and the Fun-
+stripe momenta (π, 0), (0, π) and the period-four momenta            damental Research Funds for the Central Universities (Grant
+(±π/2, ±π/2). All three square tori with L = 8, 12, 16               No. KG202501). Haojie Shen acknowledges support from the
+accommodate
+      ∑︁ iq·(rthe    four-site period. We measure m2 (q) =           Jiangsu Funding Program for Excellent Postdoctoral Talent
+   −2            i −rj )
+N        ij e            ⟨Si ·Sj ⟩, averaged over symmetry-related   under Grant Number 2026ZB350.
+momenta, with N = L2 .
+   At Jχ /J = 1 and 1.2 the stripe peaks are prominent (SM,
+Fig. S4). CSS order requires a nonzero limiting period-four
+moment as well, so the peak S(q) = N m2 (q) should grow                 ∗
+                                                                          haojieshen@nju.edu.cn
+in proportion to N . Instead, doubling L from 8 to 16 reduces           †
+                                                                          rwang89@nju.edu.cn
+the period-four m2 nearly fourfold [Fig. 3]. The nearly size-         [1] V. Kalmeyer and R. B. Laughlin, Equivalence of the resonating-
+independent period-four peaks disfavor long-range CSS order               valence-bond and fractional quantum Hall states, Phys. Rev.
+at both couplings.                                                        Lett. 59, 2095 (1987).
+   Summary.– We have developed neural backflow string-bond            [2] X. G. Wen, F. Wilczek, and A. Zee, Chiral spin states and su-
+states for the variational description of chiral topological mat-         perconductivity, Phys. Rev. B 39, 11413 (1989).
+                                                                      [3] A. Y. Kitaev, Fault-tolerant quantum computation by anyons,
+ter. We derived a bond-dimension-independent fidelity bound
+                                                                          Ann. Phys. 303, 2 (2003).
+for row-and-column SBS with on-site matrices and showed               [4] B. Bauer, L. Cincio, B. P. Keller, M. Dolfi, G. Vidal, S. Trebst,
+how global configuration dependence overcomes this restric-               and A. W. W. Ludwig, Chiral spin liquid and emergent anyons
+tion. This leads to explicit D = 1 representations of the lattice         in a Kagome lattice Mott insulator, Nat. Commun. 5, 5137
+Laughlin state on the plane and both Laughlin blocks on the               (2014).
+torus, as well as a determinant extension implementing vortex         [5] S. J. Evered, M. Kalinowski, A. A. Geim, T. Manovitz, D. Blu-
+attachment for fermions. For finite CNNs, our numerical re-               vstein, S. H. Li, N. Maskara, H. Zhou, S. Ebadi, M. Xu,
+                                                                          J. Campo, M. Cain, S. Ostermann, S. F. Yelin, S. Sachdev,
+sults further demonstrate the advantage of matrix readouts in
+                                                                          M. Greiner, V. Vuletić, and M. D. Lukin, Probing the Kitaev
+combining neural features at fixed receptive field.                       honeycomb model on a neutral-atom quantum computer, Na-
+   For excited states, we constructed symmetry-resolved vari-             ture 645, 341 (2025).
+ational spaces through matrix replacements and used a neutral         [6] C. Kuhlenkamp, W. Kadow, A. Imamoğlu, and M. Knap, Chi-
+Laughlin pair to derive spin-exchange directions. On the open             ral pseudospin liquids in moiré heterostructures, Phys. Rev. X
+square, adding a single such direction substantially improves             14, 021013 (2024).
+the resolution of two nearby singlets by inducing an effective        [7] S. Divic, T. Soejima, V. Crépel, M. P. Zaletel, and A. Mil-
+                                                                          lis, Chiral spin liquid and quantum phase transition in the
+coupling between the original Ritz states. The different effects
+                                                                          triangular-lattice Hofstadter–Hubbard model, Phys. Rev. B 113,
+of opposite spatial phase windings, despite their identical lat-          L121107 (2026).
+tice quantum numbers, reveal the importance of chirality in           [8] C. Tuo and H. Yao, Chiral spin liquid and chiral antiferro-
+selecting variational excitation directions.                              magnetism in half-filled moiré Hubbard model: possible ap-
+   As an application, we investigated competing magnetic or-              plications to twisted bilayer TMDs, (2026), arXiv:2608.14503
+der on square tori up to 16×16 without prescribing a Laughlin             [cond-mat.str-el].
+factor. The size dependence of period-four spin correlations          [9] C. Kuhlenkamp, S. Divic, M. P. Zaletel, T. Soejima, and
+                                                                          A. Vishwanath, Robust superconductivity upon doping chi-
+disfavors the proposed noncoplanar chiral magnetic order.
+                                                                          ral spin liquid and Chern insulators in a Hubbard–Hofstadter
+   Our results establish a connection between the correlation             model, (2025), arXiv:2509.02675 [cond-mat.str-el].
+structure of Laughlin wave functions and the variational con-        [10] X.-T. Zhang, Y. Huang, H.-Q. Wu, D. N. Sheng, and S.-S.
+struction of ground and excited states. The present framework             Gong, Chiral spin liquid and quantum phase diagram of spin-
+also provides a basis for investigating topological sectors and           1/2 J1 –J2 –Jχ model on the square lattice, Phys. Rev. B 109,
+their symmetry-resolved excitations under boundary twists.                125146 (2024).
+   Note added.— Baldelli and Vicentini independently devel-          [11] R. B. Laughlin, Anomalous quantum Hall effect: An incom-
+                                                                          pressible quantum fluid with fractionally charged excitations,
+oped a related neural backflow SBS ansatz and its quasiparti-
+                                                                          Phys. Rev. Lett. 50, 1395 (1983).
+cle extension for large-scale dynamical spectroscopy [25].           [12] A. E. B. Nielsen, J. I. Cirac, and G. Sierra, Laughlin spin-liquid
+   Acknowledgments.— We thank Lei Wang, Hui-Ke Jin,                       states on lattices obtained from conformal field theory, Phys.
+and Wei-Lin Tu for helpful discussions. This work was                     Rev. Lett. 108, 257206 (2012).
+supported by the National Key R&D Program of China                   [13] I. Glasser, N. Pancotti, M. August, I. D. Rodriguez, and J. I.
+(Grant Nos. 2022YFA1403601 and 2024YFA1410500), the                       Cirac, Neural-network quantum states, string-bond states, and
+HFNL Self-Deployed Project (Grant No. ZB2602000303),                      chiral topological states, Phys. Rev. X 8, 011006 (2018).
+                                                                     [14] A. Deshpande and A. E. B. Nielsen, Lattice Laughlin states
+the Scientific Research Innovation Capability Support Project
+                                                                          on the torus from conformal field theory, J. Stat. Mech. 2016,
+for Young Faculty (Grant No. SRICSPYF-ZY2025164),
+
+=== PAGE 7 ===
+                                                                                                                                             7
+
+     013102 (2016).                                                           (2021).
+[15] Y.-C. He, D. N. Sheng, and Y. Chen, Chiral spin liquid in a frus-   [36] O. Sharir, A. Shashua, and G. Carleo, Neural tensor contrac-
+     trated anisotropic kagome Heisenberg model, Phys. Rev. Lett.             tions and the expressive power of deep neural quantum states,
+     112, 137202 (2014).                                                      Phys. Rev. B 106, 205136 (2022).
+[16] A. Szasz, J. Motruk, M. P. Zaletel, and J. E. Moore, Chiral spin    [37] W.-Y. Liu, S.-J. Du, R. Peng, J. Gray, and G. K.-L. Chan, Ten-
+     liquid phase of the triangular lattice Hubbard model: A density          sor network computations that capture strict variationality, vol-
+     matrix renormalization group study, Phys. Rev. X 10, 021042              ume law behavior, and the efficient representation of neural net-
+     (2020).                                                                  work states, Phys. Rev. Lett. 133, 260404 (2024).
+[17] T. B. Wahl, H.-H. Tu, N. Schuch, and J. I. Cirac, Projected         [38] B. Pirvu, J. Haegeman, and F. Verstraete, A matrix product
+     entangled-pair states can describe chiral topological states,            state based algorithm for determining dispersion relations of
+     Phys. Rev. Lett. 111, 236805 (2013).                                     quantum spin chains with periodic boundary conditions, Phys.
+[18] S. Yang, T. B. Wahl, H.-H. Tu, N. Schuch, and J. I. Cirac, Chiral        Rev. B 85, 035130 (2012).
+     projected entangled-pair state with topological order, Phys. Rev.   [39] K. Choo, G. Carleo, N. Regnault, and T. Neupert, Symme-
+     Lett. 114, 106803 (2015).                                                tries and many-body excitations with neural-network quantum
+[19] J. Hasik, M. Van Damme, D. Poilblanc, and L. Vanderstraeten,             states, Phys. Rev. Lett. 121, 167204 (2018).
+     Simulating chiral spin liquids with projected entangled-pair        [40] A. E. B. Nielsen, I. Glasser, and I. D. Rodrı́guez, Quasielec-
+     states, Phys. Rev. Lett. 129, 177201 (2022).                             trons as inverse quasiholes in lattice fractional quantum Hall
+[20] J.-Y. Chen, Y. Tan, S. Capponi, D. Poilblanc, F. Ye, and J.-             models, New J. Phys. 20, 033029 (2018).
+     W. Mei, Simulating bulk gap in chiral projected entangled pair      [41] See Supplemental Material, Secs. S1 and S2 for Laughlin
+     states, Phys. Rev. B 113, 085130 (2026).                                 constructions, Sec. S3 for the amplitude constraint, fidelity
+[21] J. I. Cirac, D. Pérez-Garcı́a, N. Schuch, and F. Verstraete, Ma-        bounds, and examples, Sec. S4A for boundaries and momen-
+     trix product states and projected entangled pair states: Con-            tum, Secs. S4B and S4C for equivariant matrix markers and
+     cepts, symmetries, theorems, Rev. Mod. Phys. 93, 045003                  the kagome extension, Sec. S4D for shared environments and
+     (2021).                                                                  scalar-readout comparisons, Secs. S5–S8 for numerical meth-
+[22] N. Schuch, M. M. Wolf, F. Verstraete, and J. I. Cirac, Sim-              ods and benchmarks, and Sec. S9 for the exchange states and
+     ulation of quantum many-body systems with strings of opera-              Ritz analysis. The Supplemental Material includes Refs. [55–
+     tors and Monte Carlo tensor contractions, Phys. Rev. Lett. 100,          61].
+     040501 (2008).                                                      [42] H.-H. Tu, A. E. B. Nielsen, J. I. Cirac, and G. Sierra, Lattice
+[23] G. Lami, G. Carleo, and M. Collura, Matrix product states with           Laughlin states of bosons and fermions at filling fractions 1/q,
+     backflow correlations, Phys. Rev. B 106, L081111 (2022).                 New J. Phys. 16, 033025 (2014).
+[24] C. Fan, B. Zhan, Y. Gu, T. Liu, Y. Wu, M. Qin, D. Lv, and           [43] J. K. Jain, Composite-fermion approach for the fractional quan-
+     T. Xiang, Disentangling tensor network states with deep neural           tum Hall effect, Phys. Rev. Lett. 63, 199 (1989).
+     network, (2026), arXiv:2603.14425 [cond-mat.str-el].                [44] R. Badalyan, K. G. Nazaryan, and T. A. Sedrakyan, Neural
+[25] N. Baldelli and F. Vicentini, Large scale spectroscopy of quan-          flux attachment: From Bose condensates to chiral topological
+     tum matter with quasiparticle neural quantum states, (2026),             matter, (2026), arXiv:2608.06168 [cond-mat.str-el].
+     arXiv:2612.08449 [cond-mat.str-el].                                 [45] D. Luo and B. K. Clark, Backflow transformations via neural
+[26] G. Carleo and M. Troyer, Solving the quantum many-body                   networks for quantum many-body wave functions, Phys. Rev.
+     problem with artificial neural networks, Science 355, 602                Lett. 122, 226401 (2019).
+     (2017).                                                             [46] D. Pfau, J. S. Spencer, A. G. D. G. Matthews, and W. M. C.
+[27] D.-L. Deng, X. Li, and S. Das Sarma, Quantum entanglement                Foulkes, Ab initio solution of the many-electron Schrödinger
+     in neural network states, Phys. Rev. X 7, 021021 (2017).                 equation with deep neural networks, Phys. Rev. Research 2,
+[28] X. Gao and L.-M. Duan, Efficient representation of quantum               033429 (2020).
+     many-body states with deep neural networks, Nat. Commun. 8,         [47] J. Robledo Moreno, G. Carleo, A. Georges, and J. Stokes,
+     662 (2017).                                                              Fermionic wave functions from neural-network constrained
+[29] Y. Nomura and M. Imada, Dirac-type nodal spin liquid revealed            hidden states, Proc. Natl. Acad. Sci. USA 119, e2122059119
+     by refined quantum many-body solver using neural-network                 (2022).
+     wave function, correlation ratio, and level spectroscopy, Phys.     [48] W. T. Lou, H. Sutterud, G. Cassella, W. M. C. Foulkes,
+     Rev. X 11, 031034 (2021).                                                J. Knolle, D. Pfau, and J. S. Spencer, Neural wave functions
+[30] C. Roth, A. Szabó, and A. H. MacDonald, High-accuracy vari-             for superfluids, Phys. Rev. X 14, 021030 (2024).
+     ational Monte Carlo for frustrated magnets with deep neural         [49] G. Moore and N. Read, Nonabelions in the fractional quantum
+     networks, Phys. Rev. B 108, 054410 (2023).                               Hall effect, Nucl. Phys. B 360, 362 (1991).
+[31] L. L. Viteritti, R. Rende, and F. Becca, Transformer variational    [50] A. Chen, Z.-Q. Wan, A. Sengupta, A. Georges, and C. Roth,
+     wave functions for frustrated quantum spin systems, Phys. Rev.           Neural network-augmented Pfaffian wave-functions for scal-
+     Lett. 130, 236401 (2023).                                                able simulations of interacting fermions, Proc. Natl. Acad. Sci.
+[32] Y. Qian, T. Zhao, J. Zhang, T. Xiang, X. Li, and J. Chen, De-            USA 123, e2535288123 (2026).
+     scribing Landau level mixing in fractional quantum Hall states      [51] A. E. B. Nielsen, G. Sierra, and J. I. Cirac, Local models of
+     with deep learning, Phys. Rev. Lett. 134, 176503 (2025).                 fractional quantum Hall states in lattices and physical imple-
+[33] Y. Teng, D. D. Dai, and L. Fu, Solving the fractional quantum            mentation, Nat. Commun. 4, 2864 (2013).
+     Hall problem with self-attention neural network, Phys. Rev. B       [52] Y. Gu, W. Li, H. Lin, B. Zhan, R. Li, Y. Huang, D. He, Y. Wu,
+     111, 205117 (2025).                                                      T. Xiang, M. Qin, L. Wang, and D. Lv, Solving the Hub-
+[34] A. Abouelkomsan, M. Geier, and L. Fu, Topological order in               bard model with neural quantum states, Nat. Commun. 17, 7838
+     neural wavefunctions, Phys. Rev. B 113, 205119 (2026).                   (2026).
+[35] Y. Huang and J. E. Moore, Neural network representation of          [53] T. Cohen and M. Welling, Group equivariant convolutional net-
+     tensor network and chiral states, Phys. Rev. Lett. 127, 170601           works, in Proceedings of the 33rd International Conference
+
+=== PAGE 8 ===
+                                                                                                                                        8
+
+     on Machine Learning, Proceedings of Machine Learning Re-              arXiv:2611.05174.
+     search, Vol. 48 (2016) pp. 2990–2999, arXiv:1602.07576.          [58] S. Sorella, Wave function optimization in the variational Monte
+[54] D. Hendry, A. Sinibaldi, and G. Carleo, Grassmann variational         Carlo method, Phys. Rev. B 71, 241103 (2005).
+     Monte Carlo with neural wave functions, Phys. Rev. B 114,        [59] A. Chen and M. Heyl, Empowering deep neural quantum states
+     134404 (2026).                                                        through efficient optimization, Nat. Phys. 20, 1476 (2024).
+[55] N. Paul, Bound on entanglement in neural quantum states, Phys.   [60] H.-K. Jin, H.-H. Tu, and Y.-H. Zhang, Dirac and chiral spin
+     Rev. Lett. 136, 120403 (2026).                                        liquids on spin-1/2 square-lattice Heisenberg antiferromagnet,
+[56] J. Dubail and N. Read, Tensor network trial states for chiral         Phys. Rev. B 112, 035159 (2025).
+     topological phases in two dimensions and a no-go theorem in      [61] B. Herwerth, G. Sierra, H.-H. Tu, J. I. Cirac, and A. E. B.
+     any dimension, Phys. Rev. B 92, 205307 (2015).                        Nielsen, Edge states for the Kalmeyer-Laughlin wave function,
+[57] Z.-H. Sun, C. Roth, A. Chen, and M. Heyl, Evidence for a              Phys. Rev. B 92, 245111 (2015).
+     Dirac spin liquid in the kagome Heisenberg antiferromagnet       [62] H. J. Schulz, T. A. L. Ziman, and D. Poilblanc, Magnetic or-
+     from high-precision neural-network quantum states, (2026),            der and disorder in the frustrated quantum Heisenberg antifer-
+                                                                           romagnet in two dimensions, J. Phys. I France 6, 675 (1996).
+
+=== PAGE 9 ===
+                                                                                                                                                                                                                   9
+
+                                                                                Supplemental Material
+
+         Beyond Bond Dimension: Neural Backflow String-Bond States for Chiral
+                                 Topological Order
+                                                                       Haojie Shen1 and Rui Wang1,2,3,4
+         1
+             National Laboratory of Solid State Microstructures and Department of Physics, Nanjing University, Nanjing 210093, China
+                   2
+                     Collaborative Innovation Center of Advanced Microstructures, Nanjing University, Nanjing 210093, China
+                             3
+                               Jiangsu Physical Science Research Center, Nanjing University, Nanjing 210093, China
+                                      4
+                                        Hefei National Laboratory, Hefei 230088, People’s Republic of China
+
+In this Supplemental Material we construct lattice Laughlin states on the plane and torus using row and column strings with
+global inputs and, for fermions, an additional determinant. We show how restricting each matrix to its on-site spin limits the
+conditional rank of the amplitudes and hence the fidelity. We describe the variational calculations underlying Figs. 2 and 3,
+including the finite-size analysis of magnetic correlations. On the open 4 × 4 square, we derive the spin-exchange weights from
+a neutral Laughlin pair and examine how their phase winding affects the mixing of two nearby singlets.
+
+
+                                                                                               CONTENTS
+
+S1   Laughlin states within the row-and-column backflow ansatz . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                                   10
+            Plane Laughlin state . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     10
+            Torus Laughlin states . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      10
+S2   Fermionic Laughlin states as determinant times backflow SBS . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                                     11
+            Plane geometry . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   11
+            Torus geometry . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   12
+S3   Amplitude constraint and explicit examples . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                      13
+            Factorization of the four amplitudes . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .               13
+            Joint dependence generated by the CNN . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                      14
+            Coherent sums and symmetry projection . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                      14
+            Explicit examples beyond the amplitude constraint . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                            14
+        A ReLU feature coupling both exchange regions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                          14
+        Projection onto even spin-reversal parity . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                14
+            Conditional rank and fidelity bounds . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                 15
+S4   Boundaries, spatial symmetries, and evaluation cost . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                           15
+     S4A Boundary conditions and momentum selection . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              15
+     S4B Point-group-equivariant backgrounds and matrix markers . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                                    16
+     S4C Extension to the kagome lattice . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                 19
+     S4D Shared environments, scalar readouts, and evaluation cost . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                                   20
+        All insertions from shared string environments . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                     20
+        Scalar readouts and zeros of the background . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                    21
+        Evaluation cost and parameter count . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                22
+S5   Hamiltonian and neural architectures . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                  22
+            Spin-conditioned readouts on the strong-chirality torus . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                            23
+S6   Sampling and optimization . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .         23
+S7   Symmetry sectors and numerical comparisons . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                          25
+            Multistate optimization in the (π, 0) sector . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                   25
+            Ritz extraction and independent Born measurements . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                              26
+S8   Cylinder and square-torus benchmarks and size dependence . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                                      26
+S9   Matrix markers and spin exchanges on the open square . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                                  30
+
+=== PAGE 10 ===
+                                                                                                                               10
+
+                    S1.   LAUGHLIN STATES WITHIN THE ROW-AND-COLUMN BACKFLOW ANSATZ
+
+   The analytic D = 1 matrices may depend on all spins. In the numerical calculations a finite residual CNN generates them.
+Superscripts pl, T refer to the plane and torus, R, C to rows and columns. Omitting the magnetization projector in Eq. (2), the
+string product S[A] for either boundary condition in Eq. (S43) is
+                                                      [︄               ]︄    [︄             ]︄
+                                                   ∏︂ ∏︂                  ∏︂ ∏︂
+                                                              R                    C
+                                       S[A](s) =            A(x,y) (s)            A(x,y) (s)
+                                                    y     x                x    y                                         (S1)
+                                                   ∏︂
+                                                 =    AR i (s)A C
+                                                                i (s).
+                                                      i
+
+
+
+                                                           Plane Laughlin state
+
+                                pl                                   ∑︁
+        ∏︁bosonic q = 2 state ΨL (i−1)(s
+  For the                          in Eq. (4), ni = (si + 1)/2 and i ni = N/2 (ν = 1/2). With unit prefactor in Eq. (4), write
+                                           +1)/2
+χ(s) = i χi (si ), χi (si ) = (−1)       i
+                                                 . Assign each pair to its lower-index site,
+
+                                                                1 ∑︂
+                                               upl
+                                                i (s) =               si sj Log(zi − zj ).                                   (S2)
+                                                                4 j>i
+
+Choose
+                                                                   pl                                pl
+                                       AR,pl
+                                        i    (s) = χi (si )eui (s) ,              AC,pl
+                                                                                   i    (s) = eui (s) .                      (S3)
+
+The product gives
+                                                                         1
+                                                                             ∑︁
+                                         Ψpl
+                                          L (s) = δ i si ,0 χ(s)e
+                                                   ∑︁             2               i<j si sj Log(zi −zj )
+
+                                                                             ∑︁  pl
+                                                  = δ∑︁i si ,0 χ(s)e2         i ui (s)                                       (S4)
+                                                  = δ∑︁i si ,0 S[Apl ](s).
+
+The row and column contribute equally, hence 1/4 in Eq. (S2). We conjugate both matrices for the opposite chirality [13] used
+in the benchmarks.
+   In row-major order i = 1 + x + Lx y, define the convolution
+                                               ∑︂
+                                   Hipl (s) =      K pl (δ)si+δ , upl       1    pl
+                                                                   i (s) = 4 si Hi (s).                                  (S5)
+                                                  δ
+
+For δy > 0 or δy = 0, δx > 0, K pl (δ) = Log[−(δx + iδy )] on the branch of Eq. (S2). Elsewhere the kernel vanishes. With zero
+padding, two real channels give Hipl . The remaining operations in Eq. (S3) are local. This full-lattice convolution costs O(N 2 )
+by direct summation even at D = 1. It leaves the required CNN depth and width in Eq. (1) undetermined.
+
+
+                                                           Torus Laughlin states
+
+  For periods ω1 , ω2 , set ξi = zi /ω1 and τ = ω2 /ω1 with Im τ > 0. The ξi are distinct modulo 1, τ . The two untwisted q = 2
+blocks are [14]
+
+                                      ΨT                        T
+                                       L,ℓ (s) = δ i si ,0 χ(s)Fℓ (s)
+                                                  ∑︁
+
+                                                                                                                             (S6)
+                                                    ∏︂
+                                                 ×       E(ξi − ξj |τ )si sj /2 ,                ℓ = 0, 1.
+                                                          i<j
+
+The phase χ(s) is unchanged. The center-of-mass factor
+                                                            [︃ ]︃ (︄∑︂       ⃓ )︄
+                                                              ℓ/2
+                                                                             ⃓
+                                                FℓT (s) = ϑ            ξi si ⃓ 2τ                                            (S7)
+                                                                             ⃓
+                                                               0             ⃓
+                                                                              i
+
+=== PAGE 11 ===
+                                                                                                                                           11
+
+distinguishes the two blocks. The odd pair function is
+                                                       ϑ1 (z|τ )                              [︂     ]︂
+                                         E(z|τ ) =                ,              ϑ1 (z|τ ) = ϑ 1/2      (z|τ ),                          (S8)
+                                                       ϑ′1 (0|τ )                                1/2
+
+
+where the prime acts on the first argument and
+                                          [︃ ]︃
+                                            a            ∑︂           2
+                                        ϑ       (z|τ ) =    eiπτ (m+a) +2πi(m+a)(z+b) .                                                  (S9)
+                                            b
+                                                               m∈Z
+
+                                                                                  s s /2
+Fix logarithm branches for Eij = E(ξi − ξj |τ ) in Eq. (S6), so Eiji j                     = exp[ 12 si sj Log Eij ]. Set
+                                                               1 ∑︂
+                                                 uT
+                                                  i (s) =            si sj Log E(ξi − ξj |τ ).                                          (S10)
+                                                               4 j>i
+                 ∏︁ T
+Only the product i gi,ℓ   = FℓT enters the amplitude. To avoid taking logarithms or roots at zeros of FℓT , we assign the entire
+center-of-mass factor to one site i⋆ ,
+                                                           {︄
+                                                  T          FℓT (s), i = i⋆ ,
+                                                gi,ℓ (s) =                                                                (S11)
+                                                             1,       i ̸= i⋆ .
+
+The row and column matrices are
+                                                                                      T
+                                                      AR,T
+                                                       i,ℓ (s) = χi (si )e
+                                                                           ui (s) T
+                                                                                 gi,ℓ (s),
+                                                                             T
+                                                                                                                                        (S12)
+                                                      AC,T
+                                                       i,ℓ (s) = e
+                                                                   ui (s)
+
+
+Equation (S1) gives
+                                                               ∏︂
+                                                  δ∑︁i si ,0         AR,T  C,T
+                                                                      i,ℓ Ai,ℓ
+                                                                i
+                                                                                             ∑︁      T                                  (S13)
+                                                       = δ∑︁   i si ,0
+                                                                         χ(s)FℓT (s)e2            i ui (s)
+
+
+                                                       = ΨT
+                                                          L,ℓ (s).
+
+                                         T   1
+                                 ∑︁              ∑︁
+The pair factors follow from 2        i ui = 2     i<j si sj Log Eij .            The resulting block can be normalized provided it is nonzero
+(Sec. S2).
+
+
+                      S2.   FERMIONIC LAUGHLIN STATES AS DETERMINANT TIMES BACKFLOW SBS
+
+                                                                    Plane geometry
+
+            q = 2p + 1, let ni ∈ {0, 1} and use the ordered Fock basis |n⟩ = (c†1 )n1 · · · (c†N )nN |0⟩. Write δM (n) for the
+   For odd ∑︁
+restriction i ni = M = N/q. With distinct fixed coordinates and the one-body factors
+                                                        ∏︂
+                                                  bpl
+                                                   i  =   (zi − zj )−1 ,                                                (S14)
+                                                                      j̸=i
+
+the lattice Laughlin amplitudes are [42]
+                                                                     ∏︂ pl ∏︂
+                                           Ψpl
+                                            q (n) = δM (n)             (bi )ni (zi − zj )qni nj ,                                       (S15)
+                                                                         i             i<j
+
+up to normalization.
+                                                                     pl M −r
+  For occupied sites j1 < · · · < jM , choose the orbitals ϕpl
+                                                            r (i) = bi zi    , r = 1, . . . , M . Their determinant is
+                                                                      M
+                                                   ∆pl (n) = det [ϕplr (jα )]
+                                                             r,α=1
+                                                             ∏︂ pl ∏︂                                                                   (S16)
+                                                           =     bjα     (zjα − zjβ ).
+                                                                     α           α<β
+
+=== PAGE 12 ===
+                                                                                                                                 12
+
+The descending powers fix the sign and supply one Vandermonde factor. For the remaining even power, take
+
+                                             pl          q − 1 ∑︂
+                                            vi,q (n) =            ni nj Log(zi − zj ),
+                                                           2 j>i
+                                                                                                                              (S17)
+                                                       pl                               pl
+                                          AR,pl
+                                           i,q (n) = e
+                                                      vi,q (n)
+                                                               ,           AC,pl
+                                                                            i,q (n) = e
+                                                                                       vi,q (n)
+                                                                                                .
+
+With these matrices Apl
+                     q , Eq. (S1) gives
+                                                                                               ∑︁      pl
+                                                                           2                        i vi,q (n)
+                                      δM (n)∆pl (n)S[Apl              pl
+                                                      q ](n) = δM (n)∆ (n)e
+                                                                                                                              (S18)
+                                                                      = Ψpl
+                                                                         q (n).
+
+The determinant carries the antisymmetry and one-body factors. The symmetric D = 1 multiplier is the quadratic Jastrow factor
+at q = 3 and unity at q = 1.
+
+
+                                                           Torus geometry
+
+                                                                             ∑︁                 ∑︁
+  For odd q ≥ 3, use the conventions of Sec. S1 and define S(n) =               i ni ξi , Ξ =          i ξi , and
+                                                            ∏︂
+                                                    bT
+                                                     i =           E(ξi − ξj |τ )−1 ,                                         (S19)
+                                                            j̸=i
+                                                               [︃        ]︃
+                                                                 ℓ/q + a
+                                              ΘT
+                                               q,ℓ (S) = ϑ                  (qS − Ξ|qτ ).                                     (S20)
+                                                                    b
+
+The target blocks take the occupation form [14]
+                                                                                   ∏︂
+                                             ΨT                T
+                                              q,ℓ (n) = δM (n)Θq,ℓ [S(n)]            (bT
+                                                                                       i )
+                                                                                           ni
+
+                                                                                    i
+                                                                ∏︂                                                            (S21)
+                                                           ×          E(ξi − ξj |τ )qni nj .
+                                                                i<j
+
+Here ℓ = 0, . . . , q − 1. For odd q, a = b = 1/2 gives periodic particle boundary conditions. Other characteristics specify twists.
+  To separate the determinant’s center-of-mass factor, introduce a complex shift ζ and choose
+                                               r−1 M −1                 M −1
+                                          αr =       −      ,    β=−            ,
+                                                 M[︃ ]︃ 2M                2
+                                                    αr
+                                      ϕT        T
+                                       r (i) = bi ϑ β (M ξi − ζ|M τ ), r = 1, . . . , M.                                      (S22)
+
+With wα = ξjα , their determinant obeys
+                                                           M
+                                             ∆T (n) ≡ det [ϕT  r (jα )]
+                                                      r,α=1
+                                                            [︃ ]︃
+                                                              0
+                                                    = CM ϑ        (S − ζ|τ )                                                  (S23)
+                                                              0
+                                                         ∏︂       ∏︂
+                                                      ×     bTjα       E(wα − wβ |τ ),
+                                                            α          α<β
+
+where CM ̸= 0 is independent of the configuration. After extracting the one-body factors from the columns, antisymmetry
+forces zeros at coincident coordinates. Dividing by the odd pair functions leaves a degree-one theta function in each coordinate.
+Its quasiperiodicities fix the dependence on S − ζ up to CM .
+   Choose ζ such that
+                                             [︃ ]︃
+                                               0
+                                           ϑ       (S(n) − ζ|τ ) ̸= 0 for all allowed n.                                   (S24)
+                                               0
+
+=== PAGE 13 ===
+                                                                                                                               13
+
+Only finitely many shifts ζ ≡ S(n) − (1 + τ )/2 modulo 1, τ are excluded. Define
+                                                                 ΘT q,ℓ (S)
+                                                   GT
+                                                    q,ℓ (S) = [︃ ]︃            .                                            (S25)
+                                                                0
+                                                             ϑ      (S − ζ|τ )
+                                                                0
+For the remaining pairs, set
+                                            T           q − 1 ∑︂
+                                           vi,q (n) =            ni nj Log E(ξi − ξj |τ ).                                  (S26)
+                                                          2 j>i
+
+Allocate GT                                         T              T               T
+          q,ℓ [S(n)] to a fixed site i⋆ by setting gi⋆ ,q,ℓ (n) = Gq,ℓ [S(n)] and gi,q,ℓ (n) = 1 otherwise. The matrices
+                                                                                  T
+                                                   AR,T          T
+                                                    i,q,ℓ (n) = gi,q,ℓ (n)e
+                                                                            vi,q (n)
+                                                                                     ,
+                                                                      T
+                                                                                                                            (S27)
+                                                   AC,T
+                                                    i,q,ℓ (n) = e
+                                                                 vi,q (n)
+
+
+form the collection AT
+                     q,ℓ and give
+
+                                       δM (n)∆T (n)S[AT                 T    T
+                                                      q,ℓ ](n) = δM (n)∆ (n)Gq,ℓ [S(n)]
+                                                                                 ∑︁      T
+                                                                          × e2        i vi,q (n)                            (S28)
+                                                                     ∝ ΨT
+                                                                        q,ℓ (n).
+
+By Eq. (S24), the denominator of the ratio never vanishes on the allowed configurations. The numerator supplies the desired
+block, including its zeros, at D = 1.
+   For q = 1 the periodic odd characteristic gives ϑ1 (0|τ ) = 0 on the sole configuration M = N , for which S = Ξ. The filled
+Fock state has a separate representation with the identity orbital matrix and unit string factors.
+   For periodic characteristics (a = b = 0 at even q, a = b = 1/2 at odd q) and q ≥ 2, the q center-of-mass functions have
+distinct Fourier classes. A nonzero linear combination has q zeros per cell, counting multiplicities. For M ≥ 2, fixing M − 1
+particles leaves (q − 1)M + 1 > q distinct sums ∏︁modulo the periods, all with nonzero pair and one-body factors. The sampled
+blocks are therefore independent. For M = 1, i E(S − ξi |τ ) has the same quasiperiods and vanishes at all q sites. Dividing
+any section with these zeros by this product gives a holomorphic doubly periodic function, hence a constant. The evaluation
+kernel is one-dimensional and the sampled rank is q − 1.
+
+
+                                 S3.   AMPLITUDE CONSTRAINT AND EXPLICIT EXAMPLES
+
+                                                Factorization of the four amplitudes
+
+   At zero magnetization fix t = sA∪B outside disjoint opposite-spin pairs A = {a, b} and B = {c, d}. In Ψuv = Ψ(suv ),
+u, v ∈ {0, 1} indicate exchanges on A, B, respectively. Both preserve zero magnetization, so the projector
+                                                                                                     ∏︁    in Eq. (2) is unity.
+   If no string depends on both pairs, group the strings by inputs meeting A, B or neither. With Fν = γ∈Γν Fγ for ν = A, B, 0
+(empty product one),
+                                                Ψ(s) = FA (sA , t)FB (sB , t)F0 (t).                                        (S29)
+This factorization holds at fixed exterior spins t. Averaging over t can still give nonzero spin correlations between A and B. For
+the four amplitudes we obtain
+                                                         (u)   (v)
+                                              Ψuv = FA FB F0 ,               u, v ∈ {0, 1}.                                 (S30)
+For nonzero amplitudes,
+                                                      Ψ11 Ψ00
+                                             QΨ =
+                                                      Ψ10 Ψ01
+                                                         (1)   (1)         (0)    (0)                                       (S31)
+                                                      (FA FB F0 )(FA FB F0 )
+                                                  =      (1)   (0)         (0)    (1)
+                                                                                               = 1.
+                                                      (FA FB F0 )(FA FB F0 )
+The cancellation involves only scalars and holds for noncommuting matrices at any D. For strips of radius R, the coordinate
+projections of A and B need only be more than 2R apart along both axes (circular distance for periodic axes). Feature products
+with unchanged support obey the same condition.
+
+=== PAGE 14 ===
+                                                                                                                               14
+
+                                             Joint dependence generated by the CNN
+
+  Collecting factors sensitive to both pairs in G gives
+                                                                (u)   (v)
+                                                      Ψuv = FA FB F0 Guv ,
+                                                            G11 G00                                                         (S32)
+                                                      QΨ =          .
+                                                            G10 G01
+Even if a receptive field spans both pairs, QΨ ̸= 1 requires nonseparable dependence. For Guv = gu hv the ratio is unity.
+
+
+                                             Coherent sums and symmetry projection
+
+                                                        −1
+                                          ∑︁
+  For a symmetry projection Ψproj (s) =      g cg Ψ(g    s) with each term factorized as above,
+                                                                      (u) (v)
+                                                             ∑︂
+                                                (Ψproj )uv =      cg FA,g FB,g F0,g .                                       (S33)
+                                                                g
+
+Cross terms between distinct g need not cancel in QΨproj . Projection within the state’s own sector preserves the ratio.
+  Equation (5) is a plane amplitude identity, distinct from neural entanglement bounds [55] and restrictions on strictly short-
+range quadratic parents of chiral Gaussian tensor-network states [56]. Reversing chirality conjugates the ratio. Torus ratios
+require periodic wave functions.
+
+
+                                        Explicit examples beyond the amplitude constraint
+
+                                                 ∑︁
+  Start with sa = sc = +1, sb = sd = −1 and         i si = 0.
+
+
+
+                                           A ReLU feature coupling both exchange regions
+
+   For hj,1 (s) = ReLU(sa + sc ), pairs of ReLU channels can carry both signs of each spin to j if both sites lie in the receptive
+field of j. At D = 1 choose in Eq. (1)
+
+                                               AR
+                                                j (s) = 1 + λhj,1 (s),         λ > 0,                                       (S34)
+                                                                                               R
+                                                                                                      √
+with all other matrices unity. In Eq. (1) all biases equal one and the only nonzero weight is Wj,1 = λ Nch . Hence
+
+                                          Ψ00 = 1 + 2λ,          Ψ10 = Ψ01 = Ψ11 = 1,
+                                                                                                                            (S35)
+                                          QΨ = 1 + 2λ ̸= 1.
+
+At λ = 1/2, QΨ = 2. Multiplying each scalar by e1 eT1 works at any D for either boundary condition.
+
+
+                                               Projection onto even spin-reversal parity
+
+ For Fig. 1(b) take Ψ(s) = δ∑︁i si ,0 p(sa )q(sc ) at D = 1, with p(+1) = q(+1) = 1, p(−1) = 2 and q(−1) = 3. Writing
+Muv = Ψuv gives
+                                                    (︃    )︃
+                                                       1 3            1×6
+                                             M=              ,  QΨ =        = 1.                               (S36)
+                                                       2 6            2×3
+Since only sa , sc enter, global spin reversal (X Ψ)(s) = Ψ(−s) interchanges both rows and both columns. For Ψ+ = (Ψ +
+X Ψ)/2,
+                                                      (︃  )︃
+                                                    1 7 5                 49
+                                             M+ =            ,    QΨ+ =      ̸= 1.                                (S37)
+                                                    2 5 7                 25
+The same cross terms occur in point-group projections and Eq. (S45).
+
+=== PAGE 15 ===
+                                                                                                                                      15
+
+                                                   Conditional rank and fidelity bounds
+
+                                                                                                            ∑︁        ∑︁
+  For disjoint sets A, B and ni = (si + 1)/2, group configurations at fixed magnetization by t = (sA∪B ,∑︁ i∈A ni , i∈B ni ).
+Every allowed pattern u on A pairs with every allowed v on B, giving blocks Vt (u, v) with ∥V ∥2 =                  2
+                                                                                                             t ∥Vt ∥F (Frobenius
+norm). If no string input meets both sets, Eq. (S29) is an outer product even when entries vanish. A sum of K products with this
+separation has rank at most K per block.
+  For the set RK of vectors with block ranks at most K,
+                                                                          ∑︂ ∑︂
+                                        dK (V )2 = min ∥V − Z∥2 =                σj2 (Vt ).                                (S38)
+                                                        Z∈RK
+                                                                                 t   j>K
+
+
+For any orthogonal projector Pt of rank at most K, Tr(Pt Vt Vt† ) cannot exceed the sum of the largest K eigenvalues of Vt Vt† .
+Projection onto the leading left singular vectors attains this sum block by block. For unit vectors T and Φ with Φ ∈ RK ,
+Y = ⟨Φ|T ⟩Φ belongs to RK and ∥T − Y ∥2 = 1 − F . Thus
+                                                                                    K
+                                                                                ∑︂ ∑︂
+                                              F ≤ 1 − dK (T )2 = UK (T ) =                 σj2 (Tt ),                              (S39)
+                                                                                 t   j=1
+
+padding the spectrum with zeros. The bound allows independent block factors, whereas string states share matrices across
+configurations.
+  For |Φ| ∈ R1 and arbitrary phases, the triangle inequality and Eq. (S39) give
+                                                 (︄                   )︄2
+                                                   ∑︂
+                                            F ≤        |T (s)| |Φ(s)|     ≤ U1 (|T |).                             (S40)
+                                                          s
+
+For factorized phases on the support, Φt (u, v) = eiαt (u) Mt (u, v)eiβt (v) with arbitrary Mt ≥ 0. Diagonal unitaries preserve
+singular values, giving d1 (Y ) = d1 (|Y |) even for Y = 0. Since distance to R1 and entrywise absolute value are both 1-Lipschitz,
+                                                                       ⃦            ⃦   √
+                                   |d1 (T ) − d1 (|T |)| ≤ ∥T − Y ∥ + ⃦|Y | − |T |⃦ ≤ 2 1 − F ,
+                                                                                    ]︁2
+                                                      F ≤ 1 − 14 d1 (T ) − d1 (|T |) .
+                                                                [︁
+                                                                                                                             (S41)
+
+On the open 4(︁ ×)︁4 square [Fig. 2(a)], take A = {0, 2} × {0, 2} and B = {1, 3} × {1, 3} in (x, y) coordinates. Sorting by t
+partitions the 16
+                8 = 12870 configurations into 1000 blocks of size at most 6 × 6. Table S1 uses the ED and Laughlin states of
+Sec. S5. Conjugation preserves singular values. Quarter turns preserve the on-site string geometry, so U4 bounds its four-term
+C4 projection. For the projected CNN FED = 0.999996 (Table S2).
+
+TABLE S1. Open-square fidelity bounds to eight decimal places. Each magnitude or phase test leaves the other part unrestricted. The phase
+bound need not be tight.
+
+Restriction                                                               ED ground state                           Plane Laughlin state
+One on-site product, U1                                                      0.90542069                                     0.90969085
+Factorized magnitudes, Eq. (S40)                                             0.96476382                                     0.96171417
+Factorized phases, Eq. (S41)                                                 0.99641052                                     0.99725177
+Four on-site products in a coherent sum, U4                                  0.99964211                                     0.99978181
+
+
+
+
+                            S4.   BOUNDARIES, SPATIAL SYMMETRIES, AND EVALUATION COST
+
+                                         S4A.     Boundary conditions and momentum selection
+
+  For i = (x, y), x = 0, . . . , Lx − 1 and y = 0, . . . , Ly − 1, the ordered products are
+
+                                                  PyR (s) = AR                R
+                                                             (0,y) (s) · · · A(Lx −1,y) (s),
+
+                                                  PxC (s) = AC                C
+                                                             (x,0) (s) · · · A(x,Ly −1) (s).                                       (S42)
+
+=== PAGE 16 ===
+                                                                                                                                16
+
+Sector-restricted sampling enforces the magnetization constraint. The boundary functional is
+                                                  {︄
+                                                     eT1 P e1 , open-string contraction,
+                                        Cµ [P ] =                                                                             (S43)
+                                                     Tr P,      closed-string contraction,
+
+with e1 = (1, 0, . . . , 0)T .
+   For a translation-equivariant CNN with circular padding and Biµ = B µ , Wi,c  µ
+                                                                                    = Wcµ , we have Aµi (Ta s) = Aµi−a (s). Trans-
+lations permute torus strings and cycle their matrices, so Ψθ (Ta s) = Ψθ (s) by trace cyclicity. Open contractions, zero padding
+and site-dependent readouts can each break this symmetry.
+   On a cylinder periodic in x, circular padding, closed rows and readouts shared along x give Ψθ (Tax s) = Ψθ (s) and kx = 0
+even with zero padding, open columns and y-dependent readouts along y.
+   An independent readout [Eq. (1)] produces Mi (s). Replacing AR                                       ˜︁(x)
+                                                                     (x,y) by M(x,y) gives a row factor Ry and
+                                                                       ∏︂                  ∏︂
+                                                       ˜︁y(x) (s)
+                                            Fx,y (s) = R                         Ry′ (s)        Cx′ (s),                      (S44)
+                                                                       y ′ ̸=y             x′
+
+
+where Ry = CR [PyR ] and Cx = CC [PxC ]. Sharing the marked readout gives Fr (Ta s) = Fr−a (s) on the torus. The momentum-
+resolved amplitude is [38, 39]
+                                                ∑︂
+                                      Ψk (s) =      eik·r Fr (s),   kα = 2πnα /Lα .                                  (S45)
+                                                         r
+
+Changing variables from r to r − a gives
+                                                             ∑︂
+                                           Ψk (Ta s) =            eik·r Fr−a (s) = eik·a Ψk (s).                              (S46)
+                                                             r
+
+For nonzero sums this selects k, with further torus projections in Sec. S7.
+  Sharing along x on the cylinder similarly gives Fx,y (Tax s) = Fx−a,y (s), and
+                                                              ∑︂
+                                                   Ψkx (s) =      eikx x Fx,y (s)                                             (S47)
+                                                                      x,y
+
+selects its momentum whenever the sum is nonzero.
+
+
+                                 S4B.   Point-group-equivariant backgrounds and matrix markers
+
+  A quarter turn on the L × L torus takes a forward row into a forward column and a forward column into a backward row. The
+background trace must be invariant under this reversal, while a marker can distinguish the two directions.
+  The point group P must preserve both the torus and the Hamiltonian. The 6 × 5 cluster lacks quarter turns, and scalar spin
+chirality generally breaks spatial reflection. We omit the invariant magnetization projector.
+  Physical sites and equivariant features. Label sites by Bravais cell and sublattice, i = (R, α), as on kagome (Sec. S4C). A
+point operation acts as
+                                                   (︁                 )︁
+                                        g(R, α) = Qg R + δ g,α , πg α ,      (gs)i = sg−1 i .                           (S48)
+
+Here Qg acts on cells, πg permutes sublattices and δ g,α is an integer cell shift. Composition requires
+
+                                                     δ gh,α = Qg δ h,α + δ g,πh α .                                           (S49)
+
+For site-centered rotations on the square lattice δ g,α = 0.
+  A group-equivariant CNN has real features in channel c and frame p ∈ P , with the regular action on frames [30, 53],
+
+                           hgi,gp,c (gs) = hi,p,c (s),           hTt i,p,c (Tt s) = hi,p,c (s),        c = 1, . . . , Nch .   (S50)
+
+  For a directed edge e = (α, β, ∆) from (R, α) to (R + ∆, β), Eq. (S48) gives
+                                               (︁                              )︁
+                                          ge = πg α, πg β, Qg ∆ + δ g,β − δ g,α .                                             (S51)
+
+=== PAGE 17 ===
+                                                                                                                                      17
+
+For edge classes closed under P (including any self-connections), the lifting and hidden layers are
+                                                    ⎡                       ⎤
+                                            (0)                     (0)
+                                                            ∑︂
+                                          hj,p = φ⎣b(0) +        Wp−1 e si ⎦ ,
+                                                                   e:i→j
+                                                       ⎡                                 ⎤
+                                                               ∑︂ ∑︂
+                                              h′j,p = φ⎣b +                Kp−1 e,u hi,pu ⎦ .                                      (S52)
+                                                              e:i→j u∈P
+
+
+Here W (0) and K are channel vectors and matrices shared across cells. Equation (S50) follows term by term from (gp)−1 (ge) =
+p−1 e in the lifting layer and hgi,(gp)u (gs) = hi,pu (s) thereafter. The same φ acts at every site and frame. Biases, normalization
+and residual terms must also be equivariant.
+   Background readouts and reversal of strings. Take P = Cq or, when reflections are allowed, Dq , with q = 4 on the square
+lattice and q = 6 on kagome. For rotation generator ρ, write dν = ρν d0 , ν ∈ Zq , so −dν = dν+q/2 . For Cq , set h̄i,dν = hi,ρν .
+For Dq , average the two frames along dν using the reflection σ fixing d0 ,
+
+                                                      h̄i,dν = 12 hi,ρν + hi,ρν σ .
+                                                                 (︁              )︁
+                                                                                                                               (S53)
+
+Thus h̄gi,gd (gs) = h̄i,d (s) for each string direction through i.
+  To implement reversal by transposition, we couple features even and odd under reversal to symmetric and antisymmetric
+weights, respectively,
+
+                                    ei,d,c = 12 h̄i,d,c + h̄i,−d,c , oi,d,c = 12 h̄i,d,c − h̄i,−d,c ,
+                                               (︁                 )︁            (︁                 )︁
+
+                                                                Nch
+                                                            1 ∑︂                                                                   (S54)
+                                                                      Sc ei,d,c (s) + KcA oi,d,c (s) ,
+                                                                    [︁                              ]︁
+                                    Ai,d (s) = Bsym + √
+                                                            Nch c=1
+
+where the complex D × D readout parameters satisfy
+                                        T
+                                       Bsym = Bsym ,          ScT = Sc ,        (KcA )T = −KcA .                                   (S55)
+
+Symmetrizing or antisymmetrizing unconstrained weights enforces these conditions. Since e is even and o odd under reversal,
+
+                                          Ai,−d (s) = ATi,d (s),       Agi,gd (gs) = Ai,d (s).                                     (S56)
+
+The transpose involves no conjugation. Individual matrices need not be symmetric or commute.
+  Store each string ℓ = (i0 , . . . , inℓ −1 ) along dℓ , with S closed under the space group up to cyclic shifts and reversals. The SBS
+background [22] is
+                                                       [︄n −1            ]︄
+                                                          ℓ
+                                                          ∏︂                             ∏︂
+                                           zℓ (s) = Tr        Ait ,dℓ (s) ,    ΦA (s) =      zℓ (s).                                (S57)
+                                                     t=0                                 ℓ∈S
+
+Cyclic shifts preserve the trace. For a reversed string, Eq. (S56) gives the transposes in reverse order. The identity
+
+                                                Tr(A0 · · · An−1 ) = Tr(ATn−1 · · · AT0 )                                          (S58)
+
+then ensures that the space group merely permutes the zℓ , so ΦA (gs) = ΦA (s). An adjoint would conjugate the trace.
+   On the square torus let ρ(x, y) = (−y, x) modulo L and d0 = +x, d1 = +y, d2 = −x, d3 = −y. The 2L strings in Eq. (S42)
+store 2N matrices Axi = Ai,d0 and Ayi = Ai,d1 . Under ρ a column matrix becomes a transposed row matrix [Eq. (S56)]. Row
+markers suffice for translations (Sec. S4A), but rotations require both families.
+   Independent matrix markers. Applying the background transpose rule to opposite markers would give identical amplitudes.
+At Γ their combined weight 1+(−1)m would eliminate all sectors with odd m. We therefore keep the two directions independent.
+For the set I of pairs (i, p) such that the string along d(p) = pd0 passes through i, define
+                                                    Nch
+                                                1 ∑︂
+                              Mi,p (s) = BM + √         Vc hi,p,c (s),             Mgi,gp (gs) = Mi,p (s),                         (S59)
+                                                Nch c=1
+
+with complex BM , Vc shared across sites and frames, independent of the background. For Dq we also keep separate the two
+frames averaged in Eq. (S53).
+
+=== PAGE 18 ===
+                                                                                                                                18
+
+  Transposition enters only to express a backward insertion in the stored orientation,
+                                             {︄
+                                                Mi,p , d(p) = dℓ ,
+                                      Mi,p =
+                                      ˆ︂
+                                                  T
+                                                                           ℓ = ℓ(i, d(p)).                                   (S60)
+                                                Mi,p , d(p) = −dℓ ,
+
+Replacing the matrix at i = it ∈ ℓ gives
+                                           [︂                                                      ]︂ ∏︂
+                              Fi,p (s) = Tr Ai0 ,dℓ · · · Ait−1 ,dℓ M
+                                                                    ˆ︂i,p Ai ,d · · · Ai
+                                                                            t+1 ℓ        nℓ −1 ,dℓ
+                                                                                                         zℓ′ (s).            (S61)
+                                                                                                              ℓ′ ̸=ℓ
+
+At fixed s, trace cyclicity and the transpose for backward insertions give
+                                 Fgi,gp (gs) = Fi,p (s),          FR,µ (Tt s) = FR−t,µ (s),                 µ = (α, p).      (S62)
+Only allowed pairs µ enter the contractions of Sec. S4D.
+  Momentum, cell phases, and little-group representations. Define the Bravais-cell Fourier components
+                                         ∑︂                               ∑︂
+                             Fk,µ (s) =      eik·R FR,µ (s), Ψk,λ,a (s) =        (k,λ)
+                                                                               Uaµ     Fk,µ (s).                             (S63)
+                                              R                                                   µ
+
+Allowed momenta obey eik·Lj = 1 for every period Lj . Substituting R′ = R − t in Eq. (S62) gives
+                                                      Ψk,λ,a (Tt s) = eik·t Ψk,λ,a (s).                                      (S64)
+
+With Ûg |s⟩ = |gs⟩, a nonzero ket has translation eigenvalue e−ik·t . If this phase differs from unity, the amplitude vanishes on
+configurations fixed by that translation.
+  For gµ = (πg α, gp), substituting R′ = Qg R + δ g,α from Eq. (S48) gives
+                                                         ∑︂
+                                            Fk,gµ (gs) =     eik·(Qg R+δg,α ) FR,µ (s)
+                                                                      R
+                                                                      ik·δ g,α
+                                                              =e                 Fg−1 k,µ (s),                               (S65)
+
+where (g −1 k) · R = k · Qg R, i.e., reciprocal components transform by QTg . Using R + τ α in the Fourier phase changes the
+sublattice gauge of U .
+  The little co-group at fixed momentum is
+                                   Pk = {g ∈ P : g −1 k = k + G},                       [Dk (g)]gµ,µ = eik·δg,α ,            (S66)
+with reciprocal vector G and all other entries zero. Reciprocal periodicity and Eq. (S49) make Dk a representation of Pk .
+Choose U such that
+                                              U (k,λ) Dk (g) = Dλ (g)U (k,λ) ,                   g ∈ Pk .                    (S67)
+Here a = 1, . . . , dim λ labels components of irrep λ. Equations (S65)–(S67) imply Eq. (13). It suffices to solve for U on
+generators of Pk . Equivalent copies may mix. The amplitude vanishes if the requested component is absent. Operations outside
+Pk connect different momenta in the star.
+   On the square lattice the shifts vanish and Dk permutes frames. With D4 symmetry, Γ = (0, 0) and (for even L) M = (π, π)
+retain D4 . At X = (π, 0) the little group is C2v and a quarter turn gives (0, π). For C4 use the respective rotational subgroups.
+   At Γ the Cq readout is
+                                           ∑︂
+                            ΨΓ,m (s) =          e2πimν/q Fi,ρν (s),     ΨΓ,m (ρs) = e2πim/q ΨΓ,m (s),                         (S68)
+                                          (i,ρν )∈I
+
+with m = 0, . . . , q − 1. For a retained Dq , the full frames similarly give
+                                                        ∑︂
+                                      ΨΓ,m,η (s) =             e2πimν/q η b Fi,ρν σb (s),                   η = ±1,
+                                                      (i,ρν σ b )∈I
+
+                                    ΨΓ,m,η (ρs) = e2πim/q ΨΓ,m,η (s),
+                                    ΨΓ,m,η (σs) = ηΨΓ,−m,η (s).                                                              (S69)
+Only m = 0 or q/2 admits definite reflection parity. Otherwise reflection exchanges the two components m and −m of a
+doublet.
+
+=== PAGE 19 ===
+                                                                                                                                 19
+
+                                                S4C.      Extension to the kagome lattice
+
+  On the kagome lattice the sublattice shifts enter both the convolution and the marker phases. For geometry-aware message
+passing see Ref. [57]. In the notation of Sec. S4B, take
+                                                                                    √
+                                                  a1 = (1, 0),          a2 = ( 12 , 23 ),
+                                             τ A = 0,         τ B = 12 a1 ,        τ C = 21 a2 ,                              (S70)
+                                                     rm,n,α = ma1 + na2 + τ α .
+
+Periods La1 , La2 give m, n ∈ ZL , three spins sm,n,α per cell and N = 3L2 . Zero magnetization requires even L.
+  For edges (R, α) → (R + ∆, β) the nearest neighbors are
+
+                                                     α β ∆ in the (a1 , a2 ) basis
+                                                     A B    (0, 0), (−1, 0)
+                                                                                                                              (S71)
+                                                     A C    (0, 0), (0, −1)
+                                                     B C    (0, 0), (1, −1)
+
+Including reverse edges gives twelve classes, with three optional on-site classes. Under g : (R, α) ↦→ (Qg R + δ g,α , πg α), the
+edge class becomes
+
+                                                 (πg α, πg β, Qg ∆ + δ g,β − δ g,α ) .                                        (S72)
+
+The kernels of Sec. S4B thus depend on the relative cell shift. A counterclockwise rotation r6 through π/3 about c = (a1 +a2 )/2
+acts as
+                                                      r6 : Am,n ↦→ C1−n,m+n−1 ,
+                                                      r6 : Bm,n ↦→ A1−n,m+n ,                                                 (S73)
+                                                      r6 : Cm,n ↦→ B−n,m+n .
+
+Thus
+                                                     Qr6 (m, n) = (−n, m + n),
+                                                                                                                              (S74)
+                                     δ r6 ,A = (1, −1),        δ r6 ,B = (1, 0),        δ r6 ,C = (0, 0).
+
+Reflection σ about the horizontal line through c gives
+
+                                                       σ : Am,n ↦→ Bm+n−1,1−n ,
+                                                       σ : Bm,n ↦→ Am+n,1−n ,                                                 (S75)
+                                                       σ : Cm,n ↦→ Cm+n,−n .
+
+Here Qσ (m, n) = (m + n, −n) with shifts (−1, 1), (0, 1) and (0, 0) for A, B, C. Both maps preserve neighbors and periods
+modulo L, with r66 = σ 2 = 1 and σr6 σ = r6−1 . A reflection-breaking chirality term restricts D6 to rotations.
+  Periodic strings. We orient the three families along
+
+                         d0 = a1 ,       d1 = a2 ,         d2 = a2 − a1 ,          dj+3 = −dj        (j = 0, 1, 2).           (S76)
+
+We use the closed strings
+
+                                            ℓ0n = (Am,n , Bm,n )L−1
+                                                                m=0 ,
+                                            ℓ1m = (Am,n , Cm,n )L−1
+                                                                n=0 ,                                                         (S77)
+                                            ℓ2t = (B−u,t+u , C−u,t+u )L−1
+                                                                      u=0 ,             t ∈ ZL .
+
+Each family contains L strings of length 2L alternating between two sublattices.
+  Up to cyclic shifts, r6 maps ℓ0n to ℓ11−n , ℓ1m to ℓ2m , and ℓ2t to the reverse of ℓ0t . Reflection sends j → −j modulo six. Trace
+cyclicity and Ai,−d = ATi,d then give invariance as in Sec. S4B.
+
+=== PAGE 20 ===
+                                                                                                                           20
+
+  The allowed site–direction pairs are
+
+                                              α stored directions directed associations
+                                              A        0, 1             0, 1, 3, 4
+                                                                                                                         (S78)
+                                              B        0, 2             0, 2, 3, 5
+                                              C        1, 2             1, 2, 4, 5
+
+Every site belongs to two strings, and hence
+                                                                       ∑︂
+                                                 |S| = 3L,                   nℓ = 6L2 = 2N.                              (S79)
+                                                                       ℓ∈S
+
+Each site thus has two background matrices and four independent marker directions (Sec. S4B), giving 4N amplitudes for C6 or
+8N with both mirror frames for D6 .
+  Sublattice phases. With bi · aj = 2πδij , the allowed momenta and cell Fourier factors are
+                                    ν1     ν2
+                               k=      b1 + b2 ,            eik·R = e2πi(ν1 m+ν2 n)/L ,                ν1 , ν2 ∈ ZL .    (S80)
+                                    L      L
+For µ = (α, p), substituting R′ = Qg R + δ g,α in Fk,µ =                     ik·R
+                                                                   ∑︁
+                                                                       Re           FR,µ gives
+                                                       ∑︂          ′
+                                      Fk,gµ (gs) =          eik·R FR′ ,gµ (gs)
+                                                       R′                                                                (S81)
+                                                       ik·δ g,α
+                                                  =e              Fg−1 k,µ (s),          gµ = (πg α, gp).
+
+Here (g −1 k) · R = k · Qg R. With kj = k · aj , the rotation phases for source sublattices A, B, C are, respectively,
+
+                                                       ei(k1 −k2 ) ,         eik1 ,      1.                              (S82)
+
+At k = b1 /2 (even L) these are −1, −1, +1. Periods contribute unit phase, so Eq. (S74) applies before reduction modulo L.
+Using R + τ α rephases the sublattice readouts.
+  The intertwiner U (k,λ) in Eq. (12) maps the phased permutation in Eq. (S81) to the chosen irrep of Pk [Eq. (13)]. At Γ the
+cell phases drop out, giving the C6 readout
+                                                       ∑︂
+                                         ΨΓ,m (s) =            e2πimj/6 Fi,rj (s),
+                                                                            6
+                                                    (i,r6j )∈I                                                          (S83)
+                                         ΨΓ,m (r6 s) =e2πim/6 ΨΓ,m (s),                  m = 0, . . . , 5.
+
+Only pairs in Eq. (S78) enter. With reflections, m = 0, 3 admit mirror parity and m = ±1, m = ±2 form the E1 , E2 doublets
+of D6 , respectively.
+   For even L, rotation connects the three M points b1 /2, b2 /2 and (b1 + b2 )/2. Each has little group C2 for C6 or C2v for
+D6 . Total spin and spin inversion are separate quantum numbers.
+
+
+                                  S4D.    Shared environments, scalar readouts, and evaluation cost
+
+                                              All insertions from shared string environments
+
+  One encoder evaluation suffices at fixed s. For ℓ = (i0 , . . . , inℓ −1 ) set At = Ait ,dℓ (s) and
+                                                                                       ∏︂
+                                     zℓ (s) = Tr(A0 · · · Anℓ −1 ),          ΦA (s) =       zℓ (s).                      (S84)
+                                                                                               ℓ∈S
+
+The sector projector is unity on sampled configurations. Define
+
+                               Pt< = A0 · · · At−1 ,         Pt> = At+1 · · · Anℓ −1 ,               Et = Pt> Pt< ,      (S85)
+
+=== PAGE 21 ===
+                                                                                                                           21
+
+with empty products equal to the identity. A forward and a backward scan give the prefixes and suffixes. With M
+                                                                                                              ˆ︂i ,p in the
+                                                                                                                 t
+stored orientation (Sec. S4B), trace cyclicity gives
+                                                   (︂              )︂ ∏︂
+                                    Fit ,p (s) = Tr Pt< M
+                                                        ˆ︂i ,p Pt>
+                                                           t
+                                                                         zℓ′ (s)
+                                                                               ℓ′ ̸=ℓ
+                                                       (︂           )︂                               ∏︂                  (S86)
+                                                 = Tr M
+                                                      ˆ︂i ,p Et oℓ (s),
+                                                         t                                oℓ (s) =            zℓ′ (s).
+                                                                                                     ℓ′ ̸=ℓ
+
+All frames at the same site on ℓ share Et . Evaluating
+                                                                           D
+                                                                          ∑︂
+                                                        Tr(M E) =                 Muv Evu ,                              (S87)
+                                                                         u,v=1
+
+costs O(D2 ) without forming M E.
+  For any ordering ℓ = 1, . . . , nS , set
+                                                 ∏︂                        ∏︂
+                                         qℓ< =         zm ,       qℓ> =            zm ,        oℓ = qℓ< qℓ> ,            (S88)
+                                                 m<ℓ                      m>ℓ
+
+with empty products equal to one. These O(nS ) products avoid division by zero. Rescaling must preserve scale and phase in
+the coherent sum.
+
+
+                                                 Scalar readouts and zeros of the background
+
+  For a covariant scalar field fi,p (s) from the same encoder, the amplitude is
+                                                                 ∑︂
+                                            Ψscalar
+                                              k,λ,a (s) = ΦA (s)    eik·R Uaµ
+                                                                           (k,λ)
+                                                                                 fR,µ (s),                               (S89)
+                                                                         R,µ
+
+where µ labels allowed sublattice–frame pairs. A periodic CNN suffices for translations. The invariant background itself has
+k = 0.
+  To obtain this amplitude, choose the marker in frame p proportional to the background matrix [Eq. (14)],
+
+                                                       Mi,p (s) = fi,p (s)Ai,d(p) (s).                                   (S90)
+
+                       ˆ︂i,p = (fi,p Ai,−d )T = fi,p Ai,d without conjugating fi,p . Equation (S86) gives
+For a backward marker, M
+
+                                                            Fi,p (s) = fi,p (s)ΦA (s),                                   (S91)
+
+even at zeros of ΦA , which persist in Eq. (S89).
+  A matrix insertion can lift a trace zero. For example,
+                                                 (︄    )︄
+                                                   1 0
+                                          A0 =            ,               A1 = I2 ,            M0 = I2                   (S92)
+                                                   0 −1
+
+give Tr(A0 A1 ) = 0 and Tr(M0 A1 ) = 2. With all other traces nonzero, the insertion survives unless the symmetry sum cancels
+it. Two vanishing traces leave a zero factor after any single insertion.
+    For ΦA ̸= 0, Eq. (S86) gives
+
+                                                                               Tr(M
+                                                                                  ˆ︂i,p Et )
+                                                       Fi,p (s) = ΦA (s)                     .                           (S93)
+                                                                                zℓ(i,p) (s)
+The effective scalar field thus depends on the string environment and need not be affine in the features.
+  For affine f (h) and A(h), the product f A in Eq. (S90) generally contains quadratic terms beyond an affine marker. An
+explicitly nested parametrization with shared scalar and matrix heads is
+
+                                                       Mi,p = fi,p Ai,d(p) + ∆Mi,p ,                                     (S94)
+
+recovering the scalar readout at ∆M = 0.
+
+=== PAGE 22 ===
+                                                                                                                                     22
+
+                                                  Evaluation cost and parameter count
+
+  On both lattices T = ℓ∈S nℓ = 2N . Two scans and the products Et cost 3T D3 to leading order. Prefixes give the traces.
+                        ∑︁
+For C4 or C6 each incidence has two orientations. Mirror frames double the marker count from 4N to 8N and trace cost from
+4N D2 to 8N D2 without changing the environments.
+  For fixed group size and component count, dense contractions cost
+
+                                                       matrix marker, cyclic frames scalar readout
+                           background and environments           6N D3                  2N D3
+                                                                       2                                                          (S95)
+                            marker–environment traces            4N D                      0
+                             string-exclusion products           O(nS )                    0
+                             one symmetry-sector sum             O(N )                  O(N )
+
+Counting independent complex entries of the symmetric bias and the symmetric and antisymmetric weights in Sec. S4B gives
+                                               [︃                       ]︃
+                                                  D(D + 1) D(D − 1)          D(D + 1)
+                                    PA = Nch                 +             +
+                                                       2          2              2
+                                                                                                                      (S96)
+                                                  2    D(D + 1)
+                                        = Nch D +               .
+                                                           2
+                                   −1/2 ∑︁                                 2
+The affine marker Mi,p = BM + Nch         c Vc hi,p,c has PM = (Nch + 1)D complex parameters. A scalar head has Nch + 1,
+or Pf = Nch at nonzero Bravais momentum where the bias cancels. Counts exclude the encoder and duplicate outputs and
+precede gauge and null-space reduction. Mirror frames share weights.
+  For cyclic frames the dense background readout costs 4N Nch D2 multiply-adds. Including the marker or scalar head gives
+                                      matrix
+                                     Chead   = 8N Nch D2 ,          scalar
+                                                                   Chead   = 4N Nch (D2 + 1).                                     (S97)
+
+The marker head alone costs D2 times the scalar head, but including the common background gives a scalar-to-matrix ratio of
+(D2 + 1)/(2D2 ). Equation (S95) counts complex products and Eq. (S97) real-to-complex readouts. Triangular storage or fused
+kernels can change the prefactors.
+  At fixed group size, matrix generation costs O(N Nch D2 ) beyond the encoder. Each dense group convolution costs
+O(N z|P |2 Cin Cout ) for z incoming edge classes (including self-connections) and channel widths Cin/out .
+  Matrices and environments occupy O(N D2 ) storage, features O(N |P |Nch ), plus activations during training. Strings can
+be processed individually. For unmarked open strings, boundary-vector propagation reduces the dense contraction cost from
+O(N D3 ) to O(N D2 ).
+  At fixed parameters one Fourier transform of FR,µ (s) serves all momenta before applying the intertwiners. These per-
+configuration costs exclude VMC sampling, connected configurations, differentiation and updates.
+
+
+                                     S5.   HAMILTONIAN AND NEURAL ARCHITECTURES
+
+                                                   z
+   In Eq. (10) we use Si = σ i /2, J = 1 and Stot      = 0. The 4×4 open square and 6×5 torus have J2 = 0 (Sec. S7), with J2 ̸= 0 in
+Sec. S8. For counterclockwise plaquette corners a = (x, y), b = (x+1, y), c = (x+1, y +1), d = (x, y +1), each triple (a, b, c),
+(a, b, d), (a, c, d), (b, c, d) enters once. This gives 24 bonds and 36 triples on the square, 60 and 120 on the torus. This orientation
+selects the conjugate of Eq. (4). On the square EED /N = −0.6114230242599052 and EL /N = −0.6036592145279619.
+   The fixed input channels are (cos ϑi , sin ϑi ) with
+                                                       ⎛                                    ⎞
+                                                     π⎝       1 ∑︂            1 ∑︂
+                                              ϑi =       si +           sj +             sj ⎠ .                                   (S98)
+                                                     3        4               8
+                                                              j∈N1 (i)        j∈N2 (i)
+
+Nearest and diagonal neighbors N1 , N2 extend the receptive radius by one site, giving global support here. Padding is zero for
+open boundaries and circular on the torus.
+   Each of the L/2 residual blocks in CNNL has two 3 × 3 convolutions with N       √ch channels and an intervening ReLU. Only√the
+last convolution lacks a bias. Branch b = 0, . . . , L/2 − 1 scales its input by 1/ b + 1. The first block has an extra factor 1/ 2,
+no√︁
+   preactivation and a skip broadcasting the raw spin. Later blocks use ReLU preactivation and identity skips. The final scale is
+1/ L/2.
+
+=== PAGE 23 ===
+                                                                                                                             23
+
+  The CNN has He-normal initial weights and zero biases. Row and column readouts are independent and shared across sites.
+The real and imaginary parts of W and B − I have respective Gaussian widths 0.1 and 0.02. Open strings use e1 at both
+ends. Torus traces use an independent marker [Eq. (S45)] with the same widths and no identity term. Open and weak-chirality
+calculations use double precision.
+  The complex-sum control pairs the two halves of the real CNN8 output (Nch = 26) without trainable readout weights,
+                                                                          Nch /2
+                                                              2 ∑︂ ∑︂ hi,c (s)+ihi,c+N /2 (s)
+                                    Ψsum (s) = δ∑︁i si ,0               e             ch      .                           (S99)
+                                                            N Nch i c=1
+
+The sum control and SBS share the initial CNN weights. At D = 1 the SBS multiplies scalar row and column factors. For open
+strings the number of real parameters is
+                                                                        2
+                                                  P = 18Nch + (L − 1)(9Nch + Nch )
+                                                                                                                         (S100)
+                                                       + 4(Nch + 1)D2 .
+
+The sum control drops the last term. The weak-chirality torus marker adds 2(Nch + 1)D2 parameters (72696 total at CNN8,
+Nch = 33, D = 4). We use seed 73 with shape-dependent initial draws.
+
+
+                                       Spin-conditioned readouts on the strong-chirality torus
+
+          J the torus ground states and multistate backgrounds use CNN16, Nch = 33, D = 4. With h̄c = N −1
+                                                                                                                    ∑︁
+  At Jχ =∑︁                                                                                                           i hi,c and
+       −1                  2
+vc = N      i (hi,c − h̄c ) for each configuration, the row, column and marker readouts (µ = R, C, M ) are
+                                         [︂             √︁          ]︂
+                             hi,c = tanh (hi,c − h̄c )/ vc + 10−6 ,
+                             ˜︁                                             zi = SiLU(Wf ˜︁hi + bf ),
+
+                                                  1 ∑︂
+                                                      Nch                                                                (S101)
+                             Aµi (s) = Bsµi + √           W µ zi,c (s),            Mi (s) = AM
+                                                                                             i (s).
+                                                  Nch c=1 si ,c
+                                                                                                   √
+Here SiLU(x) = x/(1 + e−x ). The shared real 33 × 33 matrix Wf has initial Gaussian width 1/ 33, bf starts at zero and each
+spin slice uses the preceding initialization. Spatial normalization is global and translation equivariant. The 155754 parameters
+comprise 148104 convolutional, 332 + 33 = 1122 feedforward and 2 × 3 × 2(33 + 1)D2 = 6528 readout parameters. Only
+convolutions use FP32, with FP64 master weights, double precision elsewhere and complex128 contractions.
+
+
+                                              S6.    SAMPLING AND OPTIMIZATION
+
+  The variational energy is
+
+                                                       ⟨Ψθ |H|Ψθ ⟩ ∑︂
+                                              Eθ =                =   pθ (s)Eloc (s),                                    (S102)
+                                                        ⟨Ψθ |Ψθ ⟩   s
+
+                                        ′ 2
+where pθ (s) = |Ψθ (s)|2 /
+                             ∑︁
+                               s′ |Ψθ (s )| and, for nonzero amplitudes,
+
+                                                                 ∑︂                Ψθ (s′ )
+                                                    Eloc (s) =        ⟨s|H|s′ ⟩             .                            (S103)
+                                                                                   Ψθ (s)
+                                                                 s′
+
+The importance estimators below use amplitude derivatives directly and remain defined at zeros of Ψθ within the sampling
+support.
+   For a single state we sample |Ψθ |γ , γ = 1.5, by Metropolis–Hastings exchanges of opposite spins. With probability ε = 0.5
+we then swap a uniformly chosen pair from P unconditionally. Since Tij is its own inverse, the resulting density is proportional
+to
+                                                  q˜︁θ (s) = (1 − ε)|Ψθ (s)|γ
+                                                                 ε ∑︂                                                    (S104)
+                                                              +            |Ψθ (Tij s)|γ .
+                                                                |P|
+                                                                      (i,j)∈P
+
+=== PAGE 24 ===
+                                                                                                                                      24
+
+The set P contains all 16
+                        (︁ )︁
+                           2  = 120 pairs on the open square and the 120 nearest-neighbor and diagonal pairs on the torus.
+Equation (S104) counts all multiplicities, including same-spin swaps. Its support covers Hamiltonian connections and must also
+cover the tangent vectors.
+  Each update uses 4096 samples (N proposals per sweep). The Jχ = J torus chains persist between updates. Born measure-
+ments use fresh chains.
+
+ Ensemble                                              Chains               Initial sweeps        Discarded per update   Draws per chain
+ Training, open square or Jχ /J = 0.2 torus                64                          512                           4                64
+ Training, Jχ = J torus                                  4096                           64                           0                 1
+ Born, torus sector ground state                       2 × 64                          512                         —                512
+ Born, torus upper Ritz state                              64                         1024                         —                256
+
+  For samples sm from the mixture, define
+
+                                                     Ψθ (sm )                     (HΨθ )(sm )
+                                               um = √︁            ,           wm = √︁            ,
+                                                       q˜︁θ (sm )                     q˜︁θ (sm )
+                                                                                                                                  (S105)
+                                                    ∂a Ψθ (sm )
+                                              vma = √︁              .
+                                                        q˜︁θ (sm )
+
+At fixed sampling weights, Z =
+                                   ∑︁          2 ˆ︁ = Re ∑︁ u∗ wm /Z give the centered derivatives and residuals
+                                     m |um | and E          m m
+                                               ∑︁ ∗
+                                                    u vma             vma − um v a
+                                          va = m m         ,    Ama =     √        ,
+                                                    Z                       Z
+                                                                                                                                  (S106)
+                                               2(wm − Eu
+                                                       ˆ︁ m )
+                                          bm =      √         .
+                                                      Z
+
+Stacking real and imaginary parts in X and b gives the metric XT X and force XT b for real parameters. In these self-normalized
+estimates a common log scale for amplitudes and derivatives prevents overflow.
+   Stochastic reconfiguration [58] admits a sample-space formulation in MinSR [59]. We use MARCH [52] with amplitude
+derivatives. For P real parameters, previous direction dt−1 and scale history vt−1 , set
+                                                   √    vt−1
+                                                                              aj = ( v j + ϵ)−1/2 ,
+                                                                                    √︁
+                                              v=       P       ,
+                                                      ∥vt−1 ∥2                                                                    (S107)
+                                              Q = X diag(a).
+
+The update solves
+
+                                                       (QQT + λI)α = b − µXdt−1 ,                                                 (S108)
+
+and uses
+
+                                              ct = a ⊙ (QT α),              dt = µdt−1 + ct ,
+                                                                   ⊙2
+                                                                                                                                  (S109)
+                                          vt = β2 v + (ct /2)           ,        θ t = θ t−1 − ηt dt .
+
+Here ⊙ denotes componentwise multiplication. We take µ = 0.95, β2 = 0.995, ϵ = 10−3 , λ = 10−4 , d0 = 0 and v0 = 1. The
+relative and smoothing tolerances of the default solver pinv smooth are 10−12 . On the open square and weak-chirality torus
+ηt = 10−3 t/50 for t ≤ 50, 10−3 for 51 ≤ t ≤ 1000, then 3 × 10−4 . For Jχ = J on the torus,
+                           ⎧
+                               −5        −3       −5
+                           ⎨10 + (10 − 10 )(t − 1)/199,
+                           ⎪                                                       1 ≤ t ≤ 200,
+                               −3
+                     ηt = 10 ,                                                     201 ≤ t ≤ 2000,                  (S110)
+                                   −4              −4
+                           ⎪
+                             5 × 10 + 2.5 × 10 {1 + cos[π(t − 2001)/7999]}, 2001 ≤ t ≤ 10000.
+                           ⎩
+
+The two sector ground states at Jχ = J have final learning rate η8000 = 5.7324 × 10−4 . On the weak-chirality torus, nonfinite
+solutions or a failed residual test trigger Cholesky factorization of the same system, with up to three refinement steps and a
+required relative residual below 10−5 .
+
+=== PAGE 25 ===
+                                                                                                                                   25
+
+                               S7.      SYMMETRY SECTORS AND NUMERICAL COMPARISONS
+
+  The open-square D = 1 and D = 4 controls use identical sampling and optimization through step 4500. The C4 = +1
+component is
+                                                                        3
+                                                         (+)     1 ∑︂ m
+                                                     |Ψθ ⟩ =           R̂ |Ψθ ⟩,                                              (S111)
+                                                                 4 m=0
+
+where R̂ is a counterclockwise quarter turn. Projection alone at step 8000 lowers the infidelity from 2.23265×10−3 to 2.93434×
+10−4 . Both branches keep ηt = 3 × 10−4 . Only the projected branch restarts MARCH and rethermalizes for 512 sweeps.
+
+                                                                                                                      z
+TABLE S2. Open 4 × 4 square at J = Jχ = 1 and Nch = 26. Energy errors and squared overlaps are exact within the full Stot = 0 sector.
+P counts real parameters.
+
+Readout                             P                           Steps                               ϵE                          FED
+CNN8 D1                          43346                          4500                        5.935×10−2                      0.193036
+CNN8 sum                         43238                          4500                        3.564×10−2                      0.545549
+CNN8 D4                          44966                          4500                        3.688×10−3                      0.977169
+CNN8 D8                          50150                          4500                        9.280×10−3                      0.901404
+CNN6 D4                          32746                         10000                        1.096×10−3                      0.997357
+CNN8 D4                          44966                         10000                        3.939×10−4                      0.999103
+CNN8 D8                          50150                         10000                        5.552×10−4                      0.996752
+CNN8 sum                         43238                         10000                        5.505×10−3                      0.923120
+D4 + C4                          44966                         10000                        1.214×10−6                      0.999996
+
+
+   For the open(︁ square, only VMC training involves sampling. Energies, variances ∥Hψ∥2 − E 2 and overlaps in Figs. S1
+and 2 use all 16
+                   )︁
+                 8    = 12870  configurations. At 10000 updates the CNN8–D4 variances without and with C4 projection are
+0.0309101J 2 and 7.76 × 10−5 J 2 . The projected CNN and the nondegenerate ED ground state have squared Laughlin overlaps
+0.9626429 and 0.9628333, the latter consistent with the overlap magnitude 0.9812 in Ref. [51].
+   On the torus, define C2 : (x, y) ↦→ (−x, −y) modulo (Lx , Ly ) and the global spin flip X : s ↦→ −s. The marked-matrix state
+selects k and is further projected with
+
+                                           Ψη,ξ (s) = 41 Ψk (s) + ηΨk (C2 s)
+                                                        [︁
+                                                                                     ]︁                                (S112)
+                                                           + ξΨk (−s) + ηξΨk (−C2 s) .
+
+For Jχ = J, CNN16 imposes (C2 , X) = (−1, −1) at (0, 0) and (+1, −1) at (π, 0) after step 4000, including during measure-
+ment. MARCH and the 4096 chains restart (512 burn-in sweeps) at the same learning-rate index. Both the multistate ansatz and
+the Jχ /J = 0.2 CNN8 have (+1, −1) at (π, 0) throughout. All use Nch = 33, D = 4 without total-spin projection.
+
+
+TABLE S3. Born estimates for Fig. 2(c). GS and 1st denote the ground state (8000 updates) and first excitation in each symmetry block.
+Parentheses give one sampling standard error, at fixed Ritz rotation for the excitation.
+
+Jχ /J             k             State         (C2 , X)                  E/(N J)                          ϵE,n                  FED
+  1             (0, 0)           GS            (−, −)              −0.738319(41)             7.02(56) × 10−4           0.998625(73)
+  1             (π, 0)           GS            (+, −)              −0.748874(43)             3.83(57) × 10−4           0.998717(54)
+ 0.2            (π, 0)           GS            (+, −)             −0.6493206(59)             1.13(91) × 10−5          0.9999748(10)
+  1             (π, 0)           1st           (+, −)               −0.70008(18)             2.76(26) × 10−3            0.99040(92)
+
+
+
+
+                                             Multistate optimization in the (π, 0) sector
+
+  We target the two lowest states in (π, 0), C2 = +1, X = −1 at Jχ = J with p outputs and three trainable backgrounds θb .
+Each projected row-marker amplitude ψ(s; θb ) depends on 3×2(33+1)42 = 3264 complex readout parameters wj [Eq. (S101)].
+
+=== PAGE 26 ===
+                                                                                                                                  26
+
+Define
+                                                                    3 3264
+                                    1 ∂ψ(s; θb )                   ∑︂ ∑︂
+                      Bj (s; θb ) =              ,      Φa (s) =             Bj (s; θb )Cbja ,   a = 1, . . . , p.            (S113)
+                                    dj ∂wj
+                                                                   b=1 j=1
+
+Each derivative includes all occurrences of wj . We fix dj to the initial rms derivative on 4096 uniform samples in the magneti-
+zation sector, with a floor of 10−8 maxj dj .
+  Linearity in the marker places ψ in the derivative span. At p = 3 we initialize one column with the step-8000 state ψ and two
+with Ritz vectors in its orthogonal complement within that span, each with a separate copy of the network. At p = 2, all three
+networks and Cbja remain trainable (3 × 155754 + 2 × 3 × 3264 × 2 = 506430 real parameters before removing redundancies).
+  With Φ the matrix of amplitudes, set S = Φ† Φ and H = Φ† HΦ. For full column rank we minimize the mean subspace
+energy [54]
+                                                               1
+                                                        Ep =     Tr(S−1 H).                                                   (S114)
+                                                               p
+This trace is invariant under invertible basis changes. With Via = Φa (si ) and Wia = (HΦa )(si ), we sample ordered tuples
+(s1 , . . . , sp ) with weight | det V |2 . The local estimator is Tr(V −1 W )/p. Cauchy–Binet gives total weight p! det S. Replacing
+each ket column in turn by its Hamiltonian image and summing gives p! det S Tr(S−1 H). For real parameters the metric is the
+real part of the covariance of the determinant log derivatives divided by p, with shift 10−4 /p and MARCH histories as in Sec. S6.
+                                                                                                              ′
+                                                                                                                      ∑︁3
+   To reduce p = 3 to p = 2 we keep the two lowest states of the measured Ritz rotation U , setting Cbja          = k=1 Cbjk Uka ,
+a = 1, 2. The stages (5000 and 1000 updates) share the index t = 1, . . . , 6000 in Eq. (S110) and start with fresh histories and
+tuple chains. Each update uses 1344 tuples (64 chains of 21), or 4032 configurations at p = 3 and 2688 at p = 2. Each chain
+has 512 initial sweeps, four discarded sweeps per update and 90 proposals per sweep.
+
+
+                                        Ritz extraction and independent Born measurements
+
+   The final Ritz fit uses 8192 draws with weight ∥Φ(s)W0 ∥22 + δ. On 256 uniform configurations, W0 is proportional to the
+inverse square root of the output Gram matrix and δ = 10−4 times the mean squared transformed row norm. After importance
+weighting and Hermitizing H and S, we solve Hu = ESu and fix the upper-root coefficients for measurement.
+   For the frozen state ψ and ED eigenvector T in the same sector and basis, direct Born averages (no auxiliary swaps or
+reweighting) of R(s) = T (s)/ψ(s) give Fˆ︁ = |R|2 /|R|2 if ψ covers the support of T . The energy is the real mean local energy.
+Relative errors use the absolute ED energy.
+   The 65536 draws per ground state comprise two independent replicas. We use whole-chain errors for energy and a whole-
+chain bootstrap for fidelity. For the excitation, a single chain accounts for about 87% of the delete-one-chain jackknife variance
+at fixed Ritz rotation. The estimate FED = 0.99040(92) includes all chains.
+
+
+                      S8.   CYLINDER AND SQUARE-TORUS BENCHMARKS AND SIZE DEPENDENCE
+
+
+
+TABLE S4. Energy per site on the 6 × 6 torus (J2 /J = 0.5, Jχ = 0). Parentheses give one Born sampling standard error for CNN–SBS and
+the published uncertainties [24] otherwise.
+
+Method                                                                                                                      E/(N J)
+CNN–SBS, D = 9 (this work, 7000 steps)                                                                               −0.50380123(87)
+Pure CNN [24]                                                                                                          −0.5037957(4)
+CNN–MPS, D = 20 [24]                                                                                                  −0.50380737(5)
+Exact diagonalization [62]                                                                                                −0.503810
+
+
+  On the 6 × 6 torus (Table S4), CNN–SBS lies below the pure CNN and (6.14 ± 0.87) × 10−6 J per site above CNN–MPS at
+                                                          z
+D = 20. We use a 20-layer, 32-channel CNN with k = 0, Stot   = 0, imposing D4 symmetry (A1 ) and X = +1 for the last 1000
+updates. Two independent Born batches each have 4096 chains of 256 draws.
+  Cylinder.—On the 12 × 6 cylinder of Ref. [60], rows are open along x and columns periodic along y (ky = 0). We use a
+                z
+Marshall sign, Stot = 0, J2 /J = 0.5 and Jχ /J = 0.35 for clockwise triangles. Our DMRG energy at bond dimension 4000 is
+eDMRG /J = −0.5379306137406784.
+
+=== PAGE 27 ===
+                                                                                                                                                                   27
+
+                                       D=1           D=4                   D=8          CNN6, D = 4        Sum                      D = 4, C4
+
+                (a) 4 × 4, OBC                                         (b) 4 × 4, OBC                                          (c) 12 × 6, cylinder
+            0                                                      0
+       10                                                     10                                                           5                        Unprojected
+                                                                                                                                                    C2 X
+                                                                                                                           4                        GCNN, C2
+     10−2                                                     10−2
+
+
+
+
+                                                                                                            δe/J (10−4 )
+                                                    1 − FED
+                                                                                                                           3
+ εE
+
+
+
+
+                                                                                                                           2
+     10−4                                                     10−4
+                                                                                                                           1
+                                                                                                                                       DMRG (χ = 4000)
+     10−6                                                     10−6                                                         0
+                0     2     4     6    8       10                      0     2     4     6      8     10                        3      4        5    6   7     8
+                    Optimization step (103 )                               Optimization step (103 )                                 Optimization step (103 )
+
+
+FIG. S1. (a,b) Exact errors on the open 4 × 4 square. The dotted line marks C4 projection at fixed parameters. (c) Born energies relative to
+finite-χ cylinder DMRG. The three CNN C2 X points follow training with neither symmetry, C2 only and both, respectively. GCNN points
+use intrinsic C2 only. Bars give one sampling standard error.
+
+
+   Both networks in Fig. 2(d) have 24 layers, 33 channels (per GCNN group element), spatial normalization and spin-conditioned
+readouts. A learned position vector at x enters after the first block, with x reversed in the second GCNN frame. The energies in
+the figure refer to C2 = X = +1, imposed in the final stage of CNN training. The independently initialized GCNN has intrinsic
+C2 symmetry and uses ψX+ (s) = [ψ(s) + ψ(−s)]/2 only at measurement.
+
+                                                   Training steps by symmetry
+ Network                  D           Neither              C2 only                           C2 and X         Born samples                                    e/J
+ CNN                      12          1–4000             4001–6000                           6001–7000       2 × 4096 × 64                          −0.5378354(34)
+ CNN                   12 → 16           same state through step 7000                        7001–8000       2 × 4096 × 64                          −0.5378472(36)
+ GCNN                  12 → 14          —                  1–6000                               —              4096 × 32                            −0.5378574(58)
+
+   Sample counts give independent batches × chains × draws (one GCNN batch), with whole-chain standard errors. At step
+7000 (CNN) or 5000 (GCNN) we increase D without changing the state and restart MARCH and sampling. The learning-rate
+multiplier rises linearly from 0.1 to 1 over the next 50 updates.
+   At fixed GCNN24/C24/D12 parameters (step 8000), spin-inversion projection lowers e/J from −0.5377878(100) to
+−0.5378168(69). One chain contributes about 34% of the unprojected sampling variance. The unprojected D = 12 CNN
+continued from step 4000 gives e/J = −0.5376203(116) at step 5500 [Fig. S1(c)].
+   Square tori.—At J2 /J = 0.8 and Jχ /J = 1, 1.2 (counterclockwise triangles), the squared stripe moment falls more slowly
+than the period-four moment from L = 12 to 16 [Fig. 3]. At the stripe peaks (π, 0) and (0, π) [Fig. S4], the longitudinal
+component accounts for about 90% and 85% of the increase in S = N m2 at Jχ /J = 1 and 1.2, respectively.
+   The intercept of the squared stripe moment depends strongly on the smallest size retained. With L = 8 included, the fits to
+a + b/L2 in Fig. 3 give χ2 = 158.54, 63.73 for one degree of freedom. Omitting L = 8 shifts a from 0.00148, 0.00094 to
+0.00326, 0.00180, respectively. The weights are inverse sampling variances and exclude variational uncertainty.
+   The two stripe intensities in Fig. S3 differ before projection and coincide by symmetry after the C4 projection ψ+ (s) =
+1
+   ∑︁3         m
+4     m=0 ψ(R s), where R is a quarter turn. Between steps 7000 and 9000 the stripe and period-four averages in Fig. 3 change
+by at most about 1.5 combined standard errors at L = 12, 16. All six projected energies decrease over the same interval [Fig. S2],
+e.g., from −0.851613(52)J to −0.851910(50)J per site at L = 12, Jχ /J = 1.
+   We sample |ψ+ |2 /∥ψ+ ∥2 without X projection (4096 fresh chains of 32 draws). We sum the three spin components and
+average symmetry-related momenta within each chain, retaining     all chains in the error estimates.
+   For Bi,α = Si · Si+α̂ , the nematic operator N = N −1 i (Bi,x − Bi,y ) is odd under C4 , hence ⟨N ⟩ = 0. Its second moment
+                                                           ∑︁
+is the squared norm of its action on the normalized state. The estimator uses complex exchange ratios on the same samples and
+assumes support
+            ∑︁ for this action. No zero-amplitude neighbor occurred in the sampled checks. The staggered dimer operator is
+dα = N −1 i (−1)iα Bi,α .
+
+=== PAGE 28 ===
+                                                                                                                                                        28
+
+   At Jχ /J = 1 the nematic moment changes little from L = 12 to 16 (0.01672 to 0.01626), while the dimer moment falls from
+0.00341 to 0.00195 [Fig. S5].
+
+                                                Training mean                  Born: no C4              Born: C4 = +1
+
+                       (a) L = 8, Jχ /J = 1.0                        (b) L = 12, Jχ /J = 1.0                              (c) L = 16, Jχ /J = 1.0
+             −0.850
+                                                            −0.847                                            −0.844
+    E/(NJ)
+
+
+
+
+             −0.855
+                                                            −0.850                                            −0.847
+             −0.860
+
+
+                       (d) L = 8, Jχ /J = 1.2                        (e) L = 12, Jχ /J = 1.2                              (f) L = 16, Jχ /J = 1.2
+                                                            −0.934                                            −0.931
+
+             −0.942
+    E/(NJ)
+
+
+
+
+                                                            −0.937                                            −0.934
+
+             −0.948                                         −0.940                                            −0.937
+
+                             5             7       9                           5              7         9                       5             7     9
+                                                                                                  3
+                                                                Optimization step (10 )
+
+
+FIG. S2. Energy per site on the square tori. All six states use periodic CNN24 with spin-conditioned readouts and 9000 updates. At L = 8
+(C33/D12), projected training starts after step 5000 with fresh sampler and optimizer states. At L = 12, 16 (C36/D16), projection enters only
+at measurement. Gray lines show nonoverlapping 100-update training means at the mean pre-update step. Born estimates are unprojected at
+5000 (circles) and C4 = +1 at 7000 and 9000 (squares). Bars give one whole-chain standard error.
+
+                                                   (π, 0)             (0, π)              (π, π)         (π/2, π/2)
+                                                   Open: no C4 (5000)              Filled: C4 = +1 (7000, 9000)
+                       (a) L = 8, Jχ /J = 1.0                        (b) L = 12, Jχ /J = 1.0                              (c) L = 16, Jχ /J = 1.0
+               0.030                                         0.016                                                0.010
+     m 2 (q)
+
+
+
+
+               0.015                                         0.008                                                0.005
+
+
+               0.000                                         0.000                                                0.000
+
+                       (d) L = 8, Jχ /J = 1.2                        (e) L = 12, Jχ /J = 1.2                              (f) L = 16, Jχ /J = 1.2
+               0.030                                         0.016                                                0.010
+     m 2 (q)
+
+
+
+
+               0.015                                         0.008                                                0.005
+
+
+               0.000                                         0.000                                                0.000
+                        5              7          9                   5                   7             9                  5              7         9
+                                                                                                  3
+                                                                Optimization step (10 )
+
+
+FIG. S3. Full-vector m2 (q) from the same Born samples. Open symbols are unprojected (5000). Joined filled symbols have C4 = +1 (7000
+and 9000). Both stripe directions are shown, but only (π/2, π/2) for period four. Symbols are offset horizontally. Bars give one whole-chain
+standard error.
+
+=== PAGE 29 ===
+                                                                                                                                                                                                                           29
+
+
+                                                      L=8                                    L = 12                                                           L = 16
+                                      1
+
+
+                Jχ /J = 1.0
+                    qy /π             0                                                                                                                                                     2.0
+
+
+                                                                                                                                                                                            1.5
+
+
+
+
+                                                                                                                                                                                                  S(q) = Nm 2 (q)
+                                     −1
+                                      1                                                                                                                                                     1.0
+                Jχ /J = 1.2
+
+
+
+
+                                                                                                                                                                                            0.5
+                    qy /π
+
+
+
+
+                                      0
+
+                                                                                                                                                                                            0.0
+
+                                     −1
+                                       −1               0                 1         −1             0               1                              −1               0                1
+                                                      qx /π                                       qx /π                                                        qx /π
+
+
+FIG. S4. Quarter-turnJχ /J = 1.0 of S(q) = N m2 (q) on the momentum grid (C4 =Jχ+1,
+                        averages                                                       /J =step
+                                                                                            1.2 9000). Columns give L = 8, 12, 16 and rows
+Jχ /J = 1.0, 1.20.03
+                  at J2 /JStripe                                                 0.03
+                            = 0.8. The maps share a linear color scale, with ±π repeated at the boundary.
+                                              Néel
+                           0.02               Period four
+                                                                  Jχ /J = 1.0       Jχ /J = 1.2           L = 8 0.02                             L = 12                L = 16
+             m2
+
+
+
+
+                           0.01(a) Bond nematic                                                                             0.01 (b) Dimer
+                                                                                                                               8
+                             3
+                           0.00                                                                                             0.00
+                                                                                                                 ⟨dx2 + dy2 ⟩ (10−3 )
+
+
+                                          0           1/256       1/144                      1/64                              6             0             1/256       1/144                                        1/64
+                 ⟨2 ⟩ (10−2 )
+
+
+
+
+                                 2                                    1/L 2                                                                                               1/L 2
+                                                                                                                                        4
+
+                                 1                                                                                                      2
+
+                                                                                                                                        0
+                                 0
+                                      0              1/256        1/144                      1/64                                            0             1/256        1/144                                       1/64
+                                                                     1/L 2                                                                                                 1/L 2
+
+
+                                     (c) Nematic correlations                                                                               (d) Dimer correlations
+                       10−1                                                                                              10−1
+
+
+                       10−2                                                                                              10−2
+         Cnem (r, 0)
+
+
+
+
+                                                                                                          Cdim
+                                                                                                           Δ
+                                                                                                               (r, 0)
+
+
+
+
+                       10−3                                                                                              10−3
+
+
+                       10−4                                                                                              10−4
+                                      2          3            4        5        6        7        8                                          2         3           4            5       6            7                 8
+                                                                      r/a                                                                                                   r/a
+
+
+FIG. S5. Bond correlations at step 9000. (a,b) Nematic and staggered dimer second moments. In ∑︁        (b), dashed lines extend inverse-variance
+fits to a + b/L2 to their intercepts (open symbols). (c,d) Spatial averages of Re⟨ni ni+r ⟩ and α Re⟨d∆                ∆
+                                                                                                                  i,α di+r,α ⟩ along a lattice axis,
+2 ≤ r/a ≤ L/2. Here ni = Bi,x − Bi,y and d∆     i,α =  (−1) iα
+                                                               (B i,α − B i+α̂,α )/2 averages  to dα . Color  denotes  coupling.  Panels (c,d) share
+a logarithmic ordinate and use different symbols for each size. Lines in (a,c,d) join data. Bars give one whole-chain standard error.
+
+=== PAGE 30 ===
+                                                                                                                                  30
+
+                         S9.   MATRIX MARKERS AND SPIN EXCHANGES ON THE OPEN SQUARE
+
+  On the open 4 × 4 square (Jχ = J, J2 = 0), the lowest two states in (C4 , X) = (−1, +1) are singlets with gaps 0.950813J
+                                                  z
+and 1.158467J. They are |3⟩ and |8⟩ in the full Stot  = 0 spectrum ordered from the ground state |0⟩.
+  Spin exchanges.—Setting fi = si /2 in Eq. (14) inserts Siz . Consider two insertions on a singlet |g⟩ invariant under the
+counterclockwise quarter turn R̂. Write P0 for the singlet projector and Π = (1 + X)(1 − R̂ + R̂2 − R̂3 )/8. We use ζi = zi − zc
+with zc = 3(1 + i)/2 (Sec. S5).
+                                                                                                         ni
+                                                                                  ∏︁
+                                        ∏︁ at a and quasielectron at b contribute i [(ζi − a)/(ζi − b)] up to a configuration-
+  For ni = (1 + si )/2, a Laughlin quasihole
+independent factor [40]. Multiplying by i (ζi − b) clears the denominator. On |g⟩ this gives
+                                                              ∏︂               ∏︂
+                                          Gs (a, b) = g(s)         (ζi − a)         (ζi − b).                                (S115)
+                                                             si =+1           si =−1
+
+Since X|g⟩ = |g⟩, spin inversion exchanges a and b. The projected polynomial is symmetric and vanishes at a = b because
+|G(a, a)⟩ is proportional to |g⟩ and Π|G(a, a)⟩ = 0. It thus contains (a − b)2 . For a = t + ϵ, b = t − ϵ,
+                                                      ⎡                                                        ⎤
+                                          ∏︂                  ∑︂ si            ∑︂         si sj
+                  Gs (t + ϵ, t − ϵ) = g(s) (ζi − t) ⎣1 − ϵ                + ϵ2                         + O(ϵ3 )⎦ . (S116)
+                                            i                  i
+                                                                  ζ i − t      i<j
+                                                                                   (ζ i − t)(ζ  j − t)
+
+The linear term contains the single-spin insertions. Rotational averaging gives P0 Siz Sjz |g⟩ = Si · Sj |g⟩/3. With si = 2Siz and
+(a − b)2 = 4ϵ2 ,
+                                                                     ⎡             ⎤
+                                     P0 Π|G(t + ϵ, t − ϵ)⟩    Π ∑︂ ⎣ ∏︂
+                                lim                         =              (ζℓ − t)⎦ Si · Sj |g⟩.                          (S117)
+                                ϵ→0           4ϵ2              3 i<j
+                                                                         ℓ̸=i,j
+
+
+Under R̂, |G(a, b)⟩ ↦→ |G(−ia, −ib)⟩. The sign change of (a−b)2 cancels the rotation eigenvalue −1. Invariance under t ↦→ −it
+and degree at most 14 leave k = 0, 4, 8, 12. The nine plaquette centers give only three distinct values, t4 = 0, 1, −4, and cannot
+resolve all
+         ∑︁four coefficients.
+   Since i ζi = i ζi2 = 0,∑︁the coefficient of t12 in the product excluding i, j is ζi2 +ζi ζj +ζj2 . On a singlet, j̸=i Si ·Sj |g⟩ =
+                  ∑︁                                                                                               ∑︁
+−3|g⟩/4. Hence, with D = i ζi Si ,
+
+                                                 1                1 ∑︂
+                                   |K12 (g)⟩ =     Π D · D |g⟩ = − Π    (ζi − ζj )2 Si · Sj |g⟩.                             (S118)
+                                                 6                6 i<j
+
+The dot product is bilinear. Both (ζi − ζj )2 and its conjugate change sign under a quarter turn. Similar coordinate-weighted spin
+products occur in Kalmeyer–Laughlin current descendants [61].
+   For the ED ground state |g⟩, the eight-dimensional span of the coefficients of P0 Π|G(a, b)⟩ contains 93.65% of the weight of
+|3⟩, compared with 92.56% for the four coefficients in Eq. (S117). The normalized CNN state |gθ ⟩ of Eq. (S111) has nonsinglet
+weight 1.42 × 10−6 . For this background the relative-coordinate form in Eq. (S118) gives FRitz = 0.972818, versus 0.972921
+for Eq. (15) in Fig. 2(b).                                              ∑︁26          √
+   Rank of the marker space.— Each row or column marker V0 + c=1 Vc hi,c / 26 has 27 × 42 = 432 shared complex
+coefficients. At the final D4 + C4 parameters (Table S2), we sum insertions over sites of the unprojected CNN before applying
+Π. Differentiating after ground-state projection would preserve C4 = +1.
+   For Y = diag(0, Y3 ) with arbitrary 3×3 block Y3 , insertions Aµi Y −Y Aµi (µ = R, C) telescope to a commutator that vanishes
+between the boundary vectors e1 . After projection both families have rank 423 and share one dimension, giving dim M = 845
+in the 1644-dimensional sector. With an additional S = 0 projection, absent in Fig. 2(b), rows alone span all 372 singlets.
+   Mixing of the two singlets.— Let Q be an orthonormal basis of V and (E, c) the lowest eigenpair of Q† HQ. For |v⟩ = Qc,
+the entries in Table S5 are
+
+                      Fmax (V) = ∥Q† |3⟩∥2 ,     FRitz = |⟨3|v⟩|2 ,   ∆ = E − E0ED ,        ρ = ∥(H − E)|v⟩∥.                (S119)
+
+We construct Q on all 12870 configurations without ED eigenvectors. Each block has relative cutoffs 10−12 for column norms
+and 10−10 for singular values after column normalization. The singular-value cutoff after projecting the exchange basis off M
+is absolute (10−10 ).
+
+=== PAGE 31 ===
+                                                                                                                                    31
+
+
+TABLE S5. Lowest Ritz state in (C4 , X) = (−1, +1). The bar conjugates only spatial weights. B spans Π Si · Sj |gθ ⟩ for all 120 pairs.
+Without M, the squared overlap of K12 with |3⟩ is 0.83833 and K gives FRitz = 0.92133.
+
+Space                   Rank                Fmax                 FRitz             |⟨8|v⟩|2                  ∆/J                  ρ/J
+M                        845            0.939279             0.701382             0.209162               1.280190            1.307281
+M + K0                   846            0.940530             0.691276             0.220362               1.275235            1.289925
+M + K4                   846            0.941709             0.680579             0.231652               1.254210            1.221563
+M + K8                   846            0.941174             0.614534             0.295152               1.234094            1.079670
+M + K 12                 846            0.939417             0.701778             0.210335               1.276486            1.295793
+M + K12                  846            0.988108             0.972921             0.011719               1.012773            0.604032
+M+K                      849            0.989947             0.984013             0.002488               1.003367            0.559613
+M+B                      877            0.996229             0.995134             0.000190               0.973370            0.382139
+
+
+
+   The marker space M captures 93.93% of the weight of |3⟩, yet the lowest Ritz state has FRitz = 70.14% (Table S5). We
+selected K12 by testing the four exchange coefficients separately on this cluster. Only K12 improves the fidelity, raising it to
+97.29%. Conjugating its spatial weights gives 70.18% at the same rank of 846.
+   For an added direction |q⟩, write |q⊥ ⟩ = (1 − PM )|q⟩, with PM the orthogonal projector onto M, and similarly for |3⊥ ⟩. If
+both residuals are nonzero, the fraction of missing target weight recovered is their normalized squared overlap,
+
+                                           Fmax (M + q) − Fmax (M)    |⟨q⊥ |3⊥ ⟩|2
+                                                                   =               .                                           (S120)
+                                                 1 − Fmax (M)        ∥q⊥ ∥2 ∥3⊥ ∥2
+
+Only 5.06% of the weight of K12 lies outside M, yet this residual recovers 80.42% of the missing target weight. Conjugating
+the spatial weights increases the outside fraction to 15.50% but reduces the recovered fraction to 0.23%.
+   Adding K12 raises Fmax by 4.88 percentage points and FRitz by 27.15 points. The weight of the other singlet |8⟩ falls from
+0.20916 to 0.01172 in the first Ritz state and rises from 0.68517 to 0.88212 in the second.
+   To isolate the effect of mixing, we retain just the two lowest Ritz states v1 , v2 of M and the normalized residual w of K12 . In
+the basis (v1 , v2 , w), choosing phases for positive couplings to w gives
+                                                            ⎛                              ⎞
+                                                    ED        1.28019       0       0.94640
+                                         Hred − E0 I
+                                                         =⎝ 0           1.50667 1.20786⎠ .                                  (S121)
+                                                            ⎜                              ⎟
+                                                J
+                                                              0.94640 1.20786 8.43743
+
+In the span of v1 , w the lowest Ritz fidelity is 0.73783. Including v2 raises it to 0.95515. Thus most of the gain comes from
+coupling v1 and v2 through w. The same three-state calculation with K 12 gives 0.70193.
+   In Table S6 the same markers are projected into each (C4 , X) sector. For X = +1, K includes every power allowed by C4 .
+For X = −1, setting t = ζi in the linear coefficient of Eq. (S116) isolates Siz |gθ ⟩. These states span D after projection. For |7⟩
+the larger space lowers the energy and slightly reduces the overlap.
+
+
+TABLE S6. Squared overlaps and gaps for M (rank 845) and V = M + A (rank 845 + r). We match energy order within each (C4 , X)
+sector, using the second root for n = 4, 8 and the first otherwise. S labels the ED state.
+
+n        S         C4          X         A         r        FRitz (M)         FRitz (V)        ∆M /J            ∆V /J         ∆ED /J
+1        1         +i          −1        D         4          0.98659          0.99153         0.56038         0.52540        0.49194
+2        1         −1          −1        D         4          0.97372          0.97359         0.74265         0.73128        0.67914
+3        0         −1          +1        K         4          0.70138          0.98401         1.28019         1.00337        0.95081
+4        1         −1          −1        D         4          0.98085          0.98080         1.13400         1.10954        1.07329
+5        1         −i          −1        D         4          0.90133          0.90408         1.18222         1.16139        1.09228
+6        1         +1          −1        D         3          0.94669          0.94493         1.29062         1.28121        1.12075
+7        0         −i          +1        K         3          0.84915          0.84636         1.41633         1.29502        1.12173
+8        0         −1          +1        K         4          0.68517          0.88131         1.50667         1.32676        1.15847
+
+=== PAGE 32 ===
