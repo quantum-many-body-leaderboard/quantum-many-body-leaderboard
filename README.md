@@ -1251,7 +1251,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | instance | value | energy | method | code |
 |---|---|---|---|---|
 | chain, 8 sites, h = 0.5 | exact | -1.0636353 | ED [jjoshua2 (code)](https://github.com/jjoshua2/quantum-many-body-leaderboard/tree/bc8530a3) | [jjoshua2/quantum-many-body-leaderboard](https://github.com/jjoshua2/quantum-many-body-leaderboard/tree/bc8530a3), [QMBL check](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/main/checks/tfising-chain-8-ed) |
-|  | best variational | -1.0636326 &#9675; (+2.7e-6) | QITE [Gómez-Lurbe et al. (2026)](https://doi.org/10.48550/arxiv.2610.20791) |  |
+|  | best variational | -1.0636353 &#9675; (+<1e-7) | ED jjoshua2… | [jjoshua2/open-problems](https://github.com/jjoshua2/open-problems) |
 | chain, 8 sites, h = 2 | exact | -2.1272706 | ED [jjoshua2 (code)](https://github.com/jjoshua2/quantum-many-body-leaderboard/tree/bc8530a3) | [jjoshua2/quantum-many-body-leaderboard](https://github.com/jjoshua2/quantum-many-body-leaderboard/tree/bc8530a3), [QMBL check](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/main/checks/tfising-chain-8-ed) |
 |  | best variational | -2.1266122 &#9675; (+6.6e-4) | Sparse-QITE [Gómez-Lurbe et al. (2026)](https://doi.org/10.48550/arxiv.2610.20791) |  |
 | chain, 10 sites, open, h = 1 | exact | -1.238149 | ED [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/scripts/TFIsing/chain_10_O_1/ed_netket.sh) |
@@ -1720,7 +1720,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 |  | best projected | -0.07352(4) | ph-AFQMC (RHF) [Lee et al. (2019)](https://doi.org/10.1063/1.5109572) | *uses [QMCPACK](https://qmcpack.org/)* |
 |  | best extrapolated | -0.07432(2) | CCSDTQ5 [Neufeld & Thom (2017)](https://doi.org/10.1063/1.5003794) | *uses [HANDE-QMC](https://github.com/hande-qmc/hande)* |
 |  | best approximate | -0.1179136 &#9675; | rxmCCD [Shepherd et al. (2014)](https://doi.org/10.1063/1.4867783) |  |
-| sc cell, N = 14, rs = 30, unpolarized | best variational | -0.0228834(7) | VMC (SJB) patunz… | [patunz/qmbl-heg2d](https://github.com/patunz/qmbl-heg2d) |
+| sc cell, N = 14, rs = 30, unpolarized | best variational | -0.022976(1) | VMC (SJB) jjoshua2… | [jjoshua2/open-problems](https://github.com/jjoshua2/open-problems) |
 |  | best extrapolated | -0.0203291 &#9675; | CCD [Shepherd et al. (2014)](https://doi.org/10.1063/1.4867783) |  |
 |  | best approximate | -0.0321148 &#9675; | rxmCCD [Shepherd et al. (2014)](https://doi.org/10.1063/1.4867783) |  |
 | sc cell, N = 14, rs = 4, unpolarized | best variational | -0.08207(1) | VMC (SJB) patunz… | [patunz/qmbl-heg2d](https://github.com/patunz/qmbl-heg2d) |
@@ -1740,7 +1740,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | sc cell, N = 14, rs = 6, unpolarized | best variational | -0.074067(7) | VMC (SJB) patunz… | [patunz/qmbl-heg2d](https://github.com/patunz/qmbl-heg2d) |
 |  | best extrapolated | -0.0706647 &#9675; | CCD [Shepherd et al. (2014)](https://doi.org/10.1063/1.4867783) |  |
 |  | best approximate | -0.1085933 &#9675; | rxmCCD [Shepherd et al. (2014)](https://doi.org/10.1063/1.4867783) |  |
-| sc cell, N = 14, rs = 60, unpolarized | best variational | -0.0122079(4) | VMC (SJB) patunz… | [patunz/qmbl-heg2d](https://github.com/patunz/qmbl-heg2d) |
+| sc cell, N = 14, rs = 60, unpolarized | best variational | -0.0123821(5) | VMC (SJB) jjoshua2… | [jjoshua2/open-problems](https://github.com/jjoshua2/open-problems) |
 |  | best extrapolated | -0.0106188 &#9675; | CCD [Shepherd et al. (2014)](https://doi.org/10.1063/1.4867783) |  |
 |  | best approximate | -0.0169759 &#9675; | rxmCCD [Shepherd et al. (2014)](https://doi.org/10.1063/1.4867783) |  |
 | sc cell, N = 14, rs = 7, unpolarized | best variational | -0.068578(6) | VMC (SJB) patunz… | [patunz/qmbl-heg2d](https://github.com/patunz/qmbl-heg2d) |
@@ -1758,7 +1758,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | sc cell, N = 14, rs = 9, unpolarized | best variational | -0.058937(3) | VMC (SJB) patunz… | [patunz/qmbl-heg2d](https://github.com/patunz/qmbl-heg2d) |
 |  | best extrapolated | -0.0553862 &#9675; | CCD [Shepherd et al. (2014)](https://doi.org/10.1063/1.4867783) |  |
 |  | best approximate | -0.0851719 &#9675; | rxmCCD [Shepherd et al. (2014)](https://doi.org/10.1063/1.4867783) |  |
-| sc cell, N = 14, rs = 90, unpolarized | best variational | -0.0082467(4) | VMC (SJB) patunz… | [patunz/qmbl-heg2d](https://github.com/patunz/qmbl-heg2d) |
+| sc cell, N = 14, rs = 90, unpolarized | best variational | -0.0085219(3) | VMC (SJB) jjoshua2… | [jjoshua2/open-problems](https://github.com/jjoshua2/open-problems) |
 |  | best extrapolated | -0.0071484 &#9675; | CCD [Shepherd et al. (2014)](https://doi.org/10.1063/1.4867783) |  |
 |  | best approximate | -0.0115769 &#9675; | rxmCCD [Shepherd et al. (2014)](https://doi.org/10.1063/1.4867783) |  |
 | sc cell, N = 19, rs = 1, polarized | best variational | 1.046242(3) | VMC (WAP-net) [Wilson et al. (2023)](https://doi.org/10.1103/physrevb.107.235139) |  |
@@ -1872,18 +1872,24 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 
 | instance | value | energy | method | code |
 |---|---|---|---|---|
-| square cell, N = 18, rs = 0.1, unpolarized | best projected | 40.13(1) | FN-DMC (SJB) [Motta et al. (2015)](https://doi.org/10.1063/1.4934666) |  |
-| square cell, N = 18, rs = 0.5, unpolarized | best projected | 0.5007(2) | ph-AFQMC (HF) [Motta et al. (2015)](https://doi.org/10.1063/1.4934666) |  |
-| square cell, N = 18, rs = 1, unpolarized | best projected | -0.2580(1) | FN-DMC (SJB) [Motta et al. (2015)](https://doi.org/10.1063/1.4934666) |  |
-| square cell, N = 18, rs = 2, unpolarized | best projected | -0.2717(1) | FN-DMC (SJB) [Motta et al. (2015)](https://doi.org/10.1063/1.4934666) |  |
+| square cell, N = 18, rs = 0.1, unpolarized | best variational | 40.27(1) | HF jjoshua2… | [jjoshua2/qmbl-artifacts](https://github.com/jjoshua2/qmbl-artifacts) |
+|  | best projected | 40.13(1) | FN-DMC (SJB) [Motta et al. (2015)](https://doi.org/10.1063/1.4934666) |  |
+| square cell, N = 18, rs = 0.5, unpolarized | best variational | 0.607(2) | HF jjoshua2… | [jjoshua2/qmbl-artifacts](https://github.com/jjoshua2/qmbl-artifacts) |
+|  | best projected | 0.5007(2) | ph-AFQMC (HF) [Motta et al. (2015)](https://doi.org/10.1063/1.4934666) |  |
+| square cell, N = 18, rs = 1, unpolarized | best variational | -0.162(1) | HF jjoshua2… | [jjoshua2/qmbl-artifacts](https://github.com/jjoshua2/qmbl-artifacts) |
+|  | best projected | -0.2580(1) | FN-DMC (SJB) [Motta et al. (2015)](https://doi.org/10.1063/1.4934666) |  |
+| square cell, N = 18, rs = 2, unpolarized | best variational | -0.1973(6) | HF jjoshua2… | [jjoshua2/qmbl-artifacts](https://github.com/jjoshua2/qmbl-artifacts) |
+|  | best projected | -0.2717(1) | FN-DMC (SJB) [Motta et al. (2015)](https://doi.org/10.1063/1.4934666) |  |
 | square cell, N = 21, rs = 10, polarized | best variational | -0.0853877(7) | VMC (SJB) patunz… | [patunz/qmbl-heg2d](https://github.com/patunz/qmbl-heg2d) |
 | square cell, N = 21, rs = 20, polarized | best variational | -0.0464564(3) | VMC (SJB) patunz… | [patunz/qmbl-heg2d](https://github.com/patunz/qmbl-heg2d) |
 | square cell, N = 21, rs = 30, polarized | best variational | -0.0320171(3) | VMC (SJB) patunz… | [patunz/qmbl-heg2d](https://github.com/patunz/qmbl-heg2d) |
 | square cell, N = 21, rs = 40, polarized | best variational | -0.0244627(2) | VMC (SJB) patunz… | [patunz/qmbl-heg2d](https://github.com/patunz/qmbl-heg2d) |
 | square cell, N = 21, rs = 5, polarized | best variational | -0.1463603(9) | VMC (SJB) patunz… | [patunz/qmbl-heg2d](https://github.com/patunz/qmbl-heg2d) |
-| square cell, N = 21, rs = 75, polarized | best variational | -0.013457(1) | VMC (SJ) [Tanatar & Ceperley (1989)](https://doi.org/10.1103/physrevb.39.5005) |  |
-| square cell, N = 26, rs = 0.1, unpolarized | best projected | 45.81(1) | FN-DMC (SJB) [Motta et al. (2015)](https://doi.org/10.1063/1.4934666) |  |
-| square cell, N = 26, rs = 0.5, unpolarized | best projected | 0.7326(8) | FN-DMC (SJB) [Motta et al. (2015)](https://doi.org/10.1063/1.4934666) |  |
+| square cell, N = 21, rs = 75, polarized | best variational | -0.0134964(3) | VMC (SJB) jjoshua2… | [jjoshua2/open-problems](https://github.com/jjoshua2/open-problems) |
+| square cell, N = 26, rs = 0.1, unpolarized | best variational | 45.98(1) | HF jjoshua2… | [jjoshua2/qmbl-artifacts](https://github.com/jjoshua2/qmbl-artifacts) |
+|  | best projected | 45.81(1) | FN-DMC (SJB) [Motta et al. (2015)](https://doi.org/10.1063/1.4934666) |  |
+| square cell, N = 26, rs = 0.5, unpolarized | best variational | 0.869(2) | HF jjoshua2… | [jjoshua2/qmbl-artifacts](https://github.com/jjoshua2/qmbl-artifacts) |
+|  | best projected | 0.7326(8) | FN-DMC (SJB) [Motta et al. (2015)](https://doi.org/10.1063/1.4934666) |  |
 | square cell, N = 26, rs = 1, unpolarized | best variational | -0.19607(1) | VMC (SJB) patunz… | [patunz/qmbl-heg2d](https://github.com/patunz/qmbl-heg2d) |
 |  | best projected | -0.1961(1) | FN-DMC (SJB) [Motta et al. (2015)](https://doi.org/10.1063/1.4934666) |  |
 | square cell, N = 26, rs = 10, unpolarized | best variational | -0.085336(1) | VMC (SJB) patunz… | [patunz/qmbl-heg2d](https://github.com/patunz/qmbl-heg2d) |
@@ -1897,8 +1903,10 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | square cell, N = 37, rs = 40, polarized | best variational | -0.024379(4) | VMC (SJ) [Tanatar & Ceperley (1989)](https://doi.org/10.1103/physrevb.39.5005) |  |
 | square cell, N = 37, rs = 5, polarized | best variational | -0.14373(4) | VMC (NCT) [Xie et al. (2023)](https://doi.org/10.21468/scipostphys.14.6.154) | [fermiflow/CoulombGas](https://github.com/fermiflow/CoulombGas) |
 | square cell, N = 37, rs = 75, polarized | best variational | -0.0134380(5) | VMC (SJ) [Tanatar & Ceperley (1989)](https://doi.org/10.1103/physrevb.39.5005) |  |
-| square cell, N = 42, rs = 0.1, unpolarized | best projected | 42.17(1) | FN-DMC (SJB) [Motta et al. (2015)](https://doi.org/10.1063/1.4934666) |  |
-| square cell, N = 42, rs = 0.5, unpolarized | best projected | 0.5922(9) | FN-DMC (SJB) [Motta et al. (2015)](https://doi.org/10.1063/1.4934666) |  |
+| square cell, N = 42, rs = 0.1, unpolarized | best variational | 42.302(9) | HF jjoshua2… | [jjoshua2/qmbl-artifacts](https://github.com/jjoshua2/qmbl-artifacts) |
+|  | best projected | 42.17(1) | FN-DMC (SJB) [Motta et al. (2015)](https://doi.org/10.1063/1.4934666) |  |
+| square cell, N = 42, rs = 0.5, unpolarized | best variational | 0.710(2) | HF jjoshua2… | [jjoshua2/qmbl-artifacts](https://github.com/jjoshua2/qmbl-artifacts) |
+|  | best projected | 0.5922(9) | FN-DMC (SJB) [Motta et al. (2015)](https://doi.org/10.1063/1.4934666) |  |
 | square cell, N = 42, rs = 1, unpolarized | best variational | -0.23061(1) | VMC (SJB) patunz… | [patunz/qmbl-heg2d](https://github.com/patunz/qmbl-heg2d) |
 |  | best projected | -0.2309(2) | FN-DMC (SJB) [Motta et al. (2015)](https://doi.org/10.1063/1.4934666) |  |
 | square cell, N = 42, rs = 10, unpolarized | best variational | -0.0854425(8) | VMC (SJB) patunz… | [patunz/qmbl-heg2d](https://github.com/patunz/qmbl-heg2d) |
