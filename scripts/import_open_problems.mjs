@@ -47,9 +47,10 @@ for (const file of files) {
   const div = perSiteDivisor(inst) ?? 1;
   const meta = parseYaml(fs.readFileSync(path.join(OP, e.entry, "metadata.yaml"), "utf8"));
   const s = meta.state;
-  const m = s.code_url.match(/^(https:\/\/github\.com\/[^/]+\/[^/]+)\/tree\/([0-9a-f]{7,40})$/);
-  if (!m) throw new Error(`${e.entry}: code_url ${s.code_url} is not https://github.com/<owner>/<repo>/tree/<commit>`);
-  const [, code, commit] = m;
+  // code_url may end in a folder of the repository (open-problems, 2026-12-21): kept as artifacts.folder
+  const m = s.code_url.match(/^(https:\/\/github\.com\/[^/]+\/[^/]+)\/tree\/([0-9a-f]{7,40})(?:\/(.+?))?\/?$/);
+  if (!m) throw new Error(`${e.entry}: code_url ${s.code_url} is not https://github.com/<owner>/<repo>/tree/<commit>[/<folder>]`);
+  const [, code, commit, folder] = m;
   const log = fs.readdirSync(path.join(OP, e.entry)).find(f => f === "log.txt" || f.endsWith(".log"));
   const pr = Number(e.links.pr?.match(/\/pull\/(\d+)$/)?.[1]);
   if (!pr) throw new Error(`${e.entry}: no pull request link`);
@@ -67,13 +68,13 @@ for (const file of files) {
     method: e.system, method_detail: "", method_as_published: e.system,
     bound_type: "variational",
     bound_type_reason: "variational state, its energy measured by QMBL's verifier (RULES.md 8.3, QMBL: Open Problems)",
-    reference: `${e.team}, ${code} @ ${commit.slice(0, 7)}, QMBL: Open Problems entry ${path.basename(e.entry)} (unpublished, ${e.links.pr})`,
+    reference: `${e.team}, ${code} @ ${commit.slice(0, 7)}${folder ? ` (${folder})` : ""}, QMBL: Open Problems entry ${path.basename(e.entry)} (unpublished, ${e.links.pr})`,
     peer_reviewed: false,
     source: `open-problems:${e.entry}`,
     provenance: "unpublished",
     submitted_by: { account, issue: e.links.pr, system: e.ai_model ? `${e.ai_model}${e.harness ? ` (${e.harness})` : ""}` : null, human_checked: e.ai_involvement !== "ai" },
     artifacts: {
-      code, commit: commit.slice(0, 7),
+      code, commit: commit.slice(0, 7), ...(folder ? { folder } : {}),
       checkpoint: e.links.checkpoint, checkpoint_copy: e.links.checkpoint_copy,
       checkpoint_sha256: s.checkpoint_sha256.toLowerCase(),
       evaluation: command,
