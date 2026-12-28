@@ -797,7 +797,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 |  | best extrapolated | -0.65768(8) | DMRG [Liu et al. (2025)](https://doi.org/10.1103/r4q9-4yvj) | [hczhai/2d-hubbard-dmrg-2024](https://github.com/hczhai/2d-hubbard-dmrg-2024) |
 | square 6x6, open, U = 8, n &asymp; 0.9444 | best variational | -0.5599001 &#9675; | DMRG [Liu et al. (2025)](https://doi.org/10.1103/r4q9-4yvj) | [hczhai/2d-hubbard-dmrg-2024](https://github.com/hczhai/2d-hubbard-dmrg-2024) |
 |  | best extrapolated | -0.55997(2) | DMRG [Liu et al. (2025)](https://doi.org/10.1103/r4q9-4yvj) | [hczhai/2d-hubbard-dmrg-2024](https://github.com/hczhai/2d-hubbard-dmrg-2024) |
-| square 6x6, U = 4, n &asymp; 0.6667 | best variational | -1.18410(3) | VMC (SJ) scidis… | [OleSpjeldnas/scidis-discoveries](https://github.com/OleSpjeldnas/scidis-discoveries) |
+| square 6x6, U = 4, n &asymp; 0.6667 | best variational | -1.18478(2) | VMC (NNBF) Alex Kaplan / Devin… | [alkaplan/qmbl-hubbard-6x6](https://github.com/alkaplan/qmbl-hubbard-6x6) |
 |  | best projected | -1.18525(4) | CP-AFQMC [Shi & Zhang (2013)](https://doi.org/10.1103/physrevb.88.125132) |  |
 | square 6x6, U = 2, n = 1 | exact (stochastic) | -1.1516(1) | AFQMC [Qin et al. (2016)](https://doi.org/10.48550/arxiv.1605.09421) |  |
 |  | best variational | -1.1506 &#9675; (+9.8e-4) | VMC (HB) [Zhou et al. (2026)](https://doi.org/10.48550/arxiv.2606.00924) |  |
@@ -823,13 +823,13 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 |  | best extrapolated | -0.5335(3) | DMRG [Liu et al. (2025)](https://doi.org/10.1103/r4q9-4yvj) | [hczhai/2d-hubbard-dmrg-2024](https://github.com/hczhai/2d-hubbard-dmrg-2024) |
 | square 8x8, U = 4, n = 0.4375 | best variational | -1.07148(1) | VMC (Pfaffian backflow) Alex Kaplan / Devin… | [alkaplan/qmbl-hubbard-8x8](https://github.com/alkaplan/qmbl-hubbard-8x8) |
 |  | best projected | -1.07180(2) | CP-AFQMC [Shi & Zhang (2013)](https://doi.org/10.1103/physrevb.88.125132) |  |
-| square 8x8, U = 4, n = 0.6875 | best variational | -1.18514(2) | VMC (Pfaffian backflow) Alex Kaplan / Devin… | [alkaplan/qmbl-hubbard-8x8](https://github.com/alkaplan/qmbl-hubbard-8x8) |
+| square 8x8, U = 4, n = 0.6875 | best variational | -1.185808(7) | VMC (Backflow) scidis… | [OleSpjeldnas/scidis-discoveries](https://github.com/OleSpjeldnas/scidis-discoveries) |
 |  | best projected | -1.1858(2) | CP-AFQMC [Shi & Zhang (2013)](https://doi.org/10.1103/physrevb.88.125132) |  |
 | square 8x8, U = -8, n &asymp; 0.7813 | exact (stochastic) | -3.6258(1) | AFQMC [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run scripts](https://github.com/varbench/methods/blob/main/scripts/Hubbard/square_64_P_25_-8/AFQMC/) |
 | square 8x8, U = -4, n &asymp; 0.7813 | exact (stochastic) | -2.39630(9) | AFQMC [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run scripts](https://github.com/varbench/methods/blob/main/scripts/Hubbard/square_64_P_25_-4/AFQMC/) |
-| square 8x8, U = 4, n &asymp; 0.7813 | best variational | -1.13048(8) | VAFQMC [Levy et al. (2023)](https://doi.org/10.48550/arxiv.2308.08594) |  |
+| square 8x8, U = 4, n &asymp; 0.7813 | best variational | -1.13152(1) | VMC (Backflow) scidis… | [OleSpjeldnas/scidis-discoveries](https://github.com/OleSpjeldnas/scidis-discoveries) |
 |  | best projected | -1.13253(3) | CP-AFQMC [Levy et al. (2023)](https://doi.org/10.48550/arxiv.2308.08594) |  |
-| square 8x8, U = 8, n &asymp; 0.7813 | best variational | -0.91483(2) | VMC (PP + RBM) [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/scripts/Hubbard/square_64_P_25_8/mVMC/mVMC.sh) |
+| square 8x8, U = 8, n &asymp; 0.7813 | best variational | -0.91590(5) | VMC (Pfaffian backflow) Alex Kaplan / Devin… | [alkaplan/qmbl-hubbard-8x8](https://github.com/alkaplan/qmbl-hubbard-8x8) |
 |  | best projected | -0.9252(1) | CP-AFQMC [Levy et al. (2023)](https://doi.org/10.48550/arxiv.2308.08594) |  |
 | square 8x8, U = -8, n = 0.875 | exact (stochastic) | -4.01700(9) | AFQMC [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run scripts](https://github.com/varbench/methods/blob/main/scripts/Hubbard/square_64_P_28_-8/AFQMC/) |
 |  | best variational | -4.0169(1) (+1.0e-4) | VMC (transformer BF) [Viteritti et al. (2026)](https://doi.org/10.48550/arxiv.2604.21978) |  |
@@ -838,11 +838,11 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | square 8x8, U = -2, n = 0.875 | exact (stochastic) | -2.03430(7) | DQMC [Gu et al. (2026)](https://doi.org/10.1103/2kq2-5g5q) |  |
 |  | best variational | -2.0338 &#9675; (+5.0e-4) | VMC (ACE) [Gu et al. (2026)](https://doi.org/10.1103/2kq2-5g5q) | *uses [LaQX](https://github.com/bytedance/laqx)* |
 |  | best projected | -2.0339 &#9675; (+4.0e-4) | FN-GFMC (ACE) [Gu et al. (2026)](https://doi.org/10.1103/2kq2-5g5q) |  |
-| square 8x8, U = 4, n = 0.875 | best variational | -1.01391(8) | VAFQMC [Levy et al. (2023)](https://doi.org/10.48550/arxiv.2308.08594) |  |
+| square 8x8, U = 4, n = 0.875 | best variational | -1.01471(2) | VMC (Backflow) scidis… | [OleSpjeldnas/scidis-discoveries](https://github.com/OleSpjeldnas/scidis-discoveries) |
 |  | best projected | -1.01923(6) | CP-AFQMC [Levy et al. (2023)](https://doi.org/10.48550/arxiv.2308.08594) |  |
 |  | best extrapolated | -1.013027(3) | vDBF [Shrikhande et al. (2026)](https://doi.org/10.1103/kq3v-whcq) |  |
 |  | best approximate | -0.98445 &#9675; | vDBF [Shrikhande et al. (2026)](https://doi.org/10.1103/kq3v-whcq) |  |
-| square 8x8, U = 8, n = 0.875 | best variational | -0.7532 &#9675; | VMC (transformer BF) [Gu et al. (2026)](https://doi.org/10.1038/s41467-026-74028-6) | [bytedance/laqx](https://github.com/bytedance/laqx) |
+| square 8x8, U = 8, n = 0.875 | best variational | -0.75342(3) | VMC (Backflow) scidis… | [OleSpjeldnas/scidis-discoveries](https://github.com/OleSpjeldnas/scidis-discoveries) |
 |  | best projected | -0.7616(1) | CP-AFQMC [Levy et al. (2023)](https://doi.org/10.48550/arxiv.2308.08594) |  |
 | square 8x8, U = 8, n = 0.875, t12 (t2 = -0.2) | best variational | -0.75058(1) | VMC (transformer BF) [Viteritti et al. (2026)](https://doi.org/10.48550/arxiv.2604.21978) |  |
 |  | best extrapolated | -0.7540(4) | VMC (transformer BF) [Viteritti et al. (2026)](https://doi.org/10.48550/arxiv.2604.21978) |  |
@@ -1107,7 +1107,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | square, 32 sites, J = 0.3, t&prime; = 0.3, t&Prime; = -0.2, 4 holes | exact | -0.6394265 | ED [Leung (2006)](https://doi.org/10.1103/physrevb.73.075104) |  |
 | square 8x8, open, J = 0.333333, 1 hole | best variational | -0.380099 &#9675; | DMRG [Cui et al. (2026)](https://doi.org/10.1103/c75n-7j8f) |  |
 | square 8x8, open, J = 0.4, 8 holes | best variational | -0.61212(2) | VMC (fPEPS) [Dong et al. (2020)](https://doi.org/10.1038/s41535-020-0226-4) |  |
-| square 8x8, J = 0.2, 14 holes | best variational | -0.685(1) | Power-Lanczos [Shih et al. (2001)](https://doi.org/10.1016/s0022-3697(01)00112-3) |  |
+| square 8x8, J = 0.2, 14 holes | best variational | -0.69171(2) | VMC (Backflow) scidis… | [OleSpjeldnas/scidis-discoveries](https://github.com/OleSpjeldnas/scidis-discoveries) |
 |  | best extrapolated | -0.690(5) | Power-Lanczos [Shih et al. (2001)](https://doi.org/10.1016/s0022-3697(01)00112-3) |  |
 | square 8x8, J = 0.4, 8 holes | best variational | -0.66337(6) | VMC (Pair state) scidis… | [OleSpjeldnas/scidis-discoveries](https://github.com/OleSpjeldnas/scidis-discoveries) |
 |  | best projected | -0.66672(6) | FN-GFMC (Gutzwiller) [Sorella et al. (2002)](https://doi.org/10.1103/physrevlett.88.117002) |  |
@@ -2250,7 +2250,8 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | H14 chain, open, R = 1.51178, STO-3G | exact | -0.5261238 | FCI [jjoshua2 (code)](https://github.com/jjoshua2/quantum-many-body-leaderboard/tree/21aca1e6) | [jjoshua2/quantum-many-body-leaderboard](https://github.com/jjoshua2/quantum-many-body-leaderboard/tree/21aca1e6), [QMBL check](https://github.com/quantum-many-body-leaderboard/quantum-many-body-leaderboard/tree/main/checks/hchain-fci) |
 |  | best variational | -0.525915 &#9675; (+2.1e-4) | VQE [Li et al. (2023)](https://doi.org/10.1021/acs.jctc.3c00319) | [tencent-quantum-lab/TenCirChem](https://github.com/tencent-quantum-lab/TenCirChem) |
 | H16 chain, open, R = 1.51178, STO-3G | best variational | -0.5252269 &#9675; | VQE [Li et al. (2023)](https://doi.org/10.1021/acs.jctc.3c00319) | [tencent-quantum-lab/TenCirChem](https://github.com/tencent-quantum-lab/TenCirChem) |
-| H20 chain, open, R = 3.6, STO-6G | best projected | -0.481978(1) | FCIQMC [Guther et al. (2020)](https://doi.org/10.1063/5.0005754) | [ghb24/NECI_STABLE](https://github.com/ghb24/NECI_STABLE) |
+| H20 chain, open, R = 3.6, STO-6G | best variational | -0.4819792(1) | DMRG scidis… | [OleSpjeldnas/scidis-discoveries](https://github.com/OleSpjeldnas/scidis-discoveries) |
+|  | best projected | -0.481978(1) | FCIQMC [Guther et al. (2020)](https://doi.org/10.1063/5.0005754) | [ghb24/NECI_STABLE](https://github.com/ghb24/NECI_STABLE) |
 | H22 chain, open, R = 1, STO-6G | best projected | -0.357541(9) | ph-AFQMC [Motta et al. (2017)](https://doi.org/10.1103/physrevx.7.031059) |  |
 | H22 chain, open, R = 1.4, STO-6G | best projected | -0.51444(1) | ph-AFQMC [Motta et al. (2017)](https://doi.org/10.1103/physrevx.7.031059) |  |
 | H22 chain, open, R = 1.8, STO-6G | best projected | -0.54115(2) | ph-AFQMC [Motta et al. (2017)](https://doi.org/10.1103/physrevx.7.031059) |  |
