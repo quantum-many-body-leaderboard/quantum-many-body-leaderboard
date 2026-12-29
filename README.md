@@ -806,7 +806,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | square 6x6, U = 6, n = 1 | exact (stochastic) | -0.6594(3) | AFQMC [Qin et al. (2016)](https://doi.org/10.48550/arxiv.1605.09421) |  |
 | square 6x6, U = 8, n = 1 | exact (stochastic) | -0.5278(6) | AFQMC [Qin et al. (2016)](https://doi.org/10.48550/arxiv.1605.09421) |  |
 |  | best variational | -0.5268 &#9675; (+9.8e-4) | VMC (NNBF) [Huang et al. (2026)](https://doi.org/10.48550/arxiv.2609.26544) |  |
-| square 6x6, U = 4, n &asymp; 1.3333 | best variational | 0.14926(3) | VMC (SJ) scidis… | [OleSpjeldnas/scidis-discoveries](https://github.com/OleSpjeldnas/scidis-discoveries) |
+| square 6x6, U = 4, n &asymp; 1.3333 | best variational | 0.14858(2) | VMC (NNBF) Alex Kaplan / Devin… | [alkaplan/qmbl-hubbard-6x6](https://github.com/alkaplan/qmbl-hubbard-6x6) |
 |  | best projected | 0.14809(4) | CP-AFQMC [Shi & Zhang (2013)](https://doi.org/10.1103/physrevb.88.125132) |  |
 | square 6x6, periodic/antiperiodic, U = 2, n = 1 | exact (stochastic) | -1.20831(6) | AFQMC [Qin et al. (2016)](https://doi.org/10.48550/arxiv.1605.09421) |  |
 |  | best variational | -1.2079(1) (+4.1e-4) | VMC (HFDS) [Moreno et al. (2022)](https://doi.org/10.1073/pnas.2122059119) | *uses [NetKet](https://www.netket.org/)* |
