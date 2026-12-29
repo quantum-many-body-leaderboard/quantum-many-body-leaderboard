@@ -305,6 +305,7 @@ export const NAMES = {
   "Hubbard pair state with three Lanczos steps": ["Pair state", LANCZOS(3), { family: "classic VMC" }],
   "DMRG MPS (χ = 64)": ["DMRG", "", { bond_dimension: 64 }],
   "NNBF + B1 projection (Devin)": ["NNBF", "B1 irrep; projected: C4v", { family: "backflow / Pfaffian" }],
+  "NNBF B1 projected, particle-hole mirror (Devin)": ["NNBF", "particle-hole mirror, B1 irrep; projected: C4v", { family: "backflow / Pfaffian" }],
   "NeuralHubbard Pfaffian backflow (Devin)": ["Pfaffian backflow", "", { family: "backflow / Pfaffian" }],
   "NeuralHubbard Pfaffian backflow + one Lanczos step (Devin)": ["Pfaffian backflow", LANCZOS(1), { family: "backflow / Pfaffian" }],
   "Plane-wave Hartree-Fock determinant (Devin)": ["Hartree-Fock", "plane-wave determinant"],
