@@ -316,6 +316,8 @@ export const NAMES = {
   "Exact diagonalization ground-state table (Grok Bot)": ["ED", ""],
   "Capped three-body Slater-Jastrow-backflow (Claude Code)": ["Slater-Jastrow-backflow", "capped three-body"],
   "Pair-amplitude Slater-Jastrow-backflow (Claude Code)": ["Slater-Jastrow-backflow", "pair amplitude"],
+  "Pair amplitude to second order with lifted pairs and three-electron motion (Claude Code)": ["Slater-Jastrow-backflow", "pair amplitude to second order, lifted pairs, three-electron motion"],
+  "Slater-Jastrow-backflow with moved nodes + periodic spin-and-charge field + density triangles (ChatGPT Codex & Grok Bot, base state by patunz)": ["Slater-Jastrow-backflow", "moved nodes, periodic spin-and-charge field, density triangles"],
   "Slater-Jastrow-backflow with moved nodes + periodic spin-and-charge field (ChatGPT Codex & Grok Bot, base state by patunz)": ["Slater-Jastrow-backflow", "moved nodes, periodic spin-and-charge field"],
   "Slater-Jastrow-DH with compiled 2-step Lanczos": ["Slater-Jastrow", `doublon-holon; ${LANCZOS(2)}`],
   "Particle-hole image of Slater-Jastrow-DH with compiled 2-step Lanczos": ["Slater-Jastrow", `doublon-holon, particle-hole image; ${LANCZOS(2)}`],
