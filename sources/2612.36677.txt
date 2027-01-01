@@ -1,0 +1,1450 @@
+=== PAGE 1 ===
+                                                      GPU Infrastructure for Variational Monte Carlo of Tensor Network States
+                                                                 Jia-Lin Chen,1, 2 Jiahang Hu,1, 2 Jiajun Yu,1, 2 Tao Xiang,1, 2, ∗ and Yantao Wu1, †
+                                                                         1
+                                                                           Institute of Physics, Chinese Academy of Sciences, Beijing 100190, China
+                                                           2
+                                                               School of Physical Sciences, University of Chinese Academy of Sciences, Beijing 100049, China.
+                                                                                                  (Dated: December 23, 2026)
+                                                              We develop a set of Python-level programming practices that substantially improve the GPU
+                                                           efficiency of variational Monte Carlo (VMC) calculations for tensor network states (TNS). We further
+                                                           show how AI agents can assist in translating and optimizing these implementations in CUDA C++.
+                                                           Compared with previously reported calculations, the resulting implementations reduce the wall time
+arXiv:2612.36677v1 [cond-mat.str-el] 22 Dec 2026
+
+
+
+
+                                                           per update by factors of 8.8 and 8.1 for the ground-state optimization of an 8×8 Hofstadter Hubbard
+                                                           model and the real-time dynamics of a 12 × 12 bosonic fractional Chern insulator, respectively. As a
+                                                           further benchmark, we apply the workflow to the spin- 21 J1 -J2 Heisenberg model with J2 /J1 = 0.5
+                                                           and open boundaries on 8 × 8 and 16 × 16 lattices. Our work extends the practical applicability of
+                                                           tensor-network VMC to strongly correlated lattice systems.
+
+
+                                                                   I.    INTRODUCTION                          time of publication, competitive results for both
+                                                                                                               ground states and real-time dynamics. In parallel,
+                                                      Tensor-network states (TNS) [1–4] provide a              VMC calculations based on neural quantum states
+                                                   structured variational language for quantum many-           (NQS) [44, 45] have advanced the study of strongly
+                                                   body wave functions, with entanglement controlled           correlated lattice models [40, 44, 46–50]. As in mod-
+                                                   by a bond dimension D. Matrix product states                ern AI, fast GPU computation plays a pivotal role
+                                                   (MPS) [5, 6] are the standard one-dimensional (1D)          in the success of NQS. In principle, GPUs should
+                                                   example. With algorithms such as the density ma-            also accelerate PEPS-VMC, which consists almost
+                                                   trix renormalization group (DMRG) [6–8], time-              entirely of batched tensor operations well suited to
+                                                   evolving block decimation (TEBD) [9, 10], and               GPUs. In practice, although PEPS-VMC runs sig-
+                                                   the time-dependent variational principle (TDVP)             nificantly faster on GPUs than on CPUs, it can still
+                                                   [11, 12], MPS have proved remarkably successful in          be substantially slower than NQS-VMC on the same
+                                                   describing ground states and low-energy dynamics            GPUs.
+                                                   in 1D. In two dimensions (2D), projected entangled             For example, a recent study of the Hofstadter
+                                                   pair states (PEPS) [3, 13, 14] are a widely used class      fermion Hubbard model on an 8×8 lattice with open
+                                                   of TNS, but are significantly more difficult to con-        boundaries [51] found that fermionic PEPS [39] with
+                                                   tract and optimize than MPS. Various algorithms             D = 12 and NQS with determinant backflow [52]
+                                                   have been developed to optimize a PEPS, includ-             achieve the same ground-state accuracy. On eight
+                                                   ing simple update [15], full update [16], gradient-         NVIDIA A100 GPUs, the respective wall times per
+                                                   based optimization [17, 18], TDVP [19, 20], tensor          VMC step were 47 s and 3.6 s. The PEPS code
+                                                   renormalization group [21, 22], and more recently           used in Ref. [51] was already three times faster than
+                                                   belief propagation [23, 24]. These methods have             the one used in an earlier Hubbard model calcula-
+                                                   achieved considerable success, from reaching quanti-        tion [50]. At fixed bond dimensions, sample size, and
+                                                   tative agreement with experiments [25–30] to com-           number of sweeps, the cost of a PEPS-VMC update
+                                                   peting with quantum simulators and computers [31–           scales linearly with the number of sites N , whereas
+                                                   33]. Despite these successes, the above methods still       several widely used NQS architectures exhibit super-
+                                                   face challenges such as algorithmic instability, high       linear scaling. Nevertheless, the large wall-time gap
+                                                   computational complexity, and difficulties in con-          outweighed this advantage at the system size stud-
+                                                   trolling approximation errors.                              ied.
+                                                      Recently, variational Monte Carlo (VMC) opti-               The poor GPU efficiency of PEPS-VMC is un-
+                                                   mization [34–37] has emerged to confront the three          derstandable — modern GPUs are designed towards
+                                                   mentioned algorithmic challenges for PEPS, at the           AI operations whose architecture NQS directly bor-
+                                                   price of sampling overhead and stochastic noise. Due        rows while PEPS-VMC consists of many operations
+                                                   to a series of algorithmic developments [33, 38–43],        seldom seen in AI practices [53]. In this paper,
+                                                   many works of PEPS-VMC have reported, at the                we show how to improve GPU utilization in PEPS-
+                                                                                                               VMC through GPU-tailored programming practices
+                                                                                                               and a rewrite in CUDA C++. For the 8 × 8 Hofs-
+                                                                                                               tadter fermion Hubbard model in Ref. [51], our op-
+                                                   ∗ txiang@iphy.ac.cn
+                                                                                                               timized CUDA implementation takes 5.3 s per step
+                                                   † yantaow@iphy.ac.cn
+                                                                                                               on 8 NVIDIA A100 cards, compared with 21.0 s for
+
+=== PAGE 2 ===
+                                                                                                                                                   2
+
+our optimized JAX implementation. The earlier cal-                            A.        PEPS computations
+culation in Ref. [51] took 47 s per step. For the real-
+time dynamics of a 12 × 12 bosonic fractional Chern
+                                                            A PEPS is stored as a two-dimensional list of 5-leg
+insulator in Ref. [42], we reduce the wall time from
+                                                          tensors: peps[x][y] with shape (d,D,D,D,D) for
+207 s to 25.7 s per RK4 update on two NVIDIA
+                                                          local Hilbert space dimension d and bond dimension
+H200 cards. For the ground state of the spin- 21 J1 -
+                                                          D. Given samples with batch size Nb , each PEPS
+J2 model with J2 = 0.5 and open boundaries, one
+                                                          tensor gets sliced by the samples on the physical leg
+VMC step on an 8 × 8 lattice takes 0.98 s on one
+                                                          and acquires shape (Nb,D,D,D,D).
+NVIDIA H200 card, and the D = 8 energy is lower
+than the earlier D = 8 TNS-VMC result [54].
+   This paper is organized as follows. In Sec. II, we                        PEPS                                   single layer
+briefly review the PEPS-VMC algorithm. In Sec.
+III, we develop the programming practices at the                                                     slice
+Python level for PEPS-VMC. In Sec. IV, we demon-
+strate how AI agents can be used to translate the
+Python code into CUDA C++ to gain a finer con-
+trol of the compiled GPU machine code. In Sec. V,                                                                                              (5)
+we present the results of the GPU-tailored optimiza-
+tions. In Sec. VI, we conclude and give an outlook.       These batched tensors form the post-sliced single-
+                                                          layer PEPS network, whose approximate contrac-
+                                                          tion gives the amplitude estimate ⟨s|Ψ⟩. The single-
+           II.   PEPS-VMC REVIEW                          layer contraction is via an iterative computation of
+                                                          the boundary matrix product state (bMPS) envi-
+ In VMC, the expectation value of the Hamiltonian         ronments, with bond dimension D′ , from one side
+H is estimated as                                         to another — left and right environments (LE and
+                                                          RE):
+       ⟨Ψ|H|Ψ⟩ ∑︂
+              =   p(s)Hloc (s) ≡ [Hloc (s)]        (1)                                       x                                         x RE[x+1]
+        ⟨Ψ|Ψ⟩                                               LE[x]             LE[x 1]                          RE[x]
+                s
+
+
+via sampling configurations s from the probability
+                             2
+distribution p(s) ≡ |⟨s|Ψ⟩| / ⟨Ψ|Ψ⟩ and averaging
+over the estimator Hloc (s) ≡ ⟨s|H|Ψ⟩ / ⟨s|Ψ⟩. [·] de-                   ≈                           ,                  ≈
+notes statistical average with respect to p(s). For
+a wave function parametrized by Np variational pa-
+rameters θ, we obtain the update θ̇ for a step of size
+δt in both ground-state optimization and time evo-
+lution by solving the stochastic reconfiguration (SR)                                                      (6)
+equation [34]:                                            Eq. 6 is accomplished with the standard variational
+                                                          MPS-MPO compression [56], which is an iterative
+                     S θ̇ = −δt F                  (2)    sweep of (i) updating the bMPS tensor with its local
+                                                          environment:
+where S is the quantum geometric tensor [55] and F
+is the force vector. They are estimated with the log-                               RE*[x]       x   RE[x+1]
+derivatives Oα (s) = ⟨s|∂α Ψ⟩ / ⟨s|Ψ⟩. Given a batch                                                               RE*[x]      x   RE[x+1]
+of Nb configurations s sampled from p(s), we form                                                                           TE3[y+1]
+                                                              RE[x][y]
+the centered objects: Nb ×Np matrix Osα ≡ Oα (s)−
+[Oα (s)] and Nb vector Hs ≡ Hloc (s)−[Hloc (s)]. Then                        =                                 =                         y     (7)
+
+                 1 †                1 †                                                                                     BE3[y 1]
+            S=      O O,     F=        O H         (3)
+                 Nb                 Nb
+
+When Np > Nb , one can equivalently solve the SR
+equation in its dual space, known as minSR [40]:          where TE3 and BE3 are the top and bottom vertical
+                                                          environments of the three-column structure; and (ii)
+       Ty = −δt H,       T ≡ OO† ,     θ̇ = O† y   (4)    canonicalizing the bMPS tensor via a QR decompo-
+
+=== PAGE 3 ===
+                                                                                                                              3
+
+sition for computing the next tensor:                                     The derivative of Ψ(s) with respect to the tensor
+                                                                          at (x, y) is then computed as the contraction of the
+           X                      Q                    R                  single layer network leaving a hole at site (x, y):
+                    =                                               (8)
+                                                                                    ∂Ψ(s)
+                                                                                                = δs(x,y),p × hole[x][y]   (14)
+                                                                                  ∂A[x, y]plrdu
+Besides bMPS variational compression, an interest-
+                                                                          where the hole network is
+ing unorthodox alternative might be the newly pro-
+posed matrix product belief propagation [57].                                                        LE[x 1] x RE[x+1]
+                                                                                                          TE3[y+1]
+   In general, for a three-column structure L, W, and
+R, the BE3 is computed iteratively as                                                 hole[x][y] =                   y     (15)
+
+                                                                                                          BE3[y 1]
+         BE3[y]          =                                     y
+                                                                    (9)     To summarize, PEPS-VMC is made of the follow-
+                                              BE3[y 1]                    ing subroutines:
+                                      L            W       R
+                                                                             1. SL env: Computing the single-layer bMPS en-
+For the equivalent four-column structure L, W1, W2,                             vironments LE and RE, which is composed of
+and R, the BE4 is computed iteratively as                                       QR in Eq. 8 and local env in Eq. 7.
+                                                                             2. MCMC: Monte Carlo sampling of s from p(s).
+          BE4[y]        =                                      y
+                                                                   (10)
+                                                                             3. H loc: Computing Hloc = ⟨s|H|Ψ⟩ / ⟨s|Ψ⟩.
+                                          BE4[y 1]
+                                  L       W1 W2            R                 4. SL O: Computing Oα (s) = ⟨s|∂α Ψ⟩ / ⟨s|Ψ⟩.
+   In Markov chain Monte Carlo (MCMC) sampling,
+                                                                             5. get S or get T: Forming S or T.
+we propose nearest-neighbor hops sequentially [38,
+39]. The acceptance probability depends on the ratio                         6. chol solve: Solving the linear SR or minSR
+of the proposed and current amplitudes, obtained                                equation. Because S and T are positive defi-
+from the following contractions for vertical hopping,                           nite, the equations can be solved via Cholesky
+                   LE[x 1] x RE[x+1]                                            decomposition of S or T.
+                           TE3[y+2]
+
+                                          y+1
+                                                                   (11)   III.   GPU OPTIMIZATION WITH PYTHON
+                                          y
+
+                           BE3[y 1]                                                     A.    QR decomposition
+
+and horizontal hopping,                                                      Standard numerical libraries generally use House-
+               LE[x 1] x        x+1 RE[x+2]                               holder reflections for QR decomposition because of
+                        TE4[y+1]                                          their numerical stability [59]. Although batched
+                                                                   (12)   Householder QR is generally less expensive than the
+                                                   y                      corresponding singular value decomposition (SVD),
+                                                                          its GPU performance on the small matrices encoun-
+                        BE4[y 1]                                          tered here remains unsatisfactory[60]. We therefore
+                                                                          use Cholesky decomposition to implement the QR op-
+For each allowed hop from s to s′ , the contri-                           eration. For each matrix X ∈ Cm×n reshaped from
+bution to the local energy is the amplitude ra-                           a bMPS tensor, the QR decomposition X = QR is
+tio Ψ(s′ )/Ψ(s) multiplied by the Hamiltonian ma-                         realized by a chol QR:
+trix element ⟨s|H|s′ ⟩.[58] For diagonal (next-nearest-
+neighbor) hopping, the corresponding contraction is                                    R = Cholesky(X † X + ϵI)            (16)
+                 LE[x 1] x x+1 RE[x+2]                                                 Q = XR   −1
+                                                                                                                           (17)
+                           TE4[y+2]
+
+                                               y+1                 (13)   where ϵ ∼ 10−12 is a small regulator. The matrix in-
+                                                                          version of Q = XR−1 is efficient because R is upper-
+                                               y
+                                                                          triangular. Cholesky decomposition is unstable if
+                           BE4[y 1]                                       X † X is singular, which occurs if D′ is unnecessarily
+
+=== PAGE 4 ===
+                                                                                                                  4
+
+large, in which case one is advised to simply use a
+                                                             TABLE I. Arithmetic precision and computational com-
+smaller D′ .
+                                                             plexity of the main PEPS-VMC subroutines in the opti-
+   Two further savings in the bMPS compression are           mized implementations. A dash denotes the same preci-
+purely algorithmic. First, the variational compres-          sion as for ground states.
+sion starts from a random bMPS, which must be in
+                                                                          GS        Dynamics
+canonical form but need not be the canonical form
+                                                             Operation    precision precision Complexity Eq.
+of any particular random state. Instead of canoni-
+calizing a random MPS by the sequential sweep of             chol QR      FP64      –           D′3 D        16, 17
+Eq. 8, in which every QR waits for the R factor of the       local env    TF32      –           D′2 D4       7
+previous site, we draw the random tensors with the           MCMC         TF32      –           D′2 D4       11
+bond dimensions that the sweep would produce and                                                D′2 D5       12
+orthonormalize every site independently. Second,             H loc        FP16      TF32        D′2 D4       11
+                                                                                                D′2 D5       12, 13
+in a two-column MCMC sweep from left to right,
+                                                             SL O         FP16      TF32        D′2 D4       14
+each measurement provides the right environments
+                                                             get S        FP64      –           Np2 Nb       3
+that the next sweep needs, except after the burn-in          get T        FP64      –           Nb2 Np       4
+sweep, which is not measured. Running the burn-in            chol solve   FP64      –           Np3          2
+sweep from right to left, as an ordinary sweep on                                               Nb3          4
+the mirrored lattice, makes the left environments it
+produces exactly the right environments of the first
+measured sweep, which saves one SL env per RK                doing computation in lower precision, contrary to
+stage.                                                       the double-precision standard of scientific comput-
+                                                             ing. This is in fact a key aspect of AI Infrastructure:
+                                                             language models, whose training is also stochastic in
+            B.    Small-o log-derivative
+                                                             nature, are nowadays trained even in FP4 precision.
+                                                             Consequently, modern GPUs are disproportionately
+  A tensor network state can be viewed as a                  faster at lower precision by design, making mixed-
+mixture-of-experts [61–64] generative model, where           precision almost a necessity.
+each configuration s only “activates” a subset of the           In PEPS-VMC, we retain double precision for
+total tensor elements. This perspective has been             Cholesky–QR and for forming and solving the SR
+thoroughly discussed in Ref. [42], which we briefly          or minSR system. Most tensor contractions can
+review here for completeness. The main practical             use lower precision. Table I summarizes the arith-
+benefit is a factor of d reduction in the memory re-         metic precision used in the optimized implementa-
+quired to store the log derivatives during minSR.            tions; tensor storage formats may differ. The suc-
+  Specifically, Eq. 14 shows that the uncentered log         cessive implementations in Sec. V A introduce these
+derivative satisfies                                         choices in stages.
+         O[x, y]plrdu (s) = 0    if   p ̸= s(x, y).   (18)
+
+It is therefore sufficient to store the small-o object          D.   FP64 precision with INT8 arithmetic
+
+                              1      ∂Ψ(s)                      On GPUs such as the H800 and RTX PRO 6000,
+         o[x, y]lrdu (s) ≡                       ,    (19)
+                             Ψ(s) ∂A[x, y]s(x,y)             FP64 throughput is disproportionately low rela-
+                                            lrdu
+                                                             tive to lower-precision throughput. Forming the
+which retains only the physical slice selected by each       minSR matrix in FP64 (get T) can therefore be pro-
+sample. The minSR matrix can be recovered with-              hibitively expensive. Remarkably, the Chinese re-
+out materializing the full O. In practice, the sum           mainder theorem (CRT) [65] can be used to em-
+over parameters in T = OO† is accumulated over the           ulate FP64 matrix multiplication with INT8 com-
+d physical sectors as ordinary dense matrix multipli-        pute, via algorithms like the Ozaki scheme [66, 67].
+cations, retaining GPU efficiency without storing the        On H800 the INT8 Tensor-Core throughput is about
+inactive tensor derivatives.                                 1900 times the FP64 throughput, and on RTX PRO
+                                                             6000 about 500 times, compared with about 30 on
+                                                             A100 and H200.
+                 C.   Mixed-precision                           Even though O comes in with low precision, the
+                                                             minSR matrix T = OO† must be accumulated in
+  In VMC, for the computations in Eqs. 6–14, one             double precision, because it is often near-singular
+does not need higher numerical precision than the            and the positivity of T is essential for the success of
+statistical noise. This gives us a lot of room in            the Cholesky decomposition during the minSR solve.
+
+=== PAGE 5 ===
+                                                                                                                                                    5
+
+In the Ozaki scheme, each row of O and each col-                                       100
+
+
+
+
+                                                                                                                  used here
+umn of O† is first scaled by a power of two set by its
+largest entry, which turns its entries into integers on                               10 2                                              104
+a common scale. Each integer is then represented by
+
+
+
+
+                                                             relative error vs FP64
+                                                                                      10 4
+
+
+
+
+                                                                                                                                          speedup over FP64
+its residues modulo a set of pairwise coprime moduli
+just below 256, each residue fitting in one byte. For                                 10 6                                              103
+every modulus, the product of the residue matrices
+is one INT8 matrix multiplication with INT32 ac-                                      10 8
+cumulation, and the CRT reconstructs the integer
+                                                                                      10 10                                             102
+product exactly from these residues, as long as it is
+smaller than the product of the moduli. Undoing                                       10 12
+the scaling gives the FP64 result. Integer arithmetic                                             error, H800 PCIe
+                                                                                                  error, RTX PRO 6000
+does not round, so every product and accumulation                                     10 14       speedup, H800 PCIe                    101
+                                                                                                  speedup, RTX PRO 6000
+is exact, and the only error is the conversion of the
+scaled entries to integers. More moduli represent                                             2           6              10   14   18
+wider integers, and hence more mantissa bits, at a                                                            number of moduli
+proportional cost: one FP64 matrix multiplication
+                                                                  FIG. 1. The minSR matrix emulated with the INT8
+becomes one INT8 matrix multiplication per modu-                  Ozaki scheme as a function of the number of moduli, on
+lus plus the reconstruction.                                      random single-precision data of the shape the calculation
+   Figure 1 shows the accuracy and the speed of the               uses (Nb = 4096, contracted length 8 × 104 ), the same
+emulated minSR matrix as a function of the number                 array on both cards. Left axis: relative error against the
+of moduli, using the GEMMul8 implementation [68].                 FP64 minSR matrix of the same data on the same card.
+The error falls by twelve orders of magnitude from                Right axis: speedup over that same FP64 product on the
+two to ten moduli. With the ten moduli we use, the                same card.
+minSR matrix agrees with the FP64 one to 2×10−13 ,
+essentially the full double precision; beyond that, the
+error saturates at a card-dependent level set by the              kernel that can be told at run time how many of the
+rounding of the FP64 reference itself. At ten mod-                padded samples are real.
+uli, forming the minSR matrix is about 140 times
+faster than in FP64 on H800 and 39 times faster on
+RTX PRO 6000. On A100 and H200, whose FP64                                                           F.       Z2 -sparse arrays
+compute is not cut, we simply promote O to double
+precision.                                                           Tensors in fermion PEPS [39, 69, 70] carry a parity
+                                                                  structure on their legs, and have zero entries if the
+                                                                  leg charges violate parity conservation:
+            E.   Reduced hopping terms
+                                                                          P (p) + P (l) + P (r) + P (d) + P (u) ̸= 0 mod 2. (20)
+   The Hamiltonians considered here contain hop-                  Here P denotes the parity charge, and p, l, r, d, u are
+ping or spin-exchange terms such as c†iσ cjσ , b†i bj , or        the physical, left, right, down, and up PEPS ten-
+Si+ Sj− acting on the two blue sites in Eqs. 11–13.               sor legs. One needs a data structure that avoids the
+Let si and sj denote the binary occupations rele-                 explicit storage and computation of these structural
+vant to the hop. For spinful fermions, these are the              zeros. On CPUs, the sparse operations are easily
+occupations of the spin species σ being moved; for                realized by looping over the allowed data blocks, as
+spin- 12 exchange, they label the two spin states. If             done in standard TNS packages [56, 71, 72]. On
+si = sj , the corresponding matrix element vanishes,              GPUs, explicit loops over many small blocks are in-
+so we need not evaluate the amplitude ratio for that              efficient. A further complication is that slicing the
+term in Hloc . We therefore perform the contractions              tensors by sampled configurations gives each tensor
+in Eqs. 11–13 only for the Nr samples with si ̸= sj .             a sample-dependent charge:
+The reduced batch size Nr varies from bond to bond,
+whereas jax.jit expects static array shapes.                                           P (l) + P (r) + P (d) + P (u) = si mod 2          (21)
+   To avoid triggering a new jax.jit compilation
+for every value of Nr , we bucket Nr into multiples               where si is the parity of the sampled configuration
+of, say, 256 and pad the batch with inactive sam-                 at site i.
+ples, whose contractions in Eqs. 11–13 are allowed                  To keep the storage and computation as dense and
+to evaluate to zero. The re-compilation is removed                uniform as possible, we store a batched Z2 array W
+in Sec. IV F, once the contraction is a hand-written              as a tuple (q, W ), where q is the batched charge and
+
+=== PAGE 6 ===
+                                                                                                              6
+
+W is the batched data tensor containing only parity-      a symmetry operation. All tensors in one orbit share
+allowed entries. The shape of W is the same as that       the same variational tensor parameters. Sharing pa-
+of W, except on a chosen leg z where the parity           rameters across distant sites makes local tensor up-
+degree of freedom is suppressed. The missing parity       dates less straightforward in conventional PEPS cal-
+on this leg can be recovered by q and the parities        culations, but is well suited to sampling.
+of the other legs. Then all samples share the same           For example, for square lattices, we can impose
+array shape, but the parity sector represented by         the C4 rotational symmetry by identifying tensors at
+each sample can still vary through its charge label.      sites related by the C4 symmetry operation, with the
+   As an illustration, consider a tensordot contrac-      virtual legs permuted consistently. This parameter
+tion between two such arrays (qA , A) and (qB , B)        sharing guarantees
+over a set of paired legs. Let oA , oB , and c be the
+summed parities of the open legs of A, the open legs                  Ψ(Rs) = Ψ(s),        R ∈ C4 ,        (24)
+of B, and the common contracted legs. Parity con-
+servation requires the output charge to be                while all amplitude, local-energy, and log-derivative
+                                                          evaluations remain ordinary dense tensor contrac-
+              qAB = (qA + qB ) mod 2.             (22)    tions. It also reduces the number of independent
+                                                          variational parameters and hence the memory and
+The contraction is carried out by first deciding which
+                                                          computational costs of SR.
+side of the output keeps the implicit parity leg. If it
+is put on the A side, the explicit open legs on the B        Imposing a lattice symmetry can restrict the
+side are split into the two sectors β = oB = 0, 1. For    states a PEPS can represent, so the symmetry
+a fixed β, the parity on the contracted multi-index       should be chosen to match the target state. For
+is fixed to c ≡ qB + β, and the compatible parity         a symmetry group G, each sample contributes to
+of the open A legs is oA ≡ qAB + β. Writing α, γ,         the derivative of a shared parameter through up to
+and κ for the open-A, open-B, and contracted multi-       |G| symmetry-related sites. These contributions are
+indices, and Kc for contracted multi-indices of total     correlated, so the gain in effective sample size need
+parity c, the two dense contractions are therefore        not equal |G|. We employ this strategy in the J1 -J2
+                                                          example in Sec. V C.
+                         ∑︂
+           (Cβ )αγ =           Aακ Bκγ ,
+                      κ∈KqB +β                    (23)
+                                                            IV.   GPU OPTIMIZATION WITH CUDA
+             P (α) = qAB + β, P (γ) = β.
+
+Here each Cβ is an ordinary dense tensor contrac-            JAX is a powerful just-in-time compiled array pro-
+tion after grouping the compatible indices into dense     gramming framework. Its high-level array expres-
+blocks. The final output is assembled by placing C0       sions are traced and lowered to the Accelerated Lin-
+into entries whose open-B parity is even and C1 into      ear Algebra (XLA) compiler, which optimizes the re-
+entries whose open-B parity is odd; the missing par-      sulting computation and generates code specialized
+ity on the implicit output leg is then determined by      to the target GPU. In this process, XLA assigns lay-
+qAB and the other output parities. In this way, the       outs and buffers for intermediate tensors, fuses com-
+tensordot is reduced to two dense batched contrac-        patible operations to reduce memory traffic, and se-
+tions plus a parity-sector assembly, so the compu-        lects suitable GPU implementations for matrix mul-
+tation remains compatible with static-shape GPU           tiplication. However, because globally optimal com-
+kernels while the forbidden entries are never materi-     pilation is NP-hard [73], XLA deliberately searches
+alized.                                                   a restricted transformation space, leaving many op-
+                                                          timizations unexplored.
+                                                             Writing a specialized kernel by hand is therefore
+              G.    Lattice symmetry                      a practical approach. This strategy has already de-
+                                                          livered substantial performance gains in other com-
+   In conventional PEPS calculations, lattice symme-      putational communities, including machine learn-
+tries can be encoded at the tensor level by, for exam-    ing and lattice gauge theory. In machine learn-
+ple, requiring each tensor be rotationally-invariant      ing, FlashAttention [74] fuses and tiles the attention
+for rotational symmetry. Such sparse representa-          computation to avoid materializing the quadratic-
+tions, however, introduce irregular memory access         size attention matrix and reduce repeated reads and
+and many small operations, and therefore do not           writes to GPU high-bandwidth memory (HBM).
+make efficient use of GPUs. We instead keep every         FlashFormer [75] fuses the forward pass of a lan-
+PEPS tensor dense and impose the lattice symme-           guage model to reduce the overhead of launching
+try by identifying tensors at distant sites related by    many separate kernels. In lattice gauge theory,
+
+=== PAGE 7 ===
+                                                                                                                   7
+
+QUDA [76] deliberately performs additional arith-          tensors carry the sample index of Eq. 5, which is
+metic to reduce memory traffic, illustrating that          never contracted and is suppressed in the diagrams.
+a higher arithmetic cost can improve GPU perfor-              The optimal contraction path absorbs L, W1 , W2 ,
+mance when memory bandwidth is the bottleneck.             and R one at a time, producing the intermediates
+These examples illustrate how kernel-level control         I1 , I2 , and I3 :
+can expose optimizations that are difficult for an
+                                                                                        L
+array-level compiler to discover. However, develop-
+                                                                                  =
+ing a high-performance kernel requires a design tai-           I1
+lored to the problem, its runtime parameters, and                                                BE4[y 1]
+the target hardware—an investment of expert time
+                                                                                                   W1
+that is often impractical for small research groups.                              =
+                                                                    I2                 I1
+                                                                                                                 (26)
+     A.   AI-assisted optimization workflow                                                             W2
+                                                                                  =
+                                                                         I3                 I2
+   Recent advances in AI have changed the land-
+scape. An AI agent can now run a long-running,
+                                                                                                             R
+largely autonomous optimization loop—profiling a                         BE4[y]   =
+program, locating performance hotspots, generat-                                                 I3
+ing CUDA kernels, compiling and testing them, and
+refining them from measured performance—turning
+high-performance CUDA development from a spe-              The four steps cost D′3 D3 , D′2 D5 , D′2 D5 , and
+cialist’s long-term undertaking into a practical work-     D′3 D3 per sample, respectively. In JAX, Eq. 26
+flow for research codes. The loop identifies many          is executed as four separate batched matrix multi-
+bottlenecks in TNS-VMC and suggests correspond-            plications. Each intermediate has two open bMPS
+ing optimization opportunities. The following sub-         legs and three open PEPS legs, i.e., D′2 D3 entries
+sections discuss the optimizations possible with the       per sample, a factor of D more than BE4[y-1], and
+help of AI agents.                                         is written to HBM by one multiplication and read
+                                                           back by the next. For D = 8, D′ = 24, and
+                                                           Nb = 4096 in single precision, each intermediate
+                   B.   Kernel fusion                      occupies 4.8 GB, and the contraction moves about
+                                                           30 GB through HBM, whereas the operands and the
+                                                           result amount to only 1.5 GB. The arithmetic in-
+   Tensor contractions dominate the PEPS-VMC
+                                                           tensity is then about 14 flops per byte, well below
+subroutines of Sec. II. At the Python level, a con-
+                                                           the ratio of Tensor-Core throughput to HBM band-
+traction network such as Eqs. 9–13 is written as
+                                                           width, which is of order 102 flops per byte on current
+one jnp.einsum, for which opt einsum selects the
+                                                           data-center GPUs.
+sequence of pairwise contractions with the lowest
+                                                              For these dimensions, the input tensors occupy
+arithmetic cost. XLA fuses elementwise operations
+                                                           about 0.2 MB per sample in single precision, just
+into neighboring kernels, but each pairwise contrac-
+                                                           within the shared-memory limit of one thread block
+tion is lowered to a separate matrix-multiplication
+                                                           on an H200 (227 KB). Each intermediate, however,
+call, and its output is written to HBM before the
+                                                           occupies about 1.2 MB per sample and cannot be
+next one reads it. The cost model of opt einsum
+                                                           stored there in full. In the ideal limit in which a
+ignores this traffic, although most PEPS-VMC con-
+                                                           fused kernel reads each input once, produces and
+tractions are memory-bound.
+                                                           consumes intermediate tiles entirely on chip, and
+   We take the four-column bottom-environment re-
+                                                           writes only BE4[y] back to HBM, the traffic would
+currence of Eq. 10 as an example, which MCMC and
+                                                           fall to about 1.5 GB. At unchanged arithmetic cost,
+H loc need for the horizontal and diagonal hoppings
+                                                           this would increase the arithmetic intensity by a fac-
+of Eqs. 12 and 13:
+                                                           tor of twenty. Reaching this bound requires a tiling
+                                                           strategy that fits the input and intermediate data
+          BE4[y]         =                      y
+                                                    (25)
+                                                           needed at each step into shared memory and regis-
+                                                           ters without reloading inputs or recomputing inter-
+                                 BE4[y 1]
+                             L   W1 W2      R              mediates. Assigning one block per sample provides
+                                                           Nb independent thread blocks for the GPU to sched-
+where the thick and thin legs are bMPS bonds of            ule. Similar opportunities for fusion arise in the
+dimension D′ and PEPS bonds of dimension D, re-            three-column recurrence of Eq. 9, the hopping con-
+spectively. As for every contraction in Sec. II, all       tractions of Eqs. 11–13, the local-environment up-
+
+=== PAGE 8 ===
+                                                                                                                  8
+
+date of Eq. 7, and the successive stages of chol QR in       of p, are evaluated as a batched matrix multiplica-
+Eqs. 16 and 17. Whether a fused kernel outperforms           tion over both, with R shared by all values of p of
+a sequence of library calls depends on the shapes,           a sample, e.g., as D strided-batched calls over the
+since the library calls run large batched matrix mul-        samples, one for each value of p. Every call reads
+tiplications on Tensor Cores; the point is that fusion,      X in place and writes X̃ directly in its storage or-
+and the choice of which part of a chain to fuse, is          der. For D = 8, D′ = 24, and Nb = 4096 in single
+available only at the kernel level.                          precision, X occupies 75 MB; the batched product
+                                                             moves about 160 MB through HBM, whereas the
+                                                             two transpositions raise this to about 460 MB.
+                         C.   Memory layout                     The same freedom applies throughout. A matrix-
+                                                             multiplication library can read an operand as trans-
+   A pairwise contraction is executed as a matrix            posed or conjugated in place, so no copy is needed
+multiplication only after the contracted legs of each        whenever the contracted legs are already contiguous
+operand are made contiguous. XLA assigns the                 on either side. The output order of each contraction
+memory layouts of all intermediate tensors and in-           can be chosen such that the next contraction con-
+serts the tensor transpositions required between suc-        sumes it directly, and legs of dimension one can be
+cessive contractions. These layouts are not under            dropped by a free reshape. Bookkeeping operations,
+the control of the Python code: rewriting an einsum          such as reversing the site order of a boundary MPS
+in a different order or as explicit dot general calls        or swapping its two bond legs between sweeps, need
+compiles to the same program. In our JAX im-                 not move any data, since a kernel can read the orig-
+plementation of the boundary-MPS compression at              inal tensor with modified strides. When a permuta-
+D = 10, stand-alone transpositions take about 40%            tion is unavoidable, it can be folded into the loads or
+of the GPU time.                                             stores of the neighboring kernel, or performed with
+   At the kernel level, the layout becomes part of           vectorized loads and shared-memory tiles such that
+the design. We take as an example the absorption             both reading and writing are coalesced.
+of the R factor of Eq. 8 into the next bMPS tensor
+X, which occurs at every site of every sweep of the
+compression in Eq. 6:                                              D.    Data movement within a kernel
+             X                        R       X
+         a           u            a       d       u
+                              =                       (27)      Kernel fusion (Sec. IV B) can eliminate HBM traf-
+                                                             fic for intermediate tensors, leaving only the compul-
+                 p                            p
+                                                             sory reads of the operands and writes of the results
+                                                             in the ideal case. Within a kernel, the operands must
+Here d and u are the bMPS bonds of dimension                 still be brought from the HBM, through the caches,
+D′ to the lower and upper neighbors, p is the leg            to shared memory and registers, where the compute
+of dimension
+         ∑︁ D attached to the PEPS column, and               units take them, and this data movement, together
+X̃pau = d Rad Xpdu . The bMPS tensors are stored             with the instructions that issue the loads, rather
+with their legs in the order p, d, u, so the contracted      than the arithmetic itself, often limits the speed.
+leg d lies between the two open legs of X. A matrix          Fig. 2 sketches the GPU memory hierarchy involved.
+multiplication requires the contracted leg at one end        The tensors reside in the HBM, which is large but
+of each operand: at the array level, X is first trans-       far from the compute units. Loads from it, called
+posed to the order d, p, u, and the product, which           global loads, pass through an L2 cache shared by all
+comes out in the order a, p, u, is transposed back to        SMs and an L1 cache in each SM, and take from
+p, a, u. Both transpositions read and write a whole          tens of clock cycles, when served by the L1 cache, to
+bMPS tensor. In a kernel, the contraction is instead         several hundred, when they reach the HBM. Each
+organized around the storage order. For each value           streaming multiprocessor (SM) has on the order of
+of p, the block of X with legs d, u is a contiguous          100 KB of on-chip shared memory, which threads in
+D′ × D′ matrix, and Eq. 27 reduces to independent            a block can use to exchange data. The SM’s register
+matrix products,                                             file is shared across resident threads, but each thread
+             X                        R       X              has its own private set of registers. The Tensor-Core
+         a           u            a       d       u          instructions used here read their operands from reg-
+                              =                       (28)   isters. One such instruction, mma (matrix multiply-
+                 p                            p              accumulate), is issued jointly by a warp of 32 threads
+                                                             and multiplies two small matrix tiles, whose shapes
+where the black dot fixes the value of p. These              depend on the precision; for the FP16 operands of
+Nb D products, one for each sample and each value            the example below, it multiplies a 16×16 by a 16×8
+
+=== PAGE 9 ===
+                                                                                                                  9
+
+tile, i.e., performs 2048 multiply-additions. For this,
+                                                             TABLE II. Performance of the contraction of Eq. 29 on
+every thread must hold specific elements of the two
+                                                             one A100 GPU for the 512 samples per GPU of the
+tiles, called fragments, in its registers. Ideally, a ker-   production run, with complex64 operands, for the two
+nel issues little besides these mma instructions: each       kernels of Fig. 2. Times are means of 200 repetitions;
+operand tile is loaded once into shared memory and           the time of the specialized kernel includes 0.05 ms for
+reused from there by many mma instructions, so that          repacking W . The counts per mma, the Tensor-Core ac-
+well below one global load is needed per mma.                tivity, and the data read from HBM are measured with
+   How closely a kernel approaches this ideal depends        Nsight Compute.
+on how the operands are cut into tiles, how the tiles                                     Generic Specialized
+are distributed among the threads, and in which or-
+                                                                   Time                 1.6 ms       0.88 ms
+der the operands are stored, and the best choices
+                                                                   Instructions per mma      55            17
+depend on the shapes of the tensors. Since the lat-                Global loads per mma     1.9           0.7
+tice size, bond dimensions, and batch size are fixed               Tensor Cores busy      6.8%         13.4%
+during a calculation, a hand-written kernel lets the               Data read from HBM 425 MB         406 MB
+tiling, the register use, and the assignment of work
+to threads be designed for each shape configuration.
+   We take the Hubbard calculation of Sec. V A as            the instructions per mma from 55 to 17 and the global
+an example, in which the three-column recurrence of          loads from 1.9 to 0.7, doubles the fraction of time in
+Eq. 9 is evaluated in FP16 for the vertical hopping          which the Tensor Cores are busy, and nearly halves
+in H loc. Analogously to Eq. 26, the recurrence is           the time of this step, at the same HBM traffic and
+carried out as three pairwise contractions, the second       with bitwise identical results.
+of which absorbs W into the product I1 of BE3[y-1]              The specialized kernel is written for exactly these
+and L:                                                       dimensions: the size of the shared-memory tile, the
+       0
+                u               0
+                                        u                    number of warps per thread block, and the fragment
+                                                             order of W are all fixed by the 648 × 72 and 72 × 72
+                                            W
+                    r   =           l           r    (29)    shapes, and a different shape configuration requires
+           I2                  I1           d                its own version.
+
+
+With the legs α′ , β of I1 as rows and l, d as columns,                  E.   Fine-grained precision
+I1 is a D′2 × D2 matrix, and W , with rows l, d and
+columns r, u, is a D2 × D2 matrix. For D = 12 and               At the Python level, the precision belongs to the
+D′ = 36, the Z2 structure of Sec. III F splits both          array: the data type of a tensor determines how it
+matrices into two parity sectors, so that Eq. 29 con-        is stored and, together with a matrix-multiplication
+sists, for every sample, of two products of a 648 × 72       precision set for a scope or for the whole program,
+block of I1 and a 72 × 72 block of W . A generic ker-        how it is multiplied. Changing the precision of an
+nel for this step, Fig. 2(a), computes the address of        operand therefore requires a cast, which converts ev-
+every fragment element from its tensor indices and           ery element and writes the converted copy to HBM,
+loads the elements from global memory one by one,            from where the next operation reads it again. A
+without using the shared memory. For every mma, it           compiler can fuse the cast into a kernel that it gener-
+issues 54 further instructions, mostly integer arith-        ates itself, but not into the input of a library matrix
+metic for the addresses and conversions to FP16,             multiplication.
+among them 1.9 global loads [Fig. 2(c) and Table II],           In a hand-written kernel, the storage format and
+and the Tensor Cores are busy only 7% of the time.           the arithmetic precision are chosen separately. The
+The HBM bandwidth is not the bottleneck: each                kernel loads the operands in their storage format and
+operand is read from the HBM essentially once, and           converts them in registers: each FP32 number is
+the repeated loads are served by the caches. The             rounded to one FP16 number, and two such num-
+time is lost instead to issuing the helper instructions      bers are packed into one 32-bit register, the form in
+and to waiting for the cached data. The specialized          which the FP16 mma instructions of Sec. IV D take
+kernel, Fig. 2(b), stages a tile of the 648×72 block of      their inputs. Since Tensor Cores have no complex
+I1 once per thread block in shared memory, where all         arithmetic, the real and imaginary parts of complex
+warps of the block reuse it, and repacks W in HBM            operands are packed into separate registers, and ev-
+into the order in which its fragments are consumed,          ery complex tile product is carried out as four real
+so that the threads of a warp load their fragments           mma. The mma multiplies in FP16 and accumulates
+from consecutive addresses without computing any             in FP32, and the results are rounded to the output
+element addresses. As Table II shows, this reduces           format only when they are stored. For a complex64
+
+=== PAGE 10 ===
+                                                                                                                           10
+
+(a) generic kernel                                                      input and output, the specialized kernel of Table II
+                                           one SM (on chip)             takes 0.69 ms instead of 0.88 ms. Whether this pays
+     HBM                                                                off in a complete calculation depends on the oper-
+  + L2 cache element by                shared memory (unused)
+               element                                                  ations that produce and consume the tensor, which
+  I1: 648 × 72                                      mma                 must then read and write FP16 as well.
+                                     registers            Tensor Core
+                                                                           The precision can also vary within a kernel.
+   W: 72 × 72    1.9 loads         integer units:
+                 per mma             addresses                          Norms and scale factors can be accumulated in FP32
+                                                                        or FP64 while the contractions run in FP16, and
+(b) specialized kernel                                                  a single numerically sensitive product, such as the
+                                                                        Gram matrix X † X of Eq. 16, can be formed on
+     HBM                                   one SM (on chip)
+                 once per                                               FP64 Tensor Cores from single-precision input while
+  + L2 cache      block               shared memory: tile reused        the surrounding operations stay in single precision.
+  I1: 648 × 72                                      mma                 This granularity realizes the assignments of Table I
+                                     registers            Tensor Core   without conversions between kernels. Finally, the
+   W packed      0.7 loads                                              kernel design depends on the precision: the mma in-
+                 per mma           integer units
+                                                                        structions for FP64, TF32, and FP16 multiply tiles
+                                                                        of 8 × 4 by 4 × 8, 16 × 8 by 8 × 8, and 16 × 16 by
+(c) instructions issued per mma
+                                                                        16 × 8 elements, respectively, so the division of work
+    generic                                                        55
+                                                                        among threads must be retuned when the precision
+ specialized                  17                                        of a kernel changes.
+       ideal 1
+   mma global load           address computation, etc.
+                                                                              F.    Dynamic shapes and control flow
+FIG. 2. Data flow through the GPU memory hierarchy
+for the contraction of Eq. 29 in the Hubbard calculation                   JAX compiles static programs: the shape of every
+of Sec. V A, for one parity sector of one sample. (a)                   array is part of the signature of a compiled function,
+The generic kernel loads every element of both operands                 and the control flow cannot depend on the values
+from global memory, i.e., the HBM and its caches, into
+                                                                        of the data. As discussed in Sec. III E, the dynam-
+registers, computing its address on the integer units, and
+leaves the shared memory unused. (b) The specialized
+                                                                        ical reduced batch size Nr must therefore be buck-
+kernel loads a tile of I1 once per thread block into shared             eted and padded, and every new bucket triggers a
+memory, where it is reused by all warps of the block,                   recompilation. Compacting the active samples ad-
+and reads W , repacked in fragment order, with loads                    ditionally requires a gather that writes a copy of the
+from consecutive addresses. (c) Instructions issued per                 selected rows, whose cost can be comparable to the
+Tensor-Core instruction (mma, 2048 multiply-additions),                 work it saves. Similarly, a branch that depends on
+measured with Nsight Compute on an A100 GPU for the                     the sample, when vectorized over the batch, evalu-
+generic and the specialized kernel, of which 1.9 and 0.7                ates both sides for every sample.
+are global loads, compared with the ideal of one.                          A kernel, in contrast, handles both dynamically,
+                                                                        and the amount of work is an ordinary run-time ar-
+                                                                        gument. The buffers keep a static size, the number of
+operand, this reads 8 bytes per element, whereas the                    active samples is passed to the kernel, and the thread
+cast followed by the multiplication reads 8, writes 4,                  blocks beyond it exit immediately, so that no recom-
+and reads another 4 bytes; the number of conversions                    pilation occurs. The kernels can read the operands
+is the same in both cases.                                              of the active samples through an index list instead
+   Each element should nevertheless be converted                        of a gathered copy. Because each sample is han-
+only once. Data reused within a thread block are                        dled by its own thread block, a decision taken at run
+converted while being staged into shared memory, as                     time for one sample saves work only for that sample:
+the block of I1 in the example of Sec. IV D. Data read                  a hopping proposal between two equally occupied
+by many thread blocks are better converted once into                    sites exits early, and an iterative algorithm, such as
+a copy, which can at the same time be rearranged                        a repeated orthogonalization in chol QR, can test its
+into the order in which the kernel consumes it: the                     convergence and stop separately for each sample.
+block of W in the same example is read by all 41
+thread blocks of its sample and parity sector, and
+repacking it takes only 0.05 ms. Only at the ker-                              G.    Execution control on the host
+nel level can this choice be made separately for each
+operand. Storing a tensor in FP16 in the first place                      A JAX program is driven by Python, which dis-
+halves the bytes read once more: with packed FP16                       patches compiled XLA executables and leaves the
+
+=== PAGE 11 ===
+                                                                                                                              11
+
+scheduling of the GPU work to the XLA runtime.
+                                                                       TABLE III. Successive optimization stages for one com-
+Between executables, the GPU waits for the Python-
+                                                                       plete VMC update of the 8 × 8, D = 12 Hofstadter Hub-
+level work of the driver.                                              bard model on eight A100 GPUs. For M1–M6, wall times
+   A native driver compiles the whole VMC update,                      are measured without profiling: one warm-up update is
+including the loops over sweeps and RK stages, so                      followed by ten timed updates, of which the last nine are
+that no Python code runs between kernels. Inde-                        averaged. M0 is the published reference.
+pendent operations, such as the horizontal and di-
+                                                                         Optimization stage                    Time/update
+agonal hopping contractions, or the communication
+between GPUs and the next sampling sweep, can                            M0: Published JAX reference               47.06 s
+be placed on separate CUDA streams to execute                            M1: Optimized JAX                         21.00 s
+concurrently. The static sequence of kernels of an                       M2: Literal CUDA rewrite                 1771.23 s
+update can further be captured as a CUDA graph,                          M3: Layout and memory reuse               43.16 s
+which removes the launch overhead of its many small                      M4: Fusion and FP16 Tensor Cores           8.25 s
+kernels. In turn, a native driver must manage the                        M5: Active work and minSR                 5.69 s
+device memory itself: since allocating and releasing                     M6: Specialized/adaptive QR                5.33 s
+buffers on the device synchronizes the GPU with the
+host, temporary buffers are taken from a persistent
+pool, as the XLA runtime already does.                                 PEPS with bond dimension D = 12 and bound-
+                                                                       ary dimension D′ = 36, optimized using 4096 walk-
+                                                                       ers distributed over 8 NVIDIA A100 GPUs. Each
+                      V.    RESULTS                                    optimization step performs two Metropolis sweeps,
+                                                                       in the original and a rotated frame, evaluates the
+   We apply the practices of Secs. III and IV to                       local energy and log-derivatives for all 3.15 × 106
+three calculations: the ground-state optimization                      variational parameters, and updates the parameters
+of a fermionic Hofstadter Hubbard model on eight                       through a complex minSR solve distributed across
+A100 GPUs (Sec. V A), the real-time dynamics of                        the eight devices. In Ref. [51], this calculation, im-
+a bosonic fractional Chern insulator on two H200                       plemented in pure JAX, took 47 s per VMC step.
+GPUs (Sec. V B), and the ground state of the J1 -J2                       With the practices of Sec. III, the JAX imple-
+Heisenberg model (Sec. V C). We start from JAX im-                     mentation (M1) takes 21.00 s per update. M2 is
+plementations and optimize them in successive mile-                    a literal rewrite of M1 in CUDA C++. XLA already
+stones, each retaining the changes of the previous                     fuses operations and plans memory, whereas the lit-
+one, and check the resulting physical curves against                   eral rewrite allocates temporary buffers for individ-
+the reference calculations. In all cases, the wall time                ual contractions. M2 takes 1771.23 s per update,
+is broken down into the subroutines listed at the end                  although its GPU operations total only 116.52 s.
+of Sec. II, attributing each GPU kernel to the oper-                   The trace shows that the preparation threads spend
+ation that launched it.                                                nearly all their time inside device-memory allocation
+                                                                       and deallocation calls, including the waits within
+                                                                       those calls, which synchronize the GPU with the
+ A.   Ground state of the Hofstadter Hubbard                           host (Sec. IV G).
+                    model                                                 We then optimize the CUDA implementation in
+                                                                       stages, each retaining the changes of the previous
+   The fermionic benchmark is the half-filled                          one and each drawing on the techniques of Sec. IV.
+triangular-lattice Hofstadter Hubbard model of                         Table III summarizes the sequence and includes the
+Ref. [51],                                                             published JAX result (M0) for reference. AI-assisted
+                                                                       development facilitates the repeated implementation
+                   tij c†iσ cjσ + h.c. + U                             and profiling needed for these changes.
+           ∑︂                                ∑︂
+  H=−                                             n̄i↑ n̄i↓ ,   (30)
+          ⟨ij⟩,σ                             i                            M1 already uses mixed precision: sampling, envi-
+                                                                       ronment construction, and local-energy evaluation
+where ⟨ij⟩ denotes nearest-neighbor bonds of the tri-                  use complex single-precision tensors with a TF32
+angular lattice, n̄iσ = niσ − 12 , and the hopping am-                 matrix-multiplication policy. The master PEPS pa-
+plitudes tij have unit magnitude and Peierls phases                    rameters, QR arithmetic, and SR calculation re-
+that give a flux π/2 through each elementary tri-                      main in complex double precision. Environments are
+angle. We use an 8 × 8 lattice with open bound-                        shared between hopping and logarithmic-derivative
+aries, U = 13, and N↑ = N↓ = 32. Energies are                          evaluation. M2 preserves these choices, expressing
+total energies for the particle-hole-centered interac-                 the contractions and solves through GPU libraries.
+tion above. The variational ansatz is a fermionic                         M3 reduces data movement and memory-
+
+=== PAGE 12 ===
+                                                                                                                 12
+
+management overhead. Fixed tensor layouts al-
+                                                                                      This work (5.33 s/step)
+low simpler address calculations (Sec. IV C), while         −232.6
+                                                                                      Ref. [51] (47 s/step)
+a retained memory pool replaces repeated syn-
+chronous allocation and release of temporary buffers
+(Sec. IV G). Library handles and workspaces are also        −232.7
+reused. The update time falls to 43.16 s.
+
+
+
+
+                                                        E
+   M4 fuses successive contractions (Sec. IV B)
+and reuses operands within Tensor Core kernels              −232.8
+(Sec. IV D). Local-energy and shared logarithmic-
+derivative contractions use FP16 operands with
+FP32 accumulation and compact intermediate stor-            −232.9
+age (Sec. IV E). The master parameters, QR arith-
+metic, and SR solve retain complex double precision.            1000       5000            10000              15000
+Horizontal and diagonal hopping contractions run                              Optimization step
+concurrently on separate CUDA streams. Together,
+these changes reduce the update time to 8.25 s.         FIG. 3. Real total energy E during the PEPS optimiza-
+   M5 skips unnecessary work. Hopping contractions      tion of the 8 × 8, D = 12 Hofstadter Hubbard model in
+process only walkers whose occupations permit the       this work. The blue curve is a trailing 100-update mean.
+hop (Secs. III E and IV F), and unused environment      The dashed line is the central value of the published
+scans are omitted. The minSR calculation exploits       PEPS energy −232.91(1) from Supplementary Table S1
+the physical-sector structure of Sec. III B and Her-    of Ref. [51]. The wall time per update of this work is
+mitian symmetry, with the work distributed across       that of the final implementation in Table III.
+GPUs. These changes reduce the update time to
+5.69 s.
+   M6 specializes Cholesky–QR to the fixed matrix       additional time-dependent flux is threaded through
+shapes and uses adaptive orthogonalization, which       the central plaquette via Peierls phases on the hop-
+decides for each sample whether a second pass is        ping terms and increased linearly from 0 to 2π over
+needed (Sec. IV F), while retaining complex double-     a period Tflux = 10. The hyperparameters of the
+precision internal arithmetic. The QR time per          calculation are listed in Table V. At each RK stage,
+SL env scan decreases from 0.078 s to 0.025 s. The      the walkers undergo the listed number of sampling
+complete update takes 5.33 s, which still lags but      sweeps, discarding the burn-in sweeps, and the re-
+is now close to the wall time of 3.6 s reported in      maining configurations are used to evaluate the local
+Ref. [51] for the NQS fermion method [52].              energy H loc and the log-derivatives SL O; the RK
+   Figure 3 shows the energy evolution during the       update is then obtained by solving the minSR equa-
+low-precision PEPS optimization. The real total         tion.
+energy is E = −232.9088 ± 0.0096, in agreement
+                                                           For each milestone, we measure the median wall
+with the published PEPS reference −232.91(1) in
+                                                        time of four RK4 updates on two NVIDIA H200
+Ref. [51].
+                                                        GPUs after four burn-in sweeps and one warm-up
+                                                        update. For M0, we rerun the calculation of Ref. [42]
+B.   Real-time dynamics of a bosonic fractional
+                                                        with the original code and settings (Table V). The
+                Chern insulator                         rerun takes 204.10 s per RK4 update, consistent with
+                                                        the 207 s reported for the same hardware. All later
+                                                        milestones use two-column sampling and local en-
+  We next consider the real-time dynamics of the        ergy, complex64 storage with TF32 matrix multipli-
+12 × 12 bosonic fractional Chern insulator studied in   cation, and complex128 Cholesky–QR and minSR.
+Ref. [42]. The system is described by the hard-core     With the GPU infrastructure of Sec. III, including
+bosonic Hofstadter Hamiltonian                          the parallel initialization of the random bMPS and
+             H0 = −
+                      ∑︂
+                          tij b†i bj + h.c.,     (31)   the right-to-left burn-in sweep, the JAX implemen-
+                                                        tation (M1) takes 51.95 s per update, already 3.93×
+                     ⟨i,j⟩
+                                                        faster than M0.
+where the hopping amplitudes tij have unit magni-          Starting from M1, we rewrite the calculation in
+tude and phases chosen such that a flux ϕ = π/2         native CUDA C++ and optimize it in seven mile-
+threads each plaquette, and the on-site occupations     stones: a literal translation (M2) followed by six
+are restricted to ni = 0, 1. The calculation uses 15    rounds, each adding one kind of optimization on top
+bosons, chosen to approximate a bulk density of 1/8     of the previous one. Table VI gives the wall time
+on the finite lattice. To probe charge pumping, an      of each milestone and its breakdown into the opera-
+
+=== PAGE 13 ===
+                                                                                                                  13
+
+
+
+
+TABLE IV. GPU-time breakdown of one VMC update of the 8 × 8, D = 12 Hofstadter Hubbard model on eight A100
+GPUs for the stages of Table III. Group rows give the GPU time per call in seconds and the count gives the number of
+calls per update: three SL env right-environment scans and two one-column MCMC sweeps that propose only vertical
+hops. Each kernel is attributed to the innermost operation that launched it, and the time of kernels overlapping on
+different streams is divided equally among them. In M0, the three hopping rows split the time of one combined pass
+in proportion to the numbers of terms; from M1 on, the log-derivatives are formed in the vertical-hopping pass. minSR
+is taken from the slowest GPU, and the other groups are averaged over the GPUs. Others is the wall time minus the
+count-weighted GPU times. A dash denotes a value within 0.001 s of the last value shown to its left.
+Operation                      Count         M0          M1           M2          M3        M4         M5        M6
+                                         Ref. [51]      JAX         CUDA        Traffic   Fusion    Active        QR
+
+SL env                              3      1.674      0.643        7.174       3.314      0.934     0.479      0.400
+  TE3/BE3 (9)                               0.870      0.321        4.040       1.847      0.417     0.194          –
+  chol QR (16, 17)                          0.080      0.078        0.154       0.125          –     0.078      0.025
+  local env (7)                             0.471      0.119        2.679       1.226      0.274     0.135          –
+  Random initialization                     0.012      0.001        0.007       0.005      0.013     0.008          –
+  Initial canonicalization                  0.054      0.050        0.131       0.076          –     0.047      0.020
+  Others                                    0.188      0.074        0.164       0.034      0.027     0.016          –
+MCMC                                2      3.784      1.973        9.151       4.124      0.838     0.759      0.683
+  LE updates (6)                            1.557      0.572        4.295       1.975      0.460         –      0.384
+  TE3/BE3 (9)                               0.408      0.331        1.593       0.675      0.126     0.128          –
+  Hopping proposals (11)                    0.929      0.650        3.262       1.474      0.252     0.170          –
+  Physical slicing                          0.731      0.110        0.000           –          –         –          –
+  Others                                    0.159      0.310        0.000           –          –         –          –
+H loc + SL O                        1    32.035      12.782       76.218      24.127      3.005     2.342          –
+  TE3/BE3 (9)                              0.646       0.092        1.570       0.675      0.127     0.129         –
+  TE4/BE4 (10)                             4.347       3.154       17.762       5.392      0.627     0.673     0.676
+  Vertical hopping (11)                    9.222       0.438        3.268       1.640      0.246     0.164         –
+  Horizontal hopping (12)                  9.222       2.907       17.625       5.375      0.628     0.423         –
+  Diagonal hopping (13)                    8.070       5.808       35.180      10.698      1.211     0.778     0.775
+  hole (15)                                0.483       0.100        0.775       0.345      0.165     0.172         –
+  Physical slicing                                     0.136        0.000           –          –         –         –
+  Others                                   0.044       0.145        0.037       0.001          –     0.003         –
+minSR                               1      2.035      1.887        0.477       0.440      0.433     0.178      0.194
+  get T (4)                                 1.360      1.357        0.363       0.336      0.334     0.132      0.130
+  Cholesky factorization (4)                0.006          –            –           –          –         –          –
+  Triangular solve (4)                      0.001          –            –           –          –         –          –
+  O† projection (4)                         0.003      0.000        0.007           –          –         –          –
+  GPU communication                         0.455      0.450        0.098       0.088      0.082     0.030      0.049
+  Others                                    0.211      0.073        0.001           –          –         –          –
+Others (per update)                 1       0.40        0.45      1654.71        0.40       0.34      0.21      0.23
+Complete VMC update                 1      47.06      21.00      1771.23       43.16       8.25      5.69       5.33
+
+=== PAGE 14 ===
+                                                                                                                                                    14
+
+                                                                                               eral translation materializes every intermediate ten-
+TABLE V. Hyperparameters of the real-time dynamics
+                                                                                               sor and launches every small operation separately.
+calculation in Ref. [42] and in this work. A dash indicates
+the same value as in Ref. [42].                                                                   M3 removes data movement without changing any
+                                                                                               arithmetic. Tensor permutations use exact 32-bit in-
+                                                   Ref. [42]                This work
+                                                                                               teger indexing and shared-memory tiled transposes,
+                    Size                            12 × 12                    –               and the Cholesky–QR kernel packs its triangular fac-
+                    Boson number                       15                      –               tors to use less shared memory. Operands are passed
+                    D                                   4                      –               to cuBLAS as transposed or conjugated views in-
+                    D′                                 24                      –               stead of being copied, permutations of unit axes be-
+                    ∆t                               0.01                      –
+                                                                                               come free reshapes, and the contraction that absorbs
+                    Batch size                       2048                      –
+                    MC sweeps                          11                      –
+                                                                                               the R factor of Eq. 8 into the next boundary tensor is
+                    MC burn                            1                       –               done as the batched matrix multiplication of Eq. 28,
+                    RK order                            4                      –               without input and output permutations (Sec. IV C).
+                    Data type                     complex128                complex64          The projected column tensors W are built once per
+                    bMPS sweeps                         6                      2               gradient and reused, the hole contractions of Eq. 14
+                                                                                               write directly into O, and inversions after the final
+                                                                                               compression sweep, whose results are never used, are
+                  −39.6       (a)
+                                                                                               skipped. This reduces the update time to 55.60 s,
+                                    This work (25.7 s/step)                                    a 2.18× gain that roughly halves all three tensor-
+                  −39.8
+                                                                                               network phases.
+Energy
+
+
+
+
+                                    Ref. [42] (207 s/step)
+                  −40.0                                                                           M4 fuses chains of contractions into single ker-
+                  −40.2                                                                        nels that keep their intermediate tensors in shared
+                                                                                               memory (Sec. IV B). This covers the normalization,
+                  −40.4
+                                                                                               the bulk TE3/BE3 and local-environment chains
+                          0            2            4                   6           8     10
+                                                              t                                of Eqs. 9 and 7, their boundary counterparts, and
+                                                                                               the middle contractions of the four-column chain of
+                                    site (6, 0)                             site (5, 5)        Eq. 10. The arithmetic remains FP32 on ordinary
+                   0.15       (b)
+                                                             0.10                              CUDA cores. M4 takes 48.13 s and is the first mile-
+                   0.10                                                                        stone faster than M1.
+                                                             0.05
+                   0.05                                                                           M5 specializes Cholesky–QR, which dominates
+   Site density
+
+
+
+
+                                                                                               the boundary-MPS compression. Fixed-shape ker-
+                                    site (5, 6)                             site (6, 5)        nels handle the 96 × 24 matrices in the bulk and the
+                  0.125                                                                        64 × 24, 96 × 16, and 64 × 16 matrices at the bound-
+                  0.100                                      0.15                              aries, with triangular solves held in registers and per-
+                  0.075
+                                                                                               formed in eight-column blocks. The matrix X † X of
+                                                             0.10                              Eq. 16 is formed on FP64 Tensor Cores (Sec. IV E),
+                          0             5               10          0           5         10
+                                           t                                    t              and the normalization and the reversal of Q are ab-
+                                                                                               sorbed into the QR kernel. Both QR passes are in
+                                                                                               complex128, and the second pass is run only for the
+FIG. 4. Real-time dynamics of the 12×12, D = 4 bosonic
+fractional Chern insulator in a hard-core bosonic Hofs-                                        samples that need it[77]. Because each sample is
+tadter model. (a) Energy and (b) densities at sites (6, 0),                                    handled by its own thread block, a skipped pass is
+(5, 5), (5, 6), and (6, 5) obtained in this work (blue) and                                    work that is actually saved (Sec. IV F). The gain,
+in Ref. [42] (red). This work uses the final implementa-                                       to 40.88 s, appears in MCMC and SL env, where the
+tion M8 of Table VI.                                                                           compression is performed.
+                                                                                                  M6 moves the fused environment kernels of M4
+                                                                                               onto TF32 Tensor Cores, using mma instructions that
+tions of Sec. II. All milestones reproduce the energy                                          multiply 16 × 8 by 8 × 8 tiles (Sec. IV D). Their
+trajectory of M1 within the Monte Carlo error. M2                                              complex64 inputs carry FP32 precision, and TF32
+is a literal translation of M1. Every contraction is                                           inputs with FP32 accumulation match the precision
+a cuBLAS call, tensor permutations use a generic                                               of the cuBLAS calls already used since M1. As noted
+kernel that decodes each index by 64-bit division                                              in Sec. IV E, the block tiling must be adapted to the
+and remainder, Cholesky–QR uses a generic kernel,                                              wider TF32 tile: each thread block computes 12 of
+all hopping terms are evaluated on the full batch,                                             the 24 output slices of the boundary bond, instead
+and the minSR matrix is dense. M2 takes 121.13 s                                               of the 4 that suit FP64 Tensor Cores. This reduces
+and is 2.3× slower than M1, because XLA already                                                the update time to 34.14 s, with the gain spread over
+fuses operations and plans memory, whereas the lit-                                            all three environment-building phases.
+
+=== PAGE 15 ===
+                                                                                                                   15
+
+
+TABLE VI. Wall times for 12 × 12, D = 4 Hofstadter dynamics on two H200 GPUs. Counts are per RK4 update;
+times are mean GPU seconds per call in one warm RK stage, averaged over GPUs except for minSR (slower GPU). The
+last two rows give the residual and the median wall time over four updates, in seconds. The 44 SL env calls include
+40 measurement scans and one rebuild per stage, at MCMC startup in M0 and during reverse burn-in thereafter.
+M0 and M1 use JAX name scopes for attribution and include XLA collectives in minSR communication. In M0,
+LE updates include three-column MCMC environments, and shared hopping times are split by term count. A dash
+denotes a value within 0.001 s of the last value shown to its left.
+Operation                      Count    M0      M1        M2         M3        M4       M5      M6      M7      M8
+                                       Rerun   JAX     CUDA         Traffic   Fusion    QR     TF32    Zeros   Tuning
+
+SL env                            44   1.117   0.207   0.449        0.225     0.212    0.131   0.093    –      0.087
+  TE3/BE3 (9)                          0.276   0.054   0.174        0.067     0.057      –     0.035    –      0.033
+  chol QR (16, 17)                     0.502   0.065   0.084        0.070       –      0.017     –      –        –
+  local env (7)                        0.187   0.038   0.116        0.042       –        –     0.027    –      0.023
+  Initial canonicalization             0.092   0.031   0.051        0.037       –      0.009     –      –        –
+  Others                               0.059   0.018   0.024        0.007       –      0.004     –      –        –
+MCMC                              44   1.891   0.502   1.317        0.579     0.490    0.408   0.331   0.277   0.234
+  LE updates (6)                       0.972   0.201   0.449        0.224     0.212    0.131   0.093     –     0.087
+  TE3/BE3 (9)                                  0.034   0.110        0.043     0.035      –     0.023     –       –
+  TE4/BE4 (10)                         0.294   0.134   0.432        0.177     0.137      –     0.125     –     0.090
+  Vertical hopping (11)                0.297   0.028   0.108        0.042     0.033      –     0.023   0.009     –
+  Horizontal hopping (12)              0.299   0.072   0.215        0.088     0.069      –     0.063   0.022     –
+  Others                               0.029   0.032   0.003          –         –        –       –       –       –
+H loc + SL O                      40   1.022   0.303   0.916        0.371     0.295     –      0.255   0.200   0.163
+  TE3/BE3 (9)                          0.070   0.029   0.110        0.043     0.035     –      0.024     –       –
+  TE4/BE4 (10)                         0.298   0.127   0.432        0.177     0.137     –      0.125     –     0.090
+  Vertical hopping (11)                0.302   0.035   0.108        0.042     0.033     –      0.023   0.009     –
+  Horizontal hopping (12)              0.304   0.072   0.215        0.088     0.069     –      0.063   0.022     –
+  hole (15)                            0.033   0.012   0.049        0.019       –       –        –       –       –
+  Others                               0.015   0.028   0.002          –         –       –        –       –       –
+minSR                              4   3.092   1.253   1.136        1.133       –      1.109   1.139   0.938   0.944
+  get T (4)                            2.648   0.685   0.766        0.772     0.782    0.778   0.783   0.620   0.629
+  Cholesky factorization (4)           0.281   0.298   0.301          –       0.282    0.276   0.289   0.263   0.260
+  Triangular solve (4)                 0.006     –       –            –         –        –       –       –       –
+  GPU communication                    0.092   0.197   0.051        0.040     0.052    0.036   0.048   0.037     –
+  Others                               0.064   0.069   0.013          –         –        –       –       –       –
+Others (per RK4 update)            1   18.52   3.63       2.24       0.88     0.90     0.93    0.73    1.10    1.20
+Complete RK4 update                1 204.10    51.95   121.13       55.60     48.13    40.88   34.14   29.19   25.65
+
+
+   M7 skips hopping proposals between equally oc-                a speedup of 2.03× over the JAX implementation
+cupied sites. In both H loc and MCMC, the fused                  M1 and 7.96× over the rerun M0. The speedup over
+kernels read active sample indices directly and ac-              the published 207 s [42] is 8.1×.
+cept the reduced batch size Nr at run time, avoiding
+gathers and recompilation (Secs. III E and IV F). To
+form the minSR matrix, M7 uses the small-o struc-
+ture of Sec. III B: at each site, only samples occu-               Table VI shows where each round saves time:
+pying a given physical slice contribute to that slice’s          Cholesky–QR and initial canonicalization in M5, en-
+matrix product. M7 takes 29.19 s.                                vironment contractions in M6, hopping and get T in
+                                                                 M7, and TE4/BE4 contractions in M8.
+   M8 tunes the kernels without changing the algo-
+rithm or precision. It rearranges shared-memory lay-
+outs to avoid bank conflicts in TF32 kernels, spe-
+cializes the middle contractions of the four-column                 Using the final implementation, we evolve the
+chain, reuses reciprocals during normalization, and              state to t = 10, completing one flux-insertion cycle
+skips sample selection for sites where almost all sam-           with 1000 RK4 updates. The reduced single preci-
+ples contribute to the minSR matrix. The final im-               sion does not affect the accuracy of the PEPS-tVMC
+plementation completes one RK4 update in 25.65 s,                simulation, as shown in Fig. 4.
+
+=== PAGE 16 ===
+                                                                                                                        16
+
+
+TABLE VII. GPU-time breakdown of one VMC update of the 8×8, D = 8 J1 -J2 Heisenberg model (J1 = 1, J2 = 0.5)
+on one H200 GPU for the milestones M0–M9 of Sec. V C, with the parameters given there. M0 is pure JAX and M1
+a literal CUDA translation. Group and sub-operation rows give the GPU time per call in seconds, and the count
+gives the number of calls per update. The three SL env scans include the two right-environment rebuilds inside
+MCMC and the measurement rebuild, which are excluded from the two one-column MCMC passes (rotated and
+original frames). Hopping proposals cover the horizontal and vertical bonds through these two frames. LE updates
+contain their complete boundary-MPS compressions, and SL O is extracted from the local-energy pass. Each kernel is
+attributed exclusively to the innermost operation that launched it (NVTX ranges for CUDA, named scopes for JAX).
+Each column profiles the second update from a common initial state; the complete update is the unprofiled median
+of updates two to four. The residual is the wall time minus the GPU group totals and can be negative because the
+two are measured separately. A dash denotes a value within 0.001 s of the last value shown to its left.
+Operation                      Count    M0      M1       M2       M3      M4       M5      M6      M7       M8      M9
+                                       JAX     CUDA     Layout    TC      QR     Sampler Dataflow Tuning   Final   Exec.
+SL env                             3   0.376   1.062    0.659    0.289   0.168   0.141    0.119   0.100    0.097   0.093
+  TE3/BE3 (9)                          0.135   0.526    0.237    0.074   0.058   0.054    0.046   0.041      –     0.038
+  chol QR (16, 17)                     0.082   0.089      –      0.085   0.029     –      0.025   0.018      –       –
+  local env (7)                        0.088   0.334    0.231    0.047   0.032     –        –     0.027      –     0.025
+  Random initialization                0.002     –        –        –       –       –        –       –      0.000     –
+  Initial canonicalization             0.041   0.086    0.074      –     0.040   0.019    0.012   0.009      –       –
+  Others                               0.028   0.025      –      0.008     –     0.006    0.003     –        –       –
+MCMC                               2   0.528   1.702    0.959    0.399   0.256   0.200    0.171   0.147    0.144   0.138
+  LE updates (6)                       0.359   1.073    0.662    0.293   0.172   0.142    0.119   0.100    0.098   0.093
+  TE3/BE3 (9)                          0.079   0.316    0.145    0.055   0.044   0.034    0.031   0.028    0.027     –
+  Hopping proposals (11)               0.060   0.312    0.151    0.051   0.040   0.023    0.021   0.019      –       –
+  Others                               0.030   0.000      –        –       –       –        –       –        –       –
+H loc                              1   0.882   9.322    6.652    0.655   0.653   0.457    0.453   0.370    0.354   0.352
+  TE3/BE3 (9)                          0.036   0.199    0.128    0.040     –     0.014      –       –        –       –
+  TE4/BE4 (10)                         0.273   3.243    2.325    0.189     –     0.186    0.185   0.151    0.136     –
+  Vertical hopping (11)                0.035   0.602    0.411    0.140   0.139   0.036      –     0.030    0.029     –
+  Horizontal hopping (12)              0.150   1.615    1.156    0.082     –     0.058      –     0.036      –       –
+  Diagonal hopping (13)                0.348   3.657    2.627    0.197     –     0.161      –     0.139      –       –
+  Others                               0.040   0.006      –        –       –     0.001      –       –        –       –
+SL O                               1   0.015   0.203    0.120    0.072    –        –      0.013     –       –       –
+  hole (15)                            0.015   0.203    0.120    0.072    –        –      0.013     –       –       –
+minSR                              1   0.090   0.059      –        –      –        –        –     0.039    0.037   0.032
+  Oθ assembly                          0.043   0.009      –      0.010    –        –        –       –      0.008   0.003
+  get T (4)                            0.042     –        –        –      –        –        –     0.021      –       –
+  Cholesky factorization (4)           0.002   0.004      –        –      –        –        –       –        –       –
+  Triangular solve (4)                 0.001     –        –        –      –        –        –       –        –       –
+  Backprojection (4)                   0.003     –        –        –      –        –        –       –        –       –
+Residual (per update)              1   0.073   −0.344   0.097    0.033   0.017    0.011   0.015   0.017    0.014   0.018
+Complete VMC update                1   3.24    15.83    10.82    2.48    1.82     1.42    1.24     1.03    1.00    0.97
+
+
+
+C.    Ground state of the J1 -J2 Heisenberg model                 is lower than the earlier D = 8 TNS-VMC result of
+                                                                  −30.95872 [54]. This improvement may partly result
+                                                                  from our use of a larger number of Monte Carlo sam-
+   We finally consider the ground state of the square-            ples. Sharing parameters under C4 symmetry also
+lattice J1 -J2 Heisenberg model with open boundary                combines derivative contributions from symmetry-
+conditions (OBC) at J1 = 1 and J2 = 0.5. Fig-                     related sites and may improve the optimization land-
+ure 5(a) and (b) show the results for the 8 × 8 and               scape. The choice of optimizer may also contribute
+16 × 16 systems, respectively. In both calculations,              to the improvement: we use SR, whereas the previ-
+the boundary-MPS bond dimension is D′ = 3D, the                   ous calculation used sign-based gradient descent.
+PEPS has C4 symmetry imposed by parameter shar-
+ing (Sec. III), and each optimization step uses 4096                In the 8 × 8, D = 8 production run, one update
+samples. The 8×8, D = 8 curve is a complete 15000-                of M9 takes 0.98 s (median over all updates after
+update run of the final implementation M9 from a                  the first; the mean and the median of the last 1000
+random uniform initial state. Its mean energy over                updates are also 0.98 s), 3.9× faster than the 3.8 s
+the last 1000 updates is −30.96683, close to the value            per update of the earlier JAX run. As discussed
+−30.96716 of our earlier JAX run; the two runs differ             in Sec. III E, the JAX run recompiles for every new
+in their random numbers, initial boundary MPS, and                reduced batch size; native CUDA handles this data-
+local-energy precision, so their curves agree only ap-            dependent work without recompilation (Sec. IV F).
+proximately. For the 8 × 8 lattice, our D = 8 energy                Table VII breaks down one update for each mile-
+
+=== PAGE 17 ===
+                                                                                                                17
+
+
+TABLE VIII. GPU-time breakdown of one 8 × 8, D = 8 J1 -J2 update, with the parameters, counts, and units of
+Table VII. The first four columns use M9, with GEMMul8 [68] emulating FP64 for get T on the RTX PRO 6000 and
+H800 (Sec. III D). The BW1000 uses an independent HIP C++ port and the V100s use a Volta backend with a sharded
+batch. In H loc, compare TE3/BE3 and vertical hopping as a sum: M9 counts the bottom-environment recurrence in
+vertical hopping, whereas HIP and the JAX baseline in Table VII count it in TE3/BE3.
+Operation                      Count   H200    PRO6000   H800    A100     BW1000   V100 ×1   V100 ×4   V100 ×8
+SL env                             3   0.093    0.119    0.155   0.204     0.256    0.618     0.165     0.091
+  TE3/BE3 (9)                          0.038    0.038    0.050   0.085     0.070    0.286     0.075     0.041
+  chol QR (16, 17)                     0.018    0.034    0.043   0.034     0.056    0.084     0.024     0.014
+  local env (7)                        0.025    0.027    0.033   0.061     0.055    0.190     0.050     0.028
+  Random initialization                                                    0.005
+  Initial canonicalization             0.009    0.017    0.024    0.018    0.051     0.041    0.011     0.006
+  Others                               0.003    0.003    0.005    0.007    0.019     0.017    0.005     0.002
+MCMC                               2   0.138    0.163    0.217   0.283     0.345    0.894     0.241     0.134
+  LE updates (6)                       0.093    0.120    0.156   0.193     0.257    0.620     0.165     0.091
+  TE3/BE3 (9)                          0.026    0.025    0.035   0.052     0.055    0.163     0.044     0.024
+  Hopping proposals (11)               0.019    0.018    0.026   0.037     0.032    0.111     0.031     0.018
+  Others                                                         0.001     0.001
+H loc                              1   0.352    0.266    0.469   0.605     0.705    1.662     0.438     0.244
+  TE3/BE3 (9)                          0.012    0.012    0.016   0.021     0.056    0.065     0.017     0.010
+  TE4/BE4 (10)                         0.135    0.103    0.182   0.231     0.285    0.656     0.167     0.090
+  Vertical hopping (11)                0.029    0.031    0.038   0.051     0.029    0.140     0.039     0.022
+  Horizontal hopping (12)              0.036    0.025    0.048   0.062     0.073    0.162     0.044     0.025
+  Diagonal hopping (13)                0.139    0.096    0.185   0.238     0.260    0.637     0.170     0.096
+  Others                               0.001    0.001    0.001   0.001     0.002    0.001     0.001
+SL O                               1   0.013    0.017    0.017   0.024     0.034    0.076     0.020     0.011
+  hole (15)                            0.013    0.017    0.017   0.024     0.034    0.076     0.020     0.011
+minSR                              1   0.032    0.088    0.083   0.092     0.118    0.352     0.071     0.040
+  Oθ assembly                          0.003    0.007    0.007   0.005     0.005    0.008     0.007     0.004
+  get T (4)                            0.021    0.032    0.022   0.073     0.077    0.321     0.050     0.024
+  Cholesky factorization (4)           0.004    0.027    0.047   0.007     0.021    0.010     0.010     0.010
+  Triangular solve (4)                 0.001    0.001    0.001   0.001     0.001    0.001     0.001     0.001
+  Backprojection (4)                   0.002    0.021    0.006   0.006     0.013    0.012     0.003     0.002
+NCCL communication                 1                                                          0.012     0.010
+ AllReduce                                                                                    0.008     0.005
+ SendRecv                                                                                     0.004     0.005
+Residual (per update)              1   0.018    0.018    0.018   −0.031    0.017     0.000    0.006     0.011
+Complete VMC update                1   0.97     1.07     1.49     1.87     2.33      5.73     1.52      0.86
+
+
+
+stone M0–M9 on one H200 GPU. These timings                 and TF32 kernels (Secs. IV D and IV E, 1.82 s),
+are short benchmarks from a common initial state,          and M5 skips walkers for which a hop is not al-
+separate from the production runs above, which is          lowed (Sec. IV F) and initializes the random bound-
+why M9 takes 0.97 s and M0, the JAX implemen-              ary MPS in parallel (1.42 s). M6–M9 are further
+tation, 3.24 s here. All milestones use D′ = 24,           kernel fusion and tuning, including fused hole con-
+Nb = 4096, four burn-in sweeps at the start and none       tractions of Eq. 15 and a minSR matrix formed only
+per update, two boundary-MPS sweeps, two-column            on one triangle, and bring the update to 1.24, 1.03,
+local energy, one-column sampling, C4 -symmetric           1.00, and 0.97 s.
+minSR with a regularization of 0.01, and ∆t = 0.05.
+Sampling comprises two one-column passes in the              The native loop is dominated by GPU work. The
+rotated and original frames. The boundary-MPS              three SL env scans include both right-environment
+compression and sampling use FP32 storage and              rebuilds inside MCMC and the measurement re-
+TF32 contractions, the local energy uses FP16, and         build; these are excluded from the two MCMC calls.
+both Cholesky–QR passes and minSR remain FP64.             LE updates retain their complete boundary-MPS
+M1 is a literal translation into CUDA library calls        compressions, and SL O is extracted from the en-
+and is slower than M0 (15.83 versus 3.24 s), be-           ergy pass without a second derivative scan. Ta-
+cause of its intermediate transpositions and sepa-         ble VIII compares the same update across six ac-
+rate matrix products. M2 reduces data movement             celerator models. We run M9 on the H200, RTX
+(Sec. IV C, 10.82 s), and M3 fuses the chains of en-       PRO 6000, H800, and A100, and an independent
+vironment contractions on FP16 and TF32 Tensor             HIP C++ port on the Hygon BW1000. The H200
+Cores (Sec. IV B), the largest single gain, to 2.48 s.     column reproduces the M9 timings in Table VII. On
+M4 tunes the operand loads and tiles of the QR             the V100, a separate Volta backend distributes the
+                                                           batch across cards. Relative to one V100, we obtain
+
+=== PAGE 18 ===
+                                                                                                                    18
+
+   −30.958                                                        kernels, fine-grained precision, dynamic shapes, and
+                 (a) 8 × 8             D = 8 (0.98 s)             execution control on the host.
+   −30.960                             D = 10 (3.52 s)               These practices bring PEPS-VMC close to neural
+                                       Ref. [54], D = 8
+                                                                  quantum states in wall time at the studied system
+   −30.962
+                                                                  sizes. For the 8 × 8 Hofstadter Hubbard model, the
+ E
+
+
+
+
+   −30.964
+                                                                  time per VMC step decreases from 47 s to 5.33 s
+                                                                  on eight A100 GPUs, close to the 3.6 s of the NQS
+   −30.966                                                        fermion method [52] on the same hardware. For the
+                                                                  real-time dynamics of the 12 × 12 bosonic fractional
+   −30.968                                                        Chern insulator, the time per RK4 update decreases
+   −125.52                                                        from 207 s to 25.7 s on two H200 GPUs, without af-
+                                                                  fecting the accuracy of the dynamics. For the J1 -J2
+   −125.54
+                 (b) 16 × 16       D = 8 (2.2 s × 4)              model with J2 = 0.5 and open boundaries, one VMC
+                                   D = 10 (8.11 s × 4)
+                                   Ref. [54], D = 8               step takes 0.98 s on one H200 GPU for 8×8 and 2.2 s
+                                                                  on four for 16 × 16, and the 8 × 8 energy at D = 8 is
+   −125.56
+ E
+
+
+
+
+                                                                  lower than the earlier D = 8 TNS-VMC result [54].
+                                                                  At fixed bond dimensions, sample size, and number
+   −125.58                                                        of sweeps, the cost of a PEPS-VMC update scales as
+                                                                  O(N ) with the number of sites, compared with the
+   −125.60
+                                                                  superlinear scaling of several widely used NQS archi-
+             0          5000          10000               15000   tectures. With improved GPU utilization, we expect
+                         Optimization step                        this scaling advantage and the stability of real-time
+                                                                  evolution [42] to become increasingly important in
+                                                                  larger calculations.
+FIG. 5. Ground-state optimization of the J1 -J2 Heisen-
+berg model with J1 = 1 and J2 = 0.5 and open bound-                  The milestones also show where the gains come
+aries. Total energy E (100-step running mean) for (a)             from. A literal CUDA translation of an optimized
+8 × 8 and (b) 16 × 16 lattices. The dashed lines indicate         JAX code is slower than the JAX code, by a factor of
+the D = 8 PEPS energies reported in Table S1 of the               2.3 for the fractional Chern insulator and by almost
+Supplemental Material of Ref. [54], converted to total            two orders of magnitude for the Hubbard model, be-
+energies. The wall times in parentheses in the legends            cause XLA already fuses operations and manages
+are per VMC step, on one H200 GPU for 8 × 8 and on                memory. The gains come instead from what a com-
+four (×4) for 16 × 16.                                            piler of static array programs does not do: kernels
+                                                                  designed for fixed tensor shapes, intermediate ten-
+                                                                  sors kept on chip, precision chosen separately for
+speedups of 3.76× on four cards and 6.70× on eight.               storage and arithmetic, and work skipped accord-
+                                                                  ing to the sampled configurations. None of them
+                                                                  changes the variational algorithm, and every mile-
+     VI.     CONCLUSION AND OUTLOOK                               stone reproduces the physical results of its starting
+                                                                  point.
+                                                                     Because these optimizations act on individual sub-
+   We have shown that tensor-network VMC can use
+                                                                  routines, they carry over directly to related calcu-
+GPUs efficiently. At the Python level (Sec. III), the
+                                                                  lations, such as imaginary-time evolution at finite
+practices are mostly algorithmic: Cholesky–QR in
+                                                                  temperature and spectral functions from real-time
+place of Householder QR, parallel initialization of
+                                                                  dynamics, and they can be improved independently
+the random boundary MPS and a mirrored burn-in
+                                                                  of one another. We hope that they help make tensor-
+sweep, the small-o representation that reduces log-
+                                                                  network VMC a routine tool for strongly correlated
+derivative storage in minSR by a factor of d, mixed
+                                                                  lattice systems in two dimensions.
+precision with double precision kept only where it
+is needed, the emulation of FP64 matrix multipli-
+cation with INT8 compute through CRT, reduced
+hopping batches, dense Z2 -sparse arrays with one                             ACKNOWLEDGMENTS
+implicit parity leg, and lattice symmetry through pa-
+rameter sharing. At the CUDA level (Sec. IV), AI                    Y.W. acknowledges support from the Chinese
+agents make it practical for a small research group               Academy of Sciences (CAS) under Grant No.
+to write kernels specialized to the shapes, precisions,           YSBR-150 and a start-up grant from IOP-CAS. This
+and data-dependent work of PEPS-VMC, through                      work was partly supported by the National Natural
+kernel fusion, memory layout, data movement within                Science Foundation of China (Grant No. 12488201)
+
+=== PAGE 19 ===
+                                                                                                                     19
+
+and the National Key Research and Development                  implementations are available in TensorMC [78] at
+Program of China (2021ZD0301800). The Python                   https://yantaow.github.io/tensormc/.
+
+
+
+
+ [1] F. Verstraete, V. Murg, and J. I. Cirac, Matrix prod-          Review Letters 101, 250602 (2008).
+     uct states, projected entangled pair states, and vari-    [17] L. Vanderstraeten, J. Haegeman, P. Corboz, and
+     ational renormalization group methods for quantum              F. Verstraete, Gradient methods for variational op-
+     spin systems, Advances in Physics 57, 143 (2008).              timization of projected entangled-pair states, Phys-
+ [2] R. Orús, A practical introduction to tensor net-              ical Review B 94, 155123 (2016).
+     works: Matrix product states and projected entan-         [18] H.-J. Liao, J.-G. Liu, L. Wang, and T. Xiang, Dif-
+     gled pair states, Annals of Physics 349, 117 (2014).           ferentiable programming tensor networks, Physical
+ [3] J. I. Cirac, D. Pérez-Garcı́a, N. Schuch, and F. Ver-         Review X 9, 031041 (2019).
+     straete, Matrix product states and projected entan-       [19] D. A. Puente, E. L. Weerda, K. Schröder, and
+     gled pair states: Concepts, symmetries, theorems,              M. Rizzi, Efficient optimization and conceptual bar-
+     Reviews of Modern Physics 93, 045003 (2021).                   riers in variational finite projected entangled pair
+ [4] T. Xiang, Density Matrix and Tensor Net-                       states, Physical Review B 111, 195120 (2025).
+     work Renormalization (Cambridge University Press,         [20] J. Dziarmaga, Time evolution of an infinite pro-
+     Cambridge, 2023).                                              jected entangled pair state: A gradient tensor up-
+ [5] M. Fannes, B. Nachtergaele, and R. F. Werner,                  date in the tangent space, Physical Review B 106,
+     Finitely correlated states on quantum spin chains,             014304 (2022), arXiv:2205.11067.
+     Communications in Mathematical Physics 144, 443           [21] M. Levin and C. P. Nave, Tensor renormalization
+     (1992).                                                        group approach to two-dimensional classical lattice
+ [6] U. Schollwöck, The density-matrix renormalization             models, Physical Review Letters 99, 120601 (2007).
+     group in the age of matrix product states, Annals         [22] Z. Y. Xie, H. C. Jiang, Q. N. Chen, Z. Y. Weng, and
+     of Physics 326, 96 (2011).                                     T. Xiang, Second renormalization of tensor-network
+ [7] S. R. White, Density matrix formulation for quan-              states, Physical Review Letters 103, 160601 (2009).
+     tum renormalization groups, Physical Review Let-          [23] R. Alkabetz and I. Arad, Tensor networks contrac-
+     ters 69, 2863 (1992).                                          tion and the belief propagation algorithm, Physical
+ [8] S. R. White, Density-matrix algorithms for quan-               Review Research 3, 023073 (2021).
+     tum renormalization groups, Physical Review B 48,         [24] C. Guo, D. Poletti, and I. Arad, Block belief prop-
+     10345 (1993).                                                  agation algorithm for two-dimensional tensor net-
+ [9] G. Vidal, Efficient classical simulation of slightly           works, Physical Review B 108, 125111 (2023),
+     entangled quantum computations, Physical Review                arXiv:2301.05844.
+     Letters 91, 147902 (2003).                                [25] P. Corboz and F. Mila, Crystals of bound states
+[10] G. Vidal, Efficient simulation of one-dimensional              in the magnetization plateaus of the Shastry-
+     quantum many-body systems, Physical Review Let-                Sutherland model, Physical Review Letters 112,
+     ters 93, 040502 (2004).                                        147203 (2014).
+[11] J. Haegeman, J. I. Cirac, T. J. Osborne, I. Pižorn,      [26] Z. Shi, S. Dissanayake, P. Corboz, W. Steinhardt,
+     H. Verschelde, and F. Verstraete, Time-dependent               D. Graf, D. M. Silevitch, H. A. Dabkowska, T. F.
+     variational principle for quantum lattices, Physical           Rosenbaum, F. Mila, and S. Haravifard, Discovery
+     Review Letters 107, 070601 (2011).                             of quantum phases in the Shastry–Sutherland com-
+[12] J. Haegeman, C. Lubich, I. Oseledets, B. Vander-               pound SrCu2 (BO3 )2 under extreme conditions of
+     eycken, and F. Verstraete, Unifying time evolution             field and pressure, Nature Communications 13, 2301
+     and optimization with matrix product states, Phys-             (2022).
+     ical Review B 94, 165116 (2016).                          [27] R. Chi, Y. Liu, Y. Wan, H.-J. Liao, and T. Xi-
+[13] F. Verstraete and J. I. Cirac, Renormalization algo-           ang, Spin excitation spectra of anisotropic spin-
+     rithms for quantum-many body systems in two and                1/2 triangular lattice heisenberg antiferromag-
+     higher dimensions (2004), arXiv:cond-mat/0407066.              nets, Physical Review Letters 129, 227201 (2022),
+[14] F. Verstraete, M. M. Wolf, D. Pérez-Garcı́a, and              arXiv:2201.12121.
+     J. I. Cirac, Criticality, the area law, and the com-      [28] J. Sheng, J. Hu, L. Xu, L. Wang, X. Shi,
+     putational power of projected entangled pair states,           R. Chi, D. Yu, A. Podlesnyak, P. Piyawong-
+     Physical Review Letters 96, 220601 (2006).                     watthana, N. Murai, S. Ohira-Kawamura, H. Yuan,
+[15] H. C. Jiang, Z. Y. Weng, and T. Xiang, Accurate                L. Wang, J.-W. Mei, H.-J. Liao, T. Xiang, L. Wu,
+     determination of tensor network state of quantum               and Z. Wang, Possible observation of quadrupole
+     lattice models in two dimensions, Physical Review              waves in spin nematics, Physical Review Letters
+     Letters 101, 090603 (2008).                                    135, 156704 (2025), arXiv:2503.13888.
+[16] J. Jordan, R. Orús, G. Vidal, F. Verstraete, and J. I.   [29] J. Hu, R. Chi, Y. Guo, B. Normand, H.-J. Liao,
+     Cirac, Classical simulation of infinite-size quantum           and T. Xiang, Dynamical spectral function of the
+     lattice systems in two spatial dimensions, Physical            kagome quantum spin liquid, Physical Review Let-
+
+=== PAGE 20 ===
+                                                                                                                    20
+
+     ters 137, 076504 (2026), arXiv:2512.18831.             [45] H. Lange, A. Van de Walle, A. Abedinnia, and
+[30] J. Hu, R. Chi, B. Normand, H.-J. Liao, and T. Xi-           A. Bohrdt, From architectures to applications: a
+     ang, Optimized tensor-network renormalization for           review of neural quantum states, Quantum Science
+     quantum dynamics: Resolving the spectral function           and Technology 9, 040501 (2024).
+     of K2 Co(SeO3 )2 (2026), arXiv:2608.02473 [cond-       [46] M. Schmitt and M. Heyl, Quantum many-body dy-
+     mat.str-el].                                                namics in two dimensions with artificial neural net-
+[31] F. Pan, K. Chen, and P. Zhang, Solving the sam-             works, Physical Review Letters 125, 100503 (2020).
+     pling problem of the Sycamore quantum circuits,        [47] I. L. Gutiérrez and C. B. Mendl, Real time evolution
+     Physical Review Letters 129, 090502 (2022).                 with neural-network quantum states, Quantum 6,
+[32] J. Tindall, A. F. Mello, M. Fishman, E. M. Stouden-         627 (2022).
+     mire, and D. Sels, Dynamics of disordered quantum      [48] M. Medvidović and D. Sels, Variational quantum
+     systems with two- and three-dimensional tensor net-         dynamics of two-dimensional rotor models, PRX
+     works, Science 392, 868 (2026), arXiv:2503.05693.           Quantum 4, 040302 (2023).
+[33] J.-L. Chen, T. Xiang, and Y. Wu, Efficient             [49] J. Nys, G. Pescia, A. Sinibaldi, and G. Carleo,
+     classical simulation of two-dimensional long-range          Ab-initio variational wave functions for the time-
+     systems: Rydberg arrays and beyond (2026),                  dependent many-electron Schrödinger equation, Na-
+     arXiv:2607.05178 [quant-ph].                                ture Communications 15, 9404 (2024).
+[34] S. Sorella, Green function monte carlo with stochas-   [50] Y. Gu, W. Li, H. Lin, B. Zhan, R. Li, Y. Huang,
+     tic reconfiguration, Physical Review Letters 80,            D. He, Y. Wu, T. Xiang, M. Qin, L. Wang,
+     4558 (1998).                                                and D. Lv, Solving the Hubbard model with
+[35] A. W. Sandvik and G. Vidal, Variational quantum             neural quantum states, Nature Communications
+     monte carlo simulations with tensor-network states,         10.1038/s41467-026-74028-6 (2026).
+     Physical Review Letters 99, 220602 (2007).             [51] Y. Gu, H. Yang, Z. Dai, and Y. Wu, Spin-charge
+[36] N. Schuch, M. M. Wolf, F. Verstraete, and J. I.             separation in the triangular-lattice Hofstadter–
+     Cirac, Simulation of quantum many-body systems              Hubbard model (2026), arXiv:2608.02727v1 [cond-
+     with strings of operators and monte carlo tensor            mat.str-el].
+     contractions, Physical Review Letters 100, 040501      [52] Y. Gu, Z. Han, W. Li, Z. Xiao, T. Xiang, M. Qin,
+     (2008).                                                     L. Wang, and D. Lv, Pareto frontier of neural quan-
+[37] L. Wang, I. Pižorn, and F. Verstraete, Monte carlo         tum states: Scalable, affordable, and accurate con-
+     simulation with tensor network states, Physical Re-         volutional backflow for strongly correlated lattice
+     view B 83, 134421 (2011).                                   fermions (2026), arXiv:2604.25775 [cond-mat.str-el].
+[38] W.-Y. Liu, Y.-Z. Huang, S.-S. Gong, and Z.-C. Gu,      [53] For example, see this JAX issue on batched QR de-
+     Accurate simulation for finite projected entangled          compositions.
+     pair states in two dimensions, Physical Review B       [54] W.-Y. Liu, S. Dong, C. Wang, Y. Han, H. An, G.-
+     103, 235155 (2021), arXiv:1908.09359.                       C. Guo, and L. He, Gapless spin liquid ground state
+[39] Y. Wu and Z. Dai, Algorithms for variational                of the spin-1/2 J1 -J2 Heisenberg model on square
+     monte carlo calculations of fermion projected en-           lattices, Physical Review B 98, 241109 (2018),
+     tangled pair states in the swap gates formulation           arXiv:1806.07031.
+     and the detailed balance of tensor network sequen-     [55] J. P. Provost and G. Vallée, Riemannian structure
+     tial sampling, Chinese Physics B 35, 020502 (2026),         on manifolds of quantum states, Communications in
+     arXiv:2506.20106.                                           Mathematical Physics 76, 289 (1980).
+[40] A. Chen and M. Heyl, Empowering deep neural            [56] J. Hauschild and F. Pollmann, Efficient numerical
+     quantum states through efficient optimization, Na-          simulations with tensor networks: Tensor network
+     ture Physics 20, 1476 (2024), arXiv:2302.01941.             python (TeNPy), SciPost Physics Lecture Notes , 5
+[41] T. Chen, J. Liu, Y. Wu, P. Zhang, and Y. Deng,              (2018), arXiv:1805.00055.
+     Variational monte carlo with row-update projected      [57] G. Woolls, S. Jahanbani, A. Pashikanti, M. T. Fish-
+     entangled-pair states and its applications to quan-         man, J. Tindall, and M. P. Zaletel, Matrix product
+     tum spin glasses, Physical Review B 114, 144201             belief propagation (2026), arXiv:2609.05598 [quant-
+     (2026), arXiv:2601.20608.                                   ph].
+[42] Y. Wu and J. Nys, Real-time dynamics in two            [58] The cost of Eq. 12 scales with one more power of D
+     dimensions with tensor network states via time-             than that of Eq. 11. For large D, it is therefore more
+     dependent variational monte carlo method, PRX               efficient to compute horizontal hopping by rotating
+     Quantum 7, 033035 (2026), arXiv:2512.06768.                 the PEPS and using Eq. 11.
+[43] Y. Wu and W.-Y. Liu, Accurate gauge-invariant          [59] G. H. Golub and C. F. Van Loan, Matrix Compu-
+     tensor-network simulations for abelian lattice gauge        tations, 4th ed. (Johns Hopkins University Press,
+     theory in (2 + 1)D: Ground-state and real-time              Baltimore, MD, 2013).
+     dynamics, Physical Review Letters 135, 130401          [60] At the time of writing, cuBLAS provides batched
+     (2025), arXiv:2503.20566.                                   geqrf, which stores Q implicitly as Householder re-
+[44] G. Carleo and M. Troyer, Solving the quantum                flectors, whereas cuSOLVER provides only an un-
+     many-body problem with artificial neural networks,          batched orgqr for forming Q. JAX therefore intro-
+     Science 355, 602 (2017).                                    duced custom batched orgqr/ormqr CUDA kernels
+
+=== PAGE 21 ===
+                                                                                                                      21
+
+     and dispatches to them when the batch contains               M. Bintz, U. Borla, S. Divic, M. Drescher, J. Geiger,
+     more than one matrix and both matrix dimensions              M. Hefel, K. Hémery, W. Kadow, J. Kemp,
+     are at most 128; otherwise, it invokes the unbatched         N. Kirchner, V. S. Liu, G. Möller, D. Parker,
+     cuSOLVER routine for each matrix. The commit                 M. Rader, A. Romen, S. Scalet, L. Schoonderwoerd,
+     notes that larger matrices would require blocked             M. Schulz, T. Soejima, P. Thoma, Y. Wu, P. Zech-
+     implementations based on matrix multiplication for           mann, L. Zweng, R. S. K. Mong, M. P. Zaletel, and
+     good performance. See JAX commit 753f089.                    F. Pollmann, Tensor network python (TeNPy) ver-
+[61] R. A. Jacobs, M. I. Jordan, S. J. Nowlan, and G. E.          sion 1, SciPost Physics Codebases , 41 (2024).
+     Hinton, Adaptive mixtures of local experts, Neural      [72] M. Fishman, S. R. White, and E. M. Stoudenmire,
+     Computation 3, 79 (1991).                                    The ITensor software library for tensor network cal-
+[62] M. I. Jordan and R. A. Jacobs, Hierarchical mix-             culations, SciPost Physics Codebases , 4 (2022).
+     tures of experts and the EM algorithm, Neural Com-      [73] R. Castañeda Lozano and C. Schulte, Survey on
+     putation 6, 181 (1994).                                      combinatorial register allocation and instruction
+[63] N. Shazeer, A. Mirhoseini, K. Maziarz, A. Davis,             scheduling, ACM Computing Surveys 52, 62 (2019).
+     Q. V. Le, G. E. Hinton, and J. Dean, Outrageously       [74] T. Dao, D. Y. Fu, S. Ermon, A. Rudra, and C. Ré,
+     large neural networks: The sparsely-gated mixture-           FlashAttention: Fast and memory-efficient exact at-
+     of-experts layer, in International Conference on             tention with IO-awareness, in Advances in Neural
+     Learning Representations (2017) arXiv:1701.06538.            Information Processing Systems (NeurIPS), Vol. 35
+[64] W. Fedus, B. Zoph, and N. Shazeer, Switch trans-             (2022) pp. 16344–16359, arXiv:2205.14135 [cs.LG].
+     formers: Scaling to trillion parameter models with      [75] A. Nrusimha, W. Brandon, M. Mishra, Y. Shen,
+     simple and efficient sparsity, Journal of Machine            R. Panda, J. Ragan-Kelley, and Y. Kim, Flash-
+     Learning Research 23, 1 (2022), arXiv:2101.03961.            Former: Whole-model kernels for efficient low-batch
+[65] L. Y. Lam and T. S. Ang, Translation of Sun Zi               inference (2025), arXiv:2505.22758 [cs.LG].
+     Suanjing (the mathematical classic of Sun Zi), in       [76] M. A. Clark, R. Babich, K. Barros, R. C. Brower,
+     Fleeting Footsteps: Tracing the Conception of Arith-         and C. Rebbi, Solving lattice QCD systems of equa-
+     metic and Algebra in Ancient China (World Scien-             tions using mixed precision solvers on GPUs, Com-
+     tific, Singapore, 2004) revised ed., pp. 187–224.            puter Physics Communications 181, 1517 (2010).
+[66] H. Ootomo, K. Ozaki, and R. Yokota, DGEMM               [77] For the matrices X of this calculation, captured
+     on integer matrix multiplication unit, The Interna-          from a production run, the condition number never
+     tional Journal of High Performance Computing Ap-             exceeds 3 × 105 , and an unshifted FP64 Cholesky–
+     plications 38, 297 (2024).                                   QR, ϵ = 0 in Eq. 16, already gives ∥Q† Q − I∥F ≤
+[67] Y. Uchino, K. Ozaki, and T. Imamura, Performance             1.6×10−7 , the rounding error of the complex64 out-
+     enhancement of the Ozaki scheme on integer ma-               put; it is the regulator ϵ = 10−12 that degrades a sin-
+     trix multiplication unit, The International Journal          gle pass to 10−5 –10−3 . The kernel therefore runs one
+     of High Performance Computing Applications 39,               unshifted pass, forms Q† Q on FP64 Tensor Cores,
+     462 (2025).                                                  and runs the second pass only if ∥Q† Q − I∥F ≥
+[68] RIKEN R-CCS, GEMMul8: GEMM emulation                         5 × 10−8 , falling back to the shifted pass if a pivot
+     using int8 matrix engines, https://github.com/               fails; the kernel uses the triangular factor internally
+     RIKEN-RCCS/GEMMul8 (2025), accessed 2026-09-17.              but does not return R to the compression sweep.
+[69] C. V. Kraus, N. Schuch, F. Verstraete, and J. I.             The second pass is needed for 1.5 × 10−4 of the ma-
+     Cirac, Fermionic projected entangled pair states,            trices, the shifted fallback never occurs, and the re-
+     Physical Review A 81, 052338 (2010).                         sulting Q agrees with that of the two-pass kernel to
+[70] P. Corboz, R. Orús, B. Bauer, and G. Vidal, Simu-           10−8 .
+     lation of strongly correlated fermions in two spatial   [78] Y. Wu, TensorMC: a Python library for tensor
+     dimensions with fermionic projected entangled-pair           network calculations with Monte Carlo methods
+     states, Physical Review B 81, 165104 (2010).                 (2026), arXiv:2612.08627 [cond-mat.str-el].
+[71] J. Hauschild, J. Unfried, S. Anand, B. Andrews,
+
+=== PAGE 22 ===

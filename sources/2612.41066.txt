@@ -1,0 +1,1059 @@
+=== PAGE 1 ===
+                                                 ON MULTIRESOLUTION OF HARTREE-FOCK THEORY IN STRONG
+                                                                   MAGNETIC FIELDS
+
+                                                                                         EVGUENI DINVAY
+
+
+                                                    Abstract. I present a multiwavelet study of Hartree-Fock theory in strong magnetic fields. Work-
+                                                    ing in the diamagnetic Sobolev space, I factorize the Mehler kernel into separable operators and
+                                                    correct the metric exactly on the lowest Landau level. Riemannian conjugate gradients in this
+                                                    metric converge for helium up to 𝐵 = 500 atomic units.
+arXiv:2612.41066v1 [quant-ph] 24 Dec 2026
+
+
+
+
+                                                                                         1. Introduction
+                                              In a magnetic field B with the vector potential A the kinetic energy of an electron has the form
+                                                                                         (︂             )︂2
+                                                                                      1             |𝑒|
+                                                                             𝑇mag =        −𝑖ℏ∇ + A .
+                                                                                     2𝑚𝑒             𝑐
+                                            In the atomic units with the magnetic field measured in
+                                                                                                    𝑚2𝑒 |𝑒|3 𝑐
+                                                                                          𝐵unit =
+                                                                                                       ℏ3
+                                            the kinetic energy has the form
+                                                                                              1
+                                                                                    𝑇mag = − (∇ + 𝑖A)2 .                                       (1.1)
+                                                                                              2
+                                            Together with a nuclear potential 𝑉nuc of a molecule the one-electron Hamiltonian is defined by
+                                            ℎ = 𝑇mag + 𝑉nuc . It enters a Hartree-Fock energy functional ℰ(𝜑) = ℰ(𝜑1 , . . . , 𝜑𝑁 ) as a sum of
+                                            one-body integrals (𝜑𝑛 |ℎ|𝜑𝑛 ), where I adopt the standard chemical notations [19].
+                                               In most practical applications magnetic fields are weak. Indeed, 𝐵unit ≈ 2.35 × 109 G or the same
+                                            in SI units 𝐵unit ≈ 2.35×105 T. It is the characteristic magnetic field at which the electron cyclotron
+                                            energy becomes comparable to the Hartree energy scale. Most laboratory magnetic fields |B| ≪
+                                            𝐵unit , though they span an enormous range: from the Earth’s field, around 10−5 T, to destructive
+                                            flux-compression experiments, which can reach several thousand tesla. The strongest quasi-static
+                                            magnetic fields generated in laboratory experiments using explosive flux compression have reached
+                                            approximately 2.8 × 103 T [20]. Much higher transient fields, exceeding 3 × 104 T, have also been
+                                            generated in laser-plasma experiments [21]. So one has at most 0.01–0.1 of 𝐵unit , while NMR
+                                            can reach up to 10−4 𝐵unit . In other words, experimentally accessible magnetic fields are generally
+                                            small compared with the atomic unit of magnetic field. Consequently, for non-degenerate, compact
+                                            molecular ground states with sufficiently large excitation gaps, the magnetic-field dependence of the
+                                            ground-state energy and orbitals can often be described accurately using perturbation theory and
+                                            linear response methods. Nevertheless, near-degeneracies, open-shell configurations and spatially
+                                            extended electronic states may require a fully self-consistent treatment.
+                                               In a perturbative approach one can approximate the kinetic energy resolvent
+                                                                         𝑅mag = 𝑅mag (𝜆) = 𝑅(𝑇mag , 𝜆) = (𝑇mag − 𝜆)−1                                  (1.2)
+                                            by using the first two terms of Born-Neumann series
+                                                                                  ∞
+                                                                                  ∑︁
+                                                                           𝑅mag =    (𝑅non (𝑇non − 𝑇mag ))𝑛 𝑅non ,
+                                                                                       𝑛=0
+
+                                               Key words and phrases. Hartree-Fock theory; magnetic field; Riemannian optimization; gradient descent; self
+                                            consistent field; multiwavelets.
+                                                                                                    1
+
+=== PAGE 2 ===
+2                                                DINVAY
+
+where the non-magnetic kinetic energy and its resolvent are defined by
+                                                                  ∆
+                               𝑅non (𝜆) = (𝑇non − 𝜆)−1 , 𝑇non = − .                          (1.3)
+                                                                  2
+This is relevant to multiresolution quantum chemistry [12] thanks to the numerical heat semigroup
+representation                                   ∑︁
+                                      𝑅non (𝜆) ≈    𝑐𝑛 𝑒−𝑡𝑛 𝑇non                             (1.4)
+                                                     𝑛
+introduced in [11]. This approximation allows one to split the variables 𝑥1 , 𝑥2 , 𝑥3 , while its preci-
+sion can be controlled in practice [9, 11]. Therefore, self-consistent field (SCF) with multiwavelet
+discretization is often regarded as a method in a complete basis set limit: it provides orbitals and
+energies with a controllable numerical error [2]. I point out that 𝑅non (𝜆) naturally appears in
+the Lagrangian formulation of Hartree-Fock theory, in the absence of external fields, with 𝜆 being
+the matrix of orbital energies. At convergence 𝜆 is negative-definite. I am not aware of a precise
+mathematical statement for this fact in the case of the Hartree-Fock equations. However, it is a
+well known fact for closely related equations with local nonlinearities [18]. Notice that by orbitals,
+I always mean the occupied orbitals.
+   Strong magnetic fields are detected on neutron stars [15]. The first attempt to use the mul-
+tiresolution approach in the presence of a strong homogeneous magnetic field was made in [3]. A
+benchmark work [8] followed. A serious numerical obstacle is that the orbital energies 𝜆 become
+positive and so 𝑅non (𝜆) is no longer defined. A second numerical obstacle is the stiffness of the
+problem. By stiff I mean the upper part of the spectrum of the (preconditioned) Hessian of ℰ,
+and by soft its lower end, formed by the near-threshold and the lowest Landau level (LLL) modes.
+Convergence slows down with the ratio of the two. The stiff part is unbounded when the metric
+does not match the energy space. This is the case for orbitals viewed in the 𝐻 1 Sobolev space, 𝐿2
+functions 𝜑 with finite kinetic energy form (𝜑|𝑇non |𝜑), which is related to the use of 𝑅non (𝜆) in the
+first place. This motivated filtering in [3, 8]. The softness becomes severe due to the smallness of
+the spectral gap between 𝜆 and the LLL energy 𝐵/2, where 𝐵 = |B|.
+   An obvious solution would be to work with the magnetic kinetic energy resolvent (1.2) directly.
+This is also meaningful for orbitals 𝜑 ∈ 𝐻mag  1    that I refer to as the magnetic Sobolev space, 𝐿2
+functions 𝜑 with finite kinetic energy form (𝜑|𝑇mag |𝜑). For the homogeneous magnetic field in the
+symmetric gauge
+                                  1
+                             A = B × 𝑥, B = (0, 0, 𝐵)𝑇 , 𝐵 = const > 0,                               (1.5)
+                                  2
+the magnetic kinetic energy resolvent is an integral operator with the following kernel, where
+𝜔 = 𝐵/2 and 𝑥⊥ = (𝑥1 , 𝑥2 ),
+                            ∫︁ ∞
+                                                                                         (𝑥3 − 𝑦3 )2
+                                                        (︂                                           )︂
+                    𝑖Φ(𝑥,𝑦)           𝜔        1               𝜔 coth(𝜔𝑡)             2
+ 𝑅mag (𝜆)(𝑥, 𝑦) = 𝑒                          √     exp 𝜆𝑡 −                 |𝑥⊥ − 𝑦⊥ | −                d𝑡.
+                              0  2𝜋 sinh(𝜔𝑡) 2𝜋𝑡                    2                        2𝑡
+                                                                                                      (1.6)
+Importantly, it is well defined for all 𝜆 < 𝐵/2. The Peierls phase, which is the line integral of −A
+along the straight segment from 𝑦 to 𝑥,
+                                            ∫︁ 𝑥
+                                Φ(𝑥, 𝑦) = −      A · 𝑑ℓ = 𝜔 (𝑥1 𝑦2 − 𝑥2 𝑦1 ) ,                        (1.7)
+                                             𝑦
+is mixing all coordinates 𝑥𝑗 , 𝑦𝑘 together, making it difficult for a direct usage of (1.6) in the
+multiwavelet framework. Interestingly, the 𝑡-integral in (1.6) is not a problem and can be easily
+represented in the form (1.4). Moreover, in the limit 𝐵 → 0 one recovers the kernel of (1.3)
+                                ∫︁ ∞                                      √
+                                                       |𝑥 − 𝑦|2         𝑒− −2𝜆|𝑥−𝑦|
+                                                 (︂             )︂
+                                        1
+               𝑅non (𝜆)(𝑥, 𝑦) =               exp 𝜆𝑡 −             d𝑡 =             ,         (1.8)
+                                  0  (2𝜋𝑡)3/2             2𝑡             2𝜋|𝑥 − 𝑦|
+that is the standard Yukawa kernel, as expected. Discretization of the 𝑡-integral in (1.8) leading to
+the representation (1.4) is done in [11]. Its generalization to the 𝑡-integral in (1.6) is straightforward.
+As was said, because of the phase 𝑒𝑖Φ(𝑥,𝑦) the resolvent 𝑅mag does not reduce directly to the separable
+
+=== PAGE 3 ===
+                             MAGNETIC FIELD IN HARTREE-FOCK THEORY                                      3
+
+form (1.4); a separable representation requires a further factorization. The importance of the Peierls
+phase (1.7) is well known and it partially inspired the introduction of London atomic orbitals [22]
+into non-perturbative ab initio calculations.
+                                                                               1 = 𝐻 1 ∩𝐿2 |A|2 𝑑𝑥
+                                                                                            (︀       )︀
+   An alternative is to regard the problem in the diamagnetic Sobolev space 𝐻dia
+associated with the kinetic energy
+                                                    ∆ |A|2
+                                          𝑇dia = − +           .                                 (1.9)
+                                                     2      2
+and the corresponding resolvent
+                                        𝑅dia (𝜆) = (𝑇dia − 𝜆)−1 .                               (1.10)
+                                 2
+The diamagnetic potential |A| /2 coincides with the 2D isotropic harmonic oscillator with the
+frequency 𝜔 = 𝐵/2. Indeed, recalling that the magnetic field points in the positive direction of the
+third Cartesian coordinate, one easily derives
+                                    |A|2 = 𝐵 2 𝜌2 /4 = 𝜔 2 𝑥21 + 𝑥22 .
+                                                          (︀        )︀
+
+The electron dynamics splits into oscillation along 𝑥1 , 𝑥2 and free movement along 𝑥3 axes, resulting
+in the continuous spectrum Spec 𝑇dia = [𝐵/2, ∞). Therefore, the diamagnetic resolvent 𝑅dia (𝜆) is
+well defined for any 𝜆 < 𝐵/2. Moreover, it is an integral operator with the kernel
+                                ∫︁ ∞
+                                                                    (𝑥3 − 𝑦3 )2
+                                                             (︂                 )︂
+                                          𝜔        1
+               𝑅dia (𝜆)(𝑥, 𝑦) =                  √      exp 𝜆𝑡 −
+                                  0  2𝜋 sinh(𝜔𝑡) 2𝜋𝑡                    2𝑡
+                                      (︃    (︀(︀  2         2
+                                                              )︀                   )︀ )︃        (1.11)
+                                           𝜔 |𝑥⊥ | + |𝑦⊥ | cosh(𝜔𝑡) − 2𝑥⊥ · 𝑦⊥
+                                × exp −                                                  d𝑡,
+                                                          2 sinh(𝜔𝑡)
+that I refer to as the Mehler kernel. In its exact form this kernel mixes variables as well. How-
+ever, it is possible to factorize it into a 𝑡-integral of anisotropic heat operators accompanied by
+multiplications. It can be further approximated numerically in multiwavelets.
+   The use of 𝑅dia (𝜆) allows one to work with orbital energies 𝜆 < 𝐵/2. It also helps to reduce the
+stiffness of the problem, since the angular momentum operator 𝐿3 = −𝑖(𝑥1 𝜕2 − 𝑥2 𝜕1 ), appearing in
+                                                       𝐵
+                                         𝑇mag = 𝑇dia +   𝐿3 ,
+                                                       2
+is subordinate to 𝑇dia . I use a conjugate gradient descent algorithm [6] on the Stiefel manifold of
+orthonormal orbitals with the metric
+                               𝑔(𝑢, 𝑣) = Re ⟨ 𝑢, (𝑇dia + 𝑐) 𝑣 ⟩ ,   𝑐 > 0,                       (1.12)
+whose Riesz map is the Mehler resolvent 𝑅dia (−𝑐). A step-size is chosen adaptively by the backtrack-
+ing line-search. Close to the convergence the line-search is affected significantly by the numerical
+noise, and so one switches to Krylov-accelerated inexact Newton (KAIN) procedure [10]. In case
+KAIN returns the orbital vector 𝜑 with an energy increase, it is rejected. Then one returns back to
+backtracking and adds its result to the KAIN history. In order to reduce the softness the gradient
+is preconditioned by the Mehler resolvent corrected on the lowest Landau level. This constitutes
+the first method in use in this work.
+   A second approach considered below is to introduce the Landau correction directly into the
+metric. In other words, the orbital manifold is equipped with the metric
+                                      𝑔(𝑢, 𝑣) = Re 𝑢, 𝒫 −1 𝑣
+                                                   ⟨︀        ⟩︀
+                                                                                               (1.13)
+equivalent to (1.12), but with the Riesz map
+                                        (︂   )︂
+                     (𝑥1 ,𝑥2 )    (𝑥3 )    𝐵                                      (𝑥 ,𝑥 )
+    𝒫 = 𝒫(−𝑐) = Π0             ⊗ 𝑅non −𝑐 −      + 𝑄0 𝑅dia (−𝑐)𝑄0 ,     𝑄0 = 1 − Π0 1 2 ⊗ 1.      (1.14)
+                                           2
+       (𝑥 ,𝑥 )                                                                                      2
+Here Π0 1 2 is the orthogonal projection onto the span of 𝜒𝑚 (𝑥1 , 𝑥2 ), 𝜒𝑚 ∝ (𝑥1 − 𝑖𝑥2 )𝑚 𝑒−𝐵𝜌 /4 ,
+                                                                                             (𝑥3 )
+𝑚 = 0, . . . , 𝑚max , the lowest Landau level states of 𝑇mag with the energy 𝐵/2, and 𝑅non         (𝜆) =
+(︀ 2          )︀−1
+  −𝜕3 /2 − 𝜆       is the resolvent of the one-dimensional kinetic term along 𝑥3 axis. In other words,
+
+=== PAGE 4 ===
+4                                                 DINVAY
+
+                                                                            (𝑥 ,𝑥 )
+the first term is the exact inverse of 𝑇mag + 𝑐 on the range of Π0 1 2 ⊗ 1. The number 𝑚max is
+chosen adaptively. Both terms of (1.14) are representable in multiwavelets. The energies reported
+in this work are obtained with the second approach; the first one is compared with it for moderate
+fields.
+   While I was preparing this work for publication, a new manuscript appeared [13] deserving special
+attention. They managed to factorize the expression (1.6), which leads to a separable numerical
+representation, and so is applicable in multiwavelets. In addition, they factorized (1.11), so my
+work overlaps with theirs here. They minimize ℰ(𝜑) by SCF with KAIN acceleration [10].
+
+                          2. Multiresolution of the Mehler metric
+2.1. Function spaces. The natural energy space of the kinetic energy 𝑇mag is the magnetic Sobolev
+space
+                          1
+                              = 𝑢 ∈ 𝐿2 (R3 ) : (∇ + 𝑖A)𝑢 ∈ 𝐿2 (R3 ) .
+                               {︀                                   }︀
+                         𝐻mag
+The form domain of the diamagnetic kinetic energy (1.9) is
+                                  1
+                                     = 𝐻 1 (R3 ) ∩ 𝐿2 𝜌2 d𝑥 .
+                                                     (︀     )︀
+                               𝐻dia
+The two spaces are related by the following bound, which is the reason for choosing 𝑇dia in the
+metric.
+                        1
+Lemma 1. For every 𝑢 ∈ 𝐻dia
+                                    0 ⩽ ⟨ 𝑢, 𝑇mag 𝑢 ⟩ ⩽ 2 ⟨ 𝑢, 𝑇dia 𝑢 ⟩ .
+Both inequalities are sharp.
+Proof. Since div A = 0, one has A · (−𝑖∇) = (𝐵/2)𝐿3 and therefore
+                                            𝐵       1
+                                   𝑇dia ± 𝐿3 = (−𝑖∇ ± A)2 ⩾ 0.
+                                             2      2
+Hence |(𝐵/2) ⟨ 𝑢, 𝐿3 𝑢 ⟩ | ⩽ ⟨ 𝑢, 𝑇dia 𝑢 ⟩ , which is the claim, since 𝑇mag = 𝑇dia + (𝐵/2)𝐿3 . Both
+operators split into a transverse part and −𝜕32 /2. On the transverse plane 𝑇dia has the eigenvalues
+𝜔(2𝑛 + |𝑚| + 1) with 𝑛 = 0, 1, . . . and 𝑚 ∈ Z, where 𝐿3 = −𝑚 on the eigenfunctions, and 𝑇mag
+has the eigenvalues 𝜔(2𝑛 + |𝑚| − 𝑚 + 1) on the same functions. The ratio of the two tends to 0 as
+𝑚 → +∞ and to 2 as 𝑚 → −∞.                                                                        □
+                     1 ⊂ 𝐻 1 , since ‖(∇ + 𝑖A)𝑢‖2 = 2 ⟨ 𝑢, 𝑇
+   It follows that 𝐻dia     mag                       𝐿2         mag 𝑢 ⟩ ⩽ 4 ⟨ 𝑢, 𝑇dia 𝑢 ⟩ . For 𝑐 > 0 the
+metric (1.12) is the square of the norm 𝑔(𝑢, 𝑢) = ‖∇𝑢‖𝐿2 /2 + 𝐵 2 ‖𝜌𝑢‖2𝐿2 /8 + 𝑐 ‖𝑢‖2𝐿2 , so 𝐻dia
+                                                         2                                         1 with
+
+𝑔 is a Hilbert space and the kinetic energy is bounded in it uniformly in 𝐵. In other words, the
+paramagnetic term (𝐵/2)𝐿3 does not make the problem stiff. The lower bound is approached on
+the co-rotating rings, 𝑚 → +∞ with 𝑛 fixed, where the ratio 𝑇mag /𝑇dia equals (2𝑛+1)/(2𝑛+𝑚+1).
+These are the soft modes. For the lowest Landau level 𝑛 = 0 they are the states 𝜒𝑚 , which the
+correction (1.14) treats exactly.
+                    1 ⊂ 𝐻1
+   The inclusion 𝐻dia      mag is strict. Indeed, let 𝜒𝑚 be the normalized lowest Landau level states
+in 𝐿 (R ). Then ‖𝜌𝜒𝑚 ‖𝐿2 = 2(𝑚 + 1)/𝐵, and the function 𝜙 = ∞
+     2    2              2                                                            −1
+                                                                     ∑︀
+                                                                        𝑚=0 (𝑚 + 1) 𝜒𝑚 (𝑥1 , 𝑥2 )𝑓 (𝑥3 )
+                    1
+with a fixed 𝑓 ∈ 𝐻 (R) has a finite kinetic energy ⟨ 𝜙, 𝑇mag 𝜙 ⟩, but ‖𝜌𝜙‖𝐿2 = ∞. So the energy is
+                   1 and minimization over 𝐻 1 needs a further justification, which is outside of
+not coercive in 𝐻dia                             dia
+the scope of current manuscript. However, it is known that 𝐻dia 1 is dense in 𝐻 1 , since the smooth
+                                                                                  mag
+functions of compact support belong to 𝐻dia   1 and are dense in 𝐻 1 . Therefore, by the following
+                                                                    mag
+remark it seems natural to search for a minimizer in 𝐻dia  1 .
+
+Remark 1. Let {𝜙𝑖 } be a solution of the Hartree-Fock equations with all occupied orbital energies
+𝜀𝑖 < 𝐵/2. I expect that every 𝜙𝑖 decays exponentially, in particular 𝜙𝑖 ∈ 𝐻dia    1 . The idea is
+
+that the essential spectrum of the Fock operator is [𝐵/2, ∞), since the Coulomb terms decay
+and the exchange term is relatively compact [1], and then Agmon-type estimates give the decay of
+eigenfunctions with eigenvalues below the essential spectrum. The decay across the field is Gaussian
+
+=== PAGE 5 ===
+                               MAGNETIC FIELD IN HARTREE-FOCK THEORY                                           5
+
+[7]. I check the assumption 𝜀𝑖 < 𝐵/2 numerically for every computed state. A rigorous analysis of
+the existence of minimizers is not given here. Atoms in strong magnetic fields are studied in [17].
+2.2. Factorization of the Mehler kernel. Recall that 𝜔 = 𝐵/2. Since
+           |𝑥⊥ |2 + |𝑦⊥ |2 cosh(𝜔𝑡) − 2𝑥⊥ · 𝑦⊥ = |𝑥⊥ |2 + |𝑦⊥ |2 (cosh(𝜔𝑡) − 1) + |𝑥⊥ − 𝑦⊥ |2 ,
+        (︀                )︀                    (︀              )︀
+
+the kernel (1.11) takes the form
+                                              ∫︁ ∞
+                           𝑅dia (𝜆)(𝑥, 𝑦) =          𝑒𝜆𝑡 𝑤𝑡 (𝑥⊥ ) 𝐺𝑡 (𝑥 − 𝑦) 𝑤𝑡 (𝑦⊥ ) d𝑡,                  (2.1)
+                                               0
+with the Gaussian weights and the anisotropic Gaussians
+                                                      𝜔       𝜔𝑡
+                  𝑤𝑡 (𝑥⊥ ) = exp −𝛾𝑡 |𝑥⊥ |2 , 𝛾𝑡 = tanh ,
+                                 (︀        )︀
+                                                      2     )︂ 2                                           (2.2)
+                                                   𝜔|𝑥⊥ |2
+                                              (︂                        (︂ 2 )︂
+                                    𝜔                            1         𝑥
+                   𝐺𝑡 (𝑥) =              exp −                 √     exp − 3 .
+                             2𝜋 sinh(𝜔𝑡)         2 sinh(𝜔𝑡)      2𝜋𝑡       2𝑡
+In other words, 𝑒−𝑡𝑇dia is the multiplication by 𝑤𝑡 , followed by the convolution with 𝐺𝑡 , followed
+by the multiplication by 𝑤𝑡 again, and 𝑅dia (𝜆) is the Laplace transform of this semigroup. Every
+𝐺𝑡 is separable in 𝑥1 , 𝑥2 , 𝑥3 , and so is every 𝑤𝑡 . Therefore (2.1) has the same structure as (1.4),
+which is a sum of separable Gaussian convolutions, with the Gaussian multiplications added. When
+𝐵 → 0, one has 𝛾𝑡 → 0, 𝜔/(2𝜋 sinh(𝜔𝑡)) → 1/(2𝜋𝑡) and 𝜔|𝑥⊥ |2 /(2 sinh(𝜔𝑡)) → |𝑥⊥ |2 /(2𝑡). Hence
+(2.1) turns into the integral in (1.8).
+2.3. Discretization. I discretize the 𝑡-integral in (2.1) by the trapezoid rule in the variable 𝑠
+defined by 𝑡 = 𝑒−2𝑠 /2, that is the same variable as in the bound state Helmholtz kernel [11].
+Denote 𝑡𝑠 = 𝑒−2𝑠 /2. Then
+                                          ∫︁ ∞
+                                       1                 𝜔𝑡𝑠
+                    𝑅dia (𝜆)(𝑥, 𝑦) = 3/2       𝑒𝑠+𝜆𝑡𝑠           𝑤𝑡𝑠 (𝑥⊥ ) 𝑤𝑡𝑠 (𝑦⊥ )
+                                    𝜋       −∞        sinh(𝜔𝑡𝑠)
+                                                                                            (2.3)
+                                               𝜔|𝑥⊥ − 𝑦⊥ |2
+                                           (︂                                )︂
+                                                               2𝑠          2
+                                     · exp −                − 𝑒 (𝑥3 − 𝑦3 )      d𝑠.
+                                               2 sinh(𝜔𝑡𝑠 )
+For 𝐵 = 0 the factor 𝜔𝑡𝑠 / sinh(𝜔𝑡𝑠 ) equals 1, the weights equal 1, the exponent across
+                                                                                       √
+                                                                                              the field be-
+         2𝑠         2
+comes 𝑒 |𝑥⊥ −𝑦⊥ | , and (2.3) is exactly the bound state Helmholtz integral for 𝑒   −    −2𝜆|𝑥−𝑦| /(2𝜋|𝑥−
+𝑦|). Therefore for small 𝐵 the quadrature is the one of the Helmholtz kernel, with the step ℎ given
+by 1/ℎ = 0.20 − 0.47 log10 𝜖 for the relative precision 𝜖 [11].1 The field changes the range of the
+lattice at the lower end. For 𝑠 → −∞, that is for large 𝑡, the factor 𝜔𝑡𝑠 / sinh(𝜔𝑡𝑠 ) is of order 𝑡𝑠 𝑒−𝜔𝑡𝑠
+and the integrand in (2.3) decays like
+                                                 (𝐵 − 2𝜆) 𝑒−2𝑠
+                                              (︂                )︂
+                                      −𝑠
+                                     𝑒 exp −                        .
+                                                        4
+Compared with the field-free case the number −2𝜆 is replaced by 𝐵 − 2𝜆. This is twice the distance
+𝐵/2 − 𝜆 from 𝜆 to the bottom of the spectrum of 𝑇dia , and so the lower end of the lattice is
+placed according to 𝐵 − 2𝜆. The upper end is determined by the smallest length scale of the
+multiresolution analysis and does not depend on the field. The weights 𝑤𝑡𝑠 , the Gaussians and
+the factor 𝜔𝑡𝑠 / sinh(𝜔𝑡𝑠 ) depend on 𝐵 and 𝑠 only, whereas 𝜆 enters only the scalar factor 𝑒𝜆𝑡𝑠 .
+Consequently the terms of the quadrature are built once for given 𝐵 and 𝜖, with the lower end
+of the lattice set by the smallest value of 𝐵 − 2𝜆 in use, and are reused for every larger value.
+Altogether,                                      ∑︁
+                                      𝑅dia (𝜆) ≈    𝛽 𝑘 𝑤𝑘 𝐶 𝑘 𝑤𝑘 ,
+                                                         𝑘
+where 𝑤𝑘 is the multiplication by the Gaussian weight, 𝐶𝑘 is a separable Gaussian convolution,
+and 𝛽𝑘 contains 𝑒𝜆𝑡𝑠𝑘 and the quadrature coefficient. Every term is applied as a multiplication, a
+  1The printed formula in [11] has the sign +0.47, which gives a negative step. I regard this as a typo. The rule
+with the minus sign is the one implemented in MRCPP.
+
+=== PAGE 6 ===
+6                                                          DINVAY
+
+convolution and a multiplication. It is important that every term keeps its own weight. Indeed,
+the part 𝐵 2 ‖𝜌𝑢‖2 /8 of the norm 𝑔(𝑢, 𝑢) comes from the small times, since 𝛾𝑡 ≈ 𝜔 2 𝑡/4 for small 𝑡
+and for a function concentrated near the radius 𝜌0
+                                 ∫︁ ∞
+                                                  2           1
+                                      𝑒−𝑐𝑡 𝑒−2𝛾𝑡 𝜌0 d𝑡 ≈                .
+                                   0                     𝑐 + 𝐵 2 𝜌20 /8
+Replacing these weights by 1 loses this part of the norm and the stiff modes return. Replacing all
+                           2
+of them by the weight 𝑒−𝐵𝜌 /4 of the limit 𝑡 → ∞ gives a different, exponentially weighted space.
+
+                                        3. Riemannian optimization
+3.1. Energy and the manifold of orbitals. The variational approach in quantum chemistry is a
+formulation of the ground state problem of a molecular system as minimization of the Hamiltonian
+expectation value subject to normalization of the wave function. In practice, it is simplified as the
+orbital optimization problem:
+               minimize ℰ(𝜑) with the orthonormal orbital vector 𝜑 = (𝜑1 , . . . , 𝜑𝑁 )𝑇 .                (3.1)
+In general, the orbitals 𝜑𝑗 depend on three spatial coordinates and one spin coordinate, making a
+total of four variables. In this work I focus on a restricted setting of the spatial orbitals 𝜑𝑗 (𝑥1 , 𝑥2 , 𝑥3 )
+which are complex-valued square-integrable functions. The orthonormality constraint mentioned
+in (3.1) reads as                         ∫︁
+                            ⟨ 𝜑𝑖 , 𝜑𝑗 ⟩𝐿2 =       𝜑𝑖 𝜑𝑗 = 𝛿𝑖𝑗 ,          for 𝑖, 𝑗 = 1, . . . , 𝑁.         (3.2)
+                                        C
+
+Such simplification is considered to be a good model for closed-shell molecules, associated with the
+restricted singlet Hartree-Fock energy
+                                          𝑁
+                                         ∑︁                  𝑁
+                                                            ∑︁
+                         ℰsing (𝜑) = 2         (𝑖|ℎ|𝑖) +         (2(𝑖𝑖|𝑗𝑗) − (𝑖𝑗|𝑗𝑖)) + 𝐸𝑛𝑛 .             (3.3)
+                                         𝑖=1               𝑖,𝑗=1
+
+For large magnetic fields it is more realistic to consider high spin models corresponding to the
+energy
+                               𝑁              𝑁
+                              ∑︁           1 ∑︁                        𝑁𝐵
+                  ℰhigh (𝜑) =    (𝑖|ℎ|𝑖) +       ((𝑖𝑖|𝑗𝑗) − (𝑖𝑗|𝑗𝑖)) −    + 𝐸𝑛𝑛 .           (3.4)
+                                           2                            2
+                                  𝑖=1                𝑖,𝑗=1
+The energy functional ℰ(𝜑) stands either for (3.3) or for (3.4), where
+                              1
+                   (𝑖|ℎ|𝑗) = Re ⟨ (∇ + 𝑖A)𝜑𝑖 , (∇ + 𝑖A)𝜑𝑗 ⟩𝐿2 + Re ⟨ 𝑉nuc 𝜑𝑖 , 𝜑𝑗 ⟩𝐿2
+                              2                                    C                       C
+
+is a one-body integral and
+                                                            ∫︁
+                               ⟨︀ (︀    )︀      ⟩︀             𝜑𝑖 (𝑥)𝜑𝑗 (𝑥)𝜑𝑘 (𝑦)𝜑𝑙 (𝑦)
+                 (𝑖𝑗|𝑘𝑙) = Re 𝐽 𝜑𝑖 𝜑𝑗 , 𝜑𝑘 𝜑𝑙 𝐿2 = Re                                   𝑑𝑥𝑑𝑦
+                                                    C                   |𝑥 − 𝑦|
+is a two-body integral.
+   The space of square integrable functions 𝐿2C R3 admits a natural inner product defined in (3.2).
+                                                   (︀ )︀
+However, this inner product is not suitable for optimization, since the complex differentiability
+                                                                                               (︀ )︀ is
+too strong and cannot be used for determining extrema. Therefore, on the function set 𝐿2C R3 I
+restrict to a real linear structure and define the inner product
+                                                          𝑁
+                                                         ∑︁                      𝑁
+                                                                                ∑︁      ∫︁
+             ⟨ 𝜑, 𝜓 ⟩𝐿2 = ⟨ 𝜑, 𝜓 ⟩𝐿2 = Re ⟨ 𝜑, 𝜓 ⟩𝐿2 =       Re ⟨ 𝜑𝑗 , 𝜓𝑗 ⟩𝐿2 =     Re 𝜑𝑗 𝜓𝑗 .   (3.5)
+                                    R                      C                            C
+                                                                   𝑗=1                        𝑗=1
+
+While orbitals are in general complex valued functions, a linear combination 𝛼𝜑 + 𝛽𝜓 in 𝐿2R is
+allowed provided both scalars 𝛼 and(︀𝛽 are                    2
+                                 1     3
+                                         )︀ real. This turns 𝐿R into a real Hilbert space. Similarly,
+the diamagnetic Sobolev space 𝐻dia R is the real Hilbert space defined by the inner product
+                                            ⟨ 𝜙, 𝜓 ⟩𝐻 1 = (𝜙|𝑇dia + 𝑐|𝜓).                                 (3.6)
+                                                     dia
+
+=== PAGE 7 ===
+                             MAGNETIC FIELD IN HARTREE-FOCK THEORY                                    7
+
+                                 1 -differentiable. For the example of singlet state, one can compute
+   The energy functional ℰ is 𝐻dia
+its derivative
+                                          𝑁
+                                         ∑︁               𝑁
+                                                         ∑︁
+                     𝑑ℰsing (𝜑)(𝛿𝜑) = 4     (𝑖|ℎ|𝛿𝑖) + 4    (2(𝑖𝑖|𝑗𝛿𝑗) − (𝑖𝑗|𝛿𝑗𝑖))               (3.7)
+                                         𝑖=1             𝑖,𝑗=1
+
+at an arbitrary orbital vector 𝛿𝜑. Formally, the Euclidean 𝐿2 -gradient grad𝐿2 ℰ(𝜑) consists of the
+following components
+                                                             𝑁
+                                                            ∑︁
+                                                                    2𝐽 |𝜑𝑗 |2 𝜑𝑖 − 𝐽 𝜑𝑗 𝜑𝑖 𝜑𝑗
+                                                               (︀     (︀     )︀     (︀    )︀ )︀
+            (grad𝐿2 ℰsing (𝜑))𝑖 = 4𝑇mag 𝜑𝑖 + 4𝑉nuc 𝜑𝑖 + 4
+                                                            𝑗=1
+
+for singlet, where the right hand side can be regarded as 4𝐹sing (𝜑)𝜑𝑖 , and
+                                                            𝑁
+                                                           ∑︁
+                                                                𝐽 |𝜑𝑗 |2 𝜑𝑖 − 𝐽 𝜑𝑗 𝜑𝑖 𝜑𝑗
+                                                              (︀ (︀     )︀     (︀    )︀ )︀
+             (grad𝐿2 ℰhigh (𝜑))𝑖 = 2𝑇mag 𝜑𝑖 + 2𝑉nuc 𝜑𝑖 + 2
+                                                            𝑗=1
+
+for high spin, where the right hand side can be regarded as 2𝐹high (𝜑)𝜑𝑖 . In order to obtain the
+Euclidean gradient ∇ℰ(𝜑) in the Mehler metric, one applies 𝑅dia = 𝑅dia (−𝑐) to grad𝐿2 ℰ(𝜑). There-
+fore,
+                          ∇ℰsing (𝜑) = 4𝜑 + 4𝑅dia ((𝜔𝐿3 − 𝑐)𝜑 + 𝑉sing (𝜑))
+for singlet, and
+                          ∇ℰhigh (𝜑) = 2𝜑 + 2𝑅dia ((𝜔𝐿3 − 𝑐)𝜑 + 𝑉high (𝜑))
+for high spin.
+   Projecting it to the tangent space 𝑇𝜑 at 𝜑 ∈ St(𝑁 ), grad ℰ(𝜑) = Proj𝜑 ∇ℰ(𝜑), one obtains
+the Riemannian gradient of the Hartree-Fock energy functional. The orbitals are complex, so I
+introduce two complex matrices 𝐺𝑖𝑗 = ⟨ 𝜑𝑗 , 𝑅dia 𝜑𝑖 ⟩𝐿2 and 𝐶𝑖𝑗 = ⟨ 𝜑𝑗 , 𝑢𝑖 ⟩𝐿2 with 𝑢 = ∇ℰ(𝜑). The
+                                                      C                       C
+matrix 𝐺 is Hermitian and positive definite, since 𝑅 is self-adjoint and positive. The projection is
+reduced to solving a Sylvester equation for a Hermitian 𝑁 × 𝑁 matrix 𝐴:
+                                         𝐴𝐺 + 𝐺𝐴 = 𝐶 + 𝐶 * .                                      (3.8)
+There are numerical linear algebra libraries providing routines for solving the Sylvester equation.
+In this particular Hermitian case, the matrix 𝐴 can be found as 𝐴 = 𝑈 𝑌 𝑈 * , where the unitary
+transformation 𝑈 is diagonalizing 𝐺 = 𝑈 Λ𝐺 𝑈 * , so that Λ𝐺 = diag(𝜆1 , . . . , 𝜆𝑁 ) with 𝜆𝑖 > 0, and
+                                          𝑆𝑖𝑗
+                                𝑌𝑖𝑗 =           ,   𝑆 = 𝑈 * (𝐶 + 𝐶 * ) 𝑈.
+                                        𝜆𝑖 + 𝜆𝑗
+Then the projection can be found by
+                                                                           1
+                            Proj𝜑 𝑢 = 𝑢 − 𝐴(𝑢, 𝜑)𝑅dia 𝜑,          for 𝑢 ∈ 𝐻dia .                  (3.9)
+
+3.2. Preconditioning with the lowest Landau level correction. The tangent vector 𝛿𝜑 =
+− grad ℰ(𝜑) points in the steepest decrease of ℰ(𝜑) at 𝜑. It is usually more advantageous not to
+follow the steepest direction. A common approach is to invert either the Hessian or an operator
+imitating Hessian and precondition the gradient by it. The angular momentum 𝐿3 cannot be
+neglected this time, and it is accounted in the preconditioner as follows. Let the projection matrix
+𝐴 = 𝐴(∇ℰ(𝜑), 𝜑). It depends on the model under consideration, of course. We are interested in
+the inversion of
+                                            {︃
+                                              4 + 4𝑅dia (𝜔𝐿3 − 𝑐) − 𝐴𝑅dia
+                             𝑇eff(strong) =
+                                              2 + 2𝑅dia (𝜔𝐿3 − 𝑐) − 𝐴𝑅dia
+
+=== PAGE 8 ===
+8                                                               DINVAY
+
+representing an effective kinetic energy operator in the Mehler metric, for the singlet and the high
+spin states, respectively. It is straightforward to derive its inverse
+                                       ⎧ (︂           (︂ )︂ (︂          )︂)︂
+                                         1              𝐴         𝐴
+                                       ⎨ 4 1 + 𝑅mag 4
+                                       ⎪
+                                       ⎪                      𝑐 + − 𝜔𝐿3
+                          −1                                       4
+                        𝑇eff(strong) =     (︂         (︂ )︂ (︂          )︂)︂ ,
+                                       ⎪ 1              𝐴         𝐴
+                                       ⎪
+                                       ⎩     1 + 𝑅mag         𝑐 + − 𝜔𝐿3
+                                         2              2          2
+where by the resolvent evaluated at matrix 𝐴/κ it is meant 𝑅mag (𝐴/κ) = 𝑈𝐴 𝑅mag (Λ𝐴 /κ) 𝑈𝐴* with
+the diagonalization 𝐴 = 𝑈𝐴 Λ𝐴 𝑈𝐴* . The matrix operators standing in each of these two expressions
+commute. Indeed, it is enough to show that 𝑅mag (𝜆) and 𝐿3 commute, which is equivalent to
+the fact that 𝑇mag and 𝐿3 commute. The latter follows from commutation of 𝑇dia and 𝐿3 , which
+straightforward to check. In particular, 𝐿3 commutes with the spectral projections of 𝑇mag , and so
+the following preconditioners are Hermitian. In this work I approximate 𝑅mag (𝜆), with 𝜆 staying
+for the eigenvalues of either 𝐴/4 or 𝐴/2, by
+                                                               (𝑥 ,𝑥 )
+                                                            (𝑥3 )
+                                       𝑅mag (𝜆) ≈ Π0 1 2 ⊗ 𝑅non   (𝜆 − 𝜔) .
+This idea comes from the consideration of its spectral decomposition. Indeed, 𝑅mag (𝜆) can be
+computed via the Laplace transform of the semigroup 𝑒−𝑡𝑇mag as
+                 ∫︁ ∞                      ∫︁ ∞                                ∞                  ∫︁ ∞
+                                                           ⊥           2                                              2
+                                                                               ∑︁
+    𝑅mag (𝜆) =          𝑒𝑡(𝜆−𝑇mag ) 𝑑𝑡 =          𝑒𝑡(𝜆−𝑇mag ) 𝑒𝑡𝜕3 /2 𝑑𝑡 =           Π(𝑥
+                                                                                      𝑛
+                                                                                        1 ,𝑥2 )
+                                                                                                         𝑒𝑡(𝜆−𝐸𝑛 ) 𝑒𝑡𝜕3 /2 𝑑𝑡
+                  0                         0                                  𝑛=0                 0
+                                           ∞                   ∫︁ ∞                          ∞
+                                                                                2
+                                                                      𝑒𝑡(𝜆−𝐸𝑛 +𝜕3 /2) 𝑑𝑡 =
+                                           ∑︁                                                ∑︁
+                                     =           Π𝑛(𝑥1 ,𝑥2 )                                       Π(𝑥
+                                                                                                    𝑛
+                                                                                                      1 ,𝑥2 )    (𝑥3 )
+                                                                                                              ⊗ 𝑅non   (𝜆 − 𝐸𝑛 ) ,
+                                           𝑛=0                  0                            𝑛=0
+
+where 𝐸𝑛 = (2𝑛 + 1)𝜔 are the Landau energy levels corresponding to the transverse kinetic part
+ ⊥ . Furthermore, this series is cut with the remainder taken as in (1.14). More precisely, the
+𝑇mag
+preconditioner is defined by the formula
+                                     (︃ 𝑀                                    )︃
+                                       ∑︁
+                                              −1                −1
+                       Prec𝜑 = Proj𝜑      Π𝑛 𝑇eff(strong) + 𝑄𝑀 𝑇eff(weak) 𝑄𝑀
+                                                     𝑛=0
+                                                             −1
+where 𝑀 should be normally chosen either 0 or 1. Here 𝑇eff(strong)   is given above. The weak part
+comes from the assumption of weak 𝐿3 , which makes a better remainder for smaller fields. In other
+words, in the remainder the angular momentum is neglected and the corresponding effective kinetic
+energy has the form
+                                                4 − 4𝑐𝑅dia − 𝐴𝑅dia
+                                             {︂
+                                𝑇eff(weak) =                       .
+                                                2 − 2𝑐𝑅dia − 𝐴𝑅dia
+It has the following inverse
+                                                ⎧ (︂            (︂ )︂ (︂      )︂)︂
+                                                  1               𝐴         𝐴
+                                                ⎪
+                                                ⎪
+                                                ⎨4    1 + 𝑅 dia         𝑐 +
+                                    −1                            4         4
+                                   𝑇eff(weak) =     (︂          (︂ )︂ (︂      )︂)︂
+                                                ⎪ 1               𝐴         𝐴
+                                                ⎪
+                                                ⎩     1 + 𝑅dia          𝑐+
+                                                  2               2         2
+for singlet and high spin, respectively. Noticing
+
+                               Π(𝑥
+                                𝑛
+                                  1 ,𝑥2 )
+                                          𝑅mag (𝜆) = Π(𝑥
+                                                      𝑛
+                                                        1 ,𝑥2 )    (𝑥3 )
+                                                                ⊗ 𝑅non   (𝜆 − (2𝑛 + 1)𝜔)
+one can rewrite the preconditioner in the form
+                                                                     −1
+                                                      Prec𝜑 = Proj𝜑 𝑇eff ,
+
+=== PAGE 9 ===
+                            MAGNETIC FIELD IN HARTREE-FOCK THEORY                                   9
+
+where
+        ⎧
+                𝑀                  (︂        )︂ (︂         )︂         (︂ )︂ (︂     )︂
+        ⎪ 1 1 ∑︁ (𝑥1 ,𝑥2 )    (𝑥3 ) 𝐴                𝐴        1         𝐴        𝐴
+           +       Π𝑛      ⊗ 𝑅non       − 𝐸𝑛      𝑐 + − 𝜔𝐿3 + 𝑄𝑀 𝑅dia         𝑐+      𝑄𝑀
+        ⎪
+        ⎪
+        ⎪
+        ⎨4 4
+        ⎪                             4              4        4         4        4
+  −1           𝑛=0
+ 𝑇eff =
+                𝑀                  (︂        )︂ (︂         )︂         (︂ )︂ (︂     )︂
+        ⎪
+        ⎪ 1 1 ∑︁ (𝑥1 ,𝑥2 )    (𝑥3 ) 𝐴                𝐴        1         𝐴        𝐴
+        ⎩2 + 2     Π𝑛      ⊗ 𝑅non       − 𝐸𝑛      𝑐 + − 𝜔𝐿3 + 𝑄𝑀 𝑅dia         𝑐+      𝑄𝑀
+        ⎪
+        ⎪
+                                      2              2        2         2        2
+        ⎪
+                 𝑛=0
+
+with the energy levels 𝐸𝑛 = (2𝑛 + 1)𝜔. The descent direction − Prec𝜑 grad ℰ(𝜑) is considered to be
+optimal. Note that the preconditioner Prec𝜑 is orbital dependent. I point out that away from the
+converged orbitals the eigenvalues of 𝐴 might approach 𝜔 too close, or even become bigger than 𝜔,
+then this preconditioner cannot be used.
+  Further on, I use a conjugate gradient descent algorithm [6]. In particular, for a retraction ℛ
+the following Löwdin orthonormalization procedure
+                                ℛ𝜑 (𝛿𝜑) = 𝐶 −1/2 (𝜑 + 𝛿𝜑),           𝛿𝜑 ∈ 𝑇𝜑                  (3.10)
+is used, where 𝐶 = 𝐶(𝜓, 𝜓) is the overlap matrix of the orbital vector 𝜓 = 𝜑 + 𝛿𝜑. Recall that
+Löwdin transformation provides the closest point on the Stiefel manifold St(𝑁 ) in 𝐿2 -metric [5].
+Optionally, close to convergence KAIN is used instead of backtracking.
+                                                       −1
+   It is instructive to simplify the expression for 𝑇eff  grad ℰ(𝜑). One focuses on the singlet state
+with 𝑀 = 0. Firstly, notice the resolvent identities
+                             (︂ )︂ (︂     )︂                  (︂ )︂
+                               𝐴        𝐴                       𝐴
+                        𝑅dia         𝑐+      𝑅dia (−𝑐) = 𝑅dia        − 𝑅dia (−𝑐)
+                               4        4                       4
+and                   (︂ )︂ (︂         )︂                (︂ )︂
+                        𝐴        𝐴                         𝐴
+                 𝑅mag         𝑐 + − 𝜔𝐿3 𝑅dia (−𝑐) = 𝑅mag       − 𝑅dia (−𝑐) .
+                        4        4                         4
+                                    −1
+Now expanding the expression for 𝑇eff  grad ℰ(𝜑) and substituting these resolvent identities one
+obtains
+                               (︂         (︂      )︂         (︂ )︂ )︂ (︂             )︂
+                                     (𝑥3 ) 𝐴                   𝐴                  𝐴
+        Prec𝜑 grad ℰ(𝜑) = Proj𝜑 Π0 𝑅non        − 𝜔 + 𝑄0 𝑅dia      𝑄0    𝐹 (𝜑)𝜑 − 𝜑 .
+                                             4                 4                  4
+Thus we have                                      (︂ )︂ (︂          )︂
+                                                    𝐴             𝐴
+                        Prec𝜑 grad ℰ(𝜑) = Proj𝜑 𝒫         𝐹 (𝜑)𝜑 − 𝜑 ,                        (3.11)
+                                                    4             4
+where 𝒫 is defined in (1.14). It vanishes at a solution of the Hartree-Fock equations, where 𝐴/4
+coincides with the matrix of the orbital energies.
+
+3.3. Implementation of the lowest Landau level correction. The normalized lowest Landau
+level states in 𝐿2 (R2 ) are
+                                    (︂ 𝑚+1 )︂1/2
+                                      𝜔                           2
+                    𝜒𝑚 (𝑥1 , 𝑥2 ) =              (𝑥1 − 𝑖𝑥2 )𝑚 𝑒−𝜔𝜌 /2 , 𝑚 = 0, 1, . . . , (3.12)
+                                      𝜋 𝑚!
+with 𝐿3 𝜒𝑚 = −𝑚𝜒𝑚 . They are eigenfunctions of the transverse parts of both kinetic operators,
+                                                                           (𝑥 ,𝑥 )
+with the eigenvalue 𝜔 for 𝑇mag and 𝜔(𝑚 + 1) for 𝑇dia . The projection Π0 1 2 is truncated to
+𝑚 ⩽ 𝑚max . For 𝜆 < 0 the one-dimensional resolvent is the convolution with
+                                                        √
+                                  (𝑥3 )               𝑒− −2𝜆 |𝑥3 −𝑦3 |
+                                 𝑅non (𝜆)(𝑥3 , 𝑦3 ) =    √             .
+                                                                  −2𝜆
+Let                                       ∫︁
+                          𝑐𝑚 (𝑢)(𝑥3 ) =         𝜒𝑚 (𝑥1 , 𝑥2 ) 𝑢(𝑥1 , 𝑥2 , 𝑥3 ) d𝑥1 d𝑥2
+                                           R2
+
+=== PAGE 10 ===
+10                                                 DINVAY
+
+be the partial inner products, so that 𝑐𝑚 (𝐿3 𝑢) = −𝑚 𝑐𝑚 (𝑢). Since 𝑅dia (−𝑐) commutes with
+ (𝑥 ,𝑥 )                              (𝑥3 )
+Π0 1 2 ⊗ 1, it acts on 𝜒𝑚 ⊗ 𝑐𝑚 as 𝑅non      (−𝑐 − 𝜔(𝑚 + 1)), and the identity
+                                   (︁                         )︁
+                   (𝑥3 )                        (𝑥3 )            (𝑥3 )
+                 𝑅non    (−𝑐 − 𝜔) = 1 + 𝜔𝑚 𝑅non       (−𝑐 − 𝜔) 𝑅non    (−𝑐 − 𝜔(𝑚 + 1))
+
+turns (1.14) into
+                      𝑚max
+                      ∑︁                    (︁                     )︁
+                                               (𝑥3 )
+        𝒫𝜙 = 𝑢 + 𝜔           𝑚 𝜒𝑚 (𝑥1 , 𝑥2 ) 𝑅non    (−𝑐 − 𝜔)𝑐𝑚 (𝑢) (𝑥3 ),   𝑢 = 𝑅dia (−𝑐)𝜙.        (3.13)
+                      𝑚=1
+                                       −1
+This is the factor 𝑐 + 𝜆 − 𝜔𝐿3 of 𝑇eff(strong)    at 𝜆 = −𝑐, acting as 𝜔𝑚 on 𝜒𝑚 ; in particular the
+term 𝑚 = 0 vanishes. The form (3.13) needs one application of 𝑅dia (−𝑐), which is required for
+𝑄0 anyway, and the coefficients are taken of the smooth function 𝑢 rather than of 𝜙, which may
+have nuclear cusps. The functions 𝜒𝑚 are two-dimensional multiwavelet trees and 𝑐𝑚 (𝑢) are one-
+dimensional ones, so no three-dimensional tree 𝜒𝑚 ⊗ 𝑓 is built separately; the sum in (3.13) is
+formed directly as one three-dimensional tree. The operations needed are a partial inner product of
+a three-dimensional tree with a two-dimensional one, a one-dimensional convolution, and an outer
+sum of two-dimensional and one-dimensional trees. They are new operations in MRCPP [23], which
+I implemented for this work.
+   The number 𝑚max is chosen from the weights ‖𝑐𝑚 (𝜑𝑖 )‖2𝐿2 of the normalized orbitals. Let 𝑏(𝑚) be
+the sum of the weights with indices in (𝑚, 𝑚 + 10]. I take the first 𝑚 such that either 𝑏(𝑚) < 100 𝜖2
+and 𝑏(𝑚 + 10) > 𝑏(𝑚)/2, that is the weights are small and no longer decrease, or the sum of all
+the weights with larger indices is less than 𝜖2 . Then I add a margin, 4 at the start and 2 later, and
+limit the result by 𝑚lim , where 𝜖 is the relative precision of the multiwavelet representation. I use
+𝑚lim = 30 unless stated otherwise. The truncation depends on the gauge origin: a state centred at
+the distance 𝑑 from the field axis has its LLL weight near 𝑚 ≈ 𝜔𝑑2 .
+
+3.4. Gradient descent in the Landau metric. Let κ = 4 for singlet, and κ = 2 for high spin.
+The orbital dependent preconditioner is defined only if the eigenvalues of 𝐴/κ stay below 𝜔, and
+it changes from one iteration to the next. Freezing 𝐴/κ at the scalar −𝑐 removes both problems:
+by (3.11) the preconditioner becomes 𝒫 = 𝒫(−𝑐) defined in (1.14), which is fixed, and I use it as
+                                            (𝑥 ,𝑥 )
+the Riesz map of the metric (1.13). Since Π0 1 2 ⊗ 1 commutes with 𝑇mag and 𝑇dia ,
+                                        (𝑥 ,𝑥 )
+                              𝒫 −1 = Π0 1 2 (𝑇mag + 𝑐) + 𝑄0 (𝑇dia + 𝑐) 𝑄0 ,
+so 𝒫 is self-adjoint and positive definite, and the metric is the magnetic one on the LLL and the
+Mehler metric (1.12) on its orthogonal complement, where the magnetic one is replaced by the
+zeroth order term of the Born-Neumann series. This choice affects only the speed of convergence
+and not the minimizer, since the gradient below is the exact Riemannian gradient of ℰ in this
+metric.
+   The gradient of ℰ in this metric is the orthogonal projection, with respect to 𝑔 given in (1.13),
+of 𝒫𝐹 (𝜑)𝜑 onto the tangent space of St(𝑁 ). Explicitly,
+                                     grad ℰ(𝜑) = κ 𝒫 (𝐹 (𝜑)𝜑 − 𝑆𝜑) ,                                (3.14)
+where 𝑆 is solving the Sylvester equation (3.8), but with the new matrices 𝐺𝑖𝑗 = ⟨ 𝜑𝑗 , 𝒫𝜑𝑖 ⟩𝐿2 and
+                                                                                                     C
+𝐶𝑖𝑗 = ⟨ 𝜑𝑗 , (𝒫𝐹 (𝜑)𝜑)𝑖 ⟩𝐿2 . At a solution of the Hartree-Fock equations 𝑆 coincides with the matrix
+                           C
+of the orbital energies, elsewhere they are different, of course. Since the step size is chosen by the line
+search, I work with the scaled gradient 𝒢(𝜑) = κ −1 grad ℰ(𝜑), so that dℰ(𝜑)(𝛿𝜑) = κ 𝑔(𝒢(𝜑), 𝛿𝜑).
+   Compared with (3.11), the matrices 𝐴/κ and 𝑆 are the multipliers of two tangent projections
+and both tend to the matrix of the orbital energies, so the essential difference is the shift. The
+orbital dependent preconditioner uses 𝜇 = 𝐴/κ, the current estimate of the orbital energies, which
+is a Newton-like choice and accurate near the minimum. But its eigenvalues approach 𝜔, so the
+kernels decay slowly along the field, the multiwavelet trees grow, and the numerical noise of the
+
+=== PAGE 11 ===
+                               MAGNETIC FIELD IN HARTREE-FOCK THEORY                                          11
+
+residual is amplified by up to (𝜔 − 𝜇)−1 . The fixed shift keeps the distance 𝜔 + 𝑐 to the threshold
+and keeps the metric the same from one iteration to the next.
+   I use the Polak–Ribière conjugate gradient method with the Löwdin retraction (3.10) and the
+backtracking line search with the Armijo condition [6]. With 𝒢𝑘 = 𝒢(𝜑(𝑘) ) the search direction is
+                                                       {︂                          }︂
+                                                            𝑔 (𝒢𝑘 , 𝒢𝑘 − 𝒯𝑘 𝒢𝑘−1 )
+                   𝐷𝑘 = −𝒢𝑘 + 𝛽𝑘 𝒯𝑘 𝐷𝑘−1 , 𝛽𝑘 = max 0,                                ,
+                                                               𝑔 (𝒢𝑘−1 , 𝒢𝑘−1 )
+where 𝒯𝑘 is the 𝑔-orthogonal projection onto 𝑇𝜑(𝑘) , the same projection as in (3.14). The iteration
+restarts with 𝐷𝑘 = −𝒢𝑘 if 𝑔(𝒢𝑘 , 𝒯𝑘 𝒢𝑘−1 ) > 0.2 𝑔(𝒢𝑘 , 𝒢𝑘 ) or if 𝐷𝑘 is not a descent direction. A
+metric that changes from one iteration to the next destroys the conjugacy of the directions, so I
+change its two parameters, 𝑐 and 𝑚max , only at a restart. The occupied orbital energies 𝜀𝑖 are the
+eigenvalues of the matrix ⟨ 𝜑𝑖 , 𝐹 𝜑𝑗 ⟩, and 𝜀max is the largest of them. The constant is
+                                    {︂                }︂
+                                            𝐵
+                           𝑐 = max 𝑐min , − 𝜀max + 𝛿, 𝑐min = 𝛿 = 0.1,
+                                            2
+computed from the current orbital energies, so 𝑐 is of the order of the distance to the threshold 𝜔
+and always 𝑐 ⩾ 0.2. It is updated only if it changes by more than 0.1 %. The number 𝑚max is set
+at the start from the guess by the rule above with the margin 4 instead of 2, and at a restart it
+is raised if the rule asks for more. It is never lowered, and it is raised at most once during a run,
+unless stated otherwise.
+3.5. KAIN acceleration and stopping rules. After 5 conjugate gradient iterations I switch to
+KAIN [10]. At the current 𝜑 the residual is
+                                            𝑓 = ℛ𝜑 (−𝒢(𝜑)) − 𝜑,
+the steepest descent step in the metric 𝑔 with the unit step size. The KAIN subspace, of dimension
+at most 5, is built from the previous iterates and residuals, and the new iterate is ℛ𝜑 (𝛿𝜑), where
+𝛿𝜑 is the KAIN update computed from 𝑓 . There is no line search. If the energy of the new iterate
+is not larger than the current one, it is accepted and the conjugate gradient direction is reset.
+Otherwise the newest entry is removed from the KAIN subspace, and one steepest descent step
+with the line search is made instead. The parameters 𝑐 and 𝑚max are not changed in this step.
+   I stop the iteration by two rules. Let 𝜖 be the relative precision of the multiwavelet representation
+and                                                      {︂       }︂
+                                                              |ℰ|
+                                         𝜏𝐸 = 0.1 𝜖 max 1,           .
+                                                              𝑁
+     (a) ⃦
+         The line search⃦ does not find a lower energy along the search direction, and the update
+         ⃦𝜑(𝑘+1) − 𝜑(𝑘) ⃦ at the first trial step is smaller than 10 𝜖.
+    (b) Between two successive accepted iterations
+                            |ℰ(𝜑(𝑘+1) ) − ℰ(𝜑(𝑘) )| < 𝜏𝐸 ,    𝑔 (𝒢𝑘 , 𝒢𝑘 ) < 0.1 𝜏𝐸 .
+Since dℰ(𝜑)[−𝒢(𝜑)] = −κ 𝑔(𝒢(𝜑), 𝒢(𝜑)), the second condition in (b) bounds the decrease predicted
+for a unit gradient step. It is needed because with a fixed metric the energy may change slowly
+long before the minimum is reached. If the line search fails with a larger update, or the direction
+is not a descent direction, the run is reported as stalled and not as converged. Every run reports
+the rule that stopped it.
+3.6. Initial guess. I use three kinds of guess.
+      ∙ The core guess consists of atom-centred orbitals. It is used for weak fields.
+      ∙ The lowest Landau level guess is 𝜑𝑖 (𝑥) = 𝜒𝑚𝑖 (𝑥1 − 𝑎1 , 𝑥2 − 𝑎2 )𝑓𝑖 (𝑥3 ), where (𝑎1 , 𝑎2 ) is the
+        projection of the centre of the nuclear charge onto the plane perpendicular to the field.
+        The angular momenta 𝑚𝑖 and the one-dimensional functions 𝑓𝑖 are chosen by the aufbau
+        principle from the lowest eigenfunctions of the problems
+                                                   ∫︁
+  1 ′′
+− 𝑓 (𝑥3 ) + 𝑉𝑚 (𝑥3 )𝑓 (𝑥3 ) = 𝜀𝑓 (𝑥3 ), 𝑉𝑚 (𝑥3 ) =      |𝜒𝑚 (𝑥1 − 𝑎1 , 𝑥2 − 𝑎2 )|2 𝑉nuc (𝑥1 , 𝑥2 , 𝑥3 ) d𝑥1 d𝑥2 ,
+  2                                                  R2
+
+=== PAGE 12 ===
+12                                              DINVAY
+
+        with the Coulomb singularity of 𝑉nuc softened.
+     ∙ The mixed guess is for molecules with core electrons. A shell with the principal quantum
+        number 𝑝 of an atom with the nuclear charge 𝑍 stays atomic if 𝑍eff    2 /(2𝑝2 ) > 𝜔, where 𝑍
+                                                                                                     eff
+        is the effective charge by the Slater rules. The remaining orbitals are lowest Landau level
+        states in the field of the nuclear charges screened by the core electrons. The two blocks are
+        orthonormalized separately, core orbitals first.
+The orbital energies of a guess may lie above 𝜔; the iteration does not need them below, and I
+check 𝜀𝑖 < 𝜔 for every converged state (Remark 1).
+
+                                      4. Numerical results
+   I made the calculations with the Python package VAMPyR described in [4], which uses the C++
+library MRCPP [23] featuring multiresolution techniques. The multiwavelet order is 7 in the box
+[−16, 16]3 , and the relative precision is 𝜖 = 10−5 unless stated otherwise. The magnetic field 𝐵
+is along the third axis; in the molecules it is perpendicular to the bond, except for H2 with the
+bond parallel to the field. All energies are in hartree. Every energy comes from the Landau metric
+(Section 3.4) with 𝑐 and 𝑚max chosen there, conjugate gradient iterations followed by KAIN (some
+of the runs and restarts (𝑟 ) were made without KAIN), and the stopping rules (a) and (b). A
+few runs were restarted from saved orbitals; they are marked by 𝑟 in the tables, and for them the
+iteration count is that of the restart. The guess is chosen automatically: the core guess for weak
+fields; for H, H2 and He the lowest Landau level guess from 𝐵 ⩾ 5 (closed shell) or 𝐵 ⩾ 0.5 (fully
+polarized), and the core guess below; the mixed guess otherwise (LiH, H2 He, H2 Be). I use two spin
+models: the singlet model (s), and the fully polarized model (t for He and H2 , hs for the molecules
+with more electrons), in which all spins are aligned; the energies include the spin Zeeman term.
+The energies at 𝐵 = 0 in the captions were computed with MRChem [23] at the same geometries.
+
+                        𝐵 𝐸                  reference    𝐸 − 𝐸ref      iterations
+                       helium, singlet (s)
+                         1 -2.68888381       -2.688885    +1.2 · 10−6           6
+                         2 -2.28914397       -2.289145    +1.0 · 10−6           8
+                         5 -0.53244457       -0.532445    +4.3 · 10−7           8
+                        10 3.11063491        3.110634     +9.1 · 10−7           8
+                        20 11.31961070       11.319608    +2.7 · 10−6           8
+                        50 38.14390755       38.14390     +7.6 · 10−6          13
+                       100 85.00419578       85.00416     +3.6 · 10−5          13
+                       200 181.10642061      181.10639    +3.1 · 10−5          22
+                       500 474.58475872      –            –                    36
+                       helium, triplet (t)
+                         1 -2.95968743       -2.959690    +2.6 · 10−6          10
+                         2 -3.50205068       -3.502051    +3.2 · 10−7           9
+                         5 -4.61725106       -4.617251    −6.0 · 10−8           9
+                        10 -5.82951253       -5.829513    +4.7 · 10−7          10
+                        20 -7.42770222       -7.427704    +1.8 · 10−6          12
+                        50 -10.26448813      -10.264493   +4.9 · 10−6          13
+                       100 -13.07663246      -13.07665    +1.8 · 10−5          19
+                       200 -16.57889365†𝑟    -16.57908    +1.9 · 10−4          15
+
+       Table 1. Helium. The reference for 𝐵 > 0 is Ivanov and Schmelcher [14]. The
+       triplet is 1𝑠2𝑝−1 . At 𝐵 = 0 the energies are −2.861680 (1𝑠2 ) and −2.174236
+       (1𝑠2𝑠 3 𝑆). At 𝐵 = 200 the singlet is the order 10 value, and the triplet is the
+       order 10 run restarted from the order 7 orbitals (𝑟 ), which stopped by rule (a) with
+       the energy still falling (†). There is no reference for the singlet at 𝐵 = 500. The
+       iterations of the 𝐵 = 200 triplet are those of the restart.
+
+=== PAGE 13 ===
+                            MAGNETIC FIELD IN HARTREE-FOCK THEORY                                   13
+
+4.1. Energies. Tables 1 and 2 give the energy, the reference value, their difference and the number
+of iterations; Tables 3–6 give the energy and the number of iterations, as there is no reference. The
+mark † denotes the energy of an unconverged iterate, which is an upper bound of the minimum.
+   For 1 ⩽ 𝐵 ⩽ 100 the helium energies differ from the reference by 4.3 · 10−7 to 3.6 · 10−5 (singlet)
+and by 6.0 · 10−8 to 1.8 · 10−5 (triplet), and the differences grow with the field. From 𝐵 = 1 on the
+triplet lies below the singlet, as in the reference.
+
+                        𝐵 𝐸               reference     𝐸 − 𝐸ref      iterations
+                        singlet (s)
+                         1 -0.83836726    -0.83836812   +8.6 · 10−7           8
+                         5 2.03264098     2.03264081    +1.7 · 10−7           8
+                        triplet (t)
+                         1 -1.46934268    -1.46934316 +4.8 · 10−7             8
+                         5 -2.58148446    -2.58148431 −1.5 · 10−7             9
+
+       Table 2. H2 at 𝑅 = 1.4 with the bond parallel to the field. The reference is the
+       finite element unrestricted Hartree–Fock limit of Lehtola, Dimitrova and Sundholm
+       [16]. The triplet at 𝐵 = 1 is the state found with the lowest Landau level guess. At
+       𝐵 = 0 the energies are −1.133630 (singlet) and −0.778510 (triplet).
+
+  The parallel H2 energies are within 8.6 · 10−7 of the reference.
+
+                                     𝐵 𝐸                iterations
+                                     singlet (s)
+                                      1 -0.79861580             9
+                                      2 -0.12816346            10
+                                      5 2.39791294             14
+                                     10 6.91315807             20
+                                     20 16.19928994            41
+                                     triplet (t)
+                                      1 -1.58802142            11
+                                      2 -2.03213247            11
+                                      5 -2.76819551            15
+                                     10 -3.49053222            24
+                                     20 -4.42564944            62
+
+       Table 3. H2 at 𝑅 = 1.4 with the bond perpendicular to the field. There is no
+       reference. At 𝐵 = 0 the energies are −1.133630 (singlet) and −0.778510 (triplet).
+
+   For the perpendicular H2 at 𝐵 = 50 the runs stopped with the energy still falling: 45.02946171†
+for the singlet and −5.48716105† for the triplet.
+4.2. The orbital dependent preconditioner. Table 7 compares the Landau metric with the
+orbital dependent preconditioner (Section 3.2).
+   It reaches the same energies within a few 10−6 , in iteration counts comparable to those of the
+Landau metric (without a preconditioner about twice as many). It needs 1.4 to 4.4 times the
+memory. At 𝐵 = 5 for H2 He and LiH, where the Landau metric converged, and at 𝐵 = 10 for
+LiH, it ran out of memory. The trees of 𝐿3 applied to an orbital have 2 to 8 times the nodes of the
+orbital. Limiting the shift 𝐴/κ below 𝜔 and freezing it between restarts did not stop the growth
+of the trees.
+4.3. The truncation of the lowest Landau level expansion. For H2 perpendicular to the
+field each nucleus is at the distance 𝑑 = 0.7 from the field axis through the bond midpoint, so
+the orbitals have large angular momenta about that axis. I compared the limit 𝑚max ⩽ 30 with
+𝑚max ⩽ 60. For the singlet at 𝐵 = 30 the converged energies are 25.68858568 and 25.68850022,
+
+=== PAGE 14 ===
+14                                            DINVAY
+
+                                    𝐵 𝐸                iterations
+                                    singlet (s)
+                                     1 -7.50004680             18
+                                     2 -6.54425529             20
+                                     5 -2.98580432𝑟             9
+                                    10 4.13366852†             65
+                                    quintet (hs)
+                                     2 -8.54990689             35
+                                     5 -10.95699115𝑟           20
+
+       Table 4. LiH at 𝑅 = 3.015 with the bond perpendicular to the field. The values at
+       𝐵 = 5 were converged at the precision 𝜖 = 10−6 (𝑟 ). At 𝐵 = 10 the runs with KAIN
+       stopped at 4.666626; a run without KAIN from the same guess passed this value
+       and reached the lower energy in the table, still falling (†). At 𝐵 = 0 the energies
+       are −7.987352 (singlet) and −5.842962 (quintet).
+
+                                    𝐵 𝐸                iterations
+                                    singlet (s)
+                                     1 -3.29984806            15
+                                     2 -2.17729525            21
+                                     5 2.12904060𝑟           115
+                                    10 10.20114342†           39
+
+       Table 5. H2 He. There is no reference. The value at 𝐵 = 5 comes from a restart
+       (𝑟 ). The run at 𝐵 = 10 stopped with the energy still falling (†). At 𝐵 = 0 the
+       singlet energy is −3.581600.
+
+                                     𝐵 𝐸             iterations
+                                     singlet (s)
+                                      1 -15.08806588         33
+                                      2 -13.65037431         37
+                                      5 -8.49209357†         50
+
+       Table 6. H2 Be, linear, H–H distance 5.013, Be at the centre, the field perpendicular
+       to the axis. The run at 𝐵 = 5 stopped in the line search with the energy still falling
+       (†). At 𝐵 = 0 the singlet energy is −15.773221.
+
+which differ by 8.5 · 10−5 . At 𝐵 = 40 they are 35.28781779 for the limit 30 and 35.28537805 for
+the limit 60, which differ by 2.4 · 10−3 ; the run with the limit 60 stalled and did not converge,
+with 𝑚max = 23 where the rule asked for 49 to 53. So at 𝐵 = 40 the truncation matters. This is
+consistent with the mean angular momenta −9.511 and −9.569 of the two runs, close to 𝜔𝑑2 = 9.8.
+4.4. Limitations. The memory limits the strongest fields: for helium, the singlet at 𝐵 = 1000 and
+the triplet at 𝐵 = 500 gave no result within 125 GB. The perpendicular H2 stalled at 𝐵 = 50 and
+ran out of memory at 𝐵 = 100. For its triplet at 𝐵 = 40 neither limit of 𝑚max gave a converged run
+within 58 GB. Rule (b) can stop on a slow descent: for H2 He at 𝐵 = 5 it first stopped at 2.13062052,
+1.58 · 10−3 above the value in Table 5; and the first order 10 triplet of helium at 𝐵 = 200 stopped
+2.5 · 10−2 above the minimum. For LiH at 𝐵 = 10 the runs with KAIN stopped 0.53 above an
+energy reached without KAIN. The truncation of the lowest Landau level expansion is discussed
+above. In the future I plan to replace the zeroth order Born–Neumann remainder by the Landau
+chain factorization of [13].
+Acknowledgments. I would like to thank Peter Wind and Valentyn Abramov for the support of
+MRCPP and VAMPyR codes. The author acknowledges support from the Research Council of Norway
+through the FRIPRO grant MCRO (Multiconfigurational Riemannian optimization, 362199). I
+
+=== PAGE 15 ===
+                                MAGNETIC FIELD IN HARTREE-FOCK THEORY                                               15
+
+                 case             preconditioner    iterations          ∆𝐸 time relative
+                 H2 s, 𝐵 = 1      Landau metric              9            –            1
+                                  no preconditioner         18 +1.00 · 10−8         1.26
+                                  Π0 term only              10 −1.00 · 10−8         0.79
+                                  𝑀 =0                      14            0         1.33
+                                  𝑀 =1                      10 −1.00 · 10−8         1.12
+                 H2 s, 𝐵 = 5      Landau metric             14            –            1
+                                  no preconditioner         31 +6.34 · 10−6         1.69
+                                  Π0 term only              13 +6.00 · 10−7         0.72
+                                  𝑀 =0                      17 −1.73 · 10−6         1.39
+                                  𝑀 =1                      16 −1.46 · 10−6         1.43
+                 He t, 𝐵 = 2      Landau metric              9            –            1
+                                  no preconditioner         15 +1.22 · 10−6         1.17
+                                  Π0 term only               9 −5.00 · 10−8         0.81
+                                  𝑀 =0                      10 −8.00 · 10−8         1.14
+                                  𝑀 =1                      10 −8.00 · 10−8         1.23
+                 He t, 𝐵 = 5      Landau metric              9            –            1
+                                  no preconditioner         18 −3.00 · 10−8         1.73
+                                  Π0 term only               8 −3.00 · 10−8         0.86
+                                  𝑀 =0                       8 −3.00 · 10−8         1.29
+                                  𝑀 =1                       8 −3.00 · 10−8         1.33
+                 LiH s, 𝐵 = 2     Landau metric             20            –            1
+                                  no preconditioner         43 +5.57 · 10−6         1.30
+                                  Π0 term only              22 −1.71 · 10−6         0.79
+                                  𝑀 =0                      27 −1.88 · 10−6         1.24
+                                  𝑀 =1                      18 −2.03 · 10−6         0.83
+
+        Table 7. The orbital dependent preconditioner against the Landau metric. ∆𝐸
+        is the energy minus the energy of the Landau metric run. The time is relative to
+        that run. No preconditioner is the gradient in the Mehler metric (1.12); “Π0 term
+                                                      −1
+        only” keeps the lowest Landau level term of 𝑇eff(strong) and no remainder; 𝑀 = 0, 1
+        is given in Section 3.2.
+
+
+acknowledge the use of Claude Opus 5.5 (Anthropic) for assistance with language editing and
+checking of the manuscript. The author reviewed the outputs and takes full responsibility for the
+content of this work.
+
+
+                                                  References
+[1] J. Avron, I. Herbst, and B. Simon. Schrödinger operators with magnetic fields. I. General interactions. Duke
+    Math. J., 45(4):847–883, 1978. doi:10.1215/S0012-7094-78-04540-4.
+[2] F. A. Bischoff. Chapter one - computing accurate molecular properties in real space using multiresolution analysis.
+    In L. U. Ancarani and P. E. Hoggan, editors, State of The Art of Molecular Electronic Structure Computations:
+    Correlation Methods, Basis Sets and More, volume 79 of Advances in Quantum Chemistry, pages 3–52. Aca-
+    demic Press, 2019. URL: https://www.sciencedirect.com/science/article/pii/S006532761930019X, doi:
+    10.1016/bs.aiq.2019.04.003.
+[3] F. A. Bischoff. Structure of the h3 molecule in a strong homogeneous magnetic field as computed by the hartree-
+    fock method using multiresolution analysis. Phys. Rev. A, 101:053413, May 2020. URL: https://link.aps.org/
+    doi/10.1103/PhysRevA.101.053413, doi:10.1103/PhysRevA.101.053413.
+[4] M. Bjørgve, C. Tantardini, S. R. Jensen, G. A. Gerez S., P. Wind, R. Di Remigio Eikås, E. Dinvay, and L. Fre-
+    diani. VAMPyR—A high-level Python library for mathematical operations in a multiwavelet representation,
+    04 2024. arXiv:https://pubs.aip.org/aip/jcp/article-pdf/doi/10.1063/5.0203401/19901174/162502\_1\
+    _5.0203401.pdf, doi:10.1063/5.0203401.
+[5] B. C. Carlson and J. M. Keller. Orthogonalization procedures and the localization of wannier functions.
+    Phys. Rev., 105:102–103, Jan 1957. URL: https://link.aps.org/doi/10.1103/PhysRev.105.102, doi:10.
+    1103/PhysRev.105.102.
+
+=== PAGE 16 ===
+16                                                      DINVAY
+
+ [6] E. Dinvay. Riemannian gradient descent for hartree-fock theory, 2026. URL: https://arxiv.org/abs/2603.
+     15870, arXiv:2603.15870.
+ [7] L. Erdős. Gaussian decay of the magnetic eigenfunctions. Geom. Funct. Anal., 6(2):231–248, 1996. doi:10.1007/
+     BF02247886.
+ [8] R. Farhaz, F. A. Bischoff, S. Blaschke, and S. Stopkowicz. Quantification of the basis set error for
+     molecules in strong magnetic fields and general orientation. The Journal of Chemical Physics, 163(3):034308,
+     07 2025. arXiv:https://pubs.aip.org/aip/jcp/article-pdf/doi/10.1063/5.0274736/20593804/034308_1_
+     5.0274736.pdf, doi:10.1063/5.0274736.
+ [9] L. Frediani, E. Fossgaard, T. Flå, and K. Ruud. Fully adaptive algorithms for multivariate integral equations
+     using the non-standard form and multiwavelets with applications to the poisson and bound-state helmholtz
+     kernels in three dimensions. Molecular Physics, 111(9-11):1143–1160, 2013. arXiv:https://doi.org/10.1080/
+     00268976.2013.810793, doi:10.1080/00268976.2013.810793.
+[10] R. J. Harrison. Krylov subspace accelerated inexact newton method for linear and nonlinear equations. Journal
+     of Computational Chemistry, 25(3):328–334, 2004. URL: https://onlinelibrary.wiley.com/doi/abs/10.
+     1002/jcc.10108, arXiv:https://onlinelibrary.wiley.com/doi/pdf/10.1002/jcc.10108, doi:10.1002/jcc.
+     10108.
+[11] R. J. Harrison, G. I. Fann, T. Yanai, and G. Beylkin. Multiresolution quantum chemistry in multiwavelet bases.
+     In Proceedings of the 2003 International Conference on Computational Science, ICCS’03, page 103–110, Berlin,
+     Heidelberg, 2003. Springer-Verlag.
+[12] R. J. Harrison, G. I. Fann, T. Yanai, Z. Gan, and G. Beylkin. Multiresolution quantum chemistry: Basic theory
+     and initial applications. The Journal of Chemical Physics, 121(23):11587–11598, 11 2004. arXiv:https://pubs.
+     aip.org/aip/jcp/article-pdf/121/23/11587/10861392/11587\_1\_online.pdf, doi:10.1063/1.1791051.
+[13] A. Harutyunyan and F. A. Bischoff. Molecules in neutron-star magnetic fields from a magnetic green’s function
+     in multiresolution analysis, 2026. URL: https://arxiv.org/abs/2612.14894, arXiv:2612.14894.
+[14] M. V. Ivanov and P. Schmelcher. Ground states of h, he,. . . , ne, and their singly positive ions in strong magnetic
+     fields: The high-field regime. Phys. Rev. A, 61:022505, Jan 2000. URL: https://link.aps.org/doi/10.1103/
+     PhysRevA.61.022505, doi:10.1103/PhysRevA.61.022505.
+[15] V. M. Kaspi and A. M. Beloborodov. Magnetars. Annual Review of Astronomy and Astrophysics,
+     55(Volume 55, 2017):261–301, 2017. URL: https://www.annualreviews.org/content/journals/10.1146/
+     annurev-astro-081915-023329, doi:10.1146/annurev-astro-081915-023329.
+[16] S. Lehtola, M. Dimitrova, and D. Sundholm. Fully numerical electronic structure calculations on diatomic
+     molecules in weak to strong magnetic fields. Molecular Physics, 118(2):e1597989, 2020. arXiv:https://doi.
+     org/10.1080/00268976.2019.1597989, doi:10.1080/00268976.2019.1597989.
+[17] E. H. Lieb, J. P. Solovej, and J. Yngvason. Asymptotics of heavy atoms in high magnetic fields: I. Lowest Landau
+     band regions. Comm. Pure Appl. Math., 47(4):513–591, 1994. doi:10.1002/cpa.3160470406.
+[18] R. Mandel. Nonlinear helmholtz equations and systems, 2019.
+[19] A. Szabo and N. S. Ostlund. Modern Quantum Chemistry: Introduction to Advanced Electronic Structure
+     Theory. Dover Publications, New York, revised edition, 1989. Revised Edition.
+[20] S. Takeyama. Bridging the gap between extreme environments and precision measurements: Recent progress
+     in megagauss physics. AppliedPhys, 2(2), 2026. URL: https://www.mdpi.com/3042-6553/2/2/6, doi:10.3390/
+     appliedphys2020006.
+[21] M. Tatarakis, I. Watts, F. N. Beg, E. L. Clark, A. E. Dangor, A. Gopal, M. G. Haines, P. A. Norreys, U. Wagner,
+     M.-S. Wei, M. Zepf, and K. Krushelnick. Measuring huge magnetic fields. Nature, 415(6869):280–280, Jan. 2002.
+     URL: http://dx.doi.org/10.1038/415280a, doi:10.1038/415280a.
+[22] E. I. Tellgren, A. Soncini, and T. Helgaker. Nonperturbative ab initio calculations in strong magnetic fields using
+     london orbitals. The Journal of Chemical Physics, 129(15):154114, 10 2008. arXiv:https://pubs.aip.org/aip/
+     jcp/article-pdf/doi/10.1063/1.2996525/14902691/154114_1_online.pdf, doi:10.1063/1.2996525.
+[23] P. Wind, M. Bjørgve, A. Brakestad, G. A. Gerez S., S. R. Jensen, R. Di Remigio Eikås, and L. Frediani. MRChem
+     multiresolution analysis code for molecular electronic structure calculations: Performance and scaling properties.
+     Journal of Chemical Theory and Computation, 19(1):137–146, 2023. doi:10.1021/acs.jctc.2c00982.
+   Email address:      evgueni.dinvay@uit.no
+
+  Department of Chemistry, UiT The Arctic University of Norway, PO Box 6050 Langnes, N-9037
+Tromsø, Norway
+
+=== PAGE 17 ===

@@ -1,0 +1,1218 @@
+=== PAGE 1 ===
+                                                      Toward the thermodynamic limit with twist-conditioned neural network backflow
+
+                                                                                              Kieran Loehr∗ and Bryan K. Clark
+                                                                          The Anthony J. Leggett Institute for Condensed Matter Theory and IQUIST and
+                                                                           NCSA Center for Artificial Intelligence Innovation and Department of Physics,
+                                                                                  University of Illinois at Urbana-Champaign, IL 61801, USA
+                                                                                                    (Dated: December 16, 2026)
+                                                                    A core challenge in simulating quantum many-body systems is accurately approaching observables
+                                                                 at large system size. Two approaches to accomplish this are to minimize finite-size effects using
+                                                                 twist-averaged boundary conditions (TABC) and to simulate large systems at high accuracy and
+                                                                 limited computational complexity. Amongst the most accurate approaches to such simulations is the
+                                                                 variational approach, but TABC typically requires a separate costly optimization per boundary twist.
+arXiv:2612.27931v1 [cond-mat.str-el] 17 Dec 2026
+
+
+
+
+                                                                 We introduce twist-conditioned neural network backflow (TC-NNBF) for lattice models, a fermionic
+                                                                 wavefunction which simultaneously represents the state at all twists. We also develop a technique
+                                                                 which takes TC-NNBF on small lattices and, without optimization, gives energetically competitive
+                                                                 TC-NNBF at larger system sizes. For the hole-doped Hubbard model on an 8 × 8 lattice, we find
+                                                                 that our TC-NNBF is accurate at every twist, with energies comparable to networks optimized
+                                                                 separately at individual twists. This single network then gives twist-averaged observables directly.
+                                                                 When tiled to larger lattices, these tiled states have lower energies at periodic boundaries than
+                                                                 state-of-the-art unprojected neural network backflow states optimized on those lattices. Measuring
+                                                                 the twist-averaged observables of the tiled states, we find that they have spin stripes that persist
+                                                                 into the thermodynamic limit but no long-range d-wave pairing.
+
+
+                                                                     I.   INTRODUCTION                                  In this work we introduce twist-conditioned neural
+                                                                                                                     network backflow (TC-NNBF), a single wavefunction
+                                                      Numerical studies of strongly correlated electrons on fi-      ψ(n; θ) that takes the twist as an input and approximates
+                                                   nite lattices can provide conclusions about the bulk, but         the ground state at every twist (Sec. III). In our imple-
+                                                   these conclusions often depend sensitively on the system          mentation, the twist enters through feature-wise linear
+                                                   size and how the boundary is treated. The most reli-              modulation (FiLM) of the hidden layers of the network
+                                                   able way to control these finite-size effects is to simulate      [21], and the network is trained on twists drawn at ran-
+                                                   a sequence of increasingly large lattices and extrapolate         dom. Related conditioned networks have been trained
+                                                   observables to the thermodynamic limit (TDL) [1, 2]. A            across Hamiltonian parameters for quantum many-body
+                                                   second way to control finite-size effects is to introduce         wavefunctions [22–24] and across twists for continuum
+                                                   a boundary twist, θ, which adds a phase to an electron            electrons in solids [25]. Once trained, a TC-NNBF can
+                                                   when it winds around the lattice. Twist-averaged bound-           be evaluated at any twist with no further optimization.
+                                                   ary conditions (TABC) [3–5] average over all possible             Twist-averaged observables then cost only their measure-
+                                                   values of θ and remove most of the one-body finite-size           ment, and because each twist shifts the allowed crystal
+                                                   error. For this reason, twist-averaged observables typi-          momenta, the same network gives the momentum dis-
+                                                   cally extrapolate to the TDL faster than those at peri-           tribution on a grid much finer than that of the lattice
+                                                   odic boundary conditions (PBC) or any other fixed twist           (Sec. IV B). We then introduce a tiling construction that
+                                                   [5, 6].                                                           turns a TC-NNBF trained on an L × L lattice into a TC-
+                                                      Neural quantum states (NQS) [7], and for fermions in           NNBF on any mx L × my L lattice, with no additional
+                                                   particular neural network backflow (NNBF) [8–10] and              optimization (Sec. V).
+                                                   related architectures [11–14], are now among the most
+                                                   accurate variational methods for strongly correlated lat-            We apply these methods to the hole-doped t′ Hubbard
+                                                   tice fermions [15–19]. Recent calculations have reached           model at the widely studied point t′ = −0.2t, U = 8t
+                                                   lattices of up to 32 × 32 sites [14, 17, 19], but each larger     and 1/8 hole doping, reporting the first twist-averaged
+                                                   lattice comes at a large GPU cost, for example about              observables from a neural quantum state of the Hubbard
+                                                   2000 GPU hours for one state on a 24 × 24 lattice [17].           model and comparing results at periodic boundary condi-
+                                                   Additionally, all of these calculations have only been car-       tions with recent results at the same parameters (Sec. II).
+                                                   ried out at periodic boundaries, because a twist average          We train a TC-NNBF on an 8 × 8 lattice, and find it has
+                                                   over Nθ twists would require Nθ independent optimiza-             highly accurate energies across the twist torus, compara-
+                                                   tions, multiplying the cost by Nθ . Neural network studies        ble to the energies of NNBFs optimized separately at in-
+                                                   that need many twists, for example to follow flux inser-          dividual twists (Sec. IV A). We then tile this TC-NNBF
+                                                   tion, likewise optimize a wavefunction at each one [20].          to square lattices up to 32×32 and rectangular lattices up
+                                                                                                                     to 32×16, and find that without any further optimization
+                                                                                                                     it gives lower energies at periodic boundaries than state-
+                                                                                                                     of-the-art unprojected NNBF states optimized on those
+                                                   ∗ Contact author: kloehr@illinois.edu
+                                                                                                                     lattices, and that symmetry projection lowers these ener-
+
+=== PAGE 2 ===
+                                                                                                                          2
+
+gies further (Sec. VI A). We find that the variances per        where Φ is a 2Lx Ly × Ne matrix of complex spin orbitals
+site of the tiled states are nearly constant, suggesting that   produced by a neural network, with rows for every site
+the quality of the ansatz is maintained across system sizes     and spin and columns for every orbital. Φ[n] denotes
+(e.g., a V-score independent of system size [15]). Finally,     selecting the rows of Φ corresponding to the occupied spin
+we compute twist-averaged observables and find that the         orbitals. We use a single spin-mixing determinant [27]
+tiled states have spin stripes that persist into the TDL,       whose orbitals are produced in two parts, an embedding
+with a stripe order parameter Mstr   2
+                                       = 9.24(7) × 10−3 , but   network and an orbital network, as shown in Fig. 1.
+no long-range d-wave pairing (Secs. VI B and VI C).                The embedding network acts on an input configura-
+                                                                tion as an embedding layer followed by a residual con-
+                                                                volutional network [12, 14, 19, 28], and its output is the
+                        II.     MODEL                           hidden representation h(n) [29], consisting of a feature
+                                                                vector for each site. Because the convolutions are circu-
+   We study the Hubbard model on an Lx × Ly square              lar, the embedding network commutes with lattice trans-
+lattice,                                                        lations and can be applied to a lattice of any size, a prop-
+                                                                erty we use in Sec. V.
+                 tδ ei(θx δx /Lx +θy δy /Ly ) ĉ†r+δ,σ ĉr,σ
+              ∑︂
+    Ĥ(θ) = −                                                      The orbital network applies a multilayer perceptron
+               r,δ,σ                                            (MLP) to the hidden features at each site, with weights
+                  ∑︂                                     (1)    shared between sites, and a final linear layer with weights
+             +U        n̂r,↑ n̂r,↓ ,
+                                                                specific to each site that outputs that site’s rows of Φ.
+                   r
+                                                                The orbital network is conditioned on the twist using
+where δ runs over nearest-neighbor (tδ = t) and next-           feature-wise linear modulation (FiLM) [21]. The twist
+nearest-neighbor (tδ = t′ ) displacements. We use t = 1,        is first embedded by a small MLP. After each hidden
+t′ = −0.2, U = 8 and 1/8 hole doping. In this regime,           layer ℓ of the shared MLP, a linear map of this em-
+stripes, d-wave pairing, and their competition are ac-          bedding produces a per-channel scale γℓ (θ) and shift
+tively debated [2, 16, 17, 19, 26]. As shown in Eq. (1),        βℓ (θ), which act on that layer’s output zℓ at every site as
+we use the uniform gauge for the twist θ = (θx , θy ), in       zℓ → zℓ ⊙ (1 + γℓ ) + βℓ . The hidden representation there-
+which the phase of an electron winding around the lat-          fore does not depend on the twist, and one evaluation of
+tice is spread evenly across each bond and every lattice        the embedding network serves every twist, which makes
+translation still commutes with Ĥ. Under a gauge trans-        the tiled wavefunctions of Sec. V cheaper. Additional de-
+formation, this is equivalent to the boundary gauge in          tails on the architecture and conditioning are provided in
+which ĉr+La êa = e−iθa ĉr . We note that periodic bound-     Appendix A.
+aries (PBC) correspond to θ = (0, 0), and antiperiodic             The lattice reflections send θa to −θa , so a twist out-
+boundaries to (π, 0) in x (APBCx ), (0, π) in y (APBCy )        side the quarter torus [0, π]2 is described by the reflec-
+and (π, π) in both directions (APBC).                           tion of the TC-NNBF at the corresponding point within
+   The twist-averaged expectation value of an observable        the quarter torus. As such, we define our TC-NNBF
+Ô is                                                           only on the quarter torus and measure there accord-
+                                                                ingly. Throughout this work, we evaluate Eq. (2) with
+                                      ⟨ψθ |Ô(θ)|ψθ ⟩
+                              ∫︂
+                       1                                        equal weights on the 16 × 16 Monkhorst–Pack grid [30]
+           ⟨Ô⟩TA =        2
+                                 d2 θ                 , (2)
+                     (2π)               ⟨ψθ |ψθ ⟩               θa /π ∈ {±1, ±3, . . . , ±15}/16, which the reflections re-
+                                                                duce to the 64 twists θa /π ∈ {1, 3, . . . , 15}/16 of the
+where ψθ is the variational state with amplitudes ψ(n; θ)       quarter torus.
+and the particle number is the same at every twist
+(canonical TABC) [5]. Observables that move charge be-
+tween sites, such as the Hamiltonian itself, the one-body                  B.   Training over random twists
+density matrix and the pair correlations of Sec. VI C,
+depend on θ through the link phases of Eq. (1), while             The TC-NNBF has a single set of network parameters
+density and spin correlations do not.                           α that describe every twist. We optimize it by variational
+                                                                Monte Carlo (VMC), minimizing the twist-averaged en-
+                                                                ergy [22]
+      III.   TWIST-CONDITIONED NEURAL
+              NETWORK BACKFLOW                                                          ∫︂
+                                                                                                 d2 θ
+                                                                                L(α) =             2
+                                                                                                      E(θ),            (4)
+                                                                                          [0,π]2 π
+       A.    A network conditioned on the twist
+                                                                where
+   A TC-NNBF writes the amplitude of an occupation                                        ⟨ψθ |Ĥ(θ)|ψθ ⟩
+configuration n on a lattice with twist θ as a determinant                       E(θ) =                   .             (5)
+                                                                                            ⟨ψθ |ψθ ⟩
+of configuration-dependent orbitals [8, 10],
+                              (︁          )︁                    We keep (π, 0) and (0, π) distinct, rather than folding
+               ψ(n; θ) = det Φ(n; θ)[n] ,              (3)      the quarter torus further by the diagonal mirror. This
+
+=== PAGE 3 ===
+                                                                                                                                     3
+
+  Configuration n                Embedding              Hidden                 Orbital             Orbital          Wavefunction
+ Lattice with twist θ             Network         Representation h(n)          Network          Matrix ©(n; θ)      Output Ã(n; θ)
+
+
+                                    Deep
+                                                                                Shallow
+                                Translationally
+                                                                             Site dependent      2Lx Ly £ Ne
+                                 equivariant                                                                       Ã(n; θ) = det ©[n]
+                                                                              θ dependent          matrix
+                                θ independent
+                                                                            Complex output
+                                 Real valued
+
+
+
+FIG. 1. The architecture for a TC-NNBF. An occupation configuration n of the Lx × Ly lattice with twist θ (spins as arrows,
+holes as open circles) passes through the embedding network, which gives the hidden representation h(n), a feature vector at
+every site. The orbital network, conditioned on the twist, turns h(n) into the orbital matrix Φ(n; θ), whose occupied rows give
+the amplitude ψ(n; θ) as a determinant. See Appendix A for more details on the architecture.
+
+
+ensures that any stripes in the system have a preferred                 over Nt twists therefore costs the same as a step at a
+stripe direction over the entire torus (as discussed in                 single twist with Nt Nc samples.
+Sec. IV B). This property will become important in                         The twists are redrawn periodically during training,
+Sec. V, where we combine the TC-NNBF at several                         each time with a restart of the chains, so that the TC-
+twists, among them both (π, 0) and (0, π). That said,                   NNBF sees a continuous distribution of twists rather
+in computing twist-averaged observables, one can aver-                  than a fixed set. The TC-NNBF studied here starts from
+age over only the half of the quarter torus with lower                  a fixed-twist NNBF optimized at periodic boundaries,
+energy.                                                                 and one twist is pinned there, θ1 = 0, while the other
+   Each optimization step uses Nt twists θ1 , . . . , θNt ,             Nt − 1 are drawn uniformly from [0, π]2 , as discussed in
+and each twist has its own Nc Markov chains sam-                        Appendix D. With one twist pinned, training minimizes
+pling |ψ(n; θt )|2 . We write ntc for the configuration                 E(0)/Nt + (1 − 1/Nt )L. The values of Nt and Nc and
+of chain c at twist θt , so a step has Nc samples at                    the remaining settings are given in Appendix B.
+each twist and Nt Nc in total. With the local ener-
+gies Etc = ⟨ntc |Ĥ(θt )|ψθt ⟩/⟨ntc |ψθt ⟩ and the logarithmic
+derivatives Ok,tc = ∂ ln ψ(ntc ; θt )/∂αk , the gradient of
+                                                                              IV.     TC-NNBF ON AN 8 × 8 LATTICE
+the twist-averaged energy is estimated as
+                  Nt     Nc                                                    A.    Agreement with fixed-twist NNBFs
+        ∂L    1 ∑︂   2 ∑︂     [︁ ∗ (︁          )︁]︁
+            ≈               Re Ok,tc  Etc − Ēt ,             (6)
+        ∂αk   Nt t=1 Nc c=1
+                                                                           We train a TC-NNBF on the 8 × 8 lattice (Lx =
+where                                                                   Ly = L = 8), which is the smallest square lattice
+                                                                        that holds a stripe with a spin period of eight sites, as
+                                1 ∑︂
+                                     N
+                                     c                                  found at this doping on larger lattices [2, 13, 14, 18, 19].
+                        Ēt =          Etc .                  (7)       We compare it with fixed-twist NNBFs, which have the
+                                Nc c=1
+                                                                        same architecture other than the conditioning layers and
+                                                                        are optimized independently at ten distinct twists. As
+The inner sum of Eq. (6) is the standard VMC estimate                   shown in Fig. 2, six of these twists lie on the path
+of the gradient of E(θt ) [31]. The gradient of the twist               PBC→APBCy →APBC→PBC while four lie in the in-
+average is therefore the average of the gradients at the                terior.
+individual twists, with each local energy centered by the                  Apart from PBC, which is fixed as one of the train-
+mean Ēt of its own twist.                                              ing twists (Sec. III B), every fixed-twist NNBF helps
+   Parameters are updated with MARCH [13], a variant                    test how the TC-NNBF generalizes to twists it has
+of stochastic reconfiguration [31, 32], which preconditions             never seen. Across the ten twists the TC-NNBF dif-
+the gradient with the metric                                            fers from the fixed-twist NNBFs by between −2.5 × 10−4
+                      Nt     Nc                                         and +3.3 × 10−4 per site, with a mean difference of
+                  1 ∑︂   1 ∑︂     [︁ ∗
+                                                ]︁                      +0.8(1) × 10−4 . Within two standard errors it agrees
+          Skl =                 Re ∆Ok,tc ∆Ol,tc ,            (8)
+                  Nt t=1 Nc c=1                                         with the fixed-twist NNBFs at three twists, APBCy ,
+                                                                        θ = (π/2, π) and APBC. It is lower at the interior twist
+regularized by a diagonal shift and an adaptive diagonal                d, by 2.5 × 10−4 , and higher at the other six, by 0.9 to
+scaling. Here ∆Ok,tc = Ok,tc − Ōk,t , with Ōk,t the mean              3.3 × 10−4 . One can generate a fixed-twist NNBF at any
+of Ok,tc across chains at twist θt . S is therefore the av-             given twist from the TC-NNBF, so a lower TC-NNBF
+erage of the metrics at the individual twists [22]. A step              energy means that the fixed-twist NNBF was not fully
+
+=== PAGE 4 ===
+                                                                                                                                                                4
+
+ optimized.                                                                                       lattice; a generic twist has a closed shell.
+                                                                                                     For the exact ground states the energies at a twist
+                                 TC-NNBF, via APBCy                   via APBCx                   (θx , θy ) and at its mirror image (θy , θx ) are equal, since
+                                 Fixed-Twist NNBFs                                                the two states are related by the diagonal reflection.
+                                 Full average     Favored average                                 However, when training a TC-NNBF we find that this
+                  -0.740
+                                                 π
+                                                         c        d
+                                                                                                  symmetry is broken. Along PBC→APBCx →APBC
+                                                θy           b
+                                                                                                  (Fig. 2, dotted line) its energy lies above that along the
+Energy per site
+
+
+
+
+                                                         a                                        mirror path, by 8.6 × 10−3 at APBCx compared with
+                  -0.744
+                                                 0                                                APBCy , and the interior twists a–d lie 0.4 to 3.7 × 10−3
+                                                     0           θx   π                           below their mirror images. This difference emerges be-
+                  -0.748                                                                          cause the TC-NNBF forms a stripe with the same orien-
+                                                                                                  tation at every twist (Sec. IV B). The diagonal reflection
+                  -0.752                                                                          maps each twist onto its mirror image, so the TC-NNBF
+                           PBC         APBCy             APBC              PBC    a   b   c   d
+                                                                                                  evaluated at the lower energy twist, with the configura-
+                                       APBCx                                                      tion reflected, is an equally valid variational state at the
+                                               Twist                                              higher energy twist. Unless stated otherwise, the TABC
+                                                                                                  observables we report therefore average over the favored
+                                                                                                  half, θy ≥ θx .
+ FIG. 2. Energy per site of the 8×8 Hubbard model around the
+ twist torus. The left panel shows the TC-NNBF along both
+ PBC→APBCy →APBC→PBC and PBC→APBCx →APBC,                                                                    B.   Observables of the TC-NNBF
+ and fixed-twist NNBFs optimized separately at single twists.
+ The inset shows both paths in the quarter 0 ≤ θx , θy ≤ π of
+ the twist torus and the four interior twists a–d, whose energies                                   We measure both the hole density,
+ are shown in the right panel. The horizontal lines are the TC-
+ NNBF’s twist averages over the full torus and over the favored                                                        h(r) = 1 − ⟨n̂r ⟩TA ,                  (9)
+ half (Table I). Statistical errors are smaller than the symbols.
+                                                                                                  and the spin-spin correlation,
+                                                                                                                         1 ∑︂
+                                                                                                               C(r) =         ⟨Ŝr0 · Ŝr0 +r ⟩TA ,          (10)
+       Boundary                         E/N                  σ 2 /N       Fixed-twist NNBF                              NR
+                                                                                                                             r0 ∈R
+       PBC                              −0.74514(3)          0.030(1)     −0.74546(2)
+                                                                                                  where n̂r = n̂r,↑ + n̂r,↓ , Ŝr = 12 σσ′ ĉ†r,σ τσσ′ ĉr,σ′ with
+                                                                                                                                      ∑︁
+       APBCx                            −0.73922(2)          0.031(1)     –
+       APBCy                            −0.74781(2)          0.021(1)     −0.74780(9)             the Pauli matrices τ , and R is a set of NR equivalent
+       APBC                             −0.75295(3)          0.026(1)     −0.75289(2)             reference sites. Because this wavefunction is not trans-
+       TABC, full torus                 −0.74729(2)          0.025(1)     –                       lationally invariant, we average the spin-spin correlation
+       TABC, favored half               −0.74848(2)          0.023(1)     –                       functions measured from the 16 sites in the columns with
+                                                                                                  low hole density (corresponding to x = 2 and 6 in Fig. 3).
+ TABLE I. Energy per site E/N and energy variance per site                                           In Fig. 3a, we show the twist-averaged charge stripe,
+ σ 2 /N of the 8 × 8 TC-NNBF at periodic (PBC) and antiperi-                                      as well as the twist-averaged spin stripe. Similar to pre-
+ odic (APBC) boundaries and twist averaged (TABC). Vari-                                          vious work [2, 17, 19, 26, 33], we find regions of antifer-
+ ance is given as σ 2 = ⟨H 2 ⟩ − ⟨H⟩2 . The last column gives                                     romagnetic domains that flip across hole-rich columns.
+ E/N for the fixed-twist NNBFs of Fig. 2.
+                                                                                                  Interestingly, we find that the TC-NNBF keeps a fixed
+                                                                                                  stripe orientation at every twist, and the location of the
+   All NNBFs shown in Fig. 2 were optimized in the same                                           stripes does not vary. This may come from the fact that
+ way and for the same amount of time, except that the                                             the TC-NNBF is a smooth function of θ, which is also
+ TC-NNBF starts from a fixed-twist NNBF optimized at                                              what makes a twist and its mirror image inequivalent for
+ periodic boundaries (see Appendix D). The TC-NNBF                                                the TC-NNBF (Sec. IV A).
+ used in this work therefore took approximately twice as                                             We also look at the momentum distribution, given at
+ long as a single fixed-twist NNBF run.                                                           a twist θ as
+   Despite starting from the fixed-twist NNBF at PBC
+ and including the PBC point while training, the TC-                                                                   1 ∑︂ −ik·(r−r′ ) †
+                                                                                                       n(k + θ/L) =            e         ⟨ĉr,σ ĉr′ ,σ ⟩θ ,  (11)
+ NNBF performs worst at the PBC twist, with a differ-                                                                  N ′
+                                                                                                                           r,r
+ ence of 3.3 × 10−4 . A TC-NNBF trained in the same
+ way from random parameters instead gives an even larger                                          for either spin σ, where k runs over the L2 wavevectors
+ error, 3.7 × 10−3 above the seeded TC-NNBF at PBC,                                               2πm/L of plane waves periodic on the lattice and ⟨·⟩θ
+ even after additional training (Appendix D). It appears                                          is the expectation value in ψθ . In the uniform gauge of
+ as though periodic boundaries are the hardest point for a                                        Eq. (1) these plane waves are the same at every twist, and
+ TC-NNBF. This may come from the eightfold degenerate                                             the twist enters only through their energies. The plane
+ shell of the last electron of each spin at PBC on the 8 × 8                                      wave with wavevector k has the band energy of crystal
+
+=== PAGE 5 ===
+                                                                                                                                                                                     5
+
+        (a) Charge and spin stripes                                                          (b) Momentum distribution    n(q)                      (c) Cuts from Γ
+                                                                                         1                                       1.0          1.0
+                                                                                                                                                                         X, Y       M
+                                                  0.16
+    6                                                                                                                            0.8          0.8
+
+
+
+
+                                                        Hole density 1 − ⟨nr ⟩
+                                                  0.14
+                                                                                                                                 0.6          0.6
+    4
+
+
+
+
+                                                                                                                                       n(q)
+                                                                                 qy /π
+                                                                                         0
+y
+
+
+
+
+                                                  0.12
+                                                                                                                                 0.4          0.4       ΓX (q, 0)
+    2                                                                                                                                                   ΓY (0, q)
+                                                  0.10                                                                           0.2          0.2       ΓM (q, q)
+                                                                                                                                                        TABC
+    0                                                                                                                                                   PBC
+                                                  0.08                              −1                                           0.0          0.0
+         0           2           4      6                                             −1                   0              1                      0.0           0.5           1.0
+                             x                                                                            qx /π                                                      |q|/π
+             ⟨S0 ⋅ Sr ⟩ = 0.05         site 0
+
+
+FIG. 3. Twist-averaged observables of the 8×8 TC-NNBF. (a) Hole density 1−⟨n̂r ⟩ (color) and spin correlation ⟨Ŝ0 · Ŝr ⟩ (arrows,
+capped at 0.08) from the circled reference site, twist-averaged over the full quarter torus. (b) Momentum distribution n(q) at
+periodic boundaries where only the 64 crystal momenta of the lattice are available (left half), and evaluated at 128 × 128 crystal
+momenta from the TC-NNBF (right half). Colored lines mark the cuts of (c). (c) n(q) from Γ = (0, 0) toward X = (π, 0) (across
+the stripes), Y = (0, π) (along the stripes) and M = (π, π), for arbitrary twists (dots) and at periodic boundaries (squares).
+PBC values are from the same TC-NNBF at θ = 0.
+
+
+momentum q = k + θ/L. Throughout this work crystal                                                        where M = diag(mx , my ) and j = (jx , jy ) is a vector of
+momentum refers to q, which does not depend on the                                                        integers with 0 ≤ ja < ma L. To construct the wave-
+gauge and equals k at periodic boundaries. Each twist                                                     function on the larger lattice, we note that the allowed
+therefore shifts the L2 crystal momenta at which the mo-                                                  crystal momenta of the larger lattice are exactly the al-
+mentum distribution is known. At periodic boundaries                                                      lowed crystal momenta of the L × L lattice at the mx my
+these are the 64 crystal momenta of the 8 × 8 lattice,                                                    twists
+while using arbitrary twists fills the entire Brillouin zone                                                                           (︂ Θ + 2πp Θ + 2πp )︂
+                                                                                                                                           x       x   y       y
+(see Fig. 3b).                                                                                               θp = M −1 (Θ + 2πp) =                   ,            ,
+   As shown in Fig. 3, along ΓM, the cut from Γ = (0, 0)                                                                                     mx          my
+to M = (π, π), the occupation falls from 0.82 to 0.22                                                                                                            (13)
+between two neighboring crystal momenta of the 8 × 8                                                      where p = (px , py ) is a vector of integers with 0 ≤ pa <
+lattice, at |q| = 0.35π and 0.71π, and only the additional                                                ma . To see this, we write j = M ν + p with 0 ≤ νa < L,
+twists resolve where it falls, with n = 1/2 at |q| ≈ 0.61π.                                               so that
+The twists also resolve the anisotropy of the stripe state.                                                                                   2πν + θp
+Across the stripes, toward X = (π, 0), n(q) levels off                                                                             q=                  .                           (14)
+                                                                                                                                                 L
+near 0.6 beyond |q| ≈ 0.8π, while along them, toward
+Y = (0, π), it keeps falling to 0.44 near 0.96π before rising                                             At fixed p, taking all ν gives the L2 allowed crystal mo-
+at Y.                                                                                                     menta of the L × L lattice at twist θp , while taking all p
+                                                                                                          and ν together gives each allowed crystal momentum of
+                                                                                                          the larger lattice in Eq. (12) exactly once.
+ V.      TILING TO LARGER LATTICES FROM A
+                    TC-NNBF
+                                                                                                                   B.    Exact tiling without interactions
+   We develop a technique to construct a TC-NNBF on
+an mx L × my L lattice, for integers mx and my , directly                                                    It is easiest to understand our construction for the in-
+from a TC-NNBF on a smaller L × L lattice (Fig. 4).                                                       teracting system by first tiling the non-interacting Hamil-
+                                                                                                          tonian exactly. In the uniform gauge of Eq. (1), the L×L
+                                                                                                          lattice at twist θp has the hopping phase eiθp ·δ/L =
+        A.       Crystal momenta of the larger lattice                                                         −1
+                                                                                                          eiM (Θ+2πp)·δ/L , which is the hopping phase of the
+                                                                                                          larger lattice at twist Θ+2πp. Tiling a single-particle or-
+   On the larger lattice at twist Θ = (Θx , Θy ) there are                                                bital of the L × L lattice at θp over the mx my cells there-
+mx my L2 allowed crystal momenta, which, in the conven-                                                   fore gives an exact single-particle orbital of the larger lat-
+tion of Eq. (11), are                                                                                     tice at twist Θ+2πp, with the same energy. Every orbital
+                                     M −1 (2πj + Θ)                                                       must, however, describe the larger lattice at the same
+                            q=                      ,                                            (12)     twist Θ. On the larger lattice a shift of the twist by 2πp
+                                            L
+
+=== PAGE 6 ===
+                                                                                                                                    6
+
+
+                                                           Orbital network                            Tiled Orbital
+ Configuration n on
+ 2L £ L lattice with                                     trained on L £ L at                          Matrix ©(n)
+                                                                                                             ~
+                                         Hidden                     ³        ´
+twist Θ = (£ x , £ y )                                   θ (0, 0) =
+                                                                     £x
+                                      Representation                  2
+                                                                        , £y
+                                                                                    £
+                         Embedding                                                                                         Ã(n; Θ)
+                          network                                                       D(0, 0)     4L 2 £ Ne 4L 2 £ Ne        =
+                         trained on                                                                  matrix    matrix
+                                                                                                                              ~
+                                                                                                                          det ©(n)[n]
+                           L£L
+                                                             Orbital network
+                                                          trained on L £ L at
+                                                                  ³             ´
+                                                                   £x
+                                                       θ (1, 0) =      + ¼, £ y
+                                                                    2               £
+                                                                                        D(1, 0)
+
+
+FIG. 4. Building a wavefunction on a 2L × L lattice (mx = 2 and my = 1) at twist Θ = (Θx , Θy ) from an L × L TC-NNBF
+with Ne orbitals. The configuration n covers two L × L cells, and the embedding network runs on the full lattice to give the
+hidden representation over both cells. The orbital network, with the same weights in both cells, is applied at the two twists of
+Eq. (13) and gives one block of orbitals at each, drawn with the orbitals of each site stacked. The gauge transformations D(0,0)
+and D(1,0) (Eq. (15)) multiply each block by phases, drawn as one phasor on the unit circle for each value of x. The two blocks
+are reshaped to form the tiled orbital matrix Φ̃(n).
+
+
+is a gauge transformation, Dp† Ĥ(Θ)Dp = Ĥ(Θ + 2πp),                 any lattice size. In our instantiation it is made of convo-
+with                                                                  lutions with circular padding, so the same convolutions
+                                  −1
+                                                                      give the hidden representation h(n) on the larger lattice
+              Dp = diag e−2πiM p·r/L ,
+                        (︁             )︁
+                                                 (15)                 (Sec. III A). The orbital network acts on each site sepa-
+                                                                      rately, taking only the hidden representation of that site
+which multiplies the single-particle orbital at site r =              and the twist, so at each twist θp it gives an orbital ma-
+(x, y) of the larger lattice by a phase, the same for both            trix Φ(n; θp ) with a row for every site and spin of the
+spins. We therefore first tile each orbital at θp and then            larger lattice. On the larger lattice, each site uses the
+multiply it by Dp , which gives an orbital of the larger lat-         weights of the final layer that belong to the site it occu-
+tice at Θ with the same energy. Repeating this for all θp             pies within its L × L cell. These matrices take the place
+gives an exact construction of all single-particle orbitals           of ΦNI (θp ) in Eq. (16), and the amplitude of the larger
+of the mx L × my L lattice at twist Θ from the single-                lattice is ψ(n; Θ) = det Φ̃(n)[n]. The L × L TC-NNBF is
+particle orbitals of the L × L lattice at mx my twists.               trained at a fixed number of electrons Ne , so each block
+   Constructing the exact ground state from the single-               contributes Ne orbitals rather than the number set by
+particle orbitals on the mx L × my L lattice requires filling         a common Fermi level. The tiled matrix therefore has
+the lowest orbitals at all twists θp up to a common Fermi             mx my Ne columns, the number of electrons on the larger
+level. This gives the exact ground state of the larger lat-           lattice at the same doping.
+tice as a Slater determinant, which comes from selecting                 One L × L TC-NNBF therefore gives a variational
+the occupied rows of                                                  wavefunction on any mx L × my L lattice at any twist,
+                                                                      without optimization on that lattice. Other neural net-
+              Φ̃NI = · · · ⃓ Dp ΦNI (θp ) ⃓ · · · ,
+                     [︁    ⃓              ⃓      ]︁
+                                                        (16)          work states are usually optimized further on the larger
+                                                                      lattice after transfer learning (e.g., for an additional 103
+with one block for each p, where ΦNI (θp ) is the non-                steps on 32 × 32 [19] or 2000 GPU hours on 24 × 24 [17]),
+interacting analog of Φ(n; θp ), whose Np columns are                 while our tiled states give good energies with no addi-
+the tiled single-particle orbitals at θp under the Fermi              tional optimization. Additionally, the tiled wavefunction
+level. The Np need not be equal, but they must sum to                 is itself conditioned on Θ, so twist-averaged energies and
+the number of electrons on the larger lattice.                        observables of the larger lattice follow from Eq. (2) as on
+                                                                      the L × L lattice.
+                                                                         In our implementation, the TC-NNBF is trained only
+           C.     Tiling the interacting network                      on the quarter torus [0, π]2 , while the twists θp cover
+                                                                      the full torus. To map an arbitrary twist from the full
+   For the interacting system, the tiling follows the same            [0, 2π]2 torus, each component of θp is first brought into
+structure as for the non-interacting system. We have de-              (−π, π] by a shift of 2π, using the gauge transformation
+signed the architecture (Fig. 1) so that the TC-NNBF                  of Eq. (15). A twist θp whose nonzero components are
+trained on the L × L lattice is used on the larger lattice            both negative is evaluated with the complex conjugate
+with the same parameters. By construction, the embed-                 orbitals, Φ(n; θ) = Φ∗ (n; −θ), since Ĥ(−θ) = Ĥ(θ)∗ .
+ding network can be evaluated on a configuration n of                 If only θy is negative, we evaluate the TC-NNBF at
+
+=== PAGE 7 ===
+                                                                                                                                     7
+
+(θx , −θy ) on the mirrored configuration n′ , since the mir-    VI.      OBSERVABLES OF TILED STATES UP TO
+ror y → −y maps Ĥ(θx , θy ) to Ĥ(θx , −θy ). If only θx is                         32 × 32
+negative, we first take the complex conjugate and then
+apply the mirror. We use y → −y rather than x → −x                                     A.     Tiled energetics
+because the stripes run along y, so this mirror leaves
+them in place and the orbitals of every block describe             The construction of Sec. V gives a TC-NNBF on each
+the same stripe pattern. Together, these operations take        larger lattice, and even without further optimization its
+every twist into the quarter torus [0, π]2 on which the         energetics are very good. To compare with other results,
+TC-NNBF is trained. Because the hidden representation           we consider the model at periodic boundary conditions
+does not depend on the twist, at any lattice size it only       on square and rectangular lattices (Table II). Among the
+needs to be evaluated once for n and once for n′ , no           NNBF states without symmetry projection in Table II,
+matter how many twists the tiling uses.                         our tiled states have the lowest energies on the square
+                                                                lattices for L = 16, 24, 32 and on the three rectangu-
+  For a single lattice at a single twist Θ, one could in-       lar 8 × {16, 24, 32} lattices as well as the 16 × 32 lattice.
+stead optimize separate fixed-twist NNBFs at only the           They lie below the next best result on the square lattices,
+mx my twists θp and tile them. Separately optimized             the Pfaffian backflow of Ref. [19], by at least 8 × 10−4
+NNBFs will not necessarily agree on the orientation or          per site, and below the next best on the rectangular lat-
+position of the stripes, and stripes that do not line up        tices [13, 14] by at least 3 × 10−3 per site. These lower
+between blocks raise the energy of the tiled state. The         energies are remarkable because they require no training
+TC-NNBF instead keeps one stripe pattern at every twist         or optimization on the larger lattices, making them very
+(Sec. IV B). Even when we align the stripes of separately       accessible to generate even with limited computational
+optimized NNBFs by hand, we find empirically (at least          resources. Interestingly, our tiled states are single de-
+in the case we tried) that the tiling of the TC-NNBF            terminants, while the backflow states of Ref. [19] use a
+gives the lower energy.                                         Pfaffian mean field. Our variance per site lies between
+                                                                0.023 and 0.030 on every lattice, so the V-score [15] does
+                                                                not grow with the system size. This variance per site is
+                                                                lower than that of all the other unprojected states in Ta-
+                                                                ble II and comparable to that of the projected Pfaffian
+                                                                backflow.
+
+                                                                      -0.740
+                                                                                    TABC 16 × 8
+                                                                                    PBC            24 × 8    32 × 8
+     D.   Symmetry projection of the tiled state
+                                                                                    PBC, projected
+                                                                      -0.742
+                                                                                    Square
+                                                                                    Rectangular (long side)
+   The exact ground state has the symmetries of the                                 Rectangular (short side)
+                                                                      -0.744
+                                                                E/N
+
+
+
+
+Hamiltonian, and projecting a variational state onto a                                                                  32 × 16
+symmetry sector often lowers its energy [10, 34–38]. The
+gain from projection, as from any finite sum of wavefunc-             -0.746
+tions, vanishes in the thermodynamic limit, but on finite
+lattices it lowers the energy at the cost of summing over
+the part of the symmetry group that the unprojected                   -0.748
+state does not already preserve. Neural network back-
+                                                                               64           128           256         512         1024
+flow states differ in how much symmetry they preserve.
+                                                                                                  Number of sites N
+Those of Refs. [17, 19] are translation invariant and there-
+fore need only be projected onto the point group and spin
+inversion. By construction, our tiled state includes part       FIG. 5. Energy per site against the number of sites N on the
+of the translation symmetry. Translating a configuration        lattices of Table II. The N = 64 energies come from the 8 × 8
+on an mx L × my L lattice by L translates the hidden            TC-NNBF, and all other energies are from unoptimized tiled
+                                                                states generated from it (Sec. V). For the rectangular lattices,
+representation, because the embedding network is trans-
+                                                                long side and short side give the direction of the stripes. Error
+lationally equivariant, and leaves the per-site weights un-     bars are smaller than the symbols.
+changed, because they repeat with period L. The phases
+from Dp differ by a constant between blocks, so at every
+twist Θ the tiled state is an exact eigenstate of transla-         We project each tiled state onto translations, the
+tions by L with eigenvalue +1. Projection onto a sector         two lattice mirrors and spin inversion, in the sector of
+of total crystal momentum therefore needs only the L2           largest weight, without optimizing the projected state
+translations within one cell, independent of the size of        (Appendix E). As shown in Table II, at 32 × 32 this
+the larger lattice.                                             gives −0.74582(5), below the projected Pfaffian back-
+
+=== PAGE 8 ===
+                                                                                                                                 8
+
+
+
+                                                                Unprojected                   Projected
+                                                                           2
+     Lattice   Ansatz                            BC      E/N             σ /N        E/N              σ 2 /N      Projection
+     8×8       TC-NNBF (this work)               TABC    −0.74848(2)     0.023(1)    –                            –
+               TC-NNBF (this work)               PBC     −0.74514(3)     0.030(1)    −0.74714(3)      –           T, M, S
+               Transformer backflow [13]         PBC     −0.7447                     –                            –
+               ViT determinant backflow [16]     PBC     −0.74512(1)     0.037       −0.74993(1)      0.019       T, R
+               ViT Pfaffian backflow [16]        PBC     −0.74705(1)     0.037       −0.75058(1)      0.016       T, R
+     16 × 16 TC-NNBF (this work)                 TABC −0.74608(5) 0.025(1)         –                            –
+             TC-NNBF (this work)                 PBC  −0.74455(4) 0.027(1)         −0.74508(5)        –         T, M, S
+                                                                                   −0.74619(14)                 Lanczos
+               SCALE [14]                        PBC     −0.7373                   –                            –
+               ACE [14]                          PBC     −0.7430                   –                            –
+               BCS backflow [17]                 PBC     –                         −0.74411(1)        0.037(1) M, R
+               Pfaffian backflow [19]            PBC     −0.74372(1)     0.0346(5) −0.74533(1)        0.0272(5) M, S
+               NN-fPEPS [19]                     PBC     −0.74144(4)     0.0474(8) −0.74467(2)        0.037(3) M, S
+               MR-nVAFQMC [39]                   PBC     –                         −0.7466(38)                  M, S
+     24 × 24 TC-NNBF (this work)                 TABC    −0.74571(5) 0.027(3)        –                          –
+             TC-NNBF (this work)                 PBC     −0.74544(4) 0.025(2)        −0.74581(4)      –         T, M, S
+             BCS backflow [17]                   PBC     –                           −0.74397(1)      0.054(1) M, R
+             Pfaffian backflow [19]              PBC     −0.74457(2) 0.0358(4)       −0.74585(1)      0.0257(3) M, S
+     32 × 32 TC-NNBF (this work)                 TABC    −0.74555(6)     0.027(3)    –                          –
+             TC-NNBF (this work)                 PBC     −0.74543(4)     0.027(3)    −0.74582(5)      –         T, M, S
+             Pfaffian backflow [19]              PBC     −0.74453        0.048       −0.74569(1)      0.0294(5) M, S
+             NN-fPEPS [19]                       PBC     −0.74032        0.081       −0.74257(2)      0.0502(7) M, S
+             VPQMC [40]                          PBC     −0.7459(24)                 –                          –
+             MR-nVAFQMC [39]                     PBC     –                           −0.7476(37)                M, S
+     16 × 8    TC-NNBF (long side)               TABC −0.74616(2) 0.027(2)           –                            –
+               TC-NNBF (long side)               PBC  −0.74500(3) 0.025(1)           −0.74606(5)      –           T, M, S
+               Transformer backflow [13]         PBC  −0.7419                        –                            –
+     24 × 8    TC-NNBF (long side)               TABC −0.74583(3) 0.026(1)           –                            –
+               TC-NNBF (long side)               PBC  −0.74533(3) 0.026(1)           −0.74607(5)      –           T, M, S
+               Transformer backflow [13]         PBC  −0.7423                        –                            –
+     32 × 8    TC-NNBF (long side)               TABC −0.74583(3) 0.026(1)           –                            –
+               TC-NNBF (long side)               PBC  −0.74536(3) 0.025(2)           −0.74585(5)      –           T, M, S
+               Transformer backflow [13]         PBC  −0.7420                        –                            –
+     32 × 16 TC-NNBF (long side)                 TABC    −0.74560(4) 0.026(2)        –                            –
+             TC-NNBF (long side)                 PBC     −0.74534(4) 0.027(2)        −0.74576(5)      –           T, M, S
+             TC-NNBF (short side)                PBC     −0.74475(4) 0.027(2)        –                            –
+             SCALE (long side) [14]              PBC     −0.7371                     –                            –
+             SCALE (short side) [14]             PBC     −0.7359                     –                            –
+
+TABLE II. Energy per site of the Hubbard model at t′ = −0.2, U = 8 and 1/8 hole doping, with the variance per site where
+reported. Our energies beyond 8 × 8 are from states tiled from the 8 × 8 TC-NNBF (Sec. V), with no further optimization. Our
+TABC values average over the favored half on the square lattices and over the full grid on the rectangular lattices, where the
+two directions are inequivalent. The last column lists the symmetries projected onto, T lattice translations (built into the states
+of Refs. [17, 19]), R rotations, M the two lattice mirrors and S spin inversion, and Lanczos marks one Lanczos step applied to
+our unprojected state (Appendix F). Our projected energies come from the mixed estimator of Eq. (E2), which does not give a
+variance. NN-fPEPS is a neural-network fermionic PEPS, and MR-nVAFQMC and VPQMC are projector Monte Carlo states.
+On the rectangular lattices the stripes run along the long or the short side as reported. Bold marks the energies at PBC that
+no other energy in this table on the same lattice lies below by more than the combined statistical error, separately without and
+with projection, with Lanczos counted as projected.
+
+=== PAGE 9 ===
+                                                                                                                                              9
+
+flow of Ref. [19] by 1.3(0.5) × 10−4 per site. It lies         lattice) and S(k) is the spin structure factor
+within the errors of a multi-reference variational state                               ∑︂
+                                                                                           eik·r Ŝ0 · Ŝr ,
+                                                                                                ⟨︁        ⟩︁
+−0.7476(37) [39] and of a variational projector Monte                          S(k) =                                                    (18)
+Carlo state −0.7459(24) [40]. At 24 × 24, we are also                                                    r
+
+within one sigma (0.4(0.4) × 10−4 ) of the projected Pfaf-     and kα ∈ {(π±q, π), (π, π±q)} are its four peak wavevec-
+fian backflow, and at 16 × 16 we are 2.5 × 10−4 above it.      tors. For our states q = π/4, so the stripes are half
+Interestingly, our energies improve relative to the Pfaf-      filled, with spin period 8 and charge period 4. Half-filled
+fian backflow as the lattice grows. The projected Pfaffian     stripes are also found with the Pfaffian backflow and NN-
+backflow was optimized with the projection included on         fPEPS [19] and on 16 × 16 with a multi-reference projec-
+each lattice, while all of our energies come from one TC-      tor Monte Carlo state [39], while the variational projec-
+NNBF trained only on the 8 × 8 lattice, for about 300          tor Monte Carlo state of Ref. [40] has 2/3-filled stripes
+GPU hours. For comparison, the projected BCS backflow          on 32 × 16 and 32 × 32. Because our states break trans-
+of Ref. [17] used about 2000 GPU hours on the 24 × 24          lation symmetry, every correlation is averaged over all N
+lattice. At 16 × 16, one Lanczos step applied to the un-       reference sites, which makes it comparable with those of
+projected tiled state instead of the symmetry projection       translation-invariant states.
+gives −0.74619(14), below the projected Pfaffian back-
+                                                                                     3
+flow by 8.6(1.4) × 10−4 per site (Appendix F).                                           (a)      TABC, peak
+   To understand the energetics as we approach the ther-                                          TABC, background subtracted
+modynamic limit, we show our energies on the square and                                           Pfaffian BF [19]
+                                                                                     2            NN-fPEPS [19]
+
+
+
+
+                                                                           (10−2 )
+rectangular lattices against the number of sites in Fig. 5.                                       BCS BF [17]
+They converge as the lattice grows. From 24 × 24 to
+
+
+
+                                                                      Mstr
+32 × 32 the energies of the tiled states at periodic bound-
+
+
+                                                                       2
+                                                                                     1
+aries, with and without projection, change by 1 × 10−5
+per site. The twist average approaches the energy at pe-
+riodic boundaries from below, and the difference between
+them falls from 1.5×10−3 per site at 16×16 to 1.2×10−4                               0
+at 32 × 32. At 32 × 32 the twist average and the energies                     12.5       (b)      AFQMC [2]
+at periodic boundaries, with and without projection, of
+the tiled state and the projected Pfaffian backflow all lie                   10.0
+                                                               Δ2SC (10−4 )
+
+
+
+
+between −0.7458 and −0.7454 per site.                                          7.5
+   We note that improving the L×L TC-NNBF improves
+the tiled state. The tiled wavefunction is never seen dur-                     5.0
+ing training, and the energy of the larger lattice depends
+                                                                               2.5
+on correlations across cell boundaries that the 8 × 8 en-
+ergy does not test. Nevertheless, taking wavefunctions                         0.0
+close to the end of training, the twist average of the 8 × 8                             0.00   0.02   0.04    0.06      0.08   0.10   0.12
+TC-NNBF falls by 3.2 × 10−4 , and the energies of the                                                              1/L
+untrained 16 × 16, 24 × 24 and 32 × 32 tilings at periodic
+boundaries fall by 4.3, 3.6 and 2.9 × 10−4 (Appendix C),       FIG. 6. Stripe and pairing order of the 8 × 8 TC-NNBF and
+so an improvement of the L×L TC-NNBF carries over to           of the states tiled from it. (a) Stripe order parameter Mstr2
+
+every lattice tiled from it. This suggests that additional                                                     2
+                                                               (filled) and its background-subtracted form M̃str of Eq. (20)
+improvements to energy can be realized in larger lattices      (open) against 1/L. The dashed and dash-dotted lines are
+by spending more optimization time on the 8 × 8 lattice.       weighted fits of the forms a + c/L2 and a + d/L4 to our values
+                                                                                                             2
+                                                               over L = 8 to 32. Literature values use Mstr     . (b) d-wave
+                                                                                   2
+                                                               order parameter ∆SC of Eq. (23) against 1/L. Some literature
+                    B.   Stripe order                          values and fits are extracted from figures. Error bars of our
+                                                               values are smaller than the symbols where not visible.
+  The tiled states give spin correlations on lattices up to
+32 × 32 from a TC-NNBF trained only on 8 × 8, which we           In a state with stripe order, the spin correlation keeps
+use to characterize the stripe order that competes with        oscillating at the peak wavevectors at large r, and this
+                                                                                                     2
+superconductivity in this regime [17, 19]. We find that        long-range part sets the limit of Mstr   . The finite-size
+the stripes persist into the thermodynamic limit.              correction comes from the rest of the correlation, f (r),
+  The stripe order parameter is                                which vanishes at large r. Averaged over the four peaks,
+                                                                                                               4
+                                4                                                           2             1 ∑︂ ∑︂ ikα ·r
+                   2      1 ∑︂                                                             Mstr = m2 +            e      f (r),          (19)
+                  Mstr =        S(kα ),                (17)                                              4N α=1 r
+                         4N α=1
+                                                               where m2 is the stripe order parameter in the thermo-
+                                            2
+where N is the total number of sites (L on a square            dynamic limit; the finite-size correction then depends on
+
+=== PAGE 10 ===
+                                                                                                                               10
+
+how slowly f (r) decays. In the exact ground state the                correlation [17], normalized so that it has the same long-
+stripe breaks spin-rotation symmetry, and its Goldstone               distance value as the full singlet form [19].
+modes, spin waves whose energy vanishes at long wave-                    The pair carries charge 2e, and the phase factor trans-
+length, make f (r) decay as 1/r [41, 42]. The sum then                ports it with the link phases of Eq. (1) along R =
+                  2
+grows as L, so Mstr  approaches its limit linearly in 1/L,            r+(η ′ −η)/2, the displacement between the centers of the
+the form used in Ref. [19]. If instead f (r) is short ranged,         two bonds. This makes Cp gauge invariant and reduces
+the sum converges to a constant that does not depend on               it to the usual form at θ = 0.
+L, so the order parameter converges with a correction                    A twist acts on a superconductor as a magnetic flux
+proportional to 1/L2 . The fits below show that our tiled             through the torus. The phase of the condensate must
+states do not transparently exhibit the expected long-                wind by an integer multiple 2πℓa around the torus in
+wavelength spin waves.                                                each direction a, while the flux turns the phase of a trans-
+   The sum over f (r) in Eq. (19) is a background that                ported pair by 2θa . The mismatch drives a supercurrent,
+S(k) also has at the neighboring momenta, and subtract-               and for a condensate whose phase winds uniformly the
+ing it gives the background-subtracted stripe order pa-               pair correlation at large separations becomes
+rameter
+                                                                                    Cp (r; θ) → ∆2SC e2i(πℓ−θ)·r/L .         (22)
+              4 [︂
+  2        1 ∑︂                                            ]︂
+M̃str =            S(kα ) − 12 S(kα + δα ) − 12 S(kα − δα ) ,         Because ∆2SC is measured at separations proportional to
+          4N α=1
+                                                                      L, this phase does not vanish as L grows, and a plain
+                                                       (20)           twist average of Cp partly cancels the pair order. We
+where δα has length 2π/L and is perpendicular to the                  therefore remove the phase at each twist,
+displacement of kα from (π, π). For a short-ranged f (r)
+the background is smooth in k, the subtraction removes                                 1 ∑︂ [︁ 2i(θ−πℓ)·r/L
+                                                                          ∆2SC (θ) =
+                                                                                                                     ]︁
+                                                                                           Re e             Cp (r; θ) ,      (23)
+the 1/L2 correction, and M̃str2
+                                 approaches the same m2                                Ns
+                                                                                          r∈S
+as Mstr with a correction proportional to 1/L4 . We ex-
+      2
+                                  2         2
+trapolate the twist-averaged Mstr     and M̃str over L with           where Cp is averaged over the 64 sites of one 8 × 8 cell
+weighted fits of the forms a+c/L and a+d/L4 (Fig. 6a).
+                                   2
+                                                                      as the origin 0, which covers every site of the tiled lat-
+   These two fits agree, giving the thermodynamic limit               tices by their translation invariance, and S is the set of
+of the TABC m2 as 9.24(7) × 10−3 and 9.38(6) × 10−3 ,                 Ns√separations with |r| at least half the largest distance
+                                2
+respectively; extrapolating Mstr     at PBC instead gives             L/ 2 on the lattice. We take each ℓa as the integer
+9.33(5) × 10−3 . Adding a 1/L term to either fit gives                nearest θa /π, the winding with the smallest supercurrent
+a 1/L coefficient consistent with zero, −1.3(1.0) × 10−2              and therefore the lowest energy. At periodic boundaries
+       2
+for Mstr and −0.3(5) × 10−2 for M̃str 2
+                                        . One would expect            θa = 0 so ℓ = 0, and Eq. (23) reduces to the standard
+that optimizing directly on the 16 × 16 lattice would cap-            order parameter, which assumes the same uniform con-
+ture additional long-range spin fluctuations, leading to a            densate without winding. We average ∆2SC (θ) over the
+small decrease in m2 .                                                                                         2
+                                                                      favored half of the twist grid, as for Mstr .
+                                                                         We consider this order parameter with both twist av-
+                                                                      eraging, which has previously been used to extract su-
+              C.     Superconducting pairing                          perconducting order parameters [2, 43], and only at pe-
+                                                                      riodic boundary conditions. With both methodologies,
+  The same tiled states give pair correlations up to 32 ×             we find a non-zero order parameter only on the 8 × 8
+32, which we use to test for the d-wave superconducting               lattice, and order parameters consistent with 0 for all
+order that competes with the stripes [17, 19]. We find no             tiled lattices. As shown in Fig. 6b, twist averaged,
+long-range pairing on any of the tiled lattices.                      ∆2SC is 5.96(1.30) × 10−5 on 8 × 8 and −0.27(1.44),
+  At a twist θ we measure pairing by the d-wave pair                  1.27(1.14) and 0.98(1.41) × 10−5 on 16 × 16, 24 × 24
+correlation,                                                          and 32 × 32. At periodic boundaries the 8 × 8 TC-
+                                                                      NNBF gives ∆2SC = 1.09(13) × 10−4 , and −1.21(1.27),
+                        1 ∑︂                                          −2.36(1.98) and 1.05(0.92) × 10−5 on 16 × 16, 24 × 24
+          Cp (r; θ) =            hη hη′ e−2iθ·R/L
+                        8
+                          η,η ′
+                                                                      and 32 × 32. Plateaus from the literature, between 10−4
+                                                                      and 10−3 [17, 19], would be clearly resolved, so the tiled
+                                                               (21)
+                          (︂⟨︁
+                        × ĉ†η↓ ĉ†0↑ ĉr↑ ĉr+η′ ↓ θ
+                                                   ⟩︁
+                                                                      states have no long-range pairing at this level. If instead
+                                                       ⟩︁ )︂          of setting ℓa to minimize the supercurrent and energy,
+                          − ĉ†η↓ ĉr+η′ ↓ θ ĉ†0↑ ĉr↑ θ ,
+                              ⟨︁             ⟩︁ ⟨︁
+                                                                      we take ℓ = 0 at every twist the 8 × 8 value falls to
+                                                                      0.97(1.05) × 10−5 , suggesting that the condensate phase
+where ⟨·⟩θ is the expectation value in ψθ , η and η ′ run             of the 8 × 8 TC-NNBF winds with the twist.
+over the four nearest-neighbor vectors and hη = +1                       These are properties of unprojected determinant states
+(−1) on horizontal (vertical) bonds and the second term               and on 8 × 8 lattices, such states have been seen to carry
+removes the disconnected contribution. Equation (21)                  significantly more pairing after symmetrization [10, 16].
+keeps one of the four spin components of the singlet pair             We find the same for the 8 × 8 NNBFs trained in this
+
+=== PAGE 11 ===
+                                                                                                                         11
+
+work. As shown in Appendix G, a separately trained             a TC-NNBF, quantities that depend on the twist can be
+fixed-twist NNBF at PBC under projection improves in           measured after optimizing a single network.
+energy and has larger pair correlations, and further train-
+ing of this NNBF under projection continues to increase
+pairing. Under projection, the TC-NNBF at periodic                            ACKNOWLEDGMENTS
+boundaries also has a larger superconducting order pa-
+rameter. The twist-averaged values are much smaller               We acknowledge helpful conversations with Z. Liu.
+and do not increase under projection. We do not cur-           The NQS simulations are implemented using internally
+rently report projected superconducting pairing correla-       developed code with JAX [47], Flax [48], and Optax
+tions (TABC or PBC) on larger lattices because the GPU         [49]. The determinants on the tiled lattices are eval-
+cost is prohibitively expensive for our current allocation.    uated with fermix [50], though the optimization used
+Nevertheless, due to the state-of-the-art energies of the      standard JAX determinants, as fermix became available
+unprojected tiled states, they demonstrate that low en-        midway through this project. We acknowledge support
+ergies on these lattices do not require long-range pairing,    from the NSF Quantum Leap Challenge Institute for
+even with TABC and as we approach the thermodynamic            Hybrid Quantum Architectures and Networks. This re-
+limit.                                                         search used the DeltaAI advanced computing and data
+                                                               resource, which is supported by the National Science
+                                                               Foundation (award OAC 2320345) and the State of Illi-
+                  VII.   DISCUSSION                            nois. DeltaAI is a joint effort of the University of Illinois
+                                                               Urbana-Champaign and its National Center for Super-
+   We have introduced twist-conditioned neural network         computing Applications.
+backflow (TC-NNBF), in which a single NNBF represents             Use of AI tools. The authors used Claude to help ex-
+the ground state at every boundary twist. Trained on           tend the simulation code, run and monitor calculations,
+randomly drawn twists, it generalizes to arbitrary twists      and edit the manuscript text. The authors developed the
+with accuracy comparable to that of fixed-twist NNBFs          idea, directed the research, and verified any AI-generated
+trained specifically at each one. Twist-averaged observ-       results and text. Codex was also used to review the re-
+ables converge faster to the thermodynamic limit [4, 5],       sults and note subtleties about the superconducting order
+but for neural network states they had been prohibitively      parameter under TABC. The authors take full responsi-
+expensive, because a new network had to be optimized           bility for the content.
+at each twist. A single TC-NNBF instead gives twist-              Note added. A revised version of Ref. [19], posted in
+averaged energies and correlation functions, and also re-      December 2026, reports an additional ansatz applied to
+solves the momentum distribution on a grid much finer          this model. This manuscript does not yet discuss those
+than that of the lattice.                                      new results.
+   The TC-NNBF depends smoothly on the twist, and we
+find it keeps one stripe orientation over the whole torus.
+Because of this, we introduce a method to construct a                     Appendix A: Architecture details
+TC-NNBF on any mx L × my L lattice by tiling a TC-
+NNBF trained only on an L × L lattice. This requires              The full architecture, as described in Sec. III, consists
+no additional optimization, and yet the unprojected tiled      of an embedding network which maps an input configu-
+states reach state-of-the-art energies on all lattice sizes.   ration into a hidden representation followed by an orbital
+Since these TC-NNBFs need not be optimized on the              network that is conditioned on the twist and outputs the
+larger lattices, this construction further reduces finite-     single particle orbitals at each site.
+size effects by obtaining observables on larger lattices for      Embedding network. The embedding network starts
+a fraction of the GPU time. We measure the stripe and          with a linear layer which maps the state of each site,
+superconducting order parameters of these tiled states         empty, spin up, spin down or doubly occupied, to a
+with TABC and, extrapolating to the thermodynamic              learned vector of 144 features. It is followed by sixteen
+                                      2
+limit, find half-filled stripes with Mstr = 9.24(7) × 10−3     residual blocks, each
+                                                                                 (︁   of which maps)︁ the Lx × Ly grid of
+and no d-wave pairing. This is in contrast with the su-        features h to LN h + SiLU(W ∗ h) , where W is a 3 × 3
+perconducting order found with BCS backflow [17] and           convolutional filter with 144 input and output channels
+demonstrates that low energies on these lattices do not        and circular padding and LN is layer normalization over
+require long-range pairing.                                    the features of each site. This outputs a hidden repre-
+   Finally, because it is smooth over the twist torus, a       sentation h(n) which is Lx × Ly × 144.
+TC-NNBF gives access to quantities beyond twist aver-             Orbital network. The orbital network first acts on the
+ages, such as the charge and superfluid stiffnesses, which     144 features of each site in the hidden representation as
+measure the response of the ground state to the twist          two dense layers of width 256 with SiLU activations, with
+[44, 45], and topological invariants obtained by charge        weights shared between sites. A final linear layer, with
+pumping. Previous calculations of these quantities have        its own weights and biases for every site, then maps the
+optimized a separate network at each flux [20, 46]. With       256 features of a site to its two rows of Φ, one for each
+
+=== PAGE 12 ===
+                                                                                                                             12
+
+spin, with separate outputs for the real and imaginary          number of chains then increases to Nc = 64 for the next
+parts.                                                          5,000 steps and to Nc = 128 for the last 5,000 steps.
+  Twist conditioning. The twist θ, in radians, is embed-        One step with Nc = 32 takes about 4.5 seconds on one
+ded through two dense layers of width 144 with SiLU             NVIDIA GH200 GPU.
+activations. After each of the two layers of the orbital           To have a fair comparison, the fixed-twist NNBFs were
+network, a dense layer applied to this embedding out-           trained with the same number of steps and total num-
+puts the 256-channel scale γℓ and shift βℓ . Following the      ber of chains. At two of the ten twists, (π/2, π) and
+adaLN-Zero initialization of diffusion transformers [51],       (0.71π, 0.88π), the first fixed-twist run settled into the
+the weights of these modulation layers are initialized to       other stripe orientation and was up to 2.5 × 10−3 higher
+zero, so that the untrained TC-NNBF ignores the twist           at the same number of steps (training-window estimate),
+and can start from an NNBF optimized at a single twist.         and we use a second run from a different random seed
+Table A1 lists the number of parameters of each part.           that has the same orientation as the other eight. An op-
+                                                                timization at a fixed twist can therefore settle into the
+      Component                                    Parameters   less favorable stripe orientation.
+      Embedding layer                                     576
+      Residual convolutional blocks                 2,992,896
+      Orbital network, shared layers                  102,912
+                                                                     Appendix C: Tiled energies during training
+      Orbital network, site-specific final layer    3,684,352
+      Twist embedding                                  21,312      Table A2 follows the TC-NNBF of the main text
+      Modulation layers                               148,480   through its last 10,000 training steps. At each check-
+      Total                                         6,950,528   point the 8 × 8 TC-NNBF is tiled to 16 × 16, 24 × 24
+                                                                and 32 × 32 at periodic boundaries as in Sec. V, with no
+     TABLE A1. Parameters of the 8 × 8 TC-NNBF.                 additional optimization on the larger lattice. The energy
+                                                                of every tiled lattice decreases consistently as the 8 × 8
+                                                                twist average decreases.
+
+                                                                         Lattice        Steps   E/N           σ 2 /N
+           Appendix B: Optimization details
+                                                                         8 × 8, TABC 90,000 −0.74698(2) 0.027(1)
+   Initialization. Weights use the default initializations of                        95,000 −0.74712(2) 0.025(1)
+                                                                                     100,000 −0.74729(2) 0.025(1)
+Flax [48], LeCun normal for dense and convolutional ker-
+nels and zero biases, except as follows. Each fixed-twist                8 × 8, PBC     90,000 −0.74474(3) 0.031(2)
+NNBF starts from a single spin-mixing Slater determi-                                   95,000 −0.74497(3) 0.031(2)
+nant at its own twist, optimized first by VMC with sign                                 100,000 −0.74514(3) 0.030(1)
+gradient descent [10, 52] for 50,000 steps at learning rate              16 × 16        90,000 −0.74412(4) 0.029(2)
+3 × 10−4 , whose orbitals multiplied by 1000 are written                                95,000 −0.74432(3) 0.028(1)
+into the biases of the final layer, so that the NNBF starts                             100,000 −0.74455(4) 0.027(1)
+as this determinant with a small configuration-dependent
+                                                                         24 × 24        90,000 −0.74509(5) 0.027(2)
+correction. The TC-NNBF copies the parameters of the
+                                                                                        95,000 −0.74525(5) 0.031(5)
+fixed-twist NNBF optimized at periodic boundaries and
+                                                                                        100,000 −0.74544(4) 0.025(2)
+sets the imaginary outputs of the final layer and the mod-
+ulation layers to zero, so that it starts as that NNBF at                32 × 32        90,000 −0.74513(7) 0.029(4)
+every twist.                                                                            95,000 −0.74526(6) 0.027(4)
+   Optimization and sampling. We sample configura-                                      100,000 −0.74543(4) 0.027(3)
+tions with the Metropolis algorithm, where each proposed
+move takes one electron to a site not occupied by the           TABLE A2. Energy per site of the 8 × 8 TC-NNBF at three
+same spin. One sweep of a chain consists of Ne = 56 pro-        checkpoints of its training and of the lattices tiled from it at
+                                                                periodic boundaries. TABC is the twist average over the full
+posed moves. All NNBFs are optimized with MARCH
+                                                                torus on the grid of Sec. III A, and PBC is the TC-NNBF at
+[13] with learning rate 0.05, diagonal shift 10−3 , momen-      θ = 0.
+tum 0.95 and second-moment decay 0.995, with the norm
+of each parameter update limited to 0.1. In training, the
+real part of the local energy is clipped to five standard
+deviations about its mean, computed separately in each
+twist group, before it enters the update. Measured ener-          Appendix D: Training from random parameters
+gies are not clipped. The TC-NNBF uses Nt = 32 twists
+per step (Sec. III B), redrawn every 500 steps, when the          The TC-NNBF of the main text does not start from
+chains are restarted with a burn-in of 16 sweeps. Each          random parameters but from a fixed-twist NNBF op-
+twist has Nc = 32 chains for the first 90,000 steps. The        timized at periodic boundaries (Appendix B). To test
+
+=== PAGE 13 ===
+                                                                                                                                                  13
+
+                                 PBC-seeded, favored half       unfavored half               Appendix E: Symmetry projection details
+                                 Random start, favored half     unfavored half
+
+                  -0.740
+                                                                                          The projected energies of Table II use the group G =
+                                                                                       TL ×C2v ×S. Here TL contains the L2 translations within
+                                                                                       one L×L cell, C2v = {E, C2 , σx , σy } contains the mirrors
+Energy per site
+
+
+
+
+                  -0.744                                                               x → −x and y → −y and their product, the rotation by
+                                                                                       π, and S is spin inversion, so that |G| = 8L2 = 512 for
+                  -0.748                                                               L = 8. The group C2v is the part of the point group that
+                                                                                       maps the stripes onto themselves. Because the tiled state
+                                                                                       is invariant under translations by L (Sec. V D), the trans-
+                  -0.752                                                               lations within one cell project onto every total crystal
+                           PBC             APBCy              APBC               PBC   momentum K of the larger lattice with KL ∈ 2πZ2 , and
+                                           APBCx                                       those that are also invariant under C2v are K ∈ {0, π}2 .
+                                                     Twist                             With the four one-dimensional irreducible representa-
+                                                                                       tions of C2v , labeled by the characters (±, ±) of (σx , σy ),
+                                                                                       and the two of S, this gives 32 sectors s with characters
+ FIG. A1. Energy per site around the twist torus of the 8 × 8
+                                                                                       χs (g). The projected amplitude is
+ TC-NNBF trained from random parameters and of the PBC-
+ seeded TC-NNBF of the main text, each along the edges of                                                   1 ∑︂
+ its own favored and unfavored halves, as in Fig. 2.                                         (Ps ψ)(n) =         χs (g)∗ ηg (n) ψ(gn),          (E1)
+                                                                                                           |G|
+                                                                                                               g∈G
+
+                                                                                       where ηg (n) = ±1 is the fermionic sign of the permuta-
+                                                                                       tion of the occupied orbitals under g.
+                                                                                          Sampling |Ps ψ|2 directly would require all |G| images
+ what this seeding contributes, we train a control TC-                                 at every Metropolis step. We avoid this by moving the
+ NNBF from random parameters. It has the same ar-                                      projector to one side of the expectation value. Because
+ chitecture, the same twist distribution with one twist                                Ps is a Hermitian projector that commutes with Ĥ, the
+ pinned at PBC (Sec. III B) and the same optimizer set-                                energy of the projected state is
+ tings, with Nc = 32 chains per twist throughout. We
+ train it for 150,000 steps, until it appears the loss has                                              ⟨Ps ψ|Ĥ|Ps ψ⟩    ⟨Ps ψ|Ĥ|ψ⟩
+ plateaued. This is longer than the 100,000 steps of the                                           Es =                =
+                                                                                                         ⟨Ps ψ|Ps ψ⟩        ⟨Ps ψ|ψ⟩
+ seeded TC-NNBF, which come on top of the training of                                                   ∑︁                                      (E2)
+ the fixed-twist NNBF at PBC it was seeded from.                                                            fs (n) EL (n)
+                                                                                                       = n∑︁              ,
+                                                                                                              n fs (n)
+   After these steps its twist average over the full torus on                          with fs (n) = (Ps ψ)(n)∗ ψ(n) and EL the local energy of
+ the Monkhorst–Pack grid is −0.74684(2), still 4.6 × 10−4                              the unprojected state.
+ above the −0.74729(2) of the seeded TC-NNBF (Ta-                                         This is a weighted average of EL , which we evaluate by
+ ble I). Its stripes are rotated by 90◦ relative to those                              importance sampling. We draw configurations from a dis-
+ of the seeded TC-NNBF, an equally valid choice, so                                    tribution p(n)∑︁
+ we compare each twist in each TC-NNBF’s favored half                                                              ∑︁one the weight ws = fs /p, so
+                                                                                                       and give each
+                                                                                       that Es = Re ws EL /Re ws over the samples. Draw-
+ (Fig. A1). The difference is concentrated at the high-                                ing from |ψ|2 would give heavy-tailed estimates, because
+ symmetry twists. It is largest at PBC, 3.7 × 10−3                                     configurations at which ψ is small but Ps ψ is not are
+ (−0.74141(2) against −0.74514(3)), next largest near                                  rarely visited and have very large weights. We therefore
+ APBC, 0.7–1.0 × 10−3 , and at most 2 × 10−4 at every                                  draw from
+ other twist on the line from PBC to APBCy .
+                                                                                                         1           1 1 ∑︂
+                                                                                                  p(n) = |ψ(n)|2 +             |ψ(gn)|2 ,    (E3)
+    PBC and APBC are the two twists at which the non-                                                    2           2 |G|
+                                                                                                                            g∈G
+ interacting Fermi level of 8×8 lies in a partly filled eight-
+ fold degenerate shell, and they are where the control TC-                             which needs only Markov chains sampled from |ψ|2 . At
+ NNBF falls furthest behind, even though PBC is one of                                 each measurement we use either the configuration n of
+ its training twists at every step. At PBC, the seeded TC-                             the chain or a random image gn, with equal probability.
+ NNBF lies only 3.3 × 10−4 above the fixed-twist NNBF,                                 The images are evaluated only once per measured config-
+ while the control TC-NNBF lies 4.05 × 10−3 above it.                                  uration, to give Ps ψ and p. With this choice the weights
+ Starting from an NNBF optimized at PBC therefore re-                                  stay bounded, with |ws | ≤ 1 for every configuration, so
+ moves most of the deficit at the hardest twist for the                                rare configurations no longer carry very large weights.
+ cost of one fixed-twist optimization. This does not cause                               All 32 sectors come from the same samples, be-
+ a noticeable increase in energy at other twists, and in                               cause they differ only in the characters χs (g) of
+ fact also improves the energy at APBC.                                                Eq. (E1). The mean of Re ws estimates the weight
+
+=== PAGE 14 ===
+                                                                                                                                                        14
+
+Ws = ⟨ψ|Ps |ψ⟩/⟨ψ|ψ⟩ of each sector in the unprojected
+state. Statistical errors are from a jackknife over chains.                                                                    Tiled NNBF, unprojected
+
+The estimator gives the energy of Ps ψ but not its vari-
+                                                                          −0.745                                                   Tiled NNBF, projected
+ance, which would require the local energy of the pro-
+                                                                                                                             Pfaffian backflow, projected
+jected state.
+
+
+
+
+                                                                E/N
+         Lattice K        (σx , σy ) Ws    Es /N
+                                                                          −0.746
+         8×8     (0, 0)   (+, +)   0.453   −0.74714(3)
+                 (π, 0)   (−, +)   0.075   −0.7404(1)
+         16 × 16 (0, π)   (+, +)   0.079   −0.74508(5)                                       E(α)
+                 (0, π)   (+, −)   0.079   −0.74508(5)                    −0.747             E(α0 ), quoted
+         24 × 24 (0, 0)   (+, +)   0.181   −0.74581(4)
+                 (π, 0)   (−, +)   0.180   −0.74583(4)                                0.00      −0.02         −0.04        −0.06        −0.08       −0.10
+         32 × 32 (0, π)   (+, +)   0.066   −0.74582(5)                                                                α
+                 (π, π)   (−, +)   0.066   −0.74582(5)
+                                                                FIG. A2. Energy per site of the state ψα of Eq. (F1) against α.
+TABLE A3. The two symmetry sectors of largest weight Ws         All points come from one set of samples drawn at α0 = −0.04
+in the unprojected tiled states at periodic boundaries, from    and reweighted to each α. The filled point at α0 is the energy
+the estimator of Eq. (E2) with the group TL × C2v × S. The      quoted in Table II. Error bars are from a jackknife over chains.
+first row at each size is the energy quoted in Table II.        Horizontal lines show energies from Table II for comparison.
+
+   Table A3 lists the two sectors of largest weight at each                    8        PBC, from TC-NNBF
+size, all even under spin inversion. We quote the sector                                TABC
+that is even under both mirrors, chosen before the final                                PBC, training from fixed-twist NNBF
+runs. On the tiled square lattices and on 32 × 16 it has a                     6        unprojected
+partner with the same weight and the same energy within                                 projected
+                                                                Δ2SC (10−4 )
+
+
+the statistical error, so the choice does not affect these
+energies in Table II.                                                          4
+
+
+
+Appendix F: One Lanczos step on the 16 × 16 tiled                              2
+                    state
+
+                                                                               0
+  The entry marked Lanczos in Table II is the energy of
+                                                                                   −0.745    −0.746       −0.747          −0.748      −0.749       −0.750
+                                                                                                                E/N
+                   [︁               ]︁
+             ψα = 1 + α (Ĥ − Eref ) ψ,           (F1)
+where ψ is the unprojected tiled state on the 16 × 16
+                                                                FIG. A3. d-wave order parameter ∆2SC of Eq. (23) against
+lattice at PBC and α is a real parameter [31, 53]. This         the energy per site on 8 × 8. Arrows join each unprojected
+is the first-order expansion of the imaginary-time pro-         state to its projection onto translations and spin inversion
+jector eα(Ĥ−Eref ) , which takes ψ to the ground state as      (only translations for the triangles). Filled triangles follow
+α → −∞, so a small negative α is one short step toward          an NNBF at PBC during training with projection. Twist-
+the ground state. Here Ĥ is the Hamiltonian of the whole       averaged energies are not directly comparable with energies
+lattice, so α has units of 1/t, and Eref = −190.6122 is the     at PBC (Table I).
+energy of ψ from an independent run. In the full projec-
+tor Eref only changes the normalization of the state. At
+first order, setting it to the energy of ψ keeps α(Ĥ −Eref )   Weighting each configuration by |ψα |2 /p gives the energy
+small, so that the expansion holds. The network is not          of ψα , so one set of samples gives every α from 0 to −0.1
+retrained and we apply no symmetry projection.                  in Fig. A2.
+   Applying Ĥ multiplies each amplitude of ψ by its lo-           We fixed α0 = −0.04 before the runs and quote
+cal energy EL , so the amplitude of the Lanczos state is        E(α0 ) = −0.74619(14). The lowest energy on the grid,
+ψα (n) = ψ(n) [1 + α (EL (n) − Eref )]. We measure its          −0.74658(40) at α = −0.07, was selected after sampling
+energy by importance sampling, as in Appendix E, and            and is not quoted. The energy of ψα contains the term
+draw configurations from                                        ⟨ψ|(Ĥ − Eref )2 |ψ⟩, which we measure as the average of
+                     [︂                            ]︂           |EL − Eref |2 over |ψ|2 . Measuring it by applying Ĥ twice
+    p(n) ∝ |ψ(n)|2 |1 + α0 (EL (n) − Eref )|2 + δ . (F2)        gives −0.74602(30) at α0 , the same within the error, with
+                                                                twice the statistical error.
+Without δ this is |ψα0 |2 . We use δ = 0.25, which ensures         At α = 0 the reweighted energy is −0.74455(4), equal
+that configurations at which ψα0 vanishes are still visited.    to the unprojected energy at PBC in Table II. One Lanc-
+
+=== PAGE 15 ===
+                                                                                                                              15
+
+zos step lowers the energy by 1.6×10−3 per site, to below        but without twist conditioning and with real orbitals.
+the projected tiled state by 1.1×10−3 and below the pro-         This NNBF starts without projection at an energy of
+jected Pfaffian backflow of Ref. [19] by 8.6(1.4) × 10−4 .       −0.74493(9) and ∆2SC = 1.5(1.4) × 10−4 , and its projec-
+                                                                 tion onto translations without training has −0.74679(8)
+                                                                 and 2.9(7) × 10−4 . Training it with the translations pro-
+                                                                 jected lowers the energy to −0.74859(8) after 6.7 × 103
+   Appendix G: Symmetry and the pairing order
+                                                                 steps and to −0.74933(4) after about 2 × 104 steps,
+                  parameter
+                                                                 while ∆2SC grows much further, to 4.8(7) × 10−4 and
+                                                                 6.3(5) × 10−4 . At PBC, states with lower energy and
+   Symmetry projection can change the observables of a           more symmetry therefore carry more pairing, as found
+variational state as well as its energy [10]. On an 8 × 8        for the ViT determinant [16].
+lattice, the d-wave order parameter of a ViT determinant            Projecting each twist onto translations and spin inver-
+backflow grows as translations and rotations are restored        sion lowers the twist-averaged energy from −0.74848(2)
+and its energy falls [16]. Figure A3 shows this comparison       to −0.74979(1) per site, and ∆2SC stays at 6.0(1.3) × 10−5
+for our architecture, with ∆2SC of Eq. (23).                     and 4.9(2.2) × 10−5 , below every state at PBC. Project-
+   At PBC, projecting our TC-NNBF onto translations              ing the TC-NNBF requires knowing the symmetry sec-
+and spin inversion without retraining lowers the energy          tor of lowest energy, which is not uniform across twists.
+from −0.74514(3) to −0.74698(2) per site and raises ∆2SC         Therefore, when doing this projection, we first find the
+from 1.09(13) × 10−4 to 1.66(25) × 10−4 . We show an ad-         symmetry sector of lowest energy at each twist, and then
+ditional NNBF of the same architecture trained at PBC,           measure the energy and the d-wave pairing in that sector.
+
+
+
+
+ [1] M. Qin, T. Schäfer, S. Andergassen, P. Corboz, and          [12] A. Chen, Z.-Q. Wan, A. Sengupta, A. Georges, and
+     E. Gull, The Hubbard model: A computational perspec-             C. Roth, Neural network–augmented Pfaffian wave-
+     tive, Annual Review of Condensed Matter Physics 13,              functions for scalable simulations of interacting fermions,
+     275 (2022).                                                      Proceedings of the National Academy of Sciences 123,
+ [2] H. Xu, C.-M. Chung, M. Qin, U. Schollwöck, S. R. White,          e2535288123 (2026), arXiv:2507.10705 [cond-mat.str-el].
+     and S. Zhang, Coexistence of superconductivity with par-    [13] Y. Gu, W. Li, H. Lin, B. Zhan, R. Li, Y. Huang, D. He,
+     tially filled stripes in the Hubbard model, Science 384,         Y. Wu, T. Xiang, M. Qin, L. Wang, and D. Lv, Solv-
+     eadh7691 (2024).                                                 ing the Hubbard model with neural quantum states, Na-
+ [3] D. Poilblanc, Twisted boundary conditions in cluster cal-        ture Communications 17, 7838 (2026), arXiv:2507.02644
+     culations of the optical conductivity in two-dimensional         [cond-mat.str-el].
+     lattice models, Phys. Rev. B 44, 9562 (1991).               [14] Y. Gu, Z. Han, W. Li, Z. Xiao, T. Xiang, M. Qin,
+ [4] C. Gros, The boundary condition integration technique:           L. Wang, and D. Lv, Pareto frontier of neural quantum
+     results for the Hubbard model in 1D and 2D, Z. Phys. B           states: Scalable, affordable, and accurate convolutional
+     86, 359 (1992).                                                  backflow for strongly correlated lattice fermions, PRX
+ [5] C. Lin, F. H. Zong, and D. M. Ceperley, Twist-averaged           Intelligence 1, 023001 (2026), arXiv:2604.25775 [cond-
+     boundary conditions in continuum quantum Monte Carlo             mat.str-el].
+     algorithms, Phys. Rev. E 64, 016702 (2001).                 [15] D. Wu, R. Rossi, F. Vicentini, N. Astrakhantsev,
+ [6] M. Qin, H. Shi, and S. Zhang, Benchmark study of                 F. Becca, X. Cao, J. Carrasquilla, F. Ferrari, A. Georges,
+     the two-dimensional Hubbard model with auxiliary-field           M. Hibat-Allah, M. Imada, A. M. Läuchli, G. Mazzola,
+     quantum Monte Carlo method, Phys. Rev. B 94, 085103              A. Mezzacapo, A. Millis, J. R. Moreno, T. Neupert,
+     (2016).                                                          Y. Nomura, J. Nys, O. Parcollet, R. Pohle, I. Romero,
+ [7] G. Carleo and M. Troyer, Solving the quantum many-               M. Schmid, J. M. Silvester, S. Sorella, L. F. Tocchio,
+     body problem with artificial neural networks, Science            L. Wang, S. R. White, A. Wietek, Q. Yang, Y. Yang,
+     355, 602 (2017).                                                 S. Zhang, and G. Carleo, Variational benchmarks for
+ [8] D. Luo and B. K. Clark, Backflow transformations via             quantum many-body problems, Science 386, 296 (2024).
+     neural networks for quantum many-body wave functions,       [16] L. L. Viteritti, R. Rende, C. Roth, A. Sengupta, G. Car-
+     Phys. Rev. Lett. 122, 226401 (2019).                             leo, and A. Georges, Beyond variational bias: Resolv-
+ [9] Z. Liu and B. K. Clark, Unifying view of fermionic neural        ing intertwined orders in the Hubbard model (2026),
+     network quantum states: From neural network backflow             arXiv:2604.21978 [cond-mat.str-el].
+     to hidden fermion determinant states, Phys. Rev. B 110,     [17] R. Rende, L. L. Viteritti, and A. Georges, Su-
+     115124 (2024).                                                   perconductivity in the t-t′ Hubbard model from
+[10] K. Loehr and B. K. Clark, Enhancing neural network               symmetry-preserving neural-network quantum states
+     backflow, Phys. Rev. B 10.1103/s697-mgb7 (2026), ac-             (2026), arXiv:2608.12465 [cond-mat.str-el].
+     cepted, arXiv:2510.26906 [cond-mat.str-el].                 [18] C. Roth, A. Chen, A. Sengupta, and A. Georges,
+[11] J. R. Moreno, G. Carleo, A. Georges, and J. Stokes,              Superconductivity in the two-dimensional Hubbard
+     Fermionic wave functions from neural-network con-                model revealed by neural quantum states (2025),
+     strained hidden states, Proceedings of the National              arXiv:2511.07566 [cond-mat.supr-con].
+     Academy of Sciences 119, e2122059119 (2022).                [19] A. Chen, R. Chi, J. Gray, S.-J. Du, and G. K.-L.
+
+=== PAGE 16 ===
+                                                                                                                             16
+
+     Chan, Extreme competition between stripes and super-             projected variational approaches for ground and excited
+     conductivity in the hole-doped Hubbard model (2026),             states of the one-dimensional Hubbard model, Phys. Rev.
+     arXiv:2610.30321 [cond-mat.str-el].                              B 87, 235129 (2013).
+[20] H. Chen, Y. Qian, W. Ren, X. Li, and J. Chen, Topolog-      [36] K. Choo, G. Carleo, N. Regnault, and T. Neupert, Sym-
+     ical invariant of periodic many-body wave function from          metries and many-body excitations with neural-network
+     charge-pumping simulation, Phys. Rev. B 114, L351109             quantum states, Phys. Rev. Lett. 121, 167204 (2018).
+     (2026), arXiv:2604.08702 [cond-mat.str-el].                 [37] Y. Nomura, Helping restricted Boltzmann machines with
+[21] E. Perez, F. Strub, H. de Vries, V. Dumoulin, and                quantum-state representation by restoring symmetry, J.
+     A. Courville, FiLM: Visual reasoning with a gen-                 Phys.: Condens. Matter 33, 174003 (2021).
+     eral conditioning layer, in Proceedings of the AAAI         [38] M. Reh, M. Schmitt, and M. Gärttner, Optimizing design
+     Conference on Artificial Intelligence, Vol. 32 (2018)            choices for neural quantum states, Phys. Rev. B 107,
+     arXiv:1709.07871.                                                195115 (2023).
+[22] R. Rende, L. L. Viteritti, F. Becca, A. Scardicchio,        [39] H. Shang and J. Yang, Multi-reference variational states
+     A. Laio, and G. Carleo, Foundation neural-networks               resolve stripe selection and local d-wave pairing in
+     quantum states as a unified ansatz for multiple Hamilto-         the Hubbard model (2026), arXiv:2611.16430 [cond-
+     nians, Nat. Commun. 16, 7213 (2025), arXiv:2502.09488.           mat.mtrl-sci].
+[23] T. Zaklama, D. Guerci, and L. Fu, Attention-based foun-     [40] S.-H. Shi, C. Zhang, X. Wang, S.-X. Zhang, and Z.-X.
+     dation model for quantum states, SciPost Phys. 21, 084           Li, Differentiable variational projector quantum Monte
+     (2026), arXiv:2512.11962.                                        Carlo: Accurate simulation of the Hubbard model (2026),
+[24] W. Zeng, J. Zhang, L. Chen, and C. L. Benavides-                 arXiv:2612.03996 [cond-mat.str-el].
+     Riveros, Simulating quantum many-body states                [41] D. A. Huse, Ground-state staggered magnetization of
+     with neural-network exponential ansatz (2024),                   two-dimensional quantum Heisenberg antiferromagnets,
+     arXiv:2411.07886 [quant-ph].                                     Phys. Rev. B 37, 2380 (1988).
+[25] L. Gerard, M. Scherbela, H. Sutterud, W. M. C.              [42] H. Neuberger and T. Ziman, Finite-size effects in Heisen-
+     Foulkes, and P. Grohs, Transferable neural wavefunc-             berg antiferromagnets, Phys. Rev. B 39, 2608 (1989).
+     tions for solids, Nat. Comput. Sci. 5, 1147 (2025),         [43] S. Karakuzu, K. Seki, and S. Sorella, Study of the su-
+     arXiv:2405.07599.                                                perconducting order parameter in the two-dimensional
+[26] B.-X. Zheng, C.-M. Chung, P. Corboz, G. Ehlers, M.-P.            negative-U Hubbard model by grand-canonical twist-
+     Qin, R. M. Noack, H. Shi, S. R. White, S. Zhang, and             averaged boundary conditions, Phys. Rev. B 98, 075156
+     G. K.-L. Chan, Stripe order in the underdoped region of          (2018), arXiv:1806.06736.
+     the two-dimensional Hubbard model, Science 358, 1155        [44] W. Kohn, Theory of the insulating state, Phys. Rev. 133,
+     (2017).                                                          A171 (1964).
+[27] J. Lin, G. Goldshlager, and L. Lin, Explicitly antisym-     [45] D. J. Scalapino, S. R. White, and S. Zhang, Insulator,
+     metrized neural network layers for variational Monte             metal, or superconductor: The criteria, Phys. Rev. B 47,
+     Carlo simulation, Journal of Computational Physics 474,          7995 (1993).
+     111765 (2023).                                              [46] C. Roth, A. Millis, and T. Soejima, Large scale neu-
+[28] D. Luo, G. Carleo, B. K. Clark, and J. Stokes, Gauge             ral quantum states reveal the interplay between super-
+     equivariant neural networks for quantum lattice gauge            conductivity and quantum criticality in the Hofstadter-
+     theories, Phys. Rev. Lett. 127, 276402 (2021).                   Hubbard model (2026), arXiv:2608.02753 [cond-mat.str-
+[29] L. L. Viteritti, R. Rende, A. Parola, S. Goldt, and              el].
+     F. Becca, Transformer wave function for two dimensional     [47] J. Bradbury, R. Frostig, P. Hawkins, M. J. John-
+     frustrated magnets: emergence of a spin-liquid phase in          son, Y. Katariya, C. Leary, D. Maclaurin, G. Nec-
+     the Shastry-Sutherland model, Phys. Rev. B 111, 134411           ula, A. Paszke, J. VanderPlas, S. Wanderman-Milne,
+     (2025), arXiv:2311.16889.                                        and Q. Zhang, JAX: composable transformations of
+[30] H. J. Monkhorst and J. D. Pack, Special points for               Python+NumPy programs (2018).
+     Brillouin-zone integrations, Phys. Rev. B 13, 5188          [48] J. Heek, A. Levskaya, A. Oliver, M. Ritter, B. Ronde-
+     (1976).                                                          pierre, A. Steiner, and M. van Zee, Flax: A neural net-
+[31] F. Becca and S. Sorella, Quantum Monte Carlo Ap-                 work library and ecosystem for JAX (2024).
+     proaches for Correlated Systems (Cambridge University       [49] DeepMind, I. Babuschkin, K. Baumli, A. Bell, S. Bhu-
+     Press, 2017).                                                    patiraju, J. Bruce, P. Buchlovsky, D. Budden, T. Cai,
+[32] A. Chen and M. Heyl, Empowering deep neural quantum              A. Clark, I. Danihelka, A. Dedieu, C. Fantacci, J. God-
+     states through efficient optimization, Nature Physics 20,        win, C. Jones, R. Hemsley, T. Hennigan, M. Hes-
+     1476 (2024).                                                     sel, S. Hou, S. Kapturowski, T. Keck, I. Kemaev,
+[33] M. Qin, C.-M. Chung, H. Shi, E. Vitali, C. Hubig,                M. King, M. Kunesch, L. Martens, H. Merzic, V. Miku-
+     U. Schollwöck, S. R. White, and S. Zhang (Simons Col-            lik, T. Norman, G. Papamakarios, J. Quan, R. Ring,
+     laboration on the Many-Electron Problem), Absence of             F. Ruiz, A. Sanchez, L. Sartran, R. Schneider, E. Sezener,
+     superconductivity in the pure two-dimensional Hubbard            S. Spencer, S. Srinivasan, M. Stanojević, W. Stokowiec,
+     model, Phys. Rev. X 10, 031016 (2020).                           L. Wang, G. Zhou, and F. Viola, The DeepMind JAX
+[34] D. Tahara and M. Imada, Variational Monte Carlo                  Ecosystem (2020).
+     method combined with quantum-number projection and          [50] A. Chen, fermix: Fast batched determinants and Pfaffi-
+     multi-variable optimization, J. Phys. Soc. Jpn. 77,              ans in JAX (2026).
+     114701 (2008).                                              [51] W. Peebles and S. Xie, Scalable diffusion models with
+[35] R. Rodríguez-Guzmán, C. A. Jiménez-Hoyos, R. Schut-              transformers, in Proceedings of the IEEE/CVF Interna-
+     ski, and G. E. Scuseria, Multireference symmetry-                tional Conference on Computer Vision (ICCV) (2023)
+
+=== PAGE 17 ===
+                                                                                                                           17
+
+     pp. 4195–4205, arXiv:2212.09748.                                tional Conference on Machine Learning, Proceedings of
+[52] J. Bernstein, Y.-X. Wang, K. Azizzadenesheli, and               Machine Learning Research, Vol. 80 (2018) pp. 560–569,
+     A. Anandkumar, signSGD: Compressed optimisation for             arXiv:1802.04434 [cs.LG].
+     non-convex problems, in Proceedings of the 35th Interna-   [53] S. Sorella, Generalized Lanczos algorithm for variational
+                                                                     quantum Monte Carlo, Phys. Rev. B 64, 024512 (2001).
+
+=== PAGE 18 ===
