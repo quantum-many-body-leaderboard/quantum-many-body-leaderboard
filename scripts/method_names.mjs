@@ -317,6 +317,7 @@ export const NAMES = {
   "Capped three-body Slater-Jastrow-backflow (Claude Code)": ["Slater-Jastrow-backflow", "capped three-body"],
   "Pair-amplitude Slater-Jastrow-backflow (Claude Code)": ["Slater-Jastrow-backflow", "pair amplitude"],
   "Conditioned propagator backflow (Claude Code)": ["Backflow", "conditioned propagator backflow", { family: "backflow / Pfaffian" }],
+  "Conditioned propagator backflow with a two-body response (Claude Code)": ["Backflow", "conditioned propagator backflow, two-body response", { family: "backflow / Pfaffian" }],
   "Propagator backflow with two-body response (Claude Code)": ["Backflow", "propagator backflow, two-body response", { family: "backflow / Pfaffian" }],
   "Paired propagator backflow with a two-body response (Claude Code)": ["Backflow", "paired propagator backflow, two-body response", { family: "backflow / Pfaffian" }],
   "Projected pair state with two exact Lanczos steps (Claude Code)": ["Pair state", `projected: unspecified; ${LANCZOS(2)}`, { family: "classic VMC" }],
