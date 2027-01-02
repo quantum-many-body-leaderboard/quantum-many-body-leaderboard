@@ -152,7 +152,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | shuriken, 24 sites | exact | -0.44833 | ED [Richter et al. (2009)](https://doi.org/10.5488/cmp.12.3.507) |  |
 |  | best variational | -0.1429167 &#9675; (+3.1e-1) | SOCP rounding [Huber et al. (2024)](https://doi.org/10.48550/arxiv.2411.04120) |  |
 | shuriken, 96 sites | best variational | -0.43826(1) | VMC (PP) [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | *uses [mVMC](https://github.com/issp-center-dev/mVMC)* |
-| shuriken, 216 sites | best variational | -0.4376(1) | VMC (PP) [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | *uses [mVMC](https://github.com/issp-center-dev/mVMC)* |
+| shuriken, 216 sites | best variational | -0.43949(1) | VMC (Pair state) jjoshua2… | [jjoshua2/open-problems](https://github.com/jjoshua2/open-problems) |
 | shuriken, 384 sites | best variational | -0.4371(1) | VMC (PP) [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | *uses [mVMC](https://github.com/issp-center-dev/mVMC)* |
 | square 4x4 | exact | -0.7017802 | ED [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/scripts/Heisenberg/square_16_P/vqe.sh) |
 |  | best variational | -0.70176 &#9675; (+2.0e-5) | VMC (PEPS) [Dong et al. (2025)](https://doi.org/10.1103/fvq2-msr4) |  |
@@ -681,9 +681,9 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | rectangular 6x40, U = 12, n = 0.875, t12 (t2 = -0.5) | best variational | -0.626 &#9675; | VMC (Jastrow + BF) [Marino et al. (2022)](https://doi.org/10.21468/scipostphys.12.6.180) |  |
 | rectangular 6x48, U = 8, n &asymp; 0.8333 | best variational | -0.82988(2) | VMC (Backflow) jjoshua2… | [jjoshua2/open-problems](https://github.com/jjoshua2/open-problems) |
 |  | best projected | -0.82575(2) | FN-GFMC (Jastrow + BF) [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/scripts/Hubbard/rectangular-6x48_288_P_120_8/FN-stripes/fn_hubbard.sh) |
-| rectangular 6x48, U = 8, n = 0.875 | best variational | -0.74910(4) | VMC (SJB) Alex Kaplan / Devin… | [alkaplan/qmbl-hubbard-6x48](https://github.com/alkaplan/qmbl-hubbard-6x48) |
+| rectangular 6x48, U = 8, n = 0.875 | best variational | -0.75825(2) | VMC (Backflow) jjoshua2… | [jjoshua2/open-problems](https://github.com/jjoshua2/open-problems) |
 |  | best projected | -0.75398(2) | FN-GFMC (Jastrow + BF) [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/scripts/Hubbard/rectangular-6x48_288_P_126_8/FN-stripes/fn_hubbard.sh) |
-| rectangular 6x48, U = 12, n = 0.875 | best variational | -0.62668(5) | VMC (BCS backflow) Alex Kaplan / Devin… | [alkaplan/qmbl-hubbard-6x48](https://github.com/alkaplan/qmbl-hubbard-6x48) |
+| rectangular 6x48, U = 12, n = 0.875 | best variational | -0.63437(2) | VMC (Backflow) jjoshua2… | [jjoshua2/open-problems](https://github.com/jjoshua2/open-problems) |
 |  | best projected | -0.63217(2) | FN-GFMC (Jastrow + BF) [Wu et al. (2024)](https://doi.org/10.1126/science.adg9774) | [run script](https://github.com/varbench/methods/blob/main/scripts/Hubbard/rectangular-6x48_288_P_126_12/FN-stripes/fn_hubbard.sh) |
 | rectangular 6x48, U = 12, n = 0.875, t12 (t2 = -0.1) | best variational | -0.6147 &#9675; | VMC (Jastrow + BF) [Marino et al. (2022)](https://doi.org/10.21468/scipostphys.12.6.180) |  |
 | rectangular 6x48, U = 12, n = 0.875, t12 (t2 = -0.2) | best variational | -0.6113 &#9675; | VMC (Jastrow + BF) [Marino et al. (2022)](https://doi.org/10.21468/scipostphys.12.6.180) |  |
@@ -697,7 +697,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | rectangular 6x48, U = 12, n = 0.875, t12 (t2 = 0.15) | best variational | -0.6464 &#9675; | VMC (Jastrow + BF) [Marino et al. (2022)](https://doi.org/10.21468/scipostphys.12.6.180) |  |
 | rectangular 6x48, U = 12, n = 0.875, t12 (t2 = 0.2) | best variational | -0.6562 &#9675; | VMC (Jastrow + BF) [Marino et al. (2022)](https://doi.org/10.21468/scipostphys.12.6.180) |  |
 | rectangular 6x48, U = 12, n = 0.875, t12 (t2 = 0.25) | best variational | -0.6669 &#9675; | VMC (Jastrow + BF) [Marino et al. (2022)](https://doi.org/10.21468/scipostphys.12.6.180) |  |
-| rectangular 6x48, U = 8, n &asymp; 0.9167 | best variational | -0.67303(4) | VMC (SJB) Kaplan (2026) | [alkaplan/qmbl-hubbard-6x48](https://github.com/alkaplan/qmbl-hubbard-6x48) |
+| rectangular 6x48, U = 8, n &asymp; 0.9167 | best variational | -0.68292(2) | VMC (Backflow) jjoshua2… | [jjoshua2/open-problems](https://github.com/jjoshua2/open-problems) |
 |  | best projected | -0.6862(2) | CP-AFQMC (stripe) [Xu et al. (2022)](https://doi.org/10.1103/physrevresearch.4.013239) |  |
 | rectangular 6x64, U = 8, n = 0.875 | best variational | -0.7482 &#9675; | VMC (Jastrow + BF) [Marino et al. (2022)](https://doi.org/10.21468/scipostphys.12.6.180) |  |
 | rectangular 8x10, U = 8, n = 0.875, t12 (t2 = -0.2) | best variational | -0.7427 &#9675; | VMC (transformer BF) [Gu et al. (2026)](https://doi.org/10.1038/s41467-026-74028-6) | [bytedance/laqx](https://github.com/bytedance/laqx) |
@@ -1440,7 +1440,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 |  | best projected | -0.01224281(8) | FN-DMC (SJ) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
 | fcc cell, N = 136, rs = 70, N↑ = 85, N↓ = 51 | best variational | -0.0106701(1) | VMC (SJB) jjoshua2… | [jjoshua2/open-problems](https://github.com/jjoshua2/open-problems) |
 |  | best projected | -0.01064357(8) | FN-DMC (SJ) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
-| fcc cell, N = 136, rs = 80, N↑ = 85, N↓ = 51 | best variational | -0.0093583(4) | VMC (SJ) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
+| fcc cell, N = 136, rs = 80, N↑ = 85, N↓ = 51 | best variational | -0.0094421(1) | VMC (SJB) jjoshua2… | [jjoshua2/open-problems](https://github.com/jjoshua2/open-problems) |
 |  | best projected | -0.00941978(8) | FN-DMC (SJ) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
 | fcc cell, N = 137, rs = 100, polarized | best variational | -0.0076530(2) | VMC (SJB) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
 |  | best projected | -0.00767943(5) | FN-DMC (SJB) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
@@ -1511,7 +1511,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 |  | best projected | -0.00943287(9) | FN-DMC (SJB) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
 | fcc cell, N = 181, rs = 100, polarized | best variational | -0.0076512(2) | VMC (SJB) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
 |  | best projected | -0.0076780(1) | FN-DMC (SJB) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
-| fcc cell, N = 181, rs = 30, polarized | best variational | -0.0224736(4) | VMC (SJB) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
+| fcc cell, N = 181, rs = 30, polarized | best variational | -0.0225102(2) | VMC (SJB) jjoshua2… | [jjoshua2/open-problems](https://github.com/jjoshua2/open-problems) |
 |  | best projected | -0.0225066(1) | FN-DMC (SJB) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
 | fcc cell, N = 181, rs = 40, polarized | best variational | -0.0175354(4) | VMC (SJB) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
 |  | best projected | -0.01756983(5) | FN-DMC (SJB) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
@@ -1523,9 +1523,9 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 |  | best projected | -0.0106461(1) | FN-DMC (SJ) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
 | fcc cell, N = 181, rs = 80, polarized | best variational | -0.0094012(2) | VMC (SJB) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
 |  | best projected | -0.00943101(6) | FN-DMC (SJB) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
-| fcc cell, N = 184, rs = 30, N↑ = 115, N↓ = 69 | best variational | -0.0224577(6) | VMC (SJ) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
+| fcc cell, N = 184, rs = 30, N↑ = 115, N↓ = 69 | best variational | -0.0226234(2) | VMC (SJB) jjoshua2… | [jjoshua2/open-problems](https://github.com/jjoshua2/open-problems) |
 |  | best projected | -0.0225651(1) | FN-DMC (SJ) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
-| fcc cell, N = 184, rs = 40, N↑ = 115, N↓ = 69 | best variational | -0.0174818(5) | VMC (SJ) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
+| fcc cell, N = 184, rs = 40, N↑ = 115, N↓ = 69 | best variational | -0.0176088(2) | VMC (SJB) jjoshua2… | [jjoshua2/open-problems](https://github.com/jjoshua2/open-problems) |
 |  | best projected | -0.0175749(1) | FN-DMC (SJ) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
 | fcc cell, N = 184, rs = 50, N↑ = 115, N↓ = 69 | best variational | -0.0143354(4) | VMC (SJ) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
 |  | best projected | -0.0144186(1) | FN-DMC (SJ) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
@@ -1578,7 +1578,7 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 | fcc cell, N = 226, rs = 2, unpolarized | best projected | 0.00202(2) | FN-DMC [Gurtubay et al. (2010)](https://doi.org/10.1088/0953-8984/22/6/065501) | *uses [CASINO 2.1.400](https://vallico.net/casinoqmc/)* |
 | fcc cell, N = 226, rs = 30, unpolarized | best variational | -0.0226265(2) | VMC (SJB) jjoshua2… | [jjoshua2/open-problems](https://github.com/jjoshua2/open-problems) |
 |  | best projected | -0.0226358(1) | FN-DMC (SJB) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
-| fcc cell, N = 226, rs = 40, unpolarized | best variational | -0.0175548(6) | VMC (SJB) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
+| fcc cell, N = 226, rs = 40, unpolarized | best variational | -0.0176085(2) | VMC (SJB) jjoshua2… | [jjoshua2/open-problems](https://github.com/jjoshua2/open-problems) |
 |  | best projected | -0.01762088(9) | FN-DMC (SJB) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
 | fcc cell, N = 226, rs = 50, unpolarized | best variational | -0.0143403(4) | VMC (SJ) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
 |  | best projected | -0.0144151(2) | FN-DMC (SJ) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
@@ -1602,9 +1602,9 @@ Organised literature for fellow researchers and AI systems. So that we can see t
 |  | best projected | -0.0106443(1) | FN-DMC (SJ) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
 | fcc cell, N = 229, rs = 80, polarized | best variational | -0.0093899(1) | VMC (SJB) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
 |  | best projected | -0.0094294(1) | FN-DMC (SJB) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
-| fcc cell, N = 232, rs = 30, N↑ = 145, N↓ = 87 | best variational | -0.0224340(6) | VMC (SJ) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
+| fcc cell, N = 232, rs = 30, N↑ = 145, N↓ = 87 | best variational | -0.0226116(2) | VMC (SJB) jjoshua2… | [jjoshua2/open-problems](https://github.com/jjoshua2/open-problems) |
 |  | best projected | -0.0225577(2) | FN-DMC (SJ) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
-| fcc cell, N = 232, rs = 40, N↑ = 145, N↓ = 87 | best variational | -0.0174479(4) | VMC (SJ) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
+| fcc cell, N = 232, rs = 40, N↑ = 145, N↓ = 87 | best variational | -0.0176020(2) | VMC (SJB) jjoshua2… | [jjoshua2/open-problems](https://github.com/jjoshua2/open-problems) |
 |  | best projected | -0.0175674(2) | FN-DMC (SJ) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
 | fcc cell, N = 232, rs = 50, N↑ = 145, N↓ = 87 | best variational | -0.0143387(4) | VMC (SJ) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
 |  | best projected | -0.0144154(1) | FN-DMC (SJ) [Azadi & Drummond (2022)](https://doi.org/10.1103/physrevb.105.245135) |  |
